@@ -1,0 +1,28 @@
+package com.vulnops;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
+
+/**
+ * 통합 테스트 공통 설정. 같은 설정을 공유하므로 Spring 컨텍스트와 PostgreSQL 컨테이너가 테스트 클래스 간에 재사용된다.
+ *
+ * <p>기동 시 기본 테넌트 {@value #DEMO}가 자동 프로비저닝된다 (local 프로필과 같은 동작).
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@TestPropertySource(
+    properties = {
+      "vulnops.cors.allowed-origins=http://localhost:5173",
+      "vulnops.tenants.default-tenant.enabled=true",
+      "vulnops.tenants.default-tenant.key=" + AbstractIntegrationTest.DEMO,
+      "vulnops.tenants.default-tenant.name=Demo",
+      "vulnops.tenants.default-tenant.admin-password=" + AbstractIntegrationTest.ADMIN_PASSWORD
+    })
+public abstract class AbstractIntegrationTest {
+
+  protected static final String DEMO = "demo";
+  protected static final String ADMIN_PASSWORD = "test-admin-password-1";
+}

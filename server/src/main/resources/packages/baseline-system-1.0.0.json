@@ -1,0 +1,106 @@
+{
+  "manifest" : {
+    "name" : "baseline-system",
+    "scope" : "global",
+    "version" : "1.0.0",
+    "type" : "baseline",
+    "dependsOn" : [ "baseline-core" ],
+    "createdOn" : "2026-11-30T00:00:00Z",
+    "checksum" : "sha256:1efcab9cda3745f65e21e962d278e03447a98296cf99c10577adc380aa09c137"
+  },
+  "entries" : [ {
+    "table" : "sys_number",
+    "sysId" : "01a22bc4-4e1e-7eee-aca6-ee9da8dd19c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "category" : "task",
+      "prefix" : "TSK",
+      "maximum_digits" : 7
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e17-7b1c-9ac4-292438396b3d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.ui.session_timeout",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "UI session idle timeout (minutes)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e18-7974-9156-c676452fae31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.date_format",
+      "value" : "yyyy-MM-dd",
+      "type" : "string",
+      "description" : "Default date format",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e19-7fc9-a194-36cd7ed68bea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.time_format",
+      "value" : "HH:mm:ss",
+      "type" : "string",
+      "description" : "Default time format",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1a-731f-b632-59623050a775",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.default_time_zone",
+      "value" : "Asia/Seoul",
+      "type" : "string",
+      "description" : "Default user time zone (storage is always UTC)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1b-7c83-be4e-5ba3b5c64dac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.default_language",
+      "value" : "ko",
+      "type" : "string",
+      "description" : "Default UI language",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1c-7c94-95d0-cdc9c43d9bbc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.security.login.max_failed_attempts",
+      "value" : "5",
+      "type" : "integer",
+      "description" : "Failed logins before lock-out",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1d-7ad5-a4b9-314b7dc9f13e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.security.login.lockout_minutes",
+      "value" : "15",
+      "type" : "integer",
+      "description" : "Lock-out duration (minutes)",
+      "private" : false
+    }
+  } ]
+}

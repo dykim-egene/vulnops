@@ -1,0 +1,132 @@
+package com.vulnops.tenant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.vulnops.AbstractIntegrationTest;
+import java.util.List;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class TenantProvisioningTests extends AbstractIntegrationTest {
+
+  private static final TenantKey ACME = TenantKey.of("acme");
+
+  @Autowired TenantProvisioner provisioner;
+  @Autowired PlatformTenantRepository tenants;
+  @Autowired TenantJdbc tenantJdbc;
+  @Autowired JdbcClient jdbc;
+
+  @BeforeAll
+  void provisionAcme() {
+    provisioner.provision(ACME, "Acme", "acme-admin-password");
+  }
+
+  @Test
+  void defaultTenantIsProvisionedOnStartup() {
+    assertThat(tenants.find(TenantKey.of(DEMO)))
+        .get()
+        .extracting(TenantRecord::status, TenantRecord::schemaName)
+        .containsExactly(TenantStatus.ACTIVE, "t_demo");
+  }
+
+  @Test
+  void schemaIsOwnedByTenantRole() {
+    String owner =
+        jdbc.sql("SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = ?")
+            .param(ACME.schemaName())
+            .query(String.class)
+            .single();
+    assertThat(owner).isEqualTo(ACME.roleName());
+    Boolean canLogin =
+        jdbc.sql("SELECT rolcanlogin FROM pg_roles WHERE rolname = ?")
+            .param(ACME.roleName())
+            .query(Boolean.class)
+            .single();
+    assertThat(canLogin).isFalse();
+  }
+
+  @Test
+  void coreTablesAndBaselineRecordsExist() {
+    tenantJdbc.inTenant(
+        ACME,
+        j -> {
+          assertThat(count(j, "SELECT count(*) FROM sys_db_object")).isEqualTo(21);
+          assertThat(
+                  j.sql("SELECT name FROM sys_user_role ORDER BY name").query(String.class).list())
+              .containsExactly(
+                  "admin",
+                  "import_admin",
+                  "itil",
+                  "rest_api_explorer",
+                  "script_admin",
+                  "security_admin");
+          assertThat(
+                  j.sql("SELECT package FROM sys_package_history ORDER BY package")
+                      .query(String.class)
+                      .list())
+              .containsExactly("baseline-core", "baseline-security", "baseline-system");
+          assertThat(
+                  j.sql("SELECT prefix FROM sys_number WHERE category = 'task'")
+                      .query(String.class)
+                      .single())
+              .isEqualTo("TSK");
+          // baseline은 전부 protected + 패키지가 기록
+          for (String table :
+              List.of("sys_scope", "sys_db_object", "sys_dictionary", "sys_user_role")) {
+            assertThat(
+                    count(
+                        j,
+                        "SELECT count(*) FROM "
+                            + table
+                            + " WHERE sys_policy <> 'protected' OR sys_updated_by <> 'system:package'"))
+                .as(table)
+                .isZero();
+          }
+          assertThat(
+                  j.sql("SELECT sys_update_name FROM sys_scope WHERE scope = 'global'")
+                      .query(String.class)
+                      .single())
+              .startsWith("sys_scope_");
+          return null;
+        });
+  }
+
+  @Test
+  void initialAdminHasArgon2HashAndAdminRole() {
+    tenantJdbc.inTenant(
+        ACME,
+        j -> {
+          String hash =
+              j.sql("SELECT password_hash FROM sys_user WHERE user_name = 'admin'")
+                  .query(String.class)
+                  .single();
+          assertThat(hash).startsWith("$argon2id$").doesNotContain("acme-admin-password");
+          assertThat(
+                  count(
+                      j,
+                      """
+                      SELECT count(*) FROM sys_user_has_role hr
+                        JOIN sys_user u ON u.sys_id = hr."user"
+                        JOIN sys_user_role r ON r.sys_id = hr."role"
+                       WHERE u.user_name = 'admin' AND r.name = 'admin'
+                      """))
+              .isEqualTo(1);
+          return null;
+        });
+  }
+
+  @Test
+  void provisioningAnActiveTenantAgainIsRejected() {
+    assertThatThrownBy(() -> provisioner.provision(ACME, "Acme", "acme-admin-password"))
+        .isInstanceOf(TenantAlreadyExistsException.class);
+  }
+
+  private static long count(JdbcClient j, String sql) {
+    return j.sql(sql).query(Long.class).single();
+  }
+}

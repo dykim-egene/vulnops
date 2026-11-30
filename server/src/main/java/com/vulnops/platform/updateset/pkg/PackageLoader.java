@@ -1,0 +1,179 @@
+package com.vulnops.platform.updateset.pkg;
+
+import com.vulnops.common.SysIds;
+import com.vulnops.platform.updateset.pkg.PackageApplyResult.Skipped;
+import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Package Loader (P-01 §2.4, ADR-004). 패키지를 테넌트에 적용하고 {@code sys_package_history}에 기록한다.
+ *
+ * <ul>
+ *   <li>패키지 하나 = 트랜잭션 하나. 실패하면 그 패키지의 변경은 모두 롤백된다.
+ *   <li>같은 checksum이 이미 적용됐으면 건너뛴다(UNCHANGED). 다른 checksum이어도 값이 같은 레코드는 갱신하지 않는다.
+ *   <li>엔트리 적용 순서는 엔진이 정한다(파일 순서 무관): sys_scope → sys_glide_object → sys_db_object → sys_dictionary
+ *       → sys_choice → 그 외(테이블 이름순), 같은 테이블은 sys_id 순.
+ *   <li>테넌트가 수정한 baseline(protected) 레코드는 덮어쓰지 않고 skipped로 기록한다.
+ * </ul>
+ */
+@Service
+public class PackageLoader {
+
+  private static final List<String> TABLE_ORDER =
+      List.of("sys_scope", "sys_glide_object", "sys_db_object", "sys_dictionary", "sys_choice");
+
+  static final Comparator<PackageEntry> APPLY_ORDER =
+      Comparator.<PackageEntry>comparingInt(
+              e -> {
+                int i = TABLE_ORDER.indexOf(e.table());
+                return i < 0 ? TABLE_ORDER.size() : i;
+              })
+          .thenComparing(PackageEntry::table)
+          .thenComparing(PackageEntry::sysId);
+
+  private final TenantJdbc tenantJdbc;
+  private final PackageCatalog catalog;
+  private final JsonMapper mapper;
+
+  public PackageLoader(TenantJdbc tenantJdbc, PackageCatalog catalog, JsonMapper mapper) {
+    this.tenantJdbc = tenantJdbc;
+    this.catalog = catalog;
+    this.mapper = mapper;
+  }
+
+  /** classpath의 패키지 전부를 의존 순서로 적용한다. */
+  public List<PackageApplyResult> applyAll(TenantKey key) {
+    return catalog.ordered().stream().map(doc -> apply(key, doc)).toList();
+  }
+
+  public PackageApplyResult apply(TenantKey key, PackageDocument doc) {
+    return tenantJdbc.inTenant(key, jdbc -> applyInTenant(jdbc, key, doc));
+  }
+
+  private PackageApplyResult applyInTenant(JdbcClient jdbc, TenantKey key, PackageDocument doc) {
+    PackageManifest m = doc.manifest();
+    // 같은 테넌트에 대한 동시 적용(서버 여러 대 기동 등) 직렬화
+    jdbc.sql("SELECT pg_advisory_xact_lock(hashtext(?))")
+        .param("vulnops.package:" + key.value())
+        .query()
+        .listOfRows();
+
+    Optional<String> lastChecksum =
+        jdbc.sql(
+                "SELECT checksum FROM sys_package_history WHERE package = ?"
+                    + " ORDER BY applied_on DESC, sys_id DESC LIMIT 1")
+            .param(m.name())
+            .query(String.class)
+            .optional();
+    if (lastChecksum.filter(m.checksum()::equals).isPresent()) {
+      return new PackageApplyResult(
+          m.name(), m.version(), PackageApplyResult.Status.UNCHANGED, 0, 0, 0, List.of());
+    }
+
+    TenantSchemaCatalog schema = TenantSchemaCatalog.load(jdbc);
+    UUID scopeId = resolveScope(jdbc, doc);
+    List<PackageEntry> entries = doc.entries().stream().sorted(APPLY_ORDER).toList();
+
+    int inserted = 0;
+    int updated = 0;
+    int unchanged = 0;
+    List<Skipped> skipped = new ArrayList<>();
+    for (PackageEntry entry : entries) {
+      if (!PackageEntry.INSERT_OR_UPDATE.equals(entry.action())) {
+        // 레코드 삭제 이관은 Update Set Commit(P-07, M4)에서 지원한다.
+        throw new PackageIntegrityException(
+            "DELETE entries are not supported until P-07: " + m.name());
+      }
+      TenantSchemaCatalog.Table table =
+          schema
+              .table(entry.table())
+              .orElseThrow(() ->
+                  new PackageIntegrityException(
+                      "unknown table in package " + m.name() + ": " + entry.table()));
+      checkPhysicalSchema(schema, entry, m);
+      switch (BootstrapRecordWriter.write(jdbc, table, entry, scopeId, m.isBaseline())) {
+        case INSERTED -> inserted++;
+        case UPDATED -> updated++;
+        case UNCHANGED -> unchanged++;
+        case SKIPPED_TENANT_MODIFIED ->
+            skipped.add(new Skipped(entry.table(), entry.sysId(), "modified by tenant"));
+      }
+    }
+
+    jdbc.sql(
+            """
+            INSERT INTO sys_package_history
+              (sys_id, sys_created_by, sys_updated_by, package, version, checksum, applied_on,
+               entries_applied, entries_skipped)
+            VALUES (?, ?, ?, ?, ?, ?, now(), ?, CAST(? AS jsonb))
+            """)
+        .param(SysIds.newId())
+        .param(BootstrapRecordWriter.SYSTEM_USER)
+        .param(BootstrapRecordWriter.SYSTEM_USER)
+        .param(m.name())
+        .param(m.version())
+        .param(m.checksum())
+        .param(inserted + updated)
+        .param(mapper.writeValueAsString(skipped))
+        .update();
+
+    return new PackageApplyResult(
+        m.name(),
+        m.version(),
+        PackageApplyResult.Status.APPLIED,
+        inserted,
+        updated,
+        unchanged,
+        skipped);
+  }
+
+  /** M1에는 DDL 엔진(P-02)이 없다. 테이블·필드 정의 레코드는 이미 존재하는 물리 테이블·컬럼(코어 Flyway)을 설명하는 경우에만 허용한다. */
+  private static void checkPhysicalSchema(
+      TenantSchemaCatalog schema, PackageEntry entry, PackageManifest m) {
+    String table =
+        switch (entry.table()) {
+          case "sys_db_object", "sys_dictionary" -> entry.payload().path("name").asString(null);
+          default -> null;
+        };
+    if (table == null) {
+      return;
+    }
+    String element =
+        "sys_dictionary".equals(entry.table()) ? entry.payload().path("element").asString("") : "";
+    boolean exists =
+        schema.table(table).map(t -> element.isEmpty() || t.has(element)).orElse(false);
+    if (!exists) {
+      throw new PackageIntegrityException(
+          "package "
+              + m.name()
+              + " defines "
+              + table
+              + (element.isEmpty() ? "" : "." + element)
+              + " which has no physical schema (runtime DDL arrives with P-02)");
+    }
+  }
+
+  private static UUID resolveScope(JdbcClient jdbc, PackageDocument doc) {
+    String scope = doc.manifest().scope();
+    for (PackageEntry e : doc.entries()) {
+      if ("sys_scope".equals(e.table()) && scope.equals(e.payload().path("scope").asString(null))) {
+        return e.sysId();
+      }
+    }
+    return jdbc.sql("SELECT sys_id FROM sys_scope WHERE scope = ?")
+        .param(scope)
+        .query(UUID.class)
+        .optional()
+        .orElseThrow(() ->
+            new PackageIntegrityException(
+                "scope " + scope + " is not installed: " + doc.manifest().name()));
+  }
+}

@@ -5,8 +5,14 @@ spring:
     virtual:
       enabled: true
   flyway:
-    # 코어 sys_ 물리 스키마만. 테넌트 스키마 마이그레이션은 프로비저너가 실행한다 (M1, P-01).
+    # platform 스키마만. 테넌트 스키마(db/migration/tenant)는 TenantSchemaMigrator가 테넌트 롤로 실행한다 (P-01).
     locations: classpath:db/migration/platform
+    schemas: platform
+    default-schema: platform
+    create-schemas: true
+  mvc:
+    problemdetails:
+      enabled: true
 
 server:
   shutdown: graceful
@@ -35,6 +41,10 @@ info:
     version: ${APP_VERSION:dev}
 
 vulnops:
+  tenants:
+    upgrade-on-startup: true
+    default-tenant:
+      enabled: false
   cors:
     # 쉼표 구분 Origin 목록. '*' 금지.
     allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:}

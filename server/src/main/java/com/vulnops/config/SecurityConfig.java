@@ -9,6 +9,8 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -30,8 +32,14 @@ public class SecurityConfig {
 
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    http.authorizeHttpRequests(
-            auth -> auth.requestMatchers(PUBLIC_PATHS).permitAll().anyRequest().authenticated())
+    http.authorizeHttpRequests(auth ->
+            auth.requestMatchers(PUBLIC_PATHS)
+                .permitAll()
+                // 플랫폼 운영자 전용 (P-01 §5). 운영자 로그인은 P-04에서 연결한다.
+                .requestMatchers("/api/platform/**")
+                .hasRole("PLATFORM_OPERATOR")
+                .anyRequest()
+                .authenticated())
         .cors(Customizer.withDefaults())
         // 상태 없는 토큰 API (세션·쿠키 인증 없음) → CSRF 대상 아님
         .csrf(csrf -> csrf.disable())
@@ -41,6 +49,12 @@ public class SecurityConfig {
         .exceptionHandling(
             e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
     return http.build();
+  }
+
+  /** 비밀번호 해시: Argon2id (security.md). 해시 문자열에 파라미터가 들어 있어 이후 강도를 올려도 기존 해시를 검증할 수 있다. */
+  @Bean
+  PasswordEncoder passwordEncoder() {
+    return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
   }
 
   /** 기본 생성 사용자(비밀번호 로그 출력)를 막기 위한 빈 사용자 저장소. P-04에서 교체한다. */

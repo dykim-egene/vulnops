@@ -4,20 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** M0 샘플: Testcontainers PostgreSQL 위에서 컨텍스트 기동, health 공개, 나머지 보호를 확인한다. */
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-@AutoConfigureMockMvc
-@TestPropertySource(properties = "vulnops.cors.allowed-origins=http://localhost:5173")
-class VulnopsApplicationTests {
+class VulnopsApplicationTests extends AbstractIntegrationTest {
 
   @Autowired MockMvcTester mvc;
   @Autowired JdbcClient jdbc;
