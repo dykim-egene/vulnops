@@ -25,10 +25,11 @@
 - [x] `docker/server.Dockerfile`, `docker/client.Dockerfile`, `docker/nginx/`, `.dockerignore`
 - [x] 로컬 하이브리드·전체 컨테이너 health OK
 - [x] PR 템플릿, Trivy 0.76.2로 갱신
-- [ ] PR CI 녹색
-- [ ] main 보호 규칙 적용
-- [ ] main 머지 후 GHCR `sha-…` 이미지 생성 확인
+- [x] PR CI 녹색
+- [x] main 보호 규칙 적용 (PR 필수·승인 0, CI 4개 필수, strict, 관리자 포함, linear history, force push·삭제 금지, squash 머지만)
+- [x] main 머지 후 GHCR `sha-…` 이미지 생성 확인
 - 결정: 의존성은 공개 2주 이상 지난 버전으로 고정 (TypeScript는 typescript-eslint 지원 범위인 6.0.x). client 런타임 이미지는 OS 패치를 위해 `apk upgrade` 수행.
+- 결정(2026-11-30): 무료 플랜에서 브랜치 보호를 쓰기 위해 저장소를 Public으로 전환. 커밋 작성자 이메일 노출을 막으려고 이력을 noreply 주소로 재작성하고 저장소·GHCR 패키지를 재생성함 (기존 PR·Actions 기록 없음).
 
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M1.5부터 DEV 배포, M4부터 PROD 배포)
