@@ -1,0 +1,42 @@
+# Backend (server/) 규칙
+<!-- server/ 하위 파일을 읽을 때만 로드. -->
+
+## 패키지 구조
+```
+com.vulnops
+├── common/            # 예외, ErrorCode, 응답, 유틸
+├── config/            # Security, DataSource(search_path), Web, OpenAPI
+├── tenant/            # 테넌트 컨텍스트, 프로비저너, platform 스키마
+└── platform/
+    ├── dictionary/    # sys_db_object/sys_dictionary, DDL 생성기
+    ├── record/        # RecordService(단일 데이터 경로), SQL 빌더, EncodedQuery 파서
+    ├── security/      # 인증, Role, ACL 엔진
+    ├── script/        # GraalJS 샌드박스, BR 실행기, Script Include 로더, 노출 API(Record, gs)
+    ├── updateset/     # 캡처, Export/Import, Preview, Commit, Package Loader
+    ├── rest/          # Table API, Scripted REST 디스패처, Explorer, Outbound
+    ├── audit/ ui/ event/ ...
+```
+- 앱(`x_*`) 전용 Java 패키지를 만들지 않는다. 앱 로직은 메타데이터와 스크립트로 구현한다. 플랫폼에 기능이 부족하면 플랫폼 기능으로 추가하고 보고한다.
+
+## 데이터 접근
+- JPA 사용 금지 (ADR-001). `JdbcClient` 사용.
+- 동적 테이블 접근은 `RecordService`만 사용. 다른 계층에서 동적 테이블 SQL 직접 작성 금지.
+- SQL 식별자(테이블·컬럼·정렬 필드)는 딕셔너리에 존재하는지 확인 후 인용 처리. 값은 항상 바인딩.
+- 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록.
+
+## 쓰기 경로 순서 (변경 금지, 바꿀 때는 ADR)
+`ACL 검사 → BR before → 딕셔너리 검증(Data Policy) → 저장(sys_mod_count 증가) → sys_audit → Update Set 캡처 → BR after → (커밋 후) BR async`
+
+## 마이그레이션
+- `db/migration/platform/`, `db/migration/tenant/` 분리. 코어 sys_ 테이블 DDL만. 머지된 파일 수정 금지.
+- 기본 레코드는 `resources/packages/*.json` (SQL INSERT 금지).
+
+## 코딩 규칙
+- DTO는 `record`. 생성자 주입. 트랜잭션은 Service 계층.
+- 레코드 값은 내부적으로 `Map<String, Object>` 대신 딕셔너리 타입을 아는 `RecordData` 사용.
+- 스크립트에 노출하는 Java 객체는 `platform/script/api/`에만 두고 `@HostAccess.Export` 메서드만 공개.
+
+## 테스트
+- Testcontainers(PostgreSQL)만 사용, H2 금지.
+- 필수: 테넌트 격리(스키마), ACL(테이블/필드), BR 실행 순서, Update Set 캡처 여부, 스크립트 샌드박스 탈출 시도.
+- 스키마-딕셔너리 정합성 테스트: 물리 컬럼과 sys_dictionary가 항상 일치.

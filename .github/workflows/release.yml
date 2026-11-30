@@ -1,0 +1,102 @@
+name: Release
+
+# main 머지  → 이미지 빌드(sha-xxxxxxx) → GHCR push
+# vX.Y.Z 태그 → 같은 이미지에 X.Y.Z / X.Y 태그 추가 (재빌드 없음)
+# 배포 job(DEV: M1.5, PROD: M4)은 AWS SSM + OIDC 방식으로 추가 예정 (ADR-005 §5)
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ───────────────────────── main: 빌드 & 푸시 ─────────────────────────
+  build:
+    if: github.ref_type == 'branch'
+    name: Build & push (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: [server, client]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set lowercase owner
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ env.OWNER }}/vulnops-${{ matrix.app }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=main
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/${{ matrix.app }}.Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            APP_VERSION=sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  # ───────────────────────── tag: 재태깅 & PROD ─────────────────────────
+  promote:
+    if: github.ref_type == 'tag'
+    name: Promote image to version tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - id: v
+        name: Resolve versions
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "MINOR=${VERSION%.*}" >> "$GITHUB_ENV"
+          echo "SHA_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Retag (no rebuild)
+        run: |
+          for app in server client; do
+            SRC="ghcr.io/$OWNER/vulnops-$app:$SHA_TAG"
+            if ! docker buildx imagetools inspect "$SRC" > /dev/null 2>&1; then
+              echo "::error::$SRC 이미지가 없습니다. 태그는 main에서 빌드가 끝난 커밋에만 붙이세요."
+              exit 1
+            fi
+            docker buildx imagetools create \
+              -t "ghcr.io/$OWNER/vulnops-$app:$VERSION" \
+              -t "ghcr.io/$OWNER/vulnops-$app:$MINOR" \
+              "$SRC"
+          done

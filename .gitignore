@@ -1,0 +1,29 @@
+# 비밀값
+.env
+.env.local
+*.pem
+*.key
+
+# Claude Code 개인 설정
+CLAUDE.local.md
+.claude/settings.local.json
+
+# server
+server/build/
+server/.gradle/
+server/bin/
+server/out/
+
+# client
+client/node_modules/
+client/dist/
+client/coverage/
+client/.vite/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,56 @@
+# 로컬 개발용 Compose (Windows Docker Desktop + WSL2 Ubuntu)
+#   하이브리드:      docker compose up -d db
+#   전체 컨테이너:   docker compose --profile full up -d --build
+# 값은 루트 .env (cp .env.example .env). 배포 서버용 구성은 AWS 구축 단계에서 별도 작성.
+name: vulnops-local
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vulnops}
+      POSTGRES_USER: ${POSTGRES_USER:-vulnops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vulnops_local}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vulnops} -d ${POSTGRES_DB:-vulnops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+      args:
+        APP_VERSION: local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-vulnops}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-vulnops}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-vulnops_local}
+      VULNOPS_JWT_SECRET: ${VULNOPS_JWT_SECRET:?set VULNOPS_JWT_SECRET in .env}
+      VULNOPS_CREDENTIAL_MASTER_KEY: ${VULNOPS_CREDENTIAL_MASTER_KEY:?set VULNOPS_CREDENTIAL_MASTER_KEY in .env}
+      VULNOPS_CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  client:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: docker/client.Dockerfile
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:3000:8080"
+
+volumes:
+  pgdata:

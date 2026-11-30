@@ -1,0 +1,31 @@
+# Frontend (client/) 규칙
+<!-- client/ 하위 파일을 읽을 때만 로드. -->
+
+## 디렉터리 구조
+```
+src/
+├── app/            # 라우터, Provider, 셸(상단바: 스코프·Update Set 선택기, 메뉴)
+├── api/            # axios 인스턴스, Table API 클라이언트, 플랫폼 API 타입
+├── platform/
+│   ├── list/       # 범용 리스트 렌더러 (sys_ui_list + Encoded Query 필터 빌더)
+│   ├── form/       # 범용 폼 렌더러 (form JSON + UI Policy + Client Script)
+│   ├── script/     # Client Script Worker 샌드박스, form API 브리지
+│   ├── designer/   # 폼 디자이너
+│   ├── fields/     # 딕셔너리 타입별 필드 컴포넌트 (string, reference, choice, journal, script ...)
+│   └── admin/      # 딕셔너리, ACL, 스크립트, Update Set, REST Explorer 관리 화면
+└── shared/         # 공통 UI, hooks, utils
+```
+- 앱(`x_*`) 전용 화면 컴포넌트를 만들지 않는다. 모든 업무 화면은 `/now/{table}_list`, `/now/{table}.do?sys_id=` 같은 범용 라우트로 렌더링한다. 특수 위젯이 필요하면 플랫폼 필드/컴포넌트로 추가한다.
+
+## 코딩 규칙
+- TypeScript strict, `any` 금지.
+- 서버 상태는 TanStack Query. 쿼리 키: `['table', table, query, fields]`, `['record', table, sysId]`.
+- 필드 렌더링은 딕셔너리 타입 → 컴포넌트 레지스트리로 결정. 테이블명으로 분기하는 코드 금지.
+- Client Script는 반드시 `platform/script`의 Worker에서만 실행. 메인 스레드에서 `eval`/`new Function` 금지.
+- Access Token은 메모리에만 저장. localStorage/sessionStorage 금지.
+- html 필드·사용자 입력 렌더링은 DOMPurify로 sanitize. `dangerouslySetInnerHTML`은 sanitize 유틸 내부에서만.
+- 문구는 i18n 키 (`ko` 기본).
+
+## 테스트
+- 렌더러는 딕셔너리/폼 JSON 픽스처로 테스트 (특정 앱 테이블에 의존하지 않게).
+- API 모킹은 MSW.

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 최신 안정 버전을 확인한 뒤 고정해서 사용 (https://github.com/aquasecurity/trivy/releases)
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+
+jobs:
+  server:
+    name: Server test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Format check & test (Testcontainers)
+        run: ./gradlew spotlessCheck test --console=plain
+      # TODO: OWASP Dependency-Check (NVD API 키 발급 후 추가)
+
+  client:
+    name: Client test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test -- --run
+      - name: Dependency audit
+        run: npm audit --audit-level=high --omit=dev
+
+  image:
+    name: Image build & scan (${{ matrix.app }})
+    needs: [server, client]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [server, client]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/${{ matrix.app }}.Dockerfile
+          push: false
+          load: true
+          tags: vulnops-${{ matrix.app }}:ci
+          build-args: |
+            APP_VERSION=pr-${{ github.event.pull_request.number }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+      - name: Trivy scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            "$TRIVY_IMAGE" image \
+            --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH \
+            vulnops-${{ matrix.app }}:ci

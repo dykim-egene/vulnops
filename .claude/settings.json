@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./client/node_modules/**)",
+      "Read(./client/dist/**)",
+      "Read(./client/coverage/**)",
+      "Read(./client/package-lock.json)",
+      "Read(./server/build/**)",
+      "Read(./server/.gradle/**)",
+      "Read(./server/bin/**)"
+    ]
+  }
+}

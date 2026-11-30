@@ -1,0 +1,13 @@
+# 모든 텍스트 파일은 LF (Windows + WSL 혼용 환경에서 CRLF 문제 방지)
+* text=auto eol=lf
+
+*.sh      text eol=lf
+gradlew   text eol=lf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
+*.woff2 binary
