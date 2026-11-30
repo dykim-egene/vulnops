@@ -1,0 +1,14 @@
+# 로컬 개발 프로필 (하이브리드: DB만 컨테이너, server는 ./gradlew bootRun)
+# 값은 저장소 루트 .env에서 읽는다 (KEY=VALUE 형식은 properties와 호환).
+# 전체 컨테이너 방식에서는 compose가 SPRING_DATASOURCE_* 환경변수로 덮어쓴다.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:vulnops}
+    username: ${POSTGRES_USER:vulnops}
+    password: ${POSTGRES_PASSWORD}
+
+vulnops:
+  cors:
+    allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

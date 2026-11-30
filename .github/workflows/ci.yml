@@ -13,7 +13,7 @@ concurrency:
 
 env:
   # 최신 안정 버전을 확인한 뒤 고정해서 사용 (https://github.com/aquasecurity/trivy/releases)
-  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  TRIVY_IMAGE: aquasec/trivy:0.76.2
 
 jobs:
   server:

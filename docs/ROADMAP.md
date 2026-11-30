@@ -17,6 +17,19 @@
 | **M8 업무 자동화** | Journal/첨부, 이벤트·알림·예약 작업, 워크플로우·승인, SLA | P-11, P-12, P-13, P-16 | 위험 수용 승인 워크플로우, 기한 초과 알림 |
 | **M9 수집·셀프서비스** | Import Set/Transform(스캐너 Import), 포털·요청 카탈로그, 로그·다국어 | P-14, P-15, P-17 | 스캐너 CSV/XML Import → 취약점 생성·중복 병합 |
 
+## 진행 현황
+### M0 스캐폴딩
+- [x] server 골격 (Spring Boot 4.1.3, Gradle 9.9.2 wrapper, spotless, SecurityConfig: health/info만 공개·CORS 목록)
+- [x] Testcontainers 샘플 테스트 (PG16 연결, health/info, 401, CORS)
+- [x] client 골격 (Vite 8 + React 19 + TS strict, TanStack Query, React Router, ESLint, Vitest+RTL)
+- [x] `docker/server.Dockerfile`, `docker/client.Dockerfile`, `docker/nginx/`, `.dockerignore`
+- [x] 로컬 하이브리드·전체 컨테이너 health OK
+- [x] PR 템플릿, Trivy 0.76.2로 갱신
+- [ ] PR CI 녹색
+- [ ] main 보호 규칙 적용
+- [ ] main 머지 후 GHCR `sha-…` 이미지 생성 확인
+- 결정: 의존성은 공개 2주 이상 지난 버전으로 고정 (TypeScript는 typescript-eslint 지원 범위인 6.0.x). client 런타임 이미지는 OS 패치를 위해 `apk upgrade` 수행.
+
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M1.5부터 DEV 배포, M4부터 PROD 배포)
 - 절차: `docs/guides/docker-release-guide.md`

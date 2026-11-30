@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: vulnops-server
+  threads:
+    virtual:
+      enabled: true
+  flyway:
+    # 코어 sys_ 물리 스키마만. 테넌트 스키마 마이그레이션은 프로비저너가 실행한다 (M1, P-01).
+    locations: classpath:db/migration/platform
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: vulnops-server
+    # Docker build-arg APP_VERSION → ENV APP_VERSION (ADR-005)
+    version: ${APP_VERSION:dev}
+
+vulnops:
+  cors:
+    # 쉼표 구분 Origin 목록. '*' 금지.
+    allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:}

@@ -1,0 +1,26 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# VCS / 도구
+.git
+.github
+.claude
+.idea
+.vscode
+docs
+**/CLAUDE.md
+**/CLAUDE.local.md
+
+# 빌드 산출물·의존성
+**/node_modules
+**/build
+**/dist
+**/coverage
+**/.gradle
+**/.vite
+server/bin
+server/out

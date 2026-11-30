@@ -1,0 +1,54 @@
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    client_max_body_size 25m;
+
+    # client 컨테이너 자체 health
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # 플랫폼 API·OAuth → server
+    location ~ ^/(api|oauth)/ {
+        proxy_pass ${VULNOPS_SERVER_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 공개 actuator만 (health/info). 나머지 actuator는 노출하지 않는다.
+    location ~ ^/actuator/(health|info)(/.*)?$ {
+        proxy_pass ${VULNOPS_SERVER_UPSTREAM};
+        proxy_set_header Host $host;
+    }
+    location /actuator/ {
+        return 404;
+    }
+
+    # 해시가 붙은 정적 자원은 장기 캐시
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri =404;
+    }
+
+    # SPA fallback
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        try_files $uri $uri/ /index.html;
+    }
+}
