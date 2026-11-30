@@ -31,6 +31,11 @@
 - 결정: 의존성은 공개 2주 이상 지난 버전으로 고정 (TypeScript는 typescript-eslint 지원 범위인 6.0.x). client 런타임 이미지는 OS 패치를 위해 `apk upgrade` 수행.
 - 결정(2026-11-30): 무료 플랜에서 브랜치 보호를 쓰기 위해 저장소를 Public으로 전환. 커밋 작성자 이메일 노출을 막으려고 이력을 noreply 주소로 재작성하고 저장소·GHCR 패키지를 재생성함 (기존 PR·Actions 기록 없음).
 
+### M1 코어 스키마 + 기본 레코드 (P-01)
+- [x] platform/tenant Flyway, 테넌트 DB 롤 격리, 프로비저너, Package Loader, baseline 패키지 3개
+- [x] P-01 인수 조건 테스트 통과, 빈 DB에서 `docker compose up` → demo 자동 프로비저닝 확인
+- [ ] PR 머지 후 `v0.1.0` 태그 (사용자 요청 시)
+
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M1.5부터 DEV 배포, M4부터 PROD 배포)
 - 절차: `docs/guides/docker-release-guide.md`

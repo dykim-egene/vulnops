@@ -38,6 +38,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-vulnops_local}
       VULNOPS_JWT_SECRET: ${VULNOPS_JWT_SECRET:?set VULNOPS_JWT_SECRET in .env}
       VULNOPS_CREDENTIAL_MASTER_KEY: ${VULNOPS_CREDENTIAL_MASTER_KEY:?set VULNOPS_CREDENTIAL_MASTER_KEY in .env}
+      # demo 테넌트가 아직 없을 때만 필요. 없으면 server가 기동 시 명확한 오류로 중단한다.
+      VULNOPS_BOOTSTRAP_ADMIN_PASSWORD: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:-}
       VULNOPS_CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
     ports:
       - "127.0.0.1:8080:8080"

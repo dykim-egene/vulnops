@@ -12,7 +12,7 @@
 | sys_mod_count | int | 전체 | 낙관적 락 + Update Set 충돌 감지 |
 | sys_class_name | varchar(80) | 확장 가능 테이블 | 실제 하위 테이블명 |
 | sys_scope | uuid → sys_scope | 메타데이터 | 소속 앱 스코프 (`global`, `x_vuln` …) |
-| sys_update_name | varchar(250) | 메타데이터 | `{table}_{sys_id}`, Update Set 엔트리 키 |
+| sys_update_name | varchar(250) | 메타데이터 | `{table}_{sys_id}`, Update Set 엔트리 키. 생성 컬럼(STORED) |
 | sys_policy | varchar(20) | 메타데이터 | `""` / `read` / `protected` (baseline 보호) |
 
 ## 테이블 목록
@@ -22,10 +22,12 @@
 | sys_scope | scope(unique), name, version, vendor | `global`, 앱 스코프 |
 | sys_db_object | name(unique), label, super_class, is_extendable, number_prefix, update_synch, access(public/private) | update_synch=true면 Update Set 캡처 |
 | sys_dictionary | name(table), element, column_label, internal_type, max_length, reference, mandatory, read_only, unique, default_value, display, active | element 빈 값 = 테이블 레코드 |
-| sys_glide_object | name, scalar_type, sql_type, ui_type | 필드 타입 정의 (string, integer, decimal, boolean, glide_date_time, reference, choice, journal, script, json, html …) |
+| sys_glide_object | name, label, scalar_type, sql_type(PostgreSQL udt), scalar_length, ui_type | 필드 타입 정의 (string, integer, long, decimal, boolean, glide_date_time, glide_date, reference, choice, GUID, sys_class_name, script, conditions, json, html, url, email, password, password2, journal, collection). 정합성 테스트가 sql_type으로 물리 타입을 검사 |
 | sys_choice | name, element, value, label, sequence, language, inactive | |
-| sys_number | category(table), prefix, number, maximum_digits | 원자적 증가 (`UPDATE … RETURNING`) |
-| sys_properties | name(unique), value, type, description, private | |
+| sys_number | category(table), prefix, maximum_digits | 번호 규칙 (메타데이터) |
+| sys_number_counter | category(table), number | 현재 번호. 운영 데이터(캡처 안 함), 원자적 증가 (`UPDATE … RETURNING`) |
+| sys_properties | name(unique), value, type, description, private | 이름은 `vulnops.*` |
+| sys_package_history | package, version, checksum, applied_on, entries_applied, entries_skipped(jsonb) | 패키지 적용 이력 (Package Loader) |
 
 ### 사용자·권한 (M1 테이블, M2~M3 기능)
 | 테이블 | 핵심 컬럼 |
@@ -34,7 +36,9 @@
 | sys_user_role | name(unique), description, elevated_privilege, assignable_by |
 | sys_user_role_contains | role, contains (역할 포함 관계) |
 | sys_user_has_role | user, role, inherited, granted_by |
-| sys_user_group / sys_user_grmember / sys_group_has_role | |
+| sys_user_group | name(unique), description, manager, email, parent, active |
+| sys_user_grmember | user, group |
+| sys_group_has_role | group, role, inherits |
 | sys_security_acl | type(record/field/rest_endpoint/script_include), operation(create/read/write/delete/execute), name(`table` 또는 `table.field`), condition(encoded query), script, admin_overrides, active |
 | sys_security_acl_role | acl, role |
 
@@ -66,6 +70,11 @@ sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_
 
 ### 이벤트·작업 (M8)
 sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger, syslog
+
+## M1 구현 메모
+- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-1.0.0.json`.
+- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role.
+- 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
 ## 공통 기반 테이블
 - `task`(확장 가능): number, state, short_description, description, priority, assigned_to, assignment_group, opened_by, opened_at, closed_at, due_date, active, approval — 업무성 앱 테이블은 `task`를 상속한다 (예: `x_vuln_finding`).

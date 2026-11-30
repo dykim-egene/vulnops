@@ -10,5 +10,12 @@ spring:
     password: ${POSTGRES_PASSWORD}
 
 vulnops:
+  tenants:
+    # 빈 DB로 기동하면 demo 테넌트를 자동 프로비저닝한다 (P-01 인수 조건)
+    default-tenant:
+      enabled: true
+      key: demo
+      name: Demo
+      admin-password: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:}
   cors:
     allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
