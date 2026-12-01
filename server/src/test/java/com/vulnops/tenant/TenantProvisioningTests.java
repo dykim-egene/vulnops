@@ -55,7 +55,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
     tenantJdbc.inTenant(
         ACME,
         j -> {
-          assertThat(count(j, "SELECT count(*) FROM sys_db_object")).isEqualTo(21);
+          assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
+              .isEqualTo(22); // +sys_user_session (P-04)
           assertThat(
                   j.sql("SELECT name FROM sys_user_role ORDER BY name").query(String.class).list())
               .containsExactly(

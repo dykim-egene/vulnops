@@ -1,0 +1,221 @@
+package com.vulnops.platform.security.auth;
+
+import com.vulnops.common.ApiException;
+import com.vulnops.common.SysIds;
+import com.vulnops.platform.security.auth.AuthUserRepository.LoginUser;
+import com.vulnops.platform.security.auth.UserSessionRepository.SessionRow;
+import com.vulnops.tenant.PlatformTenantRepository;
+import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
+import com.vulnops.tenant.TenantRecord;
+import com.vulnops.tenant.TenantStatus;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+/**
+ * 테넌트 사용자 로그인·refresh·로그아웃 (P-04 §4).
+ *
+ * <p>실패 응답은 원인과 무관하게 하나({@link #invalidCredentials()})다. 실패 기록(실패 횟수·잠금·세션 폐기)이 커밋되도록 트랜잭션 안에서는 예외를
+ * 던지지 않고 결과를 돌려준 뒤 밖에서 401을 던진다. 로그에는 tenant·user_name·IP만 남긴다.
+ */
+@Service
+public class LoginService {
+
+  static final String PROP_MAX_FAILED = "vulnops.security.login.max_failed_attempts";
+  static final String PROP_LOCKOUT_MINUTES = "vulnops.security.login.lockout_minutes";
+  private static final Logger log = LoggerFactory.getLogger(LoginService.class);
+
+  private final TenantJdbc tenantJdbc;
+  private final PlatformTenantRepository tenants;
+  private final AuthUserRepository users;
+  private final UserSessionRepository sessions;
+  private final TokenService tokens;
+  private final PrincipalService principals;
+  private final PasswordEncoder passwordEncoder;
+  private final LoginRateLimiter rateLimiter;
+
+  /** 사용자가 없을 때도 같은 비용의 검증을 해서 응답 시간으로 존재 여부가 드러나지 않게 한다. */
+  private final String dummyHash;
+
+  public LoginService(
+      TenantJdbc tenantJdbc,
+      PlatformTenantRepository tenants,
+      AuthUserRepository users,
+      UserSessionRepository sessions,
+      TokenService tokens,
+      PrincipalService principals,
+      PasswordEncoder passwordEncoder,
+      LoginRateLimiter rateLimiter) {
+    this.tenantJdbc = tenantJdbc;
+    this.tenants = tenants;
+    this.users = users;
+    this.sessions = sessions;
+    this.tokens = tokens;
+    this.principals = principals;
+    this.passwordEncoder = passwordEncoder;
+    this.rateLimiter = rateLimiter;
+    this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+  }
+
+  public AuthTokens login(String tenant, String userName, String password, ClientInfo client) {
+    rateLimiter.check("tenant|" + client.ip() + "|" + tenant);
+    TenantKey key = activeTenant(tenant).orElse(null);
+    if (key == null) {
+      dummyVerify(password);
+      log.info("login failed: unknown tenant ip={}", client.ip());
+      throw invalidCredentials();
+    }
+    Optional<AuthTokens> result =
+        tenantJdbc.inTenant(key, jdbc -> attemptLogin(jdbc, key, userName, password, client));
+    if (result.isEmpty()) {
+      throw invalidCredentials();
+    }
+    log.info("login succeeded tenant={} user={} ip={}", key, userName, client.ip());
+    return result.get();
+  }
+
+  private Optional<AuthTokens> attemptLogin(
+      JdbcClient jdbc, TenantKey key, String userName, String password, ClientInfo client) {
+    LoginUser user = users.findForLogin(jdbc, userName).orElse(null);
+    if (user == null || user.passwordHash() == null) {
+      dummyVerify(password);
+      log.info("login failed: unknown user tenant={} user={} ip={}", key, userName, client.ip());
+      return Optional.empty();
+    }
+    boolean locked = user.lockedOut();
+    int lockoutMinutes = users.intProperty(jdbc, PROP_LOCKOUT_MINUTES, 15);
+    if (locked
+        && lockoutMinutes > 0
+        && user.lockedOn() != null
+        && user.lockedOn().plusMinutes(lockoutMinutes).isBefore(OffsetDateTime.now())) {
+      users.unlock(jdbc, user.sysId());
+      locked = false;
+    }
+    boolean passwordOk = passwordEncoder.matches(password, user.passwordHash());
+    if (locked) {
+      log.info("login failed: locked tenant={} user={} ip={}", key, userName, client.ip());
+      return Optional.empty();
+    }
+    if (!passwordOk) {
+      users.recordFailure(jdbc, user.sysId(), users.intProperty(jdbc, PROP_MAX_FAILED, 5));
+      log.info("login failed: bad password tenant={} user={} ip={}", key, userName, client.ip());
+      return Optional.empty();
+    }
+    if (!user.active() || !LoginUser.HUMAN.equals(user.userType())) {
+      log.info(
+          "login failed: inactive or non-human tenant={} user={} ip={}",
+          key,
+          userName,
+          client.ip());
+      return Optional.empty();
+    }
+    users.recordSuccess(jdbc, user.sysId());
+    UUID sessionId = SysIds.newId();
+    String refresh = tokens.newRefreshToken(key);
+    sessions.insert(
+        jdbc,
+        sessionId,
+        user.sysId(),
+        TokenService.hash(refresh),
+        OffsetDateTime.now().plus(tokens.refreshTtl()),
+        client);
+    return Optional.of(issue(key, user.info(), sessionId, refresh));
+  }
+
+  /** refresh token 회전. 직전 토큰 재사용이 감지되면 그 세션을 폐기한다. */
+  public AuthTokens refresh(String refreshToken, ClientInfo client) {
+    TenantKey key = TokenService.tenantOf(refreshToken);
+    if (key == null || activeTenant(key.value()).isEmpty()) {
+      throw invalidCredentials();
+    }
+    String hash = TokenService.hash(refreshToken);
+    RefreshOutcome outcome = tenantJdbc.inTenant(key, jdbc -> attemptRefresh(jdbc, key, hash));
+    if (outcome.revokedSession() != null) {
+      principals.evict(key, outcome.revokedSession());
+      log.warn("refresh token reuse detected tenant={} ip={}", key, client.ip());
+    }
+    if (outcome.tokens() == null) {
+      throw invalidCredentials();
+    }
+    return outcome.tokens();
+  }
+
+  private RefreshOutcome attemptRefresh(JdbcClient jdbc, TenantKey key, String hash) {
+    Optional<SessionRow> found = sessions.findByRefreshHashForUpdate(jdbc, hash);
+    if (found.isEmpty()) {
+      Optional<UUID> reused = sessions.findByPreviousHash(jdbc, hash);
+      reused.ifPresent(id -> sessions.revoke(jdbc, id, "reuse_detected"));
+      return new RefreshOutcome(null, reused.orElse(null));
+    }
+    SessionRow session = found.get();
+    if (session.revokedOn() != null || session.expiresOn().isBefore(OffsetDateTime.now())) {
+      return new RefreshOutcome(null, null);
+    }
+    boolean usable =
+        users
+            .principalState(jdbc, session.sysId())
+            .map(AuthUserRepository.PrincipalState::usable)
+            .orElse(false);
+    UserInfo info = users.findInfo(jdbc, session.userId()).orElse(null);
+    if (!usable || info == null) {
+      return new RefreshOutcome(null, null);
+    }
+    String refresh = tokens.newRefreshToken(key);
+    sessions.rotate(jdbc, session.sysId(), TokenService.hash(refresh));
+    return new RefreshOutcome(issue(key, info, session.sysId(), refresh), null);
+  }
+
+  /** 세션 폐기. 토큰이 없거나 이미 폐기됐어도 조용히 끝낸다. */
+  public void logout(String refreshToken) {
+    TenantKey key = TokenService.tenantOf(refreshToken);
+    if (key == null || activeTenant(key.value()).isEmpty()) {
+      return;
+    }
+    String hash = TokenService.hash(refreshToken);
+    Optional<UUID> revoked =
+        tenantJdbc.inTenant(
+            key,
+            jdbc -> {
+              Optional<SessionRow> s = sessions.findByRefreshHashForUpdate(jdbc, hash);
+              s.ifPresent(row -> sessions.revoke(jdbc, row.sysId(), "logout"));
+              return s.map(SessionRow::sysId);
+            });
+    revoked.ifPresent(id -> principals.evict(key, id));
+  }
+
+  public Optional<UserInfo> userInfo(TenantKey tenant, UUID userId) {
+    return tenantJdbc.inTenant(tenant, jdbc -> users.findInfo(jdbc, userId));
+  }
+
+  private AuthTokens issue(TenantKey key, UserInfo user, UUID sessionId, String refresh) {
+    String access = tokens.tenantAccessToken(key, user.sysId(), user.userName(), sessionId);
+    return new AuthTokens(access, tokens.accessTtl().toSeconds(), refresh, user);
+  }
+
+  private Optional<TenantKey> activeTenant(String tenant) {
+    TenantKey key;
+    try {
+      key = TenantKey.of(tenant);
+    } catch (IllegalArgumentException e) {
+      return Optional.empty();
+    }
+    return tenants.find(key).filter(t -> t.status() == TenantStatus.ACTIVE).map(TenantRecord::key);
+  }
+
+  private void dummyVerify(String password) {
+    passwordEncoder.matches(password == null ? "" : password, dummyHash);
+  }
+
+  static ApiException invalidCredentials() {
+    return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid credentials");
+  }
+
+  private record RefreshOutcome(AuthTokens tokens, UUID revokedSession) {}
+}

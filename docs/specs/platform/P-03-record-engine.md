@@ -95,6 +95,7 @@ void delete(String table, UUID sysId, Integer expectedModCount);
 ## 9. 기존 코드 전환
 - Package Loader: `BootstrapRecordWriter` → RecordService(`system`, `captureMode=NONE`, ACL·BR 생략, 검증·DDL 수행). baseline protected·멱등 규칙(P-01)은 유지. 첫 마이그레이션 직후 코어 테이블 부트스트랩 단계만 기존 경로 유지
 - `TenantAdminInitializer`: 초기 admin 생성을 RecordService(`system`)로
+- P-04 인증의 임시 직접 SQL: `AuthUserRepository`(로그인 기록), `UserSessionRepository` → RecordService(`system`). 로그인 기록이 sys_mod_count를 올릴지 이때 결정
 
 ## 10. 인수 조건
 - [ ] Table API로 사용자 정의 테이블 생성(P-02) → 같은 테이블에 레코드 CRUD 가능 (ROADMAP M2 완료 기준)

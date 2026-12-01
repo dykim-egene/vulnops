@@ -17,5 +17,8 @@ vulnops:
       key: demo
       name: Demo
       admin-password: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:}
+  auth:
+    # VULNOPS_JWT_PRIVATE_KEY가 없으면 기동 시 임시 키 생성 (재기동 시 재로그인 필요)
+    allow-ephemeral-key: true
   cors:
     allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

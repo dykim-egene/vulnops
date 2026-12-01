@@ -1,4 +1,5 @@
-import { navigatorFixture, currentUserFixture, homePageFixture } from './fixtures/navigator';
+import { fetchMe } from './auth';
+import { navigatorFixture, homePageFixture } from './fixtures/navigator';
 
 /** `GET /api/v1/ui/navigator`의 `result` 형식 (P-09 §4, snake_case). 서버가 Role 필터링·order 정렬을 마친 트리. */
 export type ModuleLinkType = 'LIST' | 'NEW' | 'HOMEPAGE' | 'URL' | 'SEPARATOR';
@@ -39,14 +40,15 @@ export interface HomePageSetting {
   system_property: string | null;
 }
 
-// M1.5: 로그인·Table API(M2) 전이므로 fixture를 반환한다. M5에서 이 파일의 구현만 HTTP 호출로 바꾼다.
+// 메뉴·홈 설정은 M5까지 fixture (P-09). 현재 사용자는 M2부터 `/api/v1/auth/me` (P-04 §6).
 
 export async function fetchNavigator(): Promise<NavigatorTree> {
   return structuredClone(navigatorFixture);
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
-  return structuredClone(currentUserFixture);
+  const { user } = await fetchMe();
+  return { user_name: user.user_name, name: user.name ?? user.user_name };
 }
 
 export async function fetchHomePage(): Promise<HomePageSetting> {

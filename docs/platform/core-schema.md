@@ -32,7 +32,8 @@
 ### 사용자·권한 (M1 테이블, M2~M3 기능)
 | 테이블 | 핵심 컬럼 |
 |---|---|
-| sys_user | user_name(unique), name, email, password_hash, active, locked_out, failed_attempts, time_zone, language, user_type(human/integration) |
+| sys_user | user_name(unique), name, email, password_hash, active, locked_out, locked_on, failed_attempts, time_zone, language, user_type(human/integration), last_login_time |
+| sys_user_session | user, refresh_hash(unique), previous_hash, issued_on, expires_on, last_used_on, revoked_on, revoked_reason, client_ip, user_agent — 운영 데이터 (P-04, M2) |
 | sys_user_role | name(unique), description, elevated_privilege, assignable_by |
 | sys_user_role_contains | role, contains (역할 포함 관계) |
 | sys_user_has_role | user, role, inherited, granted_by |
