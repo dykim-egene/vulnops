@@ -251,9 +251,11 @@ class TableApiTests extends AbstractIntegrationTest {
     assertThat(get("/api/v1/table/sys_user?query=user_name=" + name, admin))
         .bodyText()
         .doesNotContain("password_hash");
-    // 해시로 저장됐으므로 로그인 가능 (Role 없음 → Table API는 403)
+    // 해시로 저장됐으므로 로그인 가능 (Role 없음 → 목록은 빈 결과, 쓰기는 403: P-05 §3.4)
     String user = TestLogin.bearer(mvc, DEMO, name, "table-user-pw-1");
-    assertThat(get("/api/v1/table/task", user)).hasStatus(HttpStatus.FORBIDDEN);
+    MvcTestResult list = get("/api/v1/table/task", user);
+    assertThat(list).hasStatusOk();
+    assertThat(list.getResponse().getHeader("X-Total-Count")).isEqualTo("0");
     assertThat(post("/api/v1/table/task", user, Map.of("short_description", "x")))
         .hasStatus(HttpStatus.FORBIDDEN);
   }

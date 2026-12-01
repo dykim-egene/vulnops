@@ -36,7 +36,7 @@
 ### M1 코어 스키마 + 기본 레코드 (P-01)
 - [x] platform/tenant Flyway, 테넌트 DB 롤 격리, 프로비저너, Package Loader, baseline 패키지 3개
 - [x] P-01 인수 조건 테스트 통과, 빈 DB에서 `docker compose up` → demo 자동 프로비저닝 확인
-- [ ] PR 머지 후 `v0.1.0` 태그 (사용자 요청 시)
+- [x] PR 머지 후 `v0.1.0` 태그 (사용자 요청 시)
 
 ### M1.5 앱 셸 (P-09 §셸)
 - [x] P-09 셸 spec 승인 (화면 URL `/app/…`, navigator API는 api-contract 규칙)
@@ -52,6 +52,14 @@
 - [x] Package Loader의 RecordService 전환, 인수 조건 테스트 통과 (2026-12-01, baseline-core만 부트스트랩 경로, 로그인 기록·세션도 RecordService)
 - [x] PR 머지 (#17)
 - [x] 후속 수정: 테이블 삭제 시 부속 메타데이터 DELETE 캡처 (M2 스모크 테스트에서 발견, `fix/p02-drop-table-capture`)
+
+### M3 보안·로직 (P-04 §8, P-05, P-06, P-11 감사)
+- [x] spec 승인: P-04 §8, P-05 (2026-12-01)
+- [x] P-04 §8 유효 Role(그룹·상속·포함)·elevate·impersonate, 클라이언트 가장 메뉴·배너 (2026-12-01, 감사 연결은 P-11)
+- [x] P-05 ACL 엔진 (record/field/condition, baseline-security 1.1.0) (2026-12-01, script 규칙 평가·목록 후처리는 P-06)
+- [ ] P-11 감사 spec 승인·구현
+- [ ] ADR-003 GraalJS PoC → P-06 승인·구현 (GraalJS 추가 사용자 승인 2026-12-01)
+- [ ] PR 머지
 
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)

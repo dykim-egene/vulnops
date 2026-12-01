@@ -10,9 +10,11 @@ import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
+import com.vulnops.platform.record.pipeline.AccessEvaluator.ReadFilter;
 import com.vulnops.platform.record.pipeline.AuditWriter;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner.When;
+import com.vulnops.platform.record.pipeline.CommitNotifier;
 import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.pipeline.UpdateSetCapture;
@@ -36,6 +38,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * 단일 데이터 경로 (P-03). 모든 테이블 읽기·쓰기는 이 서비스를 거친다.
+ *
+ * <p>ACL (P-05): 쓰기는 레코드 + 필드 ACL을 1단계에서 검사, 단건 read 거부는 404, 목록은 ACL condition을 SQL WHERE에 붙이고 읽을
+ * 수 없는 필드는 응답에서 뺀다.
  *
  * <p>쓰기 경로 순서 (server/CLAUDE.md, 변경 금지): ACL → BR before → 딕셔너리 검증 → 저장(sys_mod_count 증가) → 감사 →
  * Update Set 캡처 → BR after → (커밋 후) 딕셔너리 캐시 무효화. 모두 한 테넌트 트랜잭션 안에서 실행된다.
@@ -69,6 +74,7 @@ public class RecordService {
   private final DisplayValueResolver displayValues;
   private final PasswordEncoder passwordEncoder;
   private final List<SchemaWriteHook> schemaHooks;
+  private final CommitNotifier commitNotifier;
 
   public RecordService(
       TenantJdbc tenantJdbc,
@@ -81,7 +87,8 @@ public class RecordService {
       RecordNumbering numbering,
       DisplayValueResolver displayValues,
       PasswordEncoder passwordEncoder,
-      List<SchemaWriteHook> schemaHooks) {
+      List<SchemaWriteHook> schemaHooks,
+      CommitNotifier commitNotifier) {
     this.tenantJdbc = tenantJdbc;
     this.dictionary = dictionary;
     this.access = access;
@@ -93,6 +100,7 @@ public class RecordService {
     this.displayValues = displayValues;
     this.passwordEncoder = passwordEncoder;
     this.schemaHooks = List.copyOf(schemaHooks);
+    this.commitNotifier = commitNotifier;
   }
 
   /** 테이블 메타 (없으면 404). Table API의 fields 검증 등에 쓴다. */
@@ -108,8 +116,11 @@ public class RecordService {
         ctx.tenant(),
         jdbc -> {
           TableMeta table = table(ctx, tableName);
-          requireAccess(ctx, table, Operation.READ, null);
-          Optional<RecordData> row = select(jdbc, table, sysId, false);
+          // 단건 read 거부는 존재 여부를 숨기려고 404와 같은 결과 (P-05 §3.4)
+          Optional<RecordData> row =
+              select(jdbc, table, sysId, false)
+                  .filter(r -> access.checkRecord(ctx, table, Operation.READ, r));
+          row.ifPresent(r -> access.removeUnreadableFields(ctx, table, List.of(r)));
           if (row.isPresent() && display != DisplayMode.FALSE) {
             displayValues.resolve(jdbc, table, List.of(row.get()), tables(ctx));
           }
@@ -132,9 +143,22 @@ public class RecordService {
         ctx.tenant(),
         jdbc -> {
           TableMeta table = table(ctx, tableName);
-          requireAccess(ctx, table, Operation.READ, null);
+          ReadFilter filter = access.readFilter(ctx, table);
+          if (filter.kind() == ReadFilter.Kind.NONE) {
+            return new QueryResult(List.of(), 0);
+          }
+          // 읽을 수 없는 필드로 거르거나 정렬하면 값을 추론할 수 있으므로 400 (P-05 §3.4)
+          for (String path : query.fieldPaths()) {
+            if (!access.canQueryField(ctx, table, path)) {
+              throw RecordErrors.invalidQuery(path + ": 조회 조건에 쓸 수 없는 필드입니다");
+            }
+          }
           QuerySqlTranslator sql = new QuerySqlTranslator(table, tables(ctx));
           String where = sql.where(query);
+          if (filter.kind() == ReadFilter.Kind.CONDITION) {
+            // 파라미터 순서 = SQL 순서 (사용자 조건 → ACL 조건)
+            where = where + " AND " + sql.where(filter.condition());
+          }
           String order = sql.orderBy(query);
           String from = " FROM " + sql.from();
           List<Object> params = new ArrayList<>(sql.params());
@@ -160,6 +184,7 @@ public class RecordService {
                   .params(pageParams)
                   .query((rs, i) -> mapRow(rs, table))
                   .list();
+          access.removeUnreadableFields(ctx, table, rows);
           if (display != DisplayMode.FALSE) {
             displayValues.resolve(jdbc, table, rows, tables(ctx));
           }
@@ -184,8 +209,9 @@ public class RecordService {
           if (record.sysId() == null) {
             record.put("sys_id", SysIds.newId());
           }
-          // 1. ACL
+          // 1. ACL (레코드 + 입력 필드)
           requireAccess(ctx, table, Operation.CREATE, record);
+          requireFields(ctx, table, Operation.CREATE, record, changes.keySet());
           // 2. BR before
           businessRules.run(ctx, table, When.BEFORE, Operation.CREATE, null, record);
           // 3. 검증 (자동번호는 검증 전에 채운다 — number가 mandatory일 수 있음)
@@ -201,7 +227,7 @@ public class RecordService {
               .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           RecordData saved = select(jdbc, table, record.sysId(), false).orElseThrow();
           afterWrite(ctx, jdbc, table, Operation.CREATE, null, saved);
-          return saved;
+          return readable(ctx, table, saved);
         });
   }
 
@@ -241,6 +267,14 @@ public class RecordService {
             }
           }
           Map<String, Object> changes = validator.convertInput(ctx, table, effectiveInput, false);
+          // 1. ACL 필드: 요청에 포함된 필드 (PUT이 비운 필드는 실제로 바뀌는 것만)
+          List<String> requested =
+              changes.keySet().stream()
+                  .filter(k ->
+                      input.containsKey(k)
+                          || RecordValidator.differs(previous.get(k), changes.get(k)))
+                  .toList();
+          requireFields(ctx, table, Operation.WRITE, previous, requested);
           RecordData current = previous.copy();
           changes.forEach(current::put);
           // 2. BR before
@@ -257,7 +291,7 @@ public class RecordService {
             }
           }
           if (changed.isEmpty()) {
-            return previous;
+            return readable(ctx, table, previous);
           }
           // 3. 검증
           validator.validateRecord(jdbc, table, current, changed, tables(ctx));
@@ -272,7 +306,7 @@ public class RecordService {
                   h -> h.afterSave(event(ctx, jdbc, table, Operation.WRITE, previous, current)));
           RecordData saved = select(jdbc, table, sysId, false).orElseThrow();
           afterWrite(ctx, jdbc, table, Operation.WRITE, previous, saved);
-          return saved;
+          return readable(ctx, table, saved);
         });
   }
 
@@ -331,6 +365,9 @@ public class RecordService {
     audit.record(ctx, table, op, previous, current);
     captureActualClass(ctx, jdbc, table, op, previous, current);
     businessRules.run(ctx, table, When.AFTER, op, previous, current);
+    for (String t : table.hierarchy()) {
+      commitNotifier.changed(ctx.tenant(), t);
+    }
   }
 
   /** 부모 테이블로 쓴 경우에도 실제 클래스 기준으로 캡처한다 (P-03 §8: payload = 레코드 전체) */
@@ -396,9 +433,32 @@ public class RecordService {
   }
 
   private void requireAccess(RecordContext ctx, TableMeta table, Operation op, RecordData record) {
-    if (!access.canAccess(ctx, table, op, record)) {
+    if (!access.checkRecord(ctx, table, op, record)) {
       throw RecordErrors.forbidden();
     }
+  }
+
+  /** 필드 하나라도 거부되면 403 + errors[].field (조용히 무시하지 않음, P-05 §3.4) */
+  private void requireFields(
+      RecordContext ctx,
+      TableMeta table,
+      Operation op,
+      RecordData record,
+      java.util.Collection<String> fields) {
+    List<String> denied = access.checkFields(ctx, table, op, record, fields);
+    if (!denied.isEmpty()) {
+      throw RecordErrors.forbiddenFields(denied);
+    }
+  }
+
+  /** 쓰기 응답도 읽기다: 읽을 수 없는 필드를 뺀 사본 */
+  private RecordData readable(RecordContext ctx, TableMeta table, RecordData record) {
+    if (ctx.system()) {
+      return record;
+    }
+    RecordData copy = record.copy();
+    access.removeUnreadableFields(ctx, table, List.of(copy));
+    return copy;
   }
 
   private Function<String, TableMeta> tables(RecordContext ctx) {

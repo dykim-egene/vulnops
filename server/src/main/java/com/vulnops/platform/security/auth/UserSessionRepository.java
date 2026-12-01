@@ -10,6 +10,8 @@ import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -98,6 +100,21 @@ public class UserSessionRepository {
           v.put("revoked_reason", reason);
           records.update(ctx, TABLE, sessionId, v, null, false);
         });
+  }
+
+  /** 활성화한 elevated Role (빈 집합이면 null) — P-04 §8.2 */
+  public void setElevatedRoles(TenantKey key, UUID sessionId, Set<String> roles) {
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("elevated_roles", roles.isEmpty() ? null : String.join(",", new TreeSet<>(roles)));
+    records.update(ctx(key), TABLE, sessionId, v, null, false);
+  }
+
+  /** 가장 시작(대상)·종료(null). 시작·종료 모두 elevated Role을 해제한다 — P-04 §8.3 */
+  public void setImpersonatedUser(TenantKey key, UUID sessionId, UUID target) {
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("impersonated_user", target);
+    v.put("elevated_roles", null);
+    records.update(ctx(key), TABLE, sessionId, v, null, false);
   }
 
   private static RecordContext ctx(TenantKey key) {

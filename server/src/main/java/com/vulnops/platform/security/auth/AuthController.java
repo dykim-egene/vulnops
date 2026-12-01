@@ -3,27 +3,33 @@ package com.vulnops.platform.security.auth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.platform.security.role.RoleResolver;
+import com.vulnops.tenant.TenantJdbc;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 테넌트 사용자 인증 API (P-04 §4). login·refresh·logout은 공개 경로, me는 access token 필요. */
+/** 테넌트 사용자 인증 API (P-04 §4, §8). login·refresh·logout은 공개 경로, 나머지는 access token 필요. */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
@@ -32,14 +38,23 @@ public class AuthController {
   static final String COOKIE_PATH = "/api/v1/auth";
 
   private final LoginService loginService;
+  private final SessionPrivilegeService privileges;
+  private final RoleResolver roleResolver;
+  private final TenantJdbc tenantJdbc;
   private final AuthProperties props;
   private final List<String> allowedOrigins;
 
   public AuthController(
       LoginService loginService,
+      SessionPrivilegeService privileges,
+      RoleResolver roleResolver,
+      TenantJdbc tenantJdbc,
       AuthProperties props,
       @Value("${vulnops.cors.allowed-origins:}") List<String> allowedOrigins) {
     this.loginService = loginService;
+    this.privileges = privileges;
+    this.roleResolver = roleResolver;
+    this.tenantJdbc = tenantJdbc;
     this.props = props;
     this.allowedOrigins = allowedOrigins.stream().map(String::trim).toList();
   }
@@ -79,13 +94,68 @@ public class AuthController {
 
   @GetMapping("/me")
   ApiResult<MeResponse> me() {
-    AuthenticatedUser user =
-        AuthenticatedUser.current().orElseThrow(LoginService::invalidCredentials);
+    AuthenticatedUser user = currentUser();
     UserInfo info =
         loginService
             .userInfo(user.tenant(), user.userSysId())
             .orElseThrow(LoginService::invalidCredentials);
-    return ApiResult.of(new MeResponse(info, user.tenant().value(), new TreeSet<>(user.roles())));
+    // 가장 중에는 elevate할 수 없으므로 활성화 가능 목록을 비운다 (P-04 §8.3)
+    Set<String> grantable =
+        user.impersonating()
+            ? Set.of()
+            : tenantJdbc.inTenant(
+                user.tenant(), jdbc -> roleResolver.grantedElevatedRoles(jdbc, user.userSysId()));
+    List<ElevatedRole> elevated =
+        grantable.stream()
+            .sorted()
+            .map(r -> new ElevatedRole(r, user.elevatedRoles().contains(r)))
+            .toList();
+    ImpersonatorInfo impersonator =
+        user.impersonating()
+            ? new ImpersonatorInfo(
+                user.impersonator().userSysId().toString(), user.impersonator().userName())
+            : null;
+    return ApiResult.of(
+        new MeResponse(
+            info, user.tenant().value(), new TreeSet<>(user.roles()), elevated, impersonator));
+  }
+
+  /** 보유한 elevated Role을 이 세션에서 활성화 (P-04 §8.2) */
+  @PostMapping("/elevate")
+  ResponseEntity<Void> elevate(@Valid @RequestBody ElevateRequest body) {
+    privileges.elevate(currentUser(), Set.copyOf(body.roles()));
+    return ResponseEntity.noContent().build();
+  }
+
+  @DeleteMapping("/elevate")
+  ResponseEntity<Void> dropElevation() {
+    privileges.dropElevation(currentUser());
+    return ResponseEntity.noContent().build();
+  }
+
+  /** admin이 다른 사용자로 가장 (P-04 §8.3). refresh 쿠키는 바꾸지 않는다 (같은 세션). */
+  @PostMapping("/impersonate")
+  ResponseEntity<ApiResult<TokenResponse>> impersonate(
+      @Valid @RequestBody ImpersonateRequest body) {
+    return accessOnly(privileges.impersonate(currentUser(), body.user()));
+  }
+
+  @PostMapping("/impersonate/end")
+  ResponseEntity<ApiResult<TokenResponse>> endImpersonation() {
+    return accessOnly(privileges.endImpersonation(currentUser()));
+  }
+
+  private static AuthenticatedUser currentUser() {
+    return AuthenticatedUser.current().orElseThrow(LoginService::invalidCredentials);
+  }
+
+  private static ResponseEntity<ApiResult<TokenResponse>> accessOnly(
+      SessionPrivilegeService.IssuedToken token) {
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .body(
+            ApiResult.of(
+                new TokenResponse(token.accessToken(), "Bearer", token.expiresIn(), token.user())));
   }
 
   /** 쿠키 기반 요청의 CSRF 방어: Origin이 있으면 CORS 허용 목록에 있어야 한다 (P-04 §4). */
@@ -129,5 +199,23 @@ public class AuthController {
       @JsonProperty("expires_in") long expiresIn,
       UserInfo user) {}
 
-  record MeResponse(UserInfo user, String tenant, Set<String> roles) {}
+  record ElevateRequest(@NotEmpty @Size(max = 20) List<@NotBlank @Size(max = 100) String> roles) {}
+
+  record ImpersonateRequest(@NotNull UUID user) {}
+
+  /**
+   * @param elevatedRoles 활성화할 수 있는 elevated Role과 활성 여부
+   * @param impersonator 가장 중이면 실제 사용자, 아니면 null
+   */
+  record MeResponse(
+      UserInfo user,
+      String tenant,
+      Set<String> roles,
+      @JsonProperty("elevated_roles") List<ElevatedRole> elevatedRoles,
+      ImpersonatorInfo impersonator) {}
+
+  record ElevatedRole(String name, boolean active) {}
+
+  record ImpersonatorInfo(
+      @JsonProperty("sys_id") String sysId, @JsonProperty("user_name") String userName) {}
 }

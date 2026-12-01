@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.0.0",
+    "version" : "1.1.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:a6319044f0766099bce0478b4eb8d63c038cea342e62fd91f0304dcb2980e996"
+    "checksum" : "sha256:bcd29a9e2169e2a1b4b5c1c81dee846b18de1f7bba403038098c57370306bb04"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -80,8 +80,8 @@
       "condition" : null,
       "script" : null,
       "admin_overrides" : true,
-      "active" : true,
-      "description" : "Default: admin only"
+      "active" : false,
+      "description" : "Superseded in baseline-security 1.1.0 by open *.* default"
     }
   }, {
     "table" : "sys_security_acl",
@@ -95,8 +95,8 @@
       "condition" : null,
       "script" : null,
       "admin_overrides" : true,
-      "active" : true,
-      "description" : "Default: admin only"
+      "active" : false,
+      "description" : "Superseded in baseline-security 1.1.0 by open *.* default"
     }
   }, {
     "table" : "sys_security_acl",
@@ -514,9 +514,9 @@
       "operation" : "create",
       "condition" : null,
       "script" : null,
-      "admin_overrides" : true,
+      "admin_overrides" : false,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Security config: security_admin (elevated) only"
     }
   }, {
     "table" : "sys_security_acl",
@@ -529,9 +529,9 @@
       "operation" : "write",
       "condition" : null,
       "script" : null,
-      "admin_overrides" : true,
+      "admin_overrides" : false,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Security config: security_admin (elevated) only"
     }
   }, {
     "table" : "sys_security_acl",
@@ -544,9 +544,9 @@
       "operation" : "delete",
       "condition" : null,
       "script" : null,
-      "admin_overrides" : true,
+      "admin_overrides" : false,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Security config: security_admin (elevated) only"
     }
   }, {
     "table" : "sys_security_acl",
@@ -559,9 +559,9 @@
       "operation" : "create",
       "condition" : null,
       "script" : null,
-      "admin_overrides" : true,
+      "admin_overrides" : false,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Security config: security_admin (elevated) only"
     }
   }, {
     "table" : "sys_security_acl",
@@ -574,9 +574,9 @@
       "operation" : "write",
       "condition" : null,
       "script" : null,
-      "admin_overrides" : true,
+      "admin_overrides" : false,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Security config: security_admin (elevated) only"
     }
   }, {
     "table" : "sys_security_acl",
@@ -589,9 +589,99 @@
       "operation" : "delete",
       "condition" : null,
       "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b001-7c74-83c1-eed279f2cfea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
       "admin_overrides" : true,
       "active" : true,
-      "description" : "Core metadata: admin only"
+      "description" : "Default: field access follows record ACL"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b002-7669-847c-08ecf15856d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: field access follows record ACL"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b003-7a69-8f22-54e0cb9d1268",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Security config: admin read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b005-7fd8-be5d-8fec701c84a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl_role",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Security config: admin read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b007-73c1-b60e-4f6e09521f7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "sys_id=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Users read their own record"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b008-70a4-9636-3527a35ba928",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User records: admin read"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -897,7 +987,7 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e0b-7232-928e-8882bf3a603b",
-      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -906,7 +996,7 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e0d-7cf8-b66b-43802e6d65cf",
-      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -915,7 +1005,7 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e0f-78a0-890f-53c18bb3d7d9",
-      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -924,7 +1014,7 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e11-793a-8cd5-e033d610f1ac",
-      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -933,7 +1023,7 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e13-726b-8248-b33ac43b260c",
-      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
     }
   }, {
     "table" : "sys_security_acl_role",
@@ -942,6 +1032,33 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a22bc4-4e15-7600-8676-42ac9dcd1d4d",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b004-73e4-9f05-47036687c11f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b003-7a69-8f22-54e0cb9d1268",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b006-7f38-b6ef-2debbd33d593",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b005-7fd8-be5d-8fec701c84a2",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b009-7298-ac0b-9e2431c69d31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b008-70a4-9636-3527a35ba928",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {

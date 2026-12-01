@@ -126,7 +126,7 @@ public class LoginService {
         TokenService.hash(refresh),
         OffsetDateTime.now().plus(tokens.refreshTtl()),
         client);
-    return Optional.of(issue(key, user.info(), sessionId, refresh));
+    return Optional.of(issue(key, user.info(), sessionId, refresh, null));
   }
 
   /** refresh token 회전. 직전 토큰 재사용이 감지되면 그 세션을 폐기한다. */
@@ -158,18 +158,26 @@ public class LoginService {
     if (session.revokedOn() != null || session.expiresOn().isBefore(OffsetDateTime.now())) {
       return new RefreshOutcome(null, null);
     }
-    boolean usable =
-        users
-            .principalState(jdbc, session.sysId())
-            .map(AuthUserRepository.PrincipalState::usable)
-            .orElse(false);
-    UserInfo info = users.findInfo(jdbc, session.userId()).orElse(null);
-    if (!usable || info == null) {
+    AuthUserRepository.PrincipalState state =
+        users.principalState(jdbc, session.sysId()).orElse(null);
+    if (state == null || !state.usable()) {
       return new RefreshOutcome(null, null);
     }
+    // 가장 중인 세션은 refresh 후에도 가장 상태를 유지한다 (P-04 §8.3). 실제 사용자 admin 여부는 요청마다 PrincipalService가 확인
+    AuthUserRepository.Impersonated imp = state.impersonated();
+    if (imp != null && !imp.usable()) {
+      return new RefreshOutcome(null, null);
+    }
+    UserInfo info =
+        users.findInfo(jdbc, imp == null ? session.userId() : imp.userId()).orElse(null);
+    if (info == null) {
+      return new RefreshOutcome(null, null);
+    }
+    AuthenticatedUser.Impersonator actor =
+        imp == null ? null : new AuthenticatedUser.Impersonator(state.userId(), state.userName());
     String refresh = tokens.newRefreshToken(key);
     sessions.rotate(key, session.sysId(), TokenService.hash(refresh));
-    return new RefreshOutcome(issue(key, info, session.sysId(), refresh), null);
+    return new RefreshOutcome(issue(key, info, session.sysId(), refresh, actor), null);
   }
 
   /** 세션 폐기. 토큰이 없거나 이미 폐기됐어도 조용히 끝낸다. */
@@ -194,8 +202,13 @@ public class LoginService {
     return tenantJdbc.inTenant(tenant, jdbc -> users.findInfo(jdbc, userId));
   }
 
-  private AuthTokens issue(TenantKey key, UserInfo user, UUID sessionId, String refresh) {
-    String access = tokens.tenantAccessToken(key, user.sysId(), user.userName(), sessionId);
+  private AuthTokens issue(
+      TenantKey key,
+      UserInfo user,
+      UUID sessionId,
+      String refresh,
+      AuthenticatedUser.Impersonator actor) {
+    String access = tokens.tenantAccessToken(key, user.sysId(), user.userName(), sessionId, actor);
     return new AuthTokens(access, tokens.accessTtl().toSeconds(), refresh, user);
   }
 

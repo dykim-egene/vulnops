@@ -50,6 +50,11 @@ vulnops:
     jwt-private-key: ${VULNOPS_JWT_PRIVATE_KEY:}
     access-ttl: 15m
     refresh-ttl: 8h
+  security:
+    acl:
+      # ACL 판정 디버그 API(GET /api/v1/acl/debug, admin). 운영은 false
+      debug:
+        enabled: ${VULNOPS_ACL_DEBUG_ENABLED:false}
   cors:
     # 쉼표 구분 Origin 목록. '*' 금지.
     allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:}

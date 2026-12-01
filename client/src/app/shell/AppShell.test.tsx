@@ -9,9 +9,18 @@ import { App } from '../App';
 
 // 셸 테스트는 로그인된 상태에서 시작한다 (인증 흐름은 auth/*.test.tsx)
 const logoutMock = vi.fn().mockResolvedValue(undefined);
+const impersonateMock = vi.fn().mockResolvedValue(undefined);
+const endImpersonationMock = vi.fn().mockResolvedValue(undefined);
 vi.mock('../auth/AuthProvider', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
-  useAuth: () => ({ status: 'authenticated', user: null, login: vi.fn(), logout: logoutMock }),
+  useAuth: () => ({
+    status: 'authenticated',
+    user: null,
+    login: vi.fn(),
+    logout: logoutMock,
+    impersonate: impersonateMock,
+    endImpersonation: endImpersonationMock,
+  }),
 }));
 
 vi.mock('../../api/navigation', () => ({
@@ -89,7 +98,12 @@ const expandApp = (title: string) => fireEvent.click(within(navigator()).getByRo
 
 beforeEach(() => {
   vi.mocked(api.fetchNavigator).mockResolvedValue(structuredClone(tree));
-  vi.mocked(api.fetchCurrentUser).mockResolvedValue({ user_name: 'tester', name: '테스트 사용자' });
+  vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+    user_name: 'tester',
+    name: '테스트 사용자',
+    roles: ['itil'],
+    impersonator: null,
+  });
   vi.mocked(api.fetchHomePage).mockResolvedValue({ user_preference: null, system_property: null });
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'UP' }))));
 });
@@ -299,8 +313,49 @@ describe('상단바', () => {
       fireEvent.click(button);
     });
     expect(within(screen.getByRole('region', { name: '사용자 메뉴' })).getByText('tester')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '다른 사용자로 보기' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '로그아웃' }));
     expect(logoutMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('admin은 사용자 ID로 가장을 시작할 수 있다', async () => {
+    vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+      user_name: 'admin',
+      name: '관리자',
+      roles: ['admin'],
+      impersonator: null,
+    });
+    renderShell('/app/home');
+    const button = await screen.findByRole('button', { name: '사용자 메뉴' });
+    await within(button).findByText('관리자');
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    fireEvent.click(screen.getByRole('button', { name: '다른 사용자로 보기' }));
+    fireEvent.change(screen.getByLabelText('가장할 사용자 ID'), { target: { value: 'jdoe' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '가장 시작' }));
+    });
+    expect(impersonateMock).toHaveBeenCalledWith('jdoe');
+  });
+
+  it('가장 중이면 배너와 가장 종료 메뉴를 표시한다', async () => {
+    vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+      user_name: 'jdoe',
+      name: '홍길동',
+      roles: ['itil'],
+      impersonator: 'admin',
+    });
+    renderShell('/app/home');
+    expect(await screen.findByText('jdoe 사용자로 보는 중 (실제 사용자: admin)')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '사용자 메뉴' }));
+    });
+    expect(screen.queryByRole('button', { name: '다른 사용자로 보기' })).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '가장 종료' }));
+    });
+    expect(endImpersonationMock).toHaveBeenCalledTimes(1);
   });
 });
 

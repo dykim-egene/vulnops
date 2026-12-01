@@ -19,6 +19,7 @@ public class TenantAdminInitializer {
 
   static final String ADMIN_USER = "admin";
   static final String CREATED_BY = "system:provisioner";
+  static final java.util.List<String> INITIAL_ROLES = java.util.List.of("admin", "security_admin");
 
   private final TenantJdbc tenantJdbc;
   private final RecordService records;
@@ -48,10 +49,13 @@ public class TenantAdminInitializer {
               user.put("password_hash", rawPassword);
               RecordData saved = records.insert(ctx, "sys_user", user);
 
-              Map<String, Object> hasRole = new LinkedHashMap<>();
-              hasRole.put("user", saved.sysId().toString());
-              hasRole.put("role", roleId(ctx, "admin"));
-              records.insert(ctx, "sys_user_has_role", hasRole);
+              // security_admin은 elevated: 세션에서 활성화해야 ACL 관리 권한이 생긴다 (P-05 결정 로그)
+              for (String role : INITIAL_ROLES) {
+                Map<String, Object> hasRole = new LinkedHashMap<>();
+                hasRole.put("user", saved.sysId().toString());
+                hasRole.put("role", roleId(ctx, role));
+                records.insert(ctx, "sys_user_has_role", hasRole);
+              }
               return true;
             }));
   }

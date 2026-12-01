@@ -31,6 +31,9 @@ export interface NavigatorTree {
 export interface CurrentUser {
   user_name: string;
   name: string;
+  roles: string[];
+  /** 가장 중이면 실제 사용자 user_name */
+  impersonator: string | null;
 }
 
 export interface HomePageSetting {
@@ -47,8 +50,13 @@ export async function fetchNavigator(): Promise<NavigatorTree> {
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
-  const { user } = await fetchMe();
-  return { user_name: user.user_name, name: user.name ?? user.user_name };
+  const { user, roles, impersonator } = await fetchMe();
+  return {
+    user_name: user.user_name,
+    name: user.name ?? user.user_name,
+    roles,
+    impersonator: impersonator?.user_name ?? null,
+  };
 }
 
 export async function fetchHomePage(): Promise<HomePageSetting> {
