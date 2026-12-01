@@ -1,0 +1,109 @@
+### M2 데이터 경로 스모크 테스트 (VS Code REST Client 확장 기준)
+# 사용법: 서버(8080) 기동 후 위에서부터 순서대로 "Send Request"
+# 비밀번호는 .env의 VULNOPS_BOOTSTRAP_ADMIN_PASSWORD 값을 아래 @password에 넣되, 이 파일에 넣은 채로 커밋하지 말 것.
+
+@base = http://localhost:8080
+@password = <VULNOPS_BOOTSTRAP_ADMIN_PASSWORD>
+@token = {{login.response.body.result.access_token}}
+@table = c_demo
+
+### 1. 로그인 (JWT 발급)
+# @name login
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "tenant": "demo",
+  "user_name": "admin",
+  "password": "{{password}}"
+}
+
+### 2. 내 정보
+GET {{base}}/api/v1/auth/me
+Authorization: Bearer {{token}}
+
+### 3. 현재 Update Set
+GET {{base}}/api/v1/updateset/current
+Authorization: Bearer {{token}}
+
+### 4. 사용자 정의 테이블 생성 → 물리 테이블 + 표준 컬럼 딕셔너리 + 자동번호
+# global 스코프 테이블은 c_ 접두어 필수
+# @name createTable
+POST {{base}}/api/v1/table/sys_db_object
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "{{table}}",
+  "label": "Demo",
+  "number_prefix": "DEM"
+}
+
+### 5. 생성된 딕셔너리 확인
+GET {{base}}/api/v1/table/sys_dictionary?query=name={{table}}&fields=element,column_label,internal_type,max_length
+Authorization: Bearer {{token}}
+
+### 6. 필드 추가 → ALTER TABLE ADD COLUMN
+POST {{base}}/api/v1/table/sys_dictionary
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "{{table}}",
+  "element": "title",
+  "column_label": "Title",
+  "internal_type": "string",
+  "max_length": 100
+}
+
+### 7. 레코드 생성 (number 자동 채번 확인)
+# @name createRecord
+POST {{base}}/api/v1/table/{{table}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "hello"
+}
+
+### 8. 목록 조회 (Encoded Query)
+GET {{base}}/api/v1/table/{{table}}?query=titleLIKEhel^ORDERBYDESCsys_created_on&fields=sys_id,number,title&limit=10
+Authorization: Bearer {{token}}
+
+### 9. 단건 조회 (표시값)
+GET {{base}}/api/v1/table/{{table}}/{{createRecord.response.body.result.sys_id}}?display_value=true
+Authorization: Bearer {{token}}
+
+### 10. 부분 수정
+PATCH {{base}}/api/v1/table/{{table}}/{{createRecord.response.body.result.sys_id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "changed"
+}
+
+### 11. 삭제
+DELETE {{base}}/api/v1/table/{{table}}/{{createRecord.response.body.result.sys_id}}
+Authorization: Bearer {{token}}
+
+### 12. Update Set 캡처 확인 — sys_db_object/sys_dictionary 변경은 있어야 하고, c_demo 레코드는 없어야 정상
+GET {{base}}/api/v1/table/sys_update_entry?limit=20
+Authorization: Bearer {{token}}
+
+### 13. (음성) 잘못된 테이블명 — sys_ 접두어 금지 → 400 기대
+POST {{base}}/api/v1/table/sys_db_object
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "sys_hack",
+  "label": "Bad"
+}
+
+### 14. (음성) 토큰 없이 호출 → 401 기대
+GET {{base}}/api/v1/table/{{table}}
+
+### 15. (정리) 테이블 삭제 — 행이 없을 때만 허용, 다시 실행하려면 이것부터
+DELETE {{base}}/api/v1/table/sys_db_object/{{createTable.response.body.result.sys_id}}
+Authorization: Bearer {{token}}

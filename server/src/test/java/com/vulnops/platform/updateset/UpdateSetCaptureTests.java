@@ -173,6 +173,53 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
         .isEqualTo(2);
   }
 
+  /** 테이블 삭제에 딸린 딕셔너리·choice·번호 규칙 정리도 DELETE로 캡처돼야 이관 시 고아 메타데이터가 생기지 않는다 */
+  @Test
+  void dropTableCapturesDeleteOfDerivedMetadata() {
+    String table = "c_us_drop_" + suffix();
+    post("sys_db_object", Map.of("name", table, "label", "Drop", "number_prefix", "DRP"));
+    post(
+        "sys_dictionary",
+        Map.of(
+            "name",
+            table,
+            "element",
+            "c_kind",
+            "column_label",
+            "Kind",
+            "internal_type",
+            "choice",
+            "max_length",
+            20));
+    post("sys_choice", Map.of("name", table, "element", "c_kind", "value", "a", "label", "Alpha"));
+    String tableId = sysIdOf("sys_db_object", "name=" + table);
+
+    assertThat(
+            mvc.delete()
+                .uri("/api/v1/table/sys_db_object/" + tableId)
+                .header("Authorization", admin)
+                .exchange())
+        .hasStatus(HttpStatus.NO_CONTENT);
+
+    String ofTable =
+        "FROM sys_update_entry WHERE (payload->>'name' = ? OR payload->>'category' = ?)";
+    for (String t : List.of("sys_db_object", "sys_dictionary", "sys_choice", "sys_number")) {
+      assertThat(
+              count(
+                  "SELECT count(*) " + ofTable + " AND table_name = ? AND action = 'DELETE'",
+                  table,
+                  table,
+                  t))
+          .as(t + " DELETE 캡처")
+          .isPositive();
+    }
+    assertThat(count("SELECT count(*) " + ofTable + " AND action <> 'DELETE'", table, table))
+        .as("삭제 후에도 INSERT_OR_UPDATE로 남은 엔트리")
+        .isZero();
+    assertThat(count("SELECT count(*) FROM sys_dictionary WHERE name = ?", table)).isZero();
+    assertThat(count("SELECT count(*) FROM sys_number WHERE category = ?", table)).isZero();
+  }
+
   @Test
   void completeSetRejectsMetadataWriteAndRollsBackRecord() {
     String table = "c_us_cmp_" + suffix();

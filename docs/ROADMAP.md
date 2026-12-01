@@ -50,7 +50,8 @@
 - [x] P-02 딕셔너리·런타임 DDL·상속 (2026-12-01, Package Loader DDL은 5단계)
 - [x] P-03 레코드 엔진·Encoded Query·Table API + Update Set 캡처 (2026-12-01, 캡처: `sys_update_version`·`sys_user_preference` 추가, baseline-core 1.2.0)
 - [x] Package Loader의 RecordService 전환, 인수 조건 테스트 통과 (2026-12-01, baseline-core만 부트스트랩 경로, 로그인 기록·세션도 RecordService)
-- [ ] PR 머지
+- [x] PR 머지 (#17)
+- [x] 후속 수정: 테이블 삭제 시 부속 메타데이터 DELETE 캡처 (M2 스모크 테스트에서 발견, `fix/p02-drop-table-capture`)
 
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)

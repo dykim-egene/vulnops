@@ -102,6 +102,7 @@
   - mandatory는 물리 NOT NULL로 만들지 않는다. 정합성 테스트의 mandatory=NOT NULL 비교는 baseline 테이블과 `sys_` 표준 컬럼에만 적용
   - 딕셔너리 기본값이 빈 문자열인 mandatory 필드(`sys_dictionary.element`)는 빈 값을 허용
   - 자동 생성 레코드(표준 컬럼 딕셔너리, number 필드, sys_number)는 레코드 엔진을 system 컨텍스트로 호출해 만든다 (`sys_created_by=system`). 캡처 여부는 4단계에서 결정
-  - 테이블 삭제 시 그 테이블의 sys_dictionary·sys_choice·sys_number·카운터는 직접 SQL로 정리
+  - 테이블 삭제 시 그 테이블의 sys_dictionary·sys_choice·sys_number·카운터는 직접 SQL로 정리 → 2026-12-01 변경(아래)
   - 부모 테이블 경로로 삭제해도 `sys_class_name`의 실제 클래스 계층 전체를 지운다
   - 물리 테이블·컬럼이 이미 있으면 system 컨텍스트는 DDL을 건너뛴다 (코어 자기 기술 패키지 — 5단계 Package Loader 전환 대비), 사용자 요청은 400
+- 2026-12-01: 테이블 삭제 시 부속 메타데이터(sys_dictionary·sys_choice·sys_number)는 레코드 엔진(system 컨텍스트)으로 삭제한다. 직접 SQL로 지우면 Update Set에 INSERT_OR_UPDATE 엔트리가 남아 이관 시 고아 딕셔너리가 생기고 감사도 누락된다 (M2 스모크 테스트에서 발견). 테이블 레코드가 이미 없는 sys_dictionary 삭제는 비활성 처리 대신 실제 삭제. 운영 데이터인 sys_number_counter만 직접 SQL
