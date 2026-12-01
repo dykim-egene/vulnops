@@ -17,6 +17,12 @@ vulnops:
       key: demo
       name: Demo
       admin-password: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:}
+  platform:
+    # 운영자 계정이 없으면 만든다 (테넌트 생성 등 /api/platform/** 용). 비밀번호가 비어 있으면 건너뜀
+    bootstrap-operator:
+      enabled: true
+      user-name: operator
+      password: ${VULNOPS_BOOTSTRAP_OPERATOR_PASSWORD:}
   auth:
     # VULNOPS_JWT_PRIVATE_KEY가 없으면 기동 시 임시 키 생성 (재기동 시 재로그인 필요)
     allow-ephemeral-key: true

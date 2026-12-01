@@ -59,6 +59,15 @@
 - [x] P-05 ACL 엔진 (record/field/condition, baseline-security 1.1.0) (2026-12-01, script 규칙 평가·목록 후처리는 P-06)
 - [x] P-11 §A 감사 (sys_audit 필드 단위·삭제 스냅샷·이력 API·세션 이벤트, baseline-core 1.4.0 / baseline-security 1.2.0) (2026-12-01)
 - [x] ADR-003 GraalJS PoC → P-06 승인·구현 (GraalJS Community 25.0.5, BR before/after/query·include·ACL script·/ajax·백그라운드·syslog, baseline-core 1.5.0 / baseline-security 1.3.0) (2026-12-01, async BR은 P-12, 편집기 화면은 M5)
+- [X] PR 머지
+
+### M4 이관 (P-07)
+- [x] spec 승인: P-07 (2026-12-02, 원격 가져오기는 M7, 상세·Remote 화면은 M5, `packageExport` gradle 태스크는 M6)
+- [x] Update Set 완료·Export(배치 포함)·Import·Preview·Commit·Back out, 버전 이력·diff·복원, 앱 패키지 Export (baseline-core 1.6.0, `V202612021000__update_set_transfer.sql`) (2026-12-02)
+- [x] 표준 필드 딕셔너리·번호 규칙 sys_id 결정적 생성 (이관 시 같은 레코드로 맞춤)
+- [x] 상단바 현재 Update Set 선택기 (2026-12-02)
+- [x] 인수 조건 테스트: 테넌트 demo → us_tgt 이관 (2026-12-02)
+- [x] `docker compose up`으로 로컬 테넌트 A→B 이관 확인 (2026-12-02, demo → us_local_b: 테이블·필드·BR 엔트리 10건 Import·Preview(문제 0)·Commit, B에서 Table API CRUD·BR 동작. 테넌트 생성용 local 운영자 부트스트랩 추가 — P-04 결정 로그)
 - [ ] PR 머지
 
 ## 버전 태그
