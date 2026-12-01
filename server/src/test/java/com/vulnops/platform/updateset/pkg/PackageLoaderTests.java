@@ -180,6 +180,100 @@ class PackageLoaderTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void provisioningUsesRecordEngineWithoutUpdateSetCapture() {
+    tenantJdbc.inTenant(
+        T,
+        j -> {
+          // baseline-security는 레코드 엔진 경로: 참조 순서(acl_role → role)를 엔진이 맞춘다
+          assertThat(
+                  j.sql("SELECT sys_created_by, sys_policy FROM sys_user_role WHERE name = 'admin'")
+                      .query((rs, i) -> rs.getString(1) + "/" + rs.getString(2))
+                      .single())
+              .isEqualTo("system:package/protected");
+          assertThat(j.sql("SELECT count(*) FROM sys_security_acl_role").query(Long.class).single())
+              .isPositive();
+          assertThat(j.sql("SELECT count(*) FROM sys_update_entry").query(Long.class).single())
+              .isZero();
+          assertThat(j.sql("SELECT count(*) FROM sys_update_version").query(Long.class).single())
+              .isZero();
+          return null;
+        });
+  }
+
+  @Test
+  void applicationPackageCreatesTableAndColumnThroughRuntimeDdl() {
+    PackageDocument core = byName("baseline-core");
+    ObjectNode table =
+        core.entries().stream()
+            .filter(e -> e.table().equals("sys_db_object"))
+            .findFirst()
+            .orElseThrow()
+            .payload()
+            .deepCopy();
+    table
+        .put("name", "c_pkg_app")
+        .put("label", "Pkg App")
+        .put("update_synch", false)
+        .put("is_extendable", false)
+        .putNull("super_class")
+        .putNull("number_prefix");
+    ObjectNode field =
+        core.entries().stream()
+            .filter(e -> e.table().equals("sys_dictionary"))
+            .findFirst()
+            .orElseThrow()
+            .payload()
+            .deepCopy();
+    field
+        .put("name", "c_pkg_app")
+        .put("element", "c_note")
+        .put("column_label", "Note")
+        .put("internal_type", "string")
+        .put("max_length", 100)
+        .put("mandatory", false)
+        .put("read_only", false)
+        .put("unique", false)
+        .put("display", false)
+        .putNull("reference")
+        .putNull("default_value");
+    PackageDocument doc =
+        new PackageDocument(
+            new PackageManifest(
+                "test-app", "global", "1.0.0", "application", List.of(), null, "sha256:app"),
+            List.of(
+                new PackageEntry(
+                    "sys_dictionary", UUID.randomUUID(), "INSERT_OR_UPDATE", null, field),
+                new PackageEntry(
+                    "sys_db_object", UUID.randomUUID(), "INSERT_OR_UPDATE", null, table)));
+
+    PackageApplyResult result = loader.apply(T, doc);
+
+    assertThat(result.status()).isEqualTo(PackageApplyResult.Status.APPLIED);
+    assertThat(result.inserted()).isEqualTo(2);
+    tenantJdbc.inTenant(
+        T,
+        j -> {
+          assertThat(
+                  j.sql(
+                          """
+                          SELECT count(*) FROM information_schema.columns
+                           WHERE table_schema = current_schema() AND table_name = 'c_pkg_app'
+                             AND column_name = 'c_note'
+                          """)
+                      .query(Long.class)
+                      .single())
+              .isEqualTo(1);
+          assertThat(j.sql("SELECT count(*) FROM sys_update_entry").query(Long.class).single())
+              .isZero();
+          return null;
+        });
+    // 다시 적용해도 바뀌는 것이 없다 (멱등)
+    PackageApplyResult again = loader.apply(T, withChecksum(doc, "sha256:app2"));
+    assertThat(again.inserted()).isZero();
+    assertThat(again.updated()).isZero();
+  }
+
+  @Test
   void dictionaryEntryWithoutPhysicalColumnIsRejected() {
     PackageDocument core = byName("baseline-core");
     PackageEntry template =
@@ -192,7 +286,8 @@ class PackageLoaderTests extends AbstractIntegrationTest {
     PackageDocument doc =
         new PackageDocument(
             new PackageManifest(
-                "test-ddl", "global", "1.0.0", "application", List.of(), null, "sha256:x"),
+                // 부트스트랩 경로(baseline-core)는 런타임 DDL 없이 물리 스키마를 설명만 한다
+                "baseline-core", "global", "1.0.0", "baseline", List.of(), null, "sha256:x"),
             List.of(
                 new PackageEntry(
                     "sys_dictionary", UUID.randomUUID(), "INSERT_OR_UPDATE", null, p)));

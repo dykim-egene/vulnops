@@ -1,0 +1,109 @@
+package com.vulnops.platform.security.auth;
+
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.tenant.TenantKey;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/**
+ * sys_user_session 접근 (운영 데이터, 캡처 안 함). refresh token은 해시로만 다룬다.
+ *
+ * <p>임시 직접 SQL (P-03 §9). 호출자가 연 테넌트 트랜잭션의 JdbcClient를 받는다.
+ */
+@Repository
+public class UserSessionRepository {
+
+  static final String CREATED_BY = "system:auth";
+  private static final String TABLE = "sys_user_session";
+
+  private final RecordService records;
+
+  public UserSessionRepository(RecordService records) {
+    this.records = records;
+  }
+
+  public void insert(
+      TenantKey key,
+      UUID sessionId,
+      UUID userId,
+      String refreshHash,
+      OffsetDateTime expiresOn,
+      ClientInfo client) {
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("sys_id", sessionId);
+    v.put("user", userId);
+    v.put("refresh_hash", refreshHash);
+    v.put("issued_on", now);
+    v.put("expires_on", expiresOn);
+    v.put("last_used_on", now);
+    v.put("client_ip", client.ip());
+    v.put("user_agent", client.userAgent());
+    records.insert(ctx(key), TABLE, v);
+  }
+
+  public Optional<SessionRow> findByRefreshHashForUpdate(JdbcClient jdbc, String refreshHash) {
+    return jdbc.sql(
+            """
+            SELECT sys_id, "user", expires_on, revoked_on
+              FROM sys_user_session WHERE refresh_hash = ? FOR UPDATE
+            """)
+        .param(refreshHash)
+        .query((rs, i) ->
+            new SessionRow(
+                rs.getObject("sys_id", UUID.class),
+                rs.getObject("user", UUID.class),
+                rs.getObject("expires_on", OffsetDateTime.class),
+                rs.getObject("revoked_on", OffsetDateTime.class)))
+        .optional();
+  }
+
+  /** 회전 직전 토큰으로 찾는다 (재사용 감지). */
+  public Optional<UUID> findByPreviousHash(JdbcClient jdbc, String refreshHash) {
+    return jdbc.sql("SELECT sys_id FROM sys_user_session WHERE previous_hash = ?")
+        .param(refreshHash)
+        .query(UUID.class)
+        .optional();
+  }
+
+  /** 호출자가 {@link #findByRefreshHashForUpdate}로 행을 잠근 트랜잭션 안에서 호출한다. */
+  public void rotate(TenantKey key, UUID sessionId, String newRefreshHash) {
+    RecordContext ctx = ctx(key);
+    RecordData current = records.get(ctx, TABLE, sessionId, DisplayMode.FALSE).orElseThrow();
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("previous_hash", current.get("refresh_hash"));
+    v.put("refresh_hash", newRefreshHash);
+    v.put("last_used_on", OffsetDateTime.now(ZoneOffset.UTC));
+    records.update(ctx, TABLE, sessionId, v, null, false);
+  }
+
+  /** 이미 폐기된 세션은 그대로 둔다. */
+  public void revoke(TenantKey key, UUID sessionId, String reason) {
+    RecordContext ctx = ctx(key);
+    records
+        .get(ctx, TABLE, sessionId, DisplayMode.FALSE)
+        .filter(s -> s.get("revoked_on") == null)
+        .ifPresent(s -> {
+          Map<String, Object> v = new LinkedHashMap<>();
+          v.put("revoked_on", OffsetDateTime.now(ZoneOffset.UTC));
+          v.put("revoked_reason", reason);
+          records.update(ctx, TABLE, sessionId, v, null, false);
+        });
+  }
+
+  private static RecordContext ctx(TenantKey key) {
+    return RecordContext.system(key, CREATED_BY);
+  }
+
+  public record SessionRow(
+      UUID sysId, UUID userId, OffsetDateTime expiresOn, OffsetDateTime revokedOn) {}
+}

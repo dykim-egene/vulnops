@@ -19,7 +19,10 @@ import org.springframework.test.context.TestPropertySource;
       "vulnops.tenants.default-tenant.enabled=true",
       "vulnops.tenants.default-tenant.key=" + AbstractIntegrationTest.DEMO,
       "vulnops.tenants.default-tenant.name=Demo",
-      "vulnops.tenants.default-tenant.admin-password=" + AbstractIntegrationTest.ADMIN_PASSWORD
+      "vulnops.tenants.default-tenant.admin-password=" + AbstractIntegrationTest.ADMIN_PASSWORD,
+      "vulnops.auth.allow-ephemeral-key=true",
+      // 테스트 클래스들이 같은 IP로 로그인하므로 속도 제한을 넉넉히 (제한 자체는 단위 테스트)
+      "vulnops.auth.login-rate-limit-per-minute=10000"
     })
 public abstract class AbstractIntegrationTest {
 

@@ -1,11 +1,20 @@
 import { Route, Routes } from 'react-router';
+import { AuthProvider } from './auth/AuthProvider';
+import { LoginPage } from './auth/LoginPage';
+import { RequireAuth } from './auth/RequireAuth';
 import { FormPage, HomePage, HomeRedirect, ListPage, NotFoundPage, SearchPage } from './pages/pages';
 import { AppShell } from './shell/AppShell';
 
-/** 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼. */
+/**
+ * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼.
+ * `/login`만 공개, 나머지는 로그인 필요 (P-04 §6).
+ */
 export function App() {
   return (
-    <Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
       <Route element={<AppShell />}>
         <Route index element={<HomeRedirect />} />
         <Route path="app">
@@ -18,6 +27,8 @@ export function App() {
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }

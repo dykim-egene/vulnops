@@ -73,6 +73,7 @@
   - **번호 카운터 분리**: `sys_number`(category, prefix, maximum_digits: 메타데이터) + `sys_number_counter`(category, number: 운영 데이터, 캡처 안 함). 카운터 증가가 Update Set에 쌓이거나 패키지 재적용으로 되돌아가는 문제 방지.
   - **운영자 API**: M1에 구현, `/api/platform/**`는 `ROLE_PLATFORM_OPERATOR`만. 실제 운영자 로그인은 P-04에서 연결.
   - **Package Loader 쓰기 경로**: M1에는 RecordService가 없으므로 부트스트랩 예외(server/CLAUDE.md)로 직접 SQL. 식별자는 테넌트 스키마의 information_schema로 화이트리스트, 값은 모두 바인딩. DDL이 필요한 `sys_db_object`/`sys_dictionary` 엔트리(물리 테이블·컬럼 없음)는 거부 → P-02에서 지원. DELETE 엔트리는 P-07에서 지원.
+  - 2026-12-01 (M2, P-03 §9): 위 직접 SQL 경로는 `baseline-core`에만 남기고 나머지 패키지는 RecordService(검증·런타임 DDL, Update Set 캡처 없음)로 쓴다. 상세는 P-03 결정 로그
   - **멱등성**: 같은 checksum이면 패키지 전체 건너뜀. checksum이 달라도 값이 같은 레코드는 갱신하지 않음(`ROW(...) IS DISTINCT FROM ROW(...)` 조건부 UPDATE) → sys_mod_count 유지.
   - **테넌트 수정 감지**: protected 레코드의 `sys_updated_by`가 `system:package`가 아니면 테넌트 수정분으로 보고 skip, `sys_package_history.entries_skipped`(jsonb)에 기록, 경고 로그.
   - **baseline 삭제 거부**: 메타데이터 테이블에 `BEFORE DELETE` 트리거(`sys_prevent_protected_delete`, SQLSTATE 23001). P-02가 런타임으로 만드는 메타데이터 테이블에도 같은 트리거를 붙여야 한다.

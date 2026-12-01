@@ -67,6 +67,11 @@ class SchemaDictionaryConsistencyTests extends AbstractIntegrationTest {
                       .list());
           assertThat(tableRecords).isEqualTo(physicalTables);
 
+          Set<String> baselineTables =
+              new TreeSet<>(
+                  j.sql("SELECT name FROM sys_db_object WHERE sys_policy = 'protected'")
+                      .query(String.class)
+                      .list());
           List<PhysicalColumn> phys = physical(j);
           List<DictColumn> dict = dictionary(j);
           for (String table : physicalTables) {
@@ -79,7 +84,11 @@ class SchemaDictionaryConsistencyTests extends AbstractIntegrationTest {
             DictColumn d = byKey.get(p.table() + "." + p.column());
             String key = p.table() + "." + p.column();
             assertThat(d.sqlType()).as(key + " type " + d.type()).isEqualTo(p.udt());
-            assertThat(d.mandatory()).as(key + " mandatory").isEqualTo(p.notNull());
+            // 코어(baseline) 테이블은 mandatory = NOT NULL. 런타임 테이블의 일반 필드는 nullable이고
+            // mandatory는 레코드 엔진이 검증한다 (P-02 §5). 표준 컬럼은 어느 쪽이든 NOT NULL
+            if (baselineTables.contains(p.table()) || p.column().startsWith("sys_")) {
+              assertThat(d.mandatory()).as(key + " mandatory").isEqualTo(p.notNull());
+            }
             if ("varchar".equals(p.udt())) {
               assertThat(d.maxLength()).as(key + " max_length").isEqualTo(p.length());
             }

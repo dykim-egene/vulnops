@@ -21,6 +21,18 @@ export const ko = {
   'user.impersonate': '다른 사용자로 보기',
   'user.logout': '로그아웃',
 
+  'auth.loading': '세션을 확인하는 중…',
+  'login.title': '로그인',
+  'login.tenant': '테넌트',
+  'login.userName': '사용자 ID',
+  'login.password': '비밀번호',
+  'login.submit': '로그인',
+  'login.submitting': '로그인 중…',
+  'login.invalid': '로그인 정보가 올바르지 않습니다.',
+  'login.tooMany': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
+  'login.unavailable': '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인한 뒤 다시 시도하세요.',
+  'login.error': '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.',
+
   'favorites.empty': '즐겨찾기가 없습니다.',
   'favorites.manage': '내비게이터에서 관리',
   'favorites.add': '{title} 즐겨찾기 추가',

@@ -1,5 +1,5 @@
 import { appPaths, DEFAULT_HOME } from '../../shared/url';
-import type { CurrentUser, HomePageSetting, NavApplication, NavModule, NavigatorTree } from '../navigation';
+import type { HomePageSetting, NavApplication, NavModule, NavigatorTree } from '../navigation';
 
 // M1.5 개발용 메뉴. 코어 테이블만 사용 (앱 x_* 메뉴는 앱 패키지가 추가한다).
 // sys_id는 고정 UUID 형식의 가짜 값.
@@ -50,6 +50,5 @@ export const navigatorFixture: NavigatorTree = {
   ],
 };
 
-export const currentUserFixture: CurrentUser = { user_name: 'admin', name: '시스템 관리자' };
 
 export const homePageFixture: HomePageSetting = { user_preference: null, system_property: DEFAULT_HOME };

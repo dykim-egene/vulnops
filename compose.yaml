@@ -36,7 +36,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-vulnops}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-vulnops}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-vulnops_local}
-      VULNOPS_JWT_SECRET: ${VULNOPS_JWT_SECRET:?set VULNOPS_JWT_SECRET in .env}
+      # 비워 두면 local 프로필이 임시 키를 생성한다 (재기동 시 재로그인)
+      VULNOPS_JWT_PRIVATE_KEY: ${VULNOPS_JWT_PRIVATE_KEY:-}
       VULNOPS_CREDENTIAL_MASTER_KEY: ${VULNOPS_CREDENTIAL_MASTER_KEY:?set VULNOPS_CREDENTIAL_MASTER_KEY in .env}
       # demo 테넌트가 아직 없을 때만 필요. 없으면 server가 기동 시 명확한 오류로 중단한다.
       VULNOPS_BOOTSTRAP_ADMIN_PASSWORD: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:-}

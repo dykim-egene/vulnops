@@ -13,15 +13,16 @@ import tools.jackson.databind.JsonNode;
 /**
  * 패키지 엔트리 하나를 테넌트 테이블에 쓴다.
  *
- * <p><b>레코드 엔진 우회 예외</b>: server/CLAUDE.md의 "부트스트랩(Package Loader 초기 단계)" 예외에 해당한다. M1에는
- * RecordService가 없다. M2(P-03)에서 RecordService가 생기면 baseline 이후의 패키지 적용은 그 쓰기 경로로 옮긴다.
+ * <p><b>레코드 엔진 우회 예외</b>: server/CLAUDE.md의 "부트스트랩(Package Loader 초기 단계)" 예외에 해당한다. 딕셔너리 자신을 정의하는
+ * {@code baseline-core}({@link PackageLoader#BOOTSTRAP_PACKAGE})만 이 경로로 쓴다. 나머지 패키지는 {@link
+ * RecordPackageWriter}(레코드 엔진)로 쓴다 (P-03 §9).
  *
  * <p>식별자는 {@link TenantSchemaCatalog}(현재 스키마의 실제 테이블·컬럼)에 있는 것만 인용해서 쓰고, 값은 모두 바인딩한다.
  */
 final class BootstrapRecordWriter {
 
   /** 패키지가 쓴 레코드의 sys_created_by/sys_updated_by. 이 값이 아니면 테넌트가 수정한 레코드로 본다. */
-  static final String SYSTEM_USER = "system:package";
+  static final String SYSTEM_USER = com.vulnops.platform.record.RecordContext.PACKAGE_USER;
 
   /** 엔진이 관리하는 컬럼. payload에 있으면 거부한다. */
   private static final Set<String> MANAGED =

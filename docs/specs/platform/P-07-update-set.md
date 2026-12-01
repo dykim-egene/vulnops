@@ -66,17 +66,19 @@
 - 레코드 폼의 "버전" 관련 목록: 버전 비교 및 복원
 
 ## 8. 인수 조건
-- [ ] 필드 추가 → 현재 Update Set에 sys_dictionary 엔트리 1건 생성
+- [x] 필드 추가 → 현재 Update Set에 sys_dictionary 엔트리 1건 생성
 - [ ] 같은 스크립트를 3번 수정 → 엔트리 1건(최종 내용)
 - [ ] 업무 레코드(취약점) 수정 → 엔트리 생성 안 됨
 - [ ] dev에서 테이블+필드+폼+BR 생성 → Export → prod Import → Preview 문제 없음 → Commit → prod에 테이블과 DDL 생성, Table API로 CRUD 가능
 - [ ] prod에서 같은 BR을 먼저 수정해 둔 경우 Preview에 충돌 warning
 - [ ] Commit 도중 오류 시 전체 롤백
 - [ ] Back out 후 대상 레코드가 Commit 이전 상태로 복원
-- [ ] complete 상태 세트에는 캡처 불가
+- [x] complete 상태 세트에는 캡처 불가
 
 ## 9. 범위 밖
 - 업무 데이터 이관(별도 Export/Import 도구), Git 연동(추후 검토)
 
 ## 10. 결정 로그
 - 2026-11-26: 초안. 캡처는 M2, 이관은 M4
+- 2026-12-01: M2 캡처 구현 상세는 P-03 §8에 둔다. Package Loader 적용분은 캡처하지 않는다. M2에서는 `GET/PUT /api/v1/updateset/current`만 구현한다
+- 2026-12-01: M2 캡처 구현 (상세 결정은 P-03 결정 로그). `sys_update_version`·`sys_user_preference` 코어 테이블 추가

@@ -4,6 +4,7 @@ import { HistoryIcon, MenuIcon, StarIcon } from '../../shared/icons';
 import { HealthBadge } from '../HealthBadge';
 import { Dropdown } from './Dropdown';
 import { GlobalSearch } from './GlobalSearch';
+import { useAuth } from '../auth/AuthProvider';
 import { useCurrentUser } from './queries';
 import { NAVIGATOR_ID, useShell, type PageLink } from './ShellContext';
 import { ShellLink } from './ShellLink';
@@ -30,6 +31,7 @@ function initials(name: string): string {
 
 function UserMenu() {
   const { data: user } = useCurrentUser();
+  const { logout } = useAuth();
   const name = user?.name ?? '';
   return (
     <Dropdown
@@ -52,11 +54,15 @@ function UserMenu() {
             <span className={styles.menuMeta}>{user?.user_name}</span>
           </div>
           <ul className={styles.menuList}>
-            {/* M1.5: 인증·사용자 설정(M2~M5) 전이라 비활성 */}
+            {/* 프로필·설정은 M5, Impersonate는 M3 (P-04 §8) */}
             <li><button type="button" className={styles.menuItem} disabled>{t('user.profile')}</button></li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.preferences')}</button></li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.impersonate')}</button></li>
-            <li><button type="button" className={styles.menuItem} disabled>{t('user.logout')}</button></li>
+            <li>
+              <button type="button" className={styles.menuItem} onClick={() => void logout()}>
+                {t('user.logout')}
+              </button>
+            </li>
           </ul>
           <div className={styles.userFooter}>
             <HealthBadge />
