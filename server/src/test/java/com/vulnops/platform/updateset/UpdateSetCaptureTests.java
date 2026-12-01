@@ -118,6 +118,25 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void sameScriptUpdatedThreeTimesKeepsOneEntryWithFinalScript() {
+    Map<String, Object> br = new java.util.LinkedHashMap<>();
+    br.put("name", "cap_br_" + suffix());
+    br.put("collection", "task");
+    br.put("when", "before");
+    br.put("script", "var v = 0;");
+    String id = JsonPath.read(body(post("sys_script", br)), "$.result.sys_id");
+    for (int i = 1; i <= 3; i++) {
+      assertThat(patch("sys_script/" + id, Map.of("script", "var v = " + i + ";"))).hasStatusOk();
+    }
+    String name = "sys_script_" + id;
+    assertThat(count("SELECT count(*) FROM sys_update_entry WHERE name = ?", name)).isEqualTo(1);
+    String payload =
+        querySingle(
+            "SELECT payload::text FROM sys_update_entry WHERE name = ?", String.class, name);
+    assertThat((String) JsonPath.read(payload, "$.script")).isEqualTo("var v = 3;");
+  }
+
+  @Test
   void businessDataIsNotCaptured() {
     String id =
         JsonPath.read(

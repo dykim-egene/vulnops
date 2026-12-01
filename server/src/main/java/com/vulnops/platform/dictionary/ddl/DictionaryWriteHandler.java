@@ -4,6 +4,7 @@ import static com.vulnops.platform.record.query.QuerySqlTranslator.quote;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
@@ -169,13 +170,16 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     boolean root = !(t.get("super_class") instanceof UUID);
     String label = (String) t.get("label");
 
-    insertField(rs, system, scope, name, "", label, "collection", null, false, null, null);
-    insertField(rs, system, scope, name, "sys_id", "Sys ID", "GUID", null, true, null, null);
+    insertField(
+        rs, system, scope, t.sysId(), name, "", label, "collection", null, false, null, null);
+    insertField(
+        rs, system, scope, t.sysId(), name, "sys_id", "Sys ID", "GUID", null, true, null, null);
     if (root) {
       insertField(
           rs,
           system,
           scope,
+          t.sysId(),
           name,
           "sys_created_on",
           "Created",
@@ -185,11 +189,23 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
           null,
           null);
       insertField(
-          rs, system, scope, name, "sys_created_by", "Created by", "string", 100, true, null, null);
+          rs,
+          system,
+          scope,
+          t.sysId(),
+          name,
+          "sys_created_by",
+          "Created by",
+          "string",
+          100,
+          true,
+          null,
+          null);
       insertField(
           rs,
           system,
           scope,
+          t.sysId(),
           name,
           "sys_updated_on",
           "Updated",
@@ -199,14 +215,37 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
           null,
           null);
       insertField(
-          rs, system, scope, name, "sys_updated_by", "Updated by", "string", 100, true, null, null);
+          rs,
+          system,
+          scope,
+          t.sysId(),
+          name,
+          "sys_updated_by",
+          "Updated by",
+          "string",
+          100,
+          true,
+          null,
+          null);
       insertField(
-          rs, system, scope, name, "sys_mod_count", "Updates", "integer", null, true, "0", null);
+          rs,
+          system,
+          scope,
+          t.sysId(),
+          name,
+          "sys_mod_count",
+          "Updates",
+          "integer",
+          null,
+          true,
+          "0",
+          null);
       if (bool(t, "is_extendable")) {
         insertField(
             rs,
             system,
             scope,
+            t.sysId(),
             name,
             "sys_class_name",
             "Class",
@@ -221,6 +260,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             rs,
             system,
             scope,
+            t.sysId(),
             name,
             "sys_scope",
             "Application",
@@ -233,6 +273,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             rs,
             system,
             scope,
+            t.sysId(),
             name,
             "sys_update_name",
             "Update name",
@@ -245,6 +286,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             rs,
             system,
             scope,
+            t.sysId(),
             name,
             "sys_policy",
             "Protection policy",
@@ -260,9 +302,12 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     if (prefix != null) {
       TableMeta meta = dictionary.table(e.ctx().tenant(), name).orElseThrow();
       if (meta.activeField("number").isEmpty()) {
-        insertField(rs, system, scope, name, "number", "Number", "string", 40, false, null, null);
+        insertField(
+            rs, system, scope, t.sysId(), name, "number", "Number", "string", 40, false, null,
+            null);
       }
       Map<String, Object> rule = new LinkedHashMap<>();
+      rule.put("sys_id", SysIds.derived(t.sysId(), "sys_number").toString());
       rule.put("category", name);
       rule.put("prefix", prefix);
       rule.put("sys_scope", t.get("sys_scope"));
@@ -524,6 +569,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       RecordService rs,
       RecordContext system,
       Object scope,
+      UUID tableSysId,
       String table,
       String element,
       String label,
@@ -533,6 +579,8 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       String defaultValue,
       String reference) {
     Map<String, Object> v = new LinkedHashMap<>();
+    // 자동 생성 레코드는 환경이 달라도 같은 sys_id (이관 시 패키지의 같은 레코드와 맞춰진다, P-07)
+    v.put("sys_id", SysIds.derived(tableSysId, "sys_dictionary:" + element).toString());
     v.put("name", table);
     v.put("element", element);
     v.put("column_label", label);

@@ -106,6 +106,37 @@ public class UpdateSetCaptureService implements UpdateSetCapture {
         .update();
   }
 
+  /**
+   * Update Set Commit이 적용한 레코드의 버전 (P-07 §4). 현재 세트에는 캡처하지 않고 출처를 Remote Update Set으로 남긴다. 같은 테넌트
+   * 트랜잭션 안에서 호출한다.
+   */
+  void recordCommittedVersion(
+      JdbcClient jdbc,
+      RecordContext ctx,
+      TableMeta table,
+      RecordData record,
+      boolean delete,
+      UUID remoteUpdateSet) {
+    String name =
+        record.get("sys_update_name") instanceof String n && !n.isEmpty()
+            ? n
+            : table.name() + "_" + record.sysId();
+    jdbc.sql(
+            "INSERT INTO sys_update_version (sys_id, sys_created_by, sys_updated_by, name,"
+                + " table_name, target_sys_id, action, payload, remote_update_set)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?)")
+        .param(SysIds.newId())
+        .param(ctx.actor())
+        .param(ctx.actor())
+        .param(name)
+        .param(table.name())
+        .param(record.sysId())
+        .param(delete ? DELETE : INSERT_OR_UPDATE)
+        .param(JSON.writeValueAsString(payload(table, record)))
+        .param(remoteUpdateSet)
+        .update();
+  }
+
   /** 레코드 전체(표준 컬럼 포함, 딕셔너리 값 형식). 비밀 타입 필드는 넣지 않는다. */
   static Map<String, Object> payload(TableMeta table, RecordData record) {
     Map<String, Object> out = new LinkedHashMap<>();

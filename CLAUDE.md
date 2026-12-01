@@ -87,7 +87,7 @@ npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typ
 | P-04 | 인증·사용자·Role·작업그룹 (Impersonate 포함) | `docs/specs/platform/P-04-user-role-group.md` | APPROVED |
 | P-05 | ACL (테이블/필드/조건/스크립트) | `docs/specs/platform/P-05-acl.md` | DONE |
 | P-06 | 스크립트 엔진: Business Rule, Script Include, System Property | `docs/specs/platform/P-06-script-engine.md` | DONE |
-| P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DRAFT |
+| P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DONE (원격 가져오기 M7) |
 | P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | TODO |
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | DRAFT |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | DRAFT |

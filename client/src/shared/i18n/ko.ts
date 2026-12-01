@@ -10,6 +10,15 @@ export const ko = {
   'topbar.history': '히스토리',
   'topbar.user': '사용자 메뉴',
 
+  'updateSet.label': 'Update Set',
+  'updateSet.none': '(없음)',
+  'updateSet.choose': '현재 Update Set 선택',
+  'updateSet.current': '현재',
+  'updateSet.loading': '불러오는 중…',
+  'updateSet.loadFailed': 'Update Set 목록을 불러오지 못했습니다',
+  'updateSet.empty': '진행 중인 Update Set이 없습니다',
+  'updateSet.switchFailed': 'Update Set을 바꾸지 못했습니다',
+
   'search.label': '검색',
   'search.placeholder': '메뉴·최근 페이지 검색',
   'search.modules': '메뉴',
