@@ -1,0 +1,27 @@
+.root {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  z-index: var(--z-popup);
+  min-width: 240px;
+  max-width: 360px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--space-1) 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+
+.start {
+  left: 0;
+}
+
+.end {
+  right: 0;
+}

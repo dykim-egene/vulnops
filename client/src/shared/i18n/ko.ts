@@ -1,0 +1,63 @@
+/** 기본(ko) 메시지 사전. 키는 `영역.의미` 형식. `{name}`은 t()의 params로 치환된다. */
+export const ko = {
+  'app.name': 'VulnOps',
+  'app.pageTitle': '{title} | VulnOps',
+  'shell.skipToContent': '본문으로 건너뛰기',
+
+  'topbar.toggleNav': '내비게이터 열기/닫기',
+  'topbar.home': '홈으로 이동',
+  'topbar.favorites': '즐겨찾기',
+  'topbar.history': '히스토리',
+  'topbar.user': '사용자 메뉴',
+
+  'search.label': '검색',
+  'search.placeholder': '메뉴·최근 페이지 검색',
+  'search.modules': '메뉴',
+  'search.history': '최근 방문',
+  'search.all': '"{q}" 전체 검색',
+
+  'user.profile': '프로필',
+  'user.preferences': '환경 설정',
+  'user.impersonate': '다른 사용자로 보기',
+  'user.logout': '로그아웃',
+
+  'favorites.empty': '즐겨찾기가 없습니다.',
+  'favorites.manage': '내비게이터에서 관리',
+  'favorites.add': '{title} 즐겨찾기 추가',
+  'favorites.remove': '{title} 즐겨찾기 제거',
+
+  'history.empty': '방문 기록이 없습니다.',
+
+  'nav.label': '내비게이터',
+  'nav.filter': '메뉴 필터',
+  'nav.pin': '내비게이터 고정',
+  'nav.unpin': '내비게이터 고정 해제',
+  'nav.tabs': '내비게이터 보기',
+  'nav.tab.all': '전체',
+  'nav.tab.favorites': '즐겨찾기',
+  'nav.tab.history': '히스토리',
+  'nav.noResults': '결과 없음',
+  'nav.loading': '메뉴를 불러오는 중…',
+  'nav.error': '메뉴를 불러오지 못했습니다.',
+  'nav.external': '(새 탭)',
+
+  'page.loading': '불러오는 중…',
+  'page.home': '홈',
+  'page.main': 'Main',
+  'page.list': '{table} 리스트',
+  'page.form': '{table} 레코드',
+  'page.formNew': '{table} 새 레코드',
+  'page.placeholder': '이 화면은 범용 렌더러(M5)에서 구현됩니다.',
+  'page.search': '검색',
+  'page.searchPending': '"{q}" 검색 결과는 준비 중입니다.',
+  'page.notFound': '페이지를 찾을 수 없음',
+  'page.notFoundBody': '요청한 페이지가 없습니다.',
+  'page.field.table': '테이블',
+  'page.field.query': '조건',
+  'page.field.view': '뷰',
+  'page.field.sysId': '레코드',
+
+  'health.label': '서버 상태: {status}',
+  'health.pending': '확인 중',
+  'health.error': '연결 실패',
+} as const;

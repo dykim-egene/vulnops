@@ -1,6 +1,6 @@
 # P-09: 리스트 레이아웃, 메뉴/모듈, 내비게이션 (앱 셸)
 
-> 상태: DRAFT · 마일스톤: M1.5(셸, fixture 데이터) / M5(메뉴 관리·데이터 연결·리스트 레이아웃) · 참조: core-schema.md(UI), client/CLAUDE.md
+> 상태: M1.5 셸 완료(데이터는 fixture), M5 남음 · 마일스톤: M1.5(셸, fixture 데이터) / M5(메뉴 관리·데이터 연결·리스트 레이아웃) · 참조: core-schema.md(UI), client/CLAUDE.md
 
 ## 1. 목적
 모든 화면이 공통으로 쓰는 **앱 셸**(상단 고정바 + 좌측 내비게이터 + 메인 콘텐츠)을 정의한다.
@@ -118,21 +118,23 @@
 - 고정 상태는 사용자 설정 `vulnops.ui.navigator.pinned`(true/false)로 저장.
 
 ## 4. API
-- `GET /api/ui/navigator` (M5): 현재 사용자에게 표시할 메뉴 트리. 서버가 §3 표시 규칙을 적용해 반환한다. 경로 접두어는 P-03 Table API 경로 규칙에 맞춘다.
+- `GET /api/v1/ui/navigator` (M5): 현재 사용자에게 표시할 메뉴 트리. 서버가 §3 표시 규칙을 적용해 반환한다. 형식은 `.claude/rules/api-contract.md`(`result` 래핑, snake_case)를 따른다.
 ```json
 {
-  "applications": [
-    { "sysId": "…", "title": "시스템 정의", "hint": null,
-      "modules": [
-        { "sysId": "…", "title": "테이블", "linkType": "LIST", "table": "sys_db_object",
-          "filter": "", "view": "", "url": "/app/sys_db_object/list", "target": "self", "hint": null }
-      ] }
-  ]
+  "result": {
+    "applications": [
+      { "sys_id": "…", "title": "시스템 정의", "hint": null,
+        "modules": [
+          { "sys_id": "…", "title": "테이블", "link_type": "LIST", "table": "sys_db_object",
+            "filter": "", "view": "", "url": "/app/sys_db_object/list", "target": "self", "hint": null }
+        ] }
+    ]
+  }
 }
 ```
 - `url`·`target`은 서버가 link_type 규칙으로 계산한다. 클라이언트도 같은 규칙으로 `url`을 다시 검증하고(`/app/` 또는 http/https만), 아니면 렌더링하지 않는다.
 - 즐겨찾기·히스토리·사용자 설정은 Table API(`sys_ui_bookmark`, `sys_ui_navigator_history`, `sys_user_preference`)를 쓴다.
-- **M1.5**: 위 응답과 같은 형태의 fixture를 `client/src/api/navigation.ts`가 반환한다. 사용자·홈 설정도 fixture. M5에서 이 파일만 HTTP 호출로 바꾼다.
+- **M1.5**: 위 `result`와 같은 형태의 fixture를 `client/src/api/navigation.ts`가 반환한다. 사용자·홈 설정도 fixture. M5에서 이 파일만 HTTP 호출로 바꾼다.
 
 ## 5. 클라이언트 구조 (M1.5)
 ```
@@ -153,17 +155,17 @@ client/src/
 
 ## 6. 인수 조건
 ### M1.5
-- [ ] `/` 접속 시 홈 페이지 결정 규칙(§2.4)에 따라 이동하고, 기본값일 때 메인 영역에 "Main"이 보인다.
-- [ ] 내비게이터가 fixture의 애플리케이션·모듈을 order 순으로 표시하고, SEPARATOR는 클릭되지 않는다.
-- [ ] 필터 입력 시 일치 모듈만 남고 해당 애플리케이션이 펼쳐진다. 일치가 없으면 "결과 없음".
-- [ ] 고정 ↔ 숨김 전환: 숨김 상태에서는 오버레이로 열리고 바깥 클릭·Esc·모듈 선택 시 닫힌다. 고정 상태에서는 모듈 선택 후에도 유지된다.
-- [ ] LIST/NEW 모듈 클릭 시 §3 규칙의 경로로 이동하고 해당 모듈이 강조된다. 허용되지 않은 스킴의 URL 모듈은 렌더링되지 않는다.
-- [ ] 페이지 이동이 히스토리(상단 드롭다운·내비게이터 탭)에 최신순으로 쌓인다 (같은 URL은 맨 위로 이동, 최대 30개).
-- [ ] 모듈 즐겨찾기 추가/제거가 상단 드롭다운·내비게이터 탭에 반영된다.
-- [ ] 전역 검색 입력 시 일치하는 모듈·히스토리가 보이고, Enter 시 `/app/search?q=`로 이동한다.
-- [ ] 사용자 메뉴에 fixture 사용자 이름이 보인다.
-- [ ] 셸 문구는 모두 `t()` 키를 쓴다.
-- [ ] client test·lint·typecheck 통과.
+- [x] `/` 접속 시 홈 페이지 결정 규칙(§2.4)에 따라 이동하고, 기본값일 때 메인 영역에 "Main"이 보인다.
+- [x] 내비게이터가 fixture의 애플리케이션·모듈을 order 순으로 표시하고, SEPARATOR는 클릭되지 않는다.
+- [x] 필터 입력 시 일치 모듈만 남고 해당 애플리케이션이 펼쳐진다. 일치가 없으면 "결과 없음".
+- [x] 고정 ↔ 숨김 전환: 숨김 상태에서는 오버레이로 열리고 바깥 클릭·Esc·모듈 선택 시 닫힌다. 고정 상태에서는 모듈 선택 후에도 유지된다.
+- [x] LIST/NEW 모듈 클릭 시 §3 규칙의 경로로 이동하고 해당 모듈이 강조된다. 허용되지 않은 스킴의 URL 모듈은 렌더링되지 않는다.
+- [x] 페이지 이동이 히스토리(상단 드롭다운·내비게이터 탭)에 최신순으로 쌓인다 (같은 URL은 맨 위로 이동, 최대 30개).
+- [x] 모듈 즐겨찾기 추가/제거가 상단 드롭다운·내비게이터 탭에 반영된다.
+- [x] 전역 검색 입력 시 일치하는 모듈·히스토리가 보이고, Enter 시 `/app/search?q=`로 이동한다.
+- [x] 사용자 메뉴에 fixture 사용자 이름이 보인다.
+- [x] 셸 문구는 모두 `t()` 키를 쓴다.
+- [x] client test·lint·typecheck 통과.
 
 ### M5
 - [ ] 메뉴·모듈 레코드를 관리 화면(범용 리스트/폼)에서 만들면 새로고침 후 내비게이터에 반영된다.
@@ -183,3 +185,5 @@ client/src/
 - 2026-12-01: 메뉴는 ServiceNow 방식(애플리케이션 → 모듈, link_type, roles/override_menu_roles)을 따른다. 메뉴 트리는 서버가 Role 필터링 후 전용 API로 내려준다 (클라이언트에서 Role 판단 안 함).
 - 2026-12-01: M1.5의 셸 상태는 메모리에만 둔다 (localStorage 미사용, M5에서 서버 저장).
 - 2026-12-01: 화면 URL에 ServiceNow 고유 이름을 쓰지 않는다. prefix `/now/` → `/app/`, `{table}_list`·`{table}.do?sys_id=`·`sysparm_*`·`sys_id=-1` 대신 `/app/{table}/list?query=&view=`, `/app/{table}/{sysId}`, `/app/{table}/new`. REST(`/api/v1/table/{table}/{sys_id}`)와 같은 모양. 내부 이름(`sys_` 테이블, `sys_id`)은 이번 범위 밖.
+- 2026-12-01: navigator API를 api-contract 규칙에 맞춤 — `/api/v1/ui/navigator`, `result` 래핑, snake_case 필드. M1.5 테스트는 MSW 대신 `api/navigation` 모듈을 `vi.mock`으로 대체한다 (fixture 결정, 네트워크 호출 없음). M5에서 HTTP로 바꿀 때 MSW 도입 여부를 다시 정한다.
+- 2026-12-01: M1.5 구현 완료. 인수 조건은 `client/src/app/shell/AppShell.test.tsx`(통합)·`navigatorModel.test.ts`·`shared/url.test.ts`로 검증. 히스토리 제목은 현재 URL과 같은 모듈이 있으면 모듈 제목, 없으면 페이지 기본 제목(`{table} 리스트` 등). 404 페이지는 히스토리에 남기지 않는다.

@@ -39,8 +39,10 @@
 - [ ] PR 머지 후 `v0.1.0` 태그 (사용자 요청 시)
 
 ### M1.5 앱 셸 (P-09 §셸)
-- [ ] P-09 셸 spec 승인
-- [ ] 상단바·내비게이터·메인 영역 구현, 테스트·lint·typecheck 통과
+- [x] P-09 셸 spec 승인 (화면 URL `/app/…`, navigator API는 api-contract 규칙)
+- [x] 상단바·내비게이터·메인 영역 구현, 테스트·lint·typecheck·build 통과
+- [x] `npm run dev`로 화면 확인 (2026-12-01)
+- [ ] PR 머지
 
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)
