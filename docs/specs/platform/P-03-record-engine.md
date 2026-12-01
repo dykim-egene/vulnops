@@ -97,16 +97,26 @@ void delete(String table, UUID sysId, Integer expectedModCount);
 - `TenantAdminInitializer`: 초기 admin 생성을 RecordService(`system`)로
 - P-04 인증의 임시 직접 SQL: `AuthUserRepository`(로그인 기록), `UserSessionRepository` → RecordService(`system`). 로그인 기록이 sys_mod_count를 올릴지 이때 결정
 
+## 9-1. 구현 계획 (2026-12-01 승인)
+M2 5단계 중 2단계(코어 테이블 대상). 1단계 P-04 인증 완료, 3단계 P-02 DDL·상속, 4단계 Update Set 캡처, 5단계 Package Loader·로그인 기록 전환.
+1. `common/ApiException`에 `errors[{field,message}]`
+2. `platform/dictionary/`: DictionaryService(테넌트별 캐시, 커밋 후 무효화), TableMeta, FieldMeta, FieldType
+3. `platform/record/`: RecordContext, RecordData, ValueConverter, RecordService(쓰기 경로 8단계), AccessEvaluator(admin/system), BusinessRuleRunner·AuditWriter·UpdateSetCapture(no-op), RecordValidator, RecordNumbering, DisplayValueResolver, SqlBuilder
+4. `platform/record/query/`: EncodedQueryParser → EncodedQuery(AST, 직렬화 가능), Operator, QuerySqlTranslator(dot-walk 3단계 LEFT JOIN)
+5. `platform/rest/`: TableApiController, RecordJsonMapper
+6. 테스트: EncodedQueryParserTest, QuerySqlTranslatorTest, RecordServiceTests, TableApiTests
+- 이 단계 제한: `sys_db_object`/`sys_dictionary` 쓰기는 3단계 전까지 400 `DDL_NOT_SUPPORTED_YET`
+
 ## 10. 인수 조건
 - [ ] Table API로 사용자 정의 테이블 생성(P-02) → 같은 테이블에 레코드 CRUD 가능 (ROADMAP M2 완료 기준)
 - [ ] 메타데이터(`sys_dictionary`) 변경 → 현재 Update Set에 엔트리 1건, 3번 수정해도 1건(최종 payload) + 버전 3건
 - [ ] 업무 테이블 레코드 변경 → 엔트리 없음
 - [ ] complete 세트·스코프 불일치 → 400, 레코드 저장도 롤백
-- [ ] If-Match 불일치 → 409
-- [ ] admin이 아닌 사용자 → 403 (M2 임시 ACL)
-- [ ] Encoded Query: 연산자별 단위 테스트, `^OR`/`^NQ`/정렬/dot-walk, 허용 외 연산자·없는 필드·`sys_id;drop` → 400
-- [ ] SQL 인젝션 시도(테이블명·필드명·정렬·값) 차단 테스트
-- [ ] 테넌트 A 토큰으로 테넌트 B 데이터 접근 불가 (Table API 수준)
+- [x] If-Match 불일치 → 409
+- [x] admin이 아닌 사용자 → 403 (M2 임시 ACL)
+- [x] Encoded Query: 연산자별 단위 테스트, `^OR`/`^NQ`/정렬/dot-walk, 허용 외 연산자·없는 필드·`sys_id;drop` → 400
+- [x] SQL 인젝션 시도(테이블명·필드명·정렬·값) 차단 테스트
+- [x] 테넌트 A 토큰으로 테넌트 B 데이터 접근 불가 (Table API 수준)
 - [ ] 상속 테이블 CRUD (P-02 인수 조건과 공유)
 - [ ] Package Loader 전환 후 P-01 인수 조건 테스트 전부 통과
 
@@ -116,3 +126,15 @@ void delete(String table, UUID sysId, Integer expectedModCount);
 ## 12. 결정 로그
 - 2026-12-01: 초안. M2 ACL은 admin/system만 허용하는 임시 구현, 쓰기 경로의 BR·감사는 no-op 인터페이스로 자리만 둔다. Table API의 stats/openapi/batch는 M2 범위에서 뺀다 (P-10 결정 로그에도 기록)
 - 2026-12-01: spec 승인 (사용자)
+- 2026-12-01: 2단계(코어 테이블 대상) 구현 시 결정
+  - `RecordService` 메서드는 `RecordContext`를 첫 인자로 받고, 입력은 JSON 값 Map → `RecordValidator.convertInput`이 딕셔너리 타입으로 변환
+  - choice 검증·표시값 대상 = internal_type `choice` 또는 활성 `sys_choice`가 있는 필드(예: integer `task.priority`). 목록이 정의되지 않은 choice 필드는 값을 제한하지 않음. `sys_choice` 변경도 딕셔너리 캐시 무효화 대상
+  - `password` 타입: 읽기 응답·쿼리·`fields`에서 제외, 쓰기는 Argon2id 해시로 저장. `password2`(암호화)는 M7 전까지 쓰기 400
+  - `json` 타입: 쿼리는 ISEMPTY/ISNOTEMPTY/ANYTHING만, 정렬 불가
+  - read_only는 insert·update 모두 적용 (system 컨텍스트 제외)
+  - 서버 관리 테이블(`sys_user_session`, `sys_package_history`, `sys_number_counter`)은 system 컨텍스트만 쓰기 → 403 `SYSTEM_MANAGED`. baseline protected 삭제 → 403 `PROTECTED_RECORD`
+  - 쿼리 의미: LIKE 계열은 대소문자 무시(ILIKE), `!=`는 null 포함(`IS DISTINCT FROM`), `field=`(빈 값)은 ISEMPTY. string 필드의 ISEMPTY는 null과 `''` 모두
+  - 쿼리 한도: 8000자, 조건 100개, IN 1000개. `limit` 1000 초과는 1000으로 맞춤
+  - Table API 값은 타입 그대로의 JSON (숫자·불리언), 시간은 ISO-8601 UTC(`Z`)
+  - choice 표시값 언어: 시스템 속성 `vulnops.sys.default_language` → `en` → 값 (사용자별 언어는 P-17)
+  - 경로에 `;` 등이 들어간 요청은 Spring Security HttpFirewall이 400으로 먼저 거부

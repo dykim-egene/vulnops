@@ -1,0 +1,180 @@
+package com.vulnops.platform.record;
+
+import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.FieldType;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.record.ValueConverter.ConversionException;
+import com.vulnops.platform.record.query.QuerySqlTranslator;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+/**
+ * 쓰기 경로 3단계: 딕셔너리 검증 (P-03 §5). 오류는 모아서 한 번에 400 {@code VALIDATION_FAILED}.
+ *
+ * <ul>
+ *   <li>알 수 없는·비활성 필드, 타입 변환 실패, max_length, choice, reference, unique, mandatory
+ *   <li>read_only 필드 변경은 system 컨텍스트만
+ *   <li>시스템 필드(sys_id 등)는 입력을 무시한다. 단 insert의 sys_id는 형식 검사 후 허용
+ * </ul>
+ */
+@Component
+public class RecordValidator {
+
+  /** 입력(JSON 값) → 변환된 변경 값. 오류가 있으면 400. */
+  public Map<String, Object> convertInput(
+      RecordContext ctx, TableMeta table, Map<String, Object> input, boolean insert) {
+    Map<String, Object> changes = new LinkedHashMap<>();
+    List<FieldError> errors = new ArrayList<>();
+    for (Map.Entry<String, Object> e : input.entrySet()) {
+      String element = e.getKey();
+      FieldMeta field = table.activeField(element).orElse(null);
+      if (field == null) {
+        errors.add(new FieldError(element, "알 수 없는 필드입니다"));
+        continue;
+      }
+      if (field.isSystem()) {
+        if (insert && "sys_id".equals(element) && e.getValue() != null) {
+          convert(field, e.getValue(), errors).ifPresent(v -> changes.put(element, v));
+        }
+        continue;
+      }
+      if (field.type() == FieldType.ENCRYPTED) {
+        errors.add(new FieldError(element, "암호화 필드는 아직 지원하지 않습니다"));
+        continue;
+      }
+      if (field.readOnly() && !ctx.system()) {
+        errors.add(new FieldError(element, "읽기 전용 필드입니다"));
+        continue;
+      }
+      Object value;
+      try {
+        value = ValueConverter.convert(field, e.getValue());
+      } catch (ConversionException ex) {
+        errors.add(new FieldError(element, ex.getMessage()));
+        continue;
+      }
+      if (value instanceof String s
+          && field.maxLength() != null
+          && field.type() == FieldType.STRING
+          && s.length() > field.maxLength()) {
+        errors.add(new FieldError(element, "최대 " + field.maxLength() + "자입니다"));
+        continue;
+      }
+      changes.put(element, value);
+    }
+    if (!errors.isEmpty()) {
+      throw RecordErrors.validation(errors);
+    }
+    return changes;
+  }
+
+  /** 저장 직전 레코드 전체 검사: mandatory, choice, reference, unique. {@code changed}는 이번에 바뀐 필드. */
+  public void validateRecord(
+      JdbcClient jdbc,
+      TableMeta table,
+      RecordData record,
+      Map<String, Object> changed,
+      Function<String, TableMeta> tables) {
+    List<FieldError> errors = new ArrayList<>();
+    for (FieldMeta f : table.allFields()) {
+      if (!f.active() || !f.type().hasColumn() || f.isSystem()) {
+        continue;
+      }
+      Object value = record.get(f.element());
+      if (f.mandatory() && (value == null || "".equals(value))) {
+        // 비밀번호는 응답·이전 값에 없으므로 이번 입력만 본다 (기존 해시는 DB에 있음)
+        if (f.type() != FieldType.PASSWORD || changed.containsKey(f.element())) {
+          errors.add(new FieldError(f.element(), "필수 항목입니다"));
+        }
+        continue;
+      }
+      if (!changed.containsKey(f.element()) || value == null) {
+        continue;
+      }
+      if (f.isChoice() && !validChoice(jdbc, table, f, value.toString())) {
+        errors.add(new FieldError(f.element(), "허용되지 않는 값입니다"));
+      } else if (f.isReference() && !referenceExists(jdbc, tables.apply(f.reference()), value)) {
+        errors.add(new FieldError(f.element(), "참조 대상 레코드가 없습니다"));
+      } else if (f.unique() && duplicateExists(jdbc, table, f, value, record.sysId())) {
+        errors.add(new FieldError(f.element(), "이미 사용 중인 값입니다"));
+      }
+    }
+    if (!errors.isEmpty()) {
+      throw RecordErrors.validation(errors);
+    }
+  }
+
+  /** 값이 바뀌었는지 (BigDecimal은 scale 무시) */
+  public static boolean differs(Object a, Object b) {
+    if (a instanceof BigDecimal x && b instanceof BigDecimal y) {
+      return x.compareTo(y) != 0;
+    }
+    return !Objects.equals(a, b);
+  }
+
+  private static java.util.Optional<Object> convert(
+      FieldMeta field, Object raw, List<FieldError> errors) {
+    try {
+      return java.util.Optional.ofNullable(ValueConverter.convert(field, raw));
+    } catch (ConversionException ex) {
+      errors.add(new FieldError(field.element(), ex.getMessage()));
+      return java.util.Optional.empty();
+    }
+  }
+
+  /** choice 목록이 정의돼 있지 않으면 값을 제한하지 않는다 (P-03 결정 로그). */
+  private static boolean validChoice(JdbcClient jdbc, TableMeta table, FieldMeta f, String value) {
+    List<String> values =
+        jdbc.sql(
+                """
+                SELECT DISTINCT value FROM sys_choice
+                 WHERE name = ? AND element = ? AND inactive = false
+                """)
+            .param(table.name())
+            .param(f.element())
+            .query(String.class)
+            .list();
+    return values.isEmpty() || values.contains(value);
+  }
+
+  private static boolean referenceExists(JdbcClient jdbc, TableMeta target, Object value) {
+    if (target == null || !(value instanceof UUID id)) {
+      return false;
+    }
+    return jdbc.sql(
+                "SELECT count(*) FROM "
+                    + QuerySqlTranslator.quote(target.name())
+                    + " WHERE \"sys_id\" = ?")
+            .param(id)
+            .query(Long.class)
+            .single()
+        > 0;
+  }
+
+  private static boolean duplicateExists(
+      JdbcClient jdbc, TableMeta table, FieldMeta f, Object value, UUID selfId) {
+    String cast = f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?";
+    return jdbc.sql(
+                "SELECT count(*) FROM "
+                    + QuerySqlTranslator.quote(table.name())
+                    + " WHERE "
+                    + QuerySqlTranslator.quote(f.element())
+                    + " = "
+                    + cast
+                    + " AND \"sys_id\" IS DISTINCT FROM ?")
+            .param(value)
+            .param(selfId)
+            .query(Long.class)
+            .single()
+        > 0;
+  }
+}
