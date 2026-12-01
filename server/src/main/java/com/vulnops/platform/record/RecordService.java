@@ -20,10 +20,12 @@ import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.pipeline.UpdateSetCapture;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
+import com.vulnops.platform.record.query.RecordMatcher;
 import com.vulnops.tenant.TenantJdbc;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,7 +57,7 @@ public class RecordService {
 
   /** 서버가 관리하는 운영 테이블. system 컨텍스트만 쓸 수 있다. */
   static final Set<String> SYSTEM_MANAGED_TABLES =
-      Set.of("sys_user_session", "sys_package_history", "sys_number_counter");
+      Set.of("sys_user_session", "sys_package_history", "sys_number_counter", "syslog");
 
   private static final String GLOBAL_SCOPE = "global";
   private static final String SQLSTATE_UNIQUE = "23505";
@@ -119,7 +121,8 @@ public class RecordService {
           // 단건 read 거부는 존재 여부를 숨기려고 404와 같은 결과 (P-05 §3.4)
           Optional<RecordData> row =
               select(jdbc, table, sysId, false)
-                  .filter(r -> access.checkRecord(ctx, table, Operation.READ, r));
+                  .filter(r -> access.checkRecord(ctx, table, Operation.READ, r))
+                  .filter(r -> matchesQueryRules(ctx, jdbc, table, r));
           row.ifPresent(r -> access.removeUnreadableFields(ctx, table, List.of(r)));
           if (row.isPresent() && display != DisplayMode.FALSE) {
             displayValues.resolve(jdbc, table, List.of(row.get()), tables(ctx));
@@ -156,8 +159,13 @@ public class RecordService {
           QuerySqlTranslator sql = new QuerySqlTranslator(table, tables(ctx));
           String where = sql.where(query);
           if (filter.kind() == ReadFilter.Kind.CONDITION) {
-            // 파라미터 순서 = SQL 순서 (사용자 조건 → ACL 조건)
+            // 파라미터 순서 = SQL 순서 (사용자 조건 → ACL 조건 → query BR)
             where = where + " AND " + sql.where(filter.condition());
+          }
+          // query BR (P-06): 사용자 쿼리와 무관하게 AND. 필드 read ACL 검사 대상이 아니다 (관리자가 정의한 조건)
+          EncodedQuery ruleFilter = businessRules.queryFilter(ctx, table);
+          if (ruleFilter != null) {
+            where = where + " AND " + sql.where(ruleFilter);
           }
           String order = sql.orderBy(query);
           String from = " FROM " + sql.from();
@@ -171,7 +179,7 @@ public class RecordService {
           List<Object> pageParams = new ArrayList<>(params);
           pageParams.add(effectiveLimit);
           pageParams.add(offset);
-          List<RecordData> rows =
+          List<RecordData> fetched =
               jdbc.sql(
                       "SELECT "
                           + selectList(table)
@@ -184,16 +192,40 @@ public class RecordService {
                   .params(pageParams)
                   .query((rs, i) -> mapRow(rs, table))
                   .list();
+          List<RecordData> rows = fetched;
+          if (filter.kind() == ReadFilter.Kind.ROW_CHECK) {
+            rows =
+                fetched.stream()
+                    .filter(r -> access.checkRecord(ctx, table, Operation.READ, r))
+                    .toList();
+          }
           access.removeUnreadableFields(ctx, table, rows);
           if (display != DisplayMode.FALSE) {
             displayValues.resolve(jdbc, table, rows, tables(ctx));
           }
-          return new QueryResult(rows, total);
+          return new QueryResult(rows, total, fetched.size() - rows.size());
         });
   }
 
   public long count(RecordContext ctx, String tableName, EncodedQuery query) {
     return query(ctx, tableName, query, 1, 0, DisplayMode.FALSE).totalCount();
+  }
+
+  /** 단건 조회도 query BR 조건을 만족해야 보인다 (목록과 같은 결과) */
+  private boolean matchesQueryRules(
+      RecordContext ctx, JdbcClient jdbc, TableMeta table, RecordData row) {
+    EncodedQuery ruleFilter = businessRules.queryFilter(ctx, table);
+    if (ruleFilter == null) {
+      return true;
+    }
+    Function<String, TableMeta> tables = tables(ctx);
+    return new RecordMatcher(
+            tables,
+            (t, id) -> {
+              TableMeta ref = tables.apply(t);
+              return ref == null ? Optional.empty() : select(jdbc, ref, id, false);
+            })
+        .matches(table, row, ruleFilter);
   }
 
   // ---------------------------------------------------------------- 쓰기
@@ -226,7 +258,8 @@ public class RecordService {
           hooks(table)
               .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           RecordData saved = select(jdbc, table, record.sysId(), false).orElseThrow();
-          afterWrite(ctx, jdbc, table, Operation.CREATE, null, saved);
+          afterWrite(
+              ctx, jdbc, table, Operation.CREATE, null, saved, secretFields(table, changed, true));
           return readable(ctx, table, saved);
         });
   }
@@ -305,7 +338,14 @@ public class RecordService {
               .forEach(
                   h -> h.afterSave(event(ctx, jdbc, table, Operation.WRITE, previous, current)));
           RecordData saved = select(jdbc, table, sysId, false).orElseThrow();
-          afterWrite(ctx, jdbc, table, Operation.WRITE, previous, saved);
+          afterWrite(
+              ctx,
+              jdbc,
+              table,
+              Operation.WRITE,
+              previous,
+              saved,
+              secretFields(table, changed, false));
           return readable(ctx, table, saved);
         });
   }
@@ -347,44 +387,53 @@ public class RecordService {
           markDictionaryDirty(ctx, table);
           hooks(table)
               .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.DELETE, previous, null)));
-          afterWrite(ctx, jdbc, table, Operation.DELETE, previous, null);
+          afterWrite(ctx, jdbc, table, Operation.DELETE, previous, null, Set.of());
           return null;
         });
   }
 
   // ---------------------------------------------------------------- 내부
 
-  /** 5~8단계: 감사 → Update Set 캡처 → BR after → 커밋 후 캐시 무효화 */
+  /**
+   * 5~8단계: 감사 → Update Set 캡처 → BR after → 커밋 후 캐시 무효화
+   *
+   * @param secretFields 이번 쓰기로 값이 바뀐 비밀 타입 필드 (조회 결과에 없으므로 감사에 따로 넘긴다)
+   */
   private void afterWrite(
       RecordContext ctx,
       JdbcClient jdbc,
       TableMeta table,
       Operation op,
       RecordData previous,
-      RecordData current) {
-    audit.record(ctx, table, op, previous, current);
-    captureActualClass(ctx, jdbc, table, op, previous, current);
+      RecordData current,
+      Set<String> secretFields) {
+    // 부모 테이블로 쓴 경우에도 실제 클래스 기준으로 감사·캡처한다 (P-03 §8: payload = 레코드 전체)
+    RecordData any = current != null ? current : previous;
+    TableMeta actual = actualClass(ctx, table, any);
+    RecordData actualCurrent = current;
+    // previous는 이미 변경됐으므로 다시 읽지 않는다 (캡처는 sys_mod_count만 사용). delete는 이미 실제 클래스다.
+    if (actual != table && current != null) {
+      actualCurrent = select(jdbc, actual, current.sysId(), false).orElseThrow();
+    }
+    audit.record(ctx, actual, op, previous, actualCurrent, secretFields);
+    capture.capture(ctx, actual, op, previous, actualCurrent);
     businessRules.run(ctx, table, When.AFTER, op, previous, current);
     for (String t : table.hierarchy()) {
       commitNotifier.changed(ctx.tenant(), t);
     }
   }
 
-  /** 부모 테이블로 쓴 경우에도 실제 클래스 기준으로 캡처한다 (P-03 §8: payload = 레코드 전체) */
-  private void captureActualClass(
-      RecordContext ctx,
-      JdbcClient jdbc,
-      TableMeta table,
-      Operation op,
-      RecordData previous,
-      RecordData current) {
-    RecordData any = current != null ? current : previous;
-    TableMeta actual = actualClass(ctx, table, any);
-    // previous는 이미 변경됐으므로 다시 읽지 않는다 (캡처는 sys_mod_count만 사용). delete는 이미 실제 클래스다.
-    if (actual != table && current != null) {
-      current = select(jdbc, actual, current.sysId(), false).orElseThrow();
-    }
-    capture.capture(ctx, actual, op, previous, current);
+  /** 저장한 값 중 비밀 타입 필드 이름 (insert는 null 값 제외) */
+  private static Set<String> secretFields(
+      TableMeta table, Map<String, Object> changed, boolean skipNull) {
+    Set<String> out = new LinkedHashSet<>();
+    changed.forEach((element, value) -> {
+      if ((value != null || !skipNull)
+          && table.field(element).map(f -> f.type().isSecret()).orElse(false)) {
+        out.add(element);
+      }
+    });
+    return out;
   }
 
   /** 딕셔너리 테이블을 바꿨으면 이 트랜잭션의 이후 조회는 미커밋 상태를 읽고, 커밋 후 캐시를 비운다. */
@@ -426,6 +475,10 @@ public class RecordService {
 
   private TableMeta writableTable(RecordContext ctx, String tableName) {
     TableMeta table = table(ctx, tableName);
+    // 감사 이력은 AuditWriter만 쓴다. system 컨텍스트도 엔진 경로로는 바꿀 수 없다 (P-11 §A.3)
+    if (AuditWriter.TABLE.equals(table.name())) {
+      throw RecordErrors.forbidden();
+    }
     if (!ctx.system() && SYSTEM_MANAGED_TABLES.contains(table.name())) {
       throw new ApiException(HttpStatus.FORBIDDEN, "SYSTEM_MANAGED", "System managed table");
     }

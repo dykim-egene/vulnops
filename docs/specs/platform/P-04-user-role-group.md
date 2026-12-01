@@ -106,7 +106,7 @@
 - [x] 상위 그룹 Role(inherits=true)이 하위 그룹 구성원에게 적용, false면 미적용
 - [x] Role 포함 전개(admin → itil 등), 순환 포함이 있어도 오류·무한루프 없음
 - [ ] elevated Role 보유자도 활성화 전에는 `security_admin` ACL 통과 못 함, 활성화 후 통과 (유효 Role 반영은 완료, ACL 판정은 P-05에서 검증)
-- [ ] admin이 impersonate → 대상 권한으로 Table API 결과가 바뀜, 감사 reason 기록, 종료 후 원래 권한 (감사 reason만 P-11 대기)
+- [x] admin이 impersonate → 대상 권한으로 Table API 결과가 바뀜, 감사 reason 기록, 종료 후 원래 권한 (감사는 P-11 `AuditTests`)
 - [x] admin 아닌 사용자의 impersonate → 403, impersonate 중 elevate → 403
 
 ## 9. 범위 밖
@@ -132,4 +132,5 @@
   - 가장 대상이 없거나 사용 불가 → 400 `INVALID_TARGET`, 가장 중 elevate → 403 `IMPERSONATING`, 가장 아닌데 end → 400 `NOT_IMPERSONATING`
   - Role 캐시 무효화: RecordService 쓰기 경로 8단계에 `RecordCommitListener`(커밋 후, 상속 체인 전체 테이블 기준) 추가. `sys_user` 변경도 테넌트 캐시 무효화
   - elevate·impersonate 감사는 P-11 구현 시 연결 (현재는 INFO 로그: tenant·user_name만)
+- 2026-12-01: P-11 §A 구현으로 elevate·impersonate 시작/종료를 sys_audit(`tablename=sys_user_session`, operation=event)에 기록. INFO 로그는 유지
   - 클라이언트: 가장 대상은 사용자 ID 입력 → Table API로 sys_id 조회 (사용자 선택 위젯은 M5 참조 필드)

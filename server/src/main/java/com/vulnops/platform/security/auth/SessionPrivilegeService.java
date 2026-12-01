@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.auth;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.platform.record.pipeline.AuditWriter;
 import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -20,6 +21,12 @@ import org.springframework.stereotype.Service;
 public class SessionPrivilegeService {
 
   static final String ADMIN = "admin";
+
+  /** 세션 이벤트 감사 (P-11 §A.6) */
+  static final String SESSION_TABLE = "sys_user_session";
+
+  static final String ELEVATED_ROLES = "elevated_roles";
+  static final String IMPERSONATING = "impersonating";
   private static final Logger log = LoggerFactory.getLogger(SessionPrivilegeService.class);
 
   private final TenantJdbc tenantJdbc;
@@ -28,6 +35,7 @@ public class SessionPrivilegeService {
   private final RoleResolver roles;
   private final TokenService tokens;
   private final PrincipalService principals;
+  private final AuditWriter audit;
 
   public SessionPrivilegeService(
       TenantJdbc tenantJdbc,
@@ -35,13 +43,15 @@ public class SessionPrivilegeService {
       UserSessionRepository sessions,
       RoleResolver roles,
       TokenService tokens,
-      PrincipalService principals) {
+      PrincipalService principals,
+      AuditWriter audit) {
     this.tenantJdbc = tenantJdbc;
     this.users = users;
     this.sessions = sessions;
     this.roles = roles;
     this.tokens = tokens;
     this.principals = principals;
+    this.audit = audit;
   }
 
   /** 보유한 elevated Role을 현재 세션에서 활성화한다 (기존 활성 Role에 추가). */
@@ -62,6 +72,7 @@ public class SessionPrivilegeService {
           Set<String> active = new TreeSet<>(user.elevatedRoles());
           active.addAll(requested);
           sessions.setElevatedRoles(tenant, user.sessionId(), active);
+          auditElevation(user, active);
           return null;
         });
     principals.evict(tenant, user.sessionId());
@@ -76,6 +87,7 @@ public class SessionPrivilegeService {
         tenant,
         jdbc -> {
           sessions.setElevatedRoles(tenant, user.sessionId(), Set.of());
+          auditElevation(user, Set.of());
           return null;
         });
     principals.evict(tenant, user.sessionId());
@@ -104,6 +116,14 @@ public class SessionPrivilegeService {
                       .findUsableInfo(jdbc, targetId)
                       .orElseThrow(SessionPrivilegeService::invalidTarget);
               sessions.setImpersonatedUser(tenant, user.sessionId(), targetId);
+              audit.event(
+                  SESSION_TABLE,
+                  user.sessionId(),
+                  IMPERSONATING,
+                  null,
+                  info.userName(),
+                  user.userName(),
+                  null);
               return info;
             });
     principals.evict(tenant, user.sessionId());
@@ -129,7 +149,17 @@ public class SessionPrivilegeService {
             tenant,
             jdbc -> {
               sessions.setImpersonatedUser(tenant, user.sessionId(), null);
-              return users.findInfo(jdbc, realId).orElseThrow(LoginService::invalidCredentials);
+              UserInfo info =
+                  users.findInfo(jdbc, realId).orElseThrow(LoginService::invalidCredentials);
+              audit.event(
+                  SESSION_TABLE,
+                  user.sessionId(),
+                  IMPERSONATING,
+                  user.userName(),
+                  null,
+                  info.userName(),
+                  null);
+              return info;
             });
     principals.evict(tenant, user.sessionId());
     log.info(
@@ -138,6 +168,21 @@ public class SessionPrivilegeService {
         real.userName(),
         user.userName());
     return issue(tenant, real, user.sessionId(), null);
+  }
+
+  private void auditElevation(AuthenticatedUser user, Set<String> active) {
+    String before = String.join(",", new TreeSet<>(user.elevatedRoles()));
+    String after = String.join(",", new TreeSet<>(active));
+    if (!before.equals(after)) {
+      audit.event(
+          SESSION_TABLE,
+          user.sessionId(),
+          ELEVATED_ROLES,
+          before.isEmpty() ? null : before,
+          after.isEmpty() ? null : after,
+          user.userName(),
+          null);
+    }
   }
 
   private IssuedToken issue(

@@ -3,6 +3,7 @@ package com.vulnops.tenant;
 import java.util.function.Function;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -18,14 +19,26 @@ public class TenantJdbc {
 
   private final JdbcClient jdbc;
   private final TransactionTemplate tx;
+  private final TransactionTemplate newTx;
 
   public TenantJdbc(JdbcClient jdbc, TransactionTemplate tx) {
     this.jdbc = jdbc;
     this.tx = tx;
+    this.newTx = new TransactionTemplate(tx.getTransactionManager());
+    this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
   }
 
   public <T> T inTenant(TenantKey key, Function<JdbcClient, T> work) {
-    return tx.execute(status -> {
+    return run(tx, key, work);
+  }
+
+  /** 바깥 트랜잭션과 독립된 새 트랜잭션 (별도 커넥션). 바깥이 롤백돼도 남아야 하는 운영 로그(syslog) 전용 — 레코드 데이터 쓰기에 쓰지 않는다. */
+  public <T> T inNewTenantTransaction(TenantKey key, Function<JdbcClient, T> work) {
+    return run(newTx, key, work);
+  }
+
+  private <T> T run(TransactionTemplate template, TenantKey key, Function<JdbcClient, T> work) {
+    return template.execute(status -> {
       jdbc.sql("SELECT set_config('role', ?, true), set_config('search_path', ?, true)")
           .param(key.roleName())
           .param(key.quotedSchema())

@@ -13,6 +13,8 @@ import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
 import com.vulnops.platform.record.query.RecordMatcher;
+import com.vulnops.platform.script.ScriptException;
+import com.vulnops.platform.script.ScriptRunner;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,8 +34,8 @@ import org.springframework.stereotype.Component;
  * ACL 엔진 (P-05 §3). 가장 구체적인 수준 하나만 평가하고, 수준 안에서는 OR, 규칙 안에서는 Role·condition·script AND, 어느 수준에도 규칙이
  * 없으면 거부한다.
  *
- * <p>script 규칙은 P-06 전까지 실패로 처리한다 (규칙별로 한 번 경고 로그). condition의 dot-walk 참조 레코드는 레코드 엔진(system
- * 컨텍스트)으로 읽는다.
+ * <p>script 규칙은 스크립트 엔진으로 실행 사용자 권한에서 평가한다 (P-06, 오류면 거부). 목록에 script 규칙이 섞이면 행 단위로 판정한다.
+ * condition의 dot-walk 참조 레코드는 레코드 엔진(system 컨텍스트)으로 읽는다.
  */
 @Component
 public class AclEngine implements AccessEvaluator {
@@ -46,13 +48,36 @@ public class AclEngine implements AccessEvaluator {
   private final AclCache cache;
   private final DictionaryService dictionary;
   private final ObjectProvider<RecordService> records;
+  private final ObjectProvider<ScriptRunner> scripts;
   private final Set<UUID> warned = ConcurrentHashMap.newKeySet();
 
   public AclEngine(
-      AclCache cache, DictionaryService dictionary, ObjectProvider<RecordService> records) {
+      AclCache cache,
+      DictionaryService dictionary,
+      ObjectProvider<RecordService> records,
+      ObjectProvider<ScriptRunner> scripts) {
     this.cache = cache;
     this.dictionary = dictionary;
     this.records = records;
+    this.scripts = scripts;
+  }
+
+  /**
+   * script_include execute ACL (P-06 /ajax): {@code apiName} → {@code *} 순으로 가장 구체적인 수준 하나. 규칙이 없으면
+   * 거부.
+   */
+  public boolean checkExecute(RecordContext ctx, String apiName) {
+    if (ctx.system()) {
+      return true;
+    }
+    for (String name : List.of(apiName, WILDCARD)) {
+      List<AclRule> rules = cache.rules(ctx.tenant(), AclRule.SCRIPT_INCLUDE, "execute", name);
+      if (!rules.isEmpty()) {
+        Evaluation ev = new Evaluation(ctx);
+        return rules.stream().anyMatch(r -> ev.passes(r, null, null));
+      }
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------- AccessEvaluator
@@ -135,6 +160,7 @@ public class AclEngine implements AccessEvaluator {
       return ReadFilter.NONE;
     }
     EncodedQuery combined = null;
+    boolean rowCheck = false;
     for (AclRule rule : level.rules()) {
       if (adminOverride(ctx, rule)) {
         return ReadFilter.ALL;
@@ -143,7 +169,8 @@ public class AclEngine implements AccessEvaluator {
         continue;
       }
       if (rule.hasScript()) {
-        warnScript(rule);
+        // script는 SQL로 내릴 수 없다 → 조회 후 행 단위 판정 (P-05 §3.5)
+        rowCheck = true;
         continue;
       }
       if (!rule.hasCondition()) {
@@ -153,6 +180,9 @@ public class AclEngine implements AccessEvaluator {
       if (q.isPresent()) {
         combined = combined == null ? q.get() : combined.or(q.get());
       }
+    }
+    if (rowCheck) {
+      return ReadFilter.ROW;
     }
     return combined == null ? ReadFilter.NONE : new ReadFilter(ReadFilter.Kind.CONDITION, combined);
   }
@@ -218,9 +248,11 @@ public class AclEngine implements AccessEvaluator {
             !r.hasCondition()
                 ? Boolean.TRUE
                 : record == null ? null : ev.condition(r, table, record);
-        boolean scriptOk = !r.hasScript();
+        Boolean scriptOk =
+            !r.hasScript() ? Boolean.TRUE : record == null ? null : ev.script(r, table, record);
         boolean admin = adminOverride(ctx, r);
-        boolean passed = admin || (roleOk && scriptOk && Boolean.TRUE.equals(conditionOk));
+        boolean passed =
+            admin || (roleOk && Boolean.TRUE.equals(scriptOk) && Boolean.TRUE.equals(conditionOk));
         allowed |= passed;
         results.add(
             new RuleResult(
@@ -245,7 +277,7 @@ public class AclEngine implements AccessEvaluator {
       Set<String> roles,
       boolean roleOk,
       Boolean conditionOk,
-      boolean scriptOk,
+      Boolean scriptOk,
       boolean adminOverride,
       boolean passed) {}
 
@@ -327,17 +359,25 @@ public class AclEngine implements AccessEvaluator {
     }
   }
 
+  /**
+   * condition의 동적 값 치환: gs.getUserID() 토큰은 바로, 나머지 javascript:는 실행 사용자로 스크립트 평가 (P-06). 실패면 empty.
+   */
   private Optional<String> resolve(RecordContext ctx, AclRule rule) {
     Optional<String> resolved = AclConditions.resolve(rule.condition(), ctx.userSysId());
-    if (resolved.isEmpty() && warned.add(rule.sysId())) {
-      log.warn("ACL {} condition의 javascript: 동적 값은 P-06 전까지 지원하지 않아 실패로 처리합니다", rule.sysId());
+    if (resolved.isPresent()) {
+      return resolved;
     }
-    return resolved;
-  }
-
-  private void warnScript(AclRule rule) {
-    if (warned.add(rule.sysId())) {
-      log.warn("ACL {} script 규칙은 P-06 전까지 실패로 처리합니다", rule.sysId());
+    try {
+      return Optional.of(
+          scripts
+              .getObject()
+              .resolveDynamicValues(
+                  ctx, AclConditions.replaceUserToken(rule.condition(), ctx.userSysId())));
+    } catch (ScriptException | ApiException e) {
+      if (warned.add(rule.sysId())) {
+        log.warn("ACL {} condition의 javascript: 값을 평가하지 못해 실패로 처리합니다", rule.sysId());
+      }
+      return Optional.empty();
     }
   }
 
@@ -369,11 +409,27 @@ public class AclEngine implements AccessEvaluator {
       if (!roleOk(ctx, rule)) {
         return false;
       }
-      if (rule.hasScript()) {
-        warnScript(rule);
+      if (rule.hasCondition() && !condition(rule, table, record)) {
         return false;
       }
-      return !rule.hasCondition() || condition(rule, table, record);
+      return !rule.hasScript() || script(rule, table, record);
+    }
+
+    /** script 규칙 (P-06): 실행 사용자 권한, 오류·시간 초과는 거부. record가 없으면(execute) current=null */
+    boolean script(AclRule rule, TableMeta table, RecordData record) {
+      String key =
+          "s:"
+              + rule.sysId()
+              + ":"
+              + (record == null || record.sysId() == null ? "new" : record.sysId());
+      Boolean cached = conditions.get(key);
+      if (cached != null) {
+        return cached;
+      }
+      boolean result =
+          scripts.getObject().evaluateAcl(ctx, rule.sysId(), rule.script(), table, record);
+      conditions.put(key, result);
+      return result;
     }
 
     boolean condition(AclRule rule, TableMeta table, RecordData record) {

@@ -1,6 +1,6 @@
 # ADR-003: 스크립트 실행 샌드박스
 
-- 상태: PROPOSED (PoC 후 확정)
+- 상태: ACCEPTED (서버 PoC 2026-12-01, 클라이언트 PoC는 P-08)
 - 날짜: 2026-11-26
 
 ## 배경
@@ -27,6 +27,14 @@
 - 클라이언트 검증은 UX용이다. 필수값·무결성은 서버(Business Rule/Data Policy)에서 다시 검증한다.
 
 ## PoC 체크리스트
-- [ ] 서버 스크립트에서 `java.lang.Runtime` 접근 시도 차단
-- [ ] 무한 루프 스크립트가 제한 시간 내 중단
+- [x] 서버 스크립트에서 `java.lang.Runtime` 접근 시도 차단
+- [x] 무한 루프 스크립트가 제한 시간 내 중단
 - [ ] Client Script에서 `document.cookie`, `fetch`, `importScripts` 외부 URL 접근 불가
+
+## 서버 PoC 결과 (2026-12-01, `ScriptSandboxPocTests`)
+- 배포판: **GraalJS Community 25.0.5** (`org.graalvm.polyglot:polyglot`, `js-community`), 표준 OpenJDK 21 → JIT 없이 인터프리터 모드. 공유 `Engine` + 실행마다 새 `Context`.
+- 정책: `SandboxPolicy.CONSTRAINED`. 호스트 접근(`Java.type`, `Packages`, `java`)·파일 IO(`load('/etc/passwd')`)·프로세스·스레드 생성이 차단됨을 확인. 추가로 `js.load=false`, `js.print=false`로 전역 자체를 제거한다.
+- 실행 시간: 감시 스케줄러가 제한 시간 후 `context.close(true)` → `PolyglotException.isCancelled()`. 보조로 `ResourceLimits.statementLimit` (→ `isResourceExhausted()`).
+- 구문 검사: `context.parse()` → `isSyntaxError()` + 줄/열 위치.
+- 성능(개발 PC): 1e6 반복 루프 약 0.5초, 컨텍스트 생성+간단 eval 평균 약 3ms. BR 용도로 충분.
+- 한계: Community/CONSTRAINED는 **힙 메모리 상한이 없다** (MaxHeapMemory·MaxCPUTime은 Oracle GraalVM ISOLATED 이상). 대량 할당 스크립트는 JVM 전체에 영향 가능 → 시간 제한·문장 수 제한으로 완화하고, 스크립트 편집 권한을 admin/script_admin으로 한정한다. 멀티테넌트 상용 운영 전(M11) ISOLATED 전환 여부를 다시 검토한다.

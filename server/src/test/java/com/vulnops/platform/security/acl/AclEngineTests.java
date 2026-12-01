@@ -267,20 +267,54 @@ class AclEngineTests extends AbstractIntegrationTest {
   }
 
   @Test
-  void scriptRulesFailUntilScriptEngineExists() {
+  void scriptRulesAreEvaluatedPerRow() {
     String table = newTable("c_acl_scr");
+    String a = create(admin(), table, Map.of("title", "a"));
+    String b = create(admin(), table, Map.of("title", "b"));
+    String itil = itilUser();
+    acl(
+        table,
+        "record",
+        "read",
+        List.of("itil"),
+        null,
+        true,
+        "answer = current.getValue('title') === 'a' && gs.hasRole('itil');");
+
+    // script 규칙은 SQL로 못 내리므로 행 단위로 빼고, 뺀 수를 헤더로 알린다 (P-05 §3.5)
+    MvcTestResult list = get("/api/v1/table/" + table, itil);
+    assertThat((List<String>) JsonPath.read(body(list), "$.result[*].title")).containsExactly("a");
+    assertThat(list.getResponse().getHeader("X-Rows-Removed-By-Security")).isEqualTo("1");
+    assertThat(get("/api/v1/table/" + table + "/" + a, itil)).hasStatusOk();
+    assertThat(get("/api/v1/table/" + table + "/" + b, itil)).hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void failingScriptRuleDenies() {
+    String table = newTable("c_acl_scrx");
     String id = create(admin(), table, Map.of("title", "a"));
     String itil = itilUser();
-    acl(table, "record", "read", List.of("itil"), null, true, "answer = true;");
-
-    assertThat(total(get("/api/v1/table/" + table, itil))).isZero();
+    acl(table, "record", "read", List.of("itil"), null, true, "throw new Error('boom');");
     assertThat(get("/api/v1/table/" + table + "/" + id, itil)).hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void dynamicConditionValuesAreEvaluated() {
+    String table = newTable("c_acl_dyn");
+    create(admin(), table, Map.of("title", "x-a"));
+    create(admin(), table, Map.of("title", "y-b"));
+    String itil = itilUser();
+    acl(table, "record", "read", List.of("itil"), "titleSTARTSWITHjavascript:'x' + '-'");
+    MvcTestResult list = get("/api/v1/table/" + table, itil);
+    assertThat(total(list)).isEqualTo(1);
+    assertThat((List<String>) JsonPath.read(body(list), "$.result[*].title"))
+        .containsExactly("x-a");
   }
 
   @Test
   void conditionIsValidatedOnSave() {
     String table = newTable("c_acl_val");
-    for (String bad : List.of("nosuch=1", "titleBOGUSx", "assigned_to=javascript:gs.getUser()")) {
+    for (String bad : List.of("nosuch=1", "titleBOGUSx")) {
       MvcTestResult r =
           post(
               "/api/v1/table/sys_security_acl",
@@ -289,6 +323,22 @@ class AclEngineTests extends AbstractIntegrationTest {
       assertThat(r).as(bad).hasStatus(HttpStatus.BAD_REQUEST);
       assertThat((List<String>) JsonPath.read(body(r), "$.errors[*].field")).contains("condition");
     }
+    // javascript: 표현식 구문 오류는 422 (P-06)
+    MvcTestResult r =
+        post(
+            "/api/v1/table/sys_security_acl",
+            secAdmin(),
+            Map.of(
+                "name",
+                table,
+                "type",
+                "record",
+                "operation",
+                "read",
+                "condition",
+                "assigned_to=javascript:gs.getUserID("));
+    assertThat(r).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    assertThat((List<String>) JsonPath.read(body(r), "$.errors[*].field")).contains("condition");
   }
 
   @Test

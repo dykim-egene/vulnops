@@ -18,6 +18,11 @@ public final class AclConditions {
 
   private AclConditions() {}
 
+  /** {@code javascript:gs.getUserID()} 토큰만 치환 (나머지 {@code javascript:}는 그대로) */
+  public static String replaceUserToken(String condition, UUID userSysId) {
+    return condition.replace(USER_ID_TOKEN, (userSysId == null ? NO_USER : userSysId).toString());
+  }
+
   /** 동적 값을 치환한 condition. 지원하지 않는 {@code javascript:}가 남으면 empty. */
   public static Optional<String> resolve(String condition, UUID userSysId) {
     String resolved =

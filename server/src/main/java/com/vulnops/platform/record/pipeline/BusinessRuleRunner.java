@@ -3,9 +3,10 @@ package com.vulnops.platform.record.pipeline;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
-import org.springframework.stereotype.Component;
+import com.vulnops.platform.record.query.EncodedQuery;
+import java.util.Map;
 
-/** 쓰기 경로 2·7단계 (P-06, M3). M2는 아무것도 하지 않는다. */
+/** 쓰기 경로 2·7단계와 조회 BR (P-06). 구현: {@code platform/script/ScriptBusinessRuleRunner}. */
 public interface BusinessRuleRunner {
 
   enum When {
@@ -25,15 +26,13 @@ public interface BusinessRuleRunner {
       RecordData previous,
       RecordData current);
 
-  @Component
-  class NoOp implements BusinessRuleRunner {
-    @Override
-    public void run(
-        RecordContext ctx,
-        TableMeta table,
-        When when,
-        Operation operation,
-        RecordData previous,
-        RecordData current) {}
+  /** query BR이 추가하는 조건 (AND). 없으면 null */
+  default EncodedQuery queryFilter(RecordContext ctx, TableMeta table) {
+    return null;
+  }
+
+  /** display BR의 g_scratchpad (폼 로드, P-08에서 사용) */
+  default Map<String, Object> display(RecordContext ctx, TableMeta table, RecordData record) {
+    return Map.of();
   }
 }

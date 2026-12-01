@@ -1,7 +1,8 @@
-# 서버 스크립트 API 레퍼런스 (초안)
+# 서버 스크립트 API 레퍼런스
 
-> Business Rule, Script Include, Scripted REST, Scheduled Job에서 공통으로 사용하는 API.
+> Business Rule, Script Include, ACL script, 백그라운드 스크립트(P-06)와 Scripted REST·Scheduled Job(이후)에서 공통으로 사용하는 API.
 > ServiceNow GlideRecord/GlideSystem 개념을 따르되 이름은 플랫폼 고유로 쓴다. 모든 호출은 실행 사용자의 ACL을 적용받는다.
+> 구현: `server/.../platform/script/` (prelude `resources/script/prelude.js`, 호스트 객체 `script/api/`). 샌드박스: ADR-003.
 
 ## Record (GlideRecord 대응)
 ```js
@@ -20,17 +21,28 @@ one.update();                                       // sys_mod_count 충돌 시 
 ```
 | 메서드 | 설명 |
 |---|---|
-| addQuery(field, [op], value) / addEncodedQuery(q) / addOrCondition | 조건 |
-| orderBy / orderByDesc / setLimit / setOffset | |
-| query() / next() / getRowCount() | |
-| get(sysId) / static Record.get(table, sysId) | |
-| getValue / setValue / getDisplayValue / getRef(field) | getRef는 참조 레코드 Record 반환 |
-| insert() / update() / deleteRecord() | 각각 BR·ACL·감사·Update Set 캡처 경로 통과 |
-| isNewRecord() / changes() / changesTo(field, v) / previous | Business Rule 전용 |
+| addQuery(field, [op], value) / addOrCondition(field, [op], value) / addEncodedQuery(q) | 조건. op는 Encoded Query 연산자(`=`, `!=`, `<`, `<=`, `>`, `>=`, `IN`, `NOT IN`, `STARTSWITH`, `ENDSWITH`, `LIKE`, `NOT LIKE`, `ISEMPTY`, `ISNOTEMPTY`, `BETWEEN`, `SAMEAS`, `NSAMEAS`, `ANYTHING`). 배열 값은 `,`로 합침, 값 안의 `^`는 자동 이스케이프. addOrCondition은 바로 앞 조건과 OR |
+| orderBy / orderByDesc / setLimit / setOffset | setLimit 기본·상한 1000 |
+| query() / next() / hasNext() / getRowCount() | getRowCount = 이번 조회로 가져온 행 수 |
+| get(sysId) / static Record.get(table, sysId) | 없거나 ACL 거부면 false / null |
+| getValue(field) | 숫자 필드 → number, boolean → boolean, 그 밖(문자열·sys_id·날짜 ISO-8601 UTC·JSON) → string, 값 없음 → null |
+| setValue(field, value) | 문자열·숫자·불리언·null 또는 Record(→ sys_id). 표준 컬럼(sys_*)은 거부 |
+| getDisplayValue(field) / getRef(field) | getRef는 참조 레코드 Record (없거나 ACL 거부면 null) |
+| getUniqueValue() / getTableName() / getEncodedQuery() | |
+| insert() / update() / deleteRecord() | 각각 BR·ACL·감사·Update Set 캡처 경로 통과. update()는 읽은 뒤 바뀌었으면 409 충돌 |
+| isNewRecord() / isValidRecord() | |
+| changes([field]) / changesTo(field, v) | BR의 current: previous와 비교. 그 밖: 이 객체에서 setValue한 필드 |
+| setAbortAction(true) | before BR의 current 전용 → 409 `RECORD_ABORTED` (메시지 = gs.addErrorMessage 내용) |
 | setWorkflow(false) | **지원하지 않음** (BR 우회 금지) |
-
 ## gs (GlideSystem 대응)
-`gs.info/warn/error(msg)` → syslog / `gs.getUserID()`, `gs.getUserName()`, `gs.hasRole(role)` / `gs.getProperty(name, default)` / `gs.nowDateTime()` / `gs.eventQueue(name, record, p1, p2)` / `gs.addErrorMessage(msg)` (폼에 표시) / `gs.getMessage(key, args)` (다국어)
+| 메서드 | 설명 |
+|---|---|
+| gs.info / warn / error / debug(...args) | syslog (최상위 실행이 끝날 때 별도 트랜잭션으로 기록 — 스크립트 오류로 롤백돼도 남는다). 한 실행 200건, 메시지 4000자 상한 |
+| gs.getUserID() / gs.getUserName() / gs.hasRole(role) | 실행 사용자 (system 컨텍스트는 hasRole 항상 true) |
+| gs.getProperty(name, [default]) | `sys_properties` 값(문자열). 서버 스크립트는 private 속성도 읽는다 |
+| gs.nowDateTime() | 현재 UTC ISO-8601(초 단위, 예 `2026-12-01T09:00:00Z`) — Encoded Query 값으로 그대로 사용 가능 |
+| gs.addErrorMessage(msg) | abort 시 응답 메시지 (폼 표시는 P-08) |
+| gs.eventQueue / gs.getMessage | 아직 없음 (P-12 / P-17) |
 
 ## include() — Script Include 사용
 ```js
@@ -53,15 +65,37 @@ VulnUtils;
 const VulnUtils = include('VulnUtils');
 current.setValue('severity', VulnUtils.severityFromCvss(current.getValue('cvss_score')));
 ```
-- 규칙: 스크립트의 마지막 표현식이 내보내는 값이다. 지연 로딩되며 같은 실행 컨텍스트 안에서 캐시된다.
-- 순환 include 감지 시 예외.
+- 규칙: 스크립트의 마지막 표현식이 내보내는 값이다 (스크립트를 블록 `{ … }`으로 감싸 실행 — `class`·`let`·`const`는 블록 안에 갇힌다). 지연 로딩되며 같은 실행 안에서 캐시된다.
+- 이름만 쓰면 호출한 스크립트의 스코프 → `global` 순으로 찾는다. `api_name`은 저장 시 `{scope}.{name}`으로 자동 설정.
+- 순환 include 감지 시 예외 (`순환 include: a → b → a`, syslog·백그라운드 결과에 표시).
 - `access=package_private`이면 같은 스코프에서만 include 가능.
 - `client_callable=true`인 Include만 클라이언트의 `callInclude(name, method, params)`로 호출 가능하며, 이때 `sys_security_acl(type=script_include, operation=execute)`를 검사한다.
 
 ## Business Rule 실행 컨텍스트
-- 전역 변수: `current`, `previous`(update/delete), `action`(insert/update/delete/query)
-- before에서 `current.setAbortAction(true)` → 저장 중단 + 메시지
-- async는 커밋 후 작업 큐에서 실행 (사용자 = 트리거한 사용자)
+- 스크립트는 함수 본문으로 실행된다: 인자 `current`, `previous`(update/delete), `action`(insert/update/delete/query/display), `g_scratchpad`(display). `return`으로 조기 종료 가능.
+- before의 `current.setValue()`는 엔진이 그대로 저장한다 (current.update() 불필요·금지). after에서는 값 변경 불가.
+- delete BR의 `current`는 지울 레코드의 사본.
+- query BR(when=query, 또는 before + action_query): `current.addQuery()`로 추가한 조건이 목록·단건 조회에 AND로 붙는다. system 컨텍스트 조회에는 적용하지 않는다.
+- display BR: `g_scratchpad.x = …` (폼 전달은 P-08).
+- 순서: 테이블 계층(부모 포함) BR 전체를 order → name 순. `condition`(Encoded Query, `javascript:` 값 가능)이 맞을 때만 실행.
+- before에서 `current.setAbortAction(true)` → 저장 중단 + 409.
+- 오류(예외·구문 오류·시간 초과): before·after 모두 트랜잭션 롤백, 응답은 500 `SCRIPT_ERROR`/`SCRIPT_TIMEOUT` 일반 메시지, 상세는 syslog.
+- async는 저장만 되고 아직 실행하지 않는다 (P-12 작업 큐 이후, 사용자 = 트리거한 사용자).
+- Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다.
+
+## ACL script · condition 동적 값
+- ACL `script`: 함수 본문, 인자 `current`(판정 대상 레코드 사본, execute ACL은 null). `answer = true` 또는 `return true`. 오류·시간 초과는 거부.
+- condition의 `javascript:표현식`(예 `opened_at>javascript:gs.nowDateTime()`)은 실행 사용자로 평가해 값으로 치환한다. 표현식 안에 `^`를 쓸 수 없다.
+
+## 제한 (ADR-003, `vulnops.script.*` 운영 설정)
+- 최상위 실행(중첩된 BR·include·ACL script 포함) 5초(상한 30초), 문장 수 1억, BR 중첩 깊이 10, 전체 프레임 50.
+- 저장 시 구문 검사: `internal_type=script` 필드와 condition의 `javascript:` 표현식 → 실패면 422 `SCRIPT_SYNTAX_ERROR` (`errors[].message`에 줄·열).
+- 전역은 `Record`, `gs`, `include`와 표준 JS 내장 객체만. `Java`, `Packages`, `load`, `print`, `require` 없음.
+
+## 플랫폼 API
+- `POST /api/v1/script/validate` `{script, type?}` (admin·script_admin) — type: business_rule(기본)/script_include/acl/background/expression
+- `POST /api/v1/script/background` `{script}` (admin) → `{result, error, line, logs[], durationMs}`. 본문은 sys_audit(`sys_script_background`)에 기록. `vulnops.script.background-enabled=false`면 404. RecordService 호출마다 커밋된다 (오류 전 변경은 남음)
+- `POST /api/v1/ajax/{apiName}/{method}` 본문 = 인자 JSON → `{result}`. client_callable 아니면 403 `NOT_CLIENT_CALLABLE`, execute ACL(`type=script_include`, name = apiName → `*`) 거부면 403. baseline은 `*` execute = admin
 
 ## RestMessage (Outbound, M7)
 ```js

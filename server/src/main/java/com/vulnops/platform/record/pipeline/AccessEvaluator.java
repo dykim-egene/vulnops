@@ -49,7 +49,14 @@ public interface AccessEvaluator {
       /** condition을 만족하는 행만 */
       CONDITION,
       /** 빈 결과 (403 아님) */
-      NONE
+      NONE,
+      /**
+       * script 규칙이 섞임 (P-05 §3.5, P-06): SQL로 거르지 않고 조회한 행마다 {@link #checkRecord}로 판정해 뺀다. 총건수는
+       * 실제보다 클 수 있다
+       */
+      ROW_CHECK
     }
+
+    public static final ReadFilter ROW = new ReadFilter(Kind.ROW_CHECK, null);
   }
 }

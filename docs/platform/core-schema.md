@@ -20,7 +20,7 @@
 | 테이블 | 핵심 컬럼 | 비고 |
 |---|---|---|
 | sys_scope | scope(unique), name, version, vendor | `global`, 앱 스코프 |
-| sys_db_object | name(unique), label, super_class, is_extendable, number_prefix, update_synch, access(public/private) | update_synch=true면 Update Set 캡처 |
+| sys_db_object | name(unique), label, super_class, is_extendable, number_prefix, update_synch, no_audit, access(public/private) | update_synch=true면 Update Set 캡처, no_audit=true면 감사 제외 |
 | sys_dictionary | name(table), element, column_label, internal_type, max_length, reference, mandatory, read_only, unique, default_value, display, active | element 빈 값 = 테이블 레코드 |
 | sys_glide_object | name, label, scalar_type, sql_type(PostgreSQL udt), scalar_length, ui_type | 필드 타입 정의 (string, integer, long, decimal, boolean, glide_date_time, glide_date, reference, choice, GUID, sys_class_name, script, conditions, json, html, url, email, password, password2, journal, collection). 정합성 테스트가 sql_type으로 물리 타입을 검사 |
 | sys_choice | name, element, value, label, sequence, language, inactive | |
@@ -46,8 +46,9 @@
 ### 스크립트·로직 (M3)
 | 테이블 | 핵심 컬럼 |
 |---|---|
-| sys_script (Business Rule) | collection(table), when(before/after/async/display), action_insert/update/delete/query, condition, script, order, active |
-| sys_script_include | name, api_name(`{scope}.{name}`), script, client_callable, access(public/package_private), active |
+| sys_script (Business Rule) | name, collection(table), when(before/after/async/display/query), order, action_insert/update/delete/query, condition, script, active, description |
+| sys_script_include | name, api_name(`{scope}.{name}`, unique, 저장 시 자동), script, client_callable, access(public/package_private), active, description |
+| syslog | level(debug/info/warn/error), source, source_table, source_sys_id, message — 운영 로그(update_synch=false, no_audit=true). 쓰기는 SyslogWriter(별도 트랜잭션)만, 엔진 경로는 system 전용. P-17에서 확장 |
 | sys_data_policy | model_table, conditions, apply_import_set, apply_ws, rules[] |
 
 ### UI (M5)
@@ -64,17 +65,17 @@ sys_ui_view, sys_ui_form, sys_ui_policy, sys_client_script, sys_ui_script(클라
 | sys_update_version | name, payload, source, created_on (레코드별 버전 이력, 비교·복원용) |
 
 ### 감사·Journal·첨부 (M3/M8)
-sys_audit(tablename, documentkey, fieldname, oldvalue, newvalue, user, reason), sys_journal_field(name, element_id, element, value), sys_attachment(table_name, table_sys_id, file_name, content_type, size_bytes, storage_key, hash)
+sys_audit(tablename, documentkey, fieldname, oldvalue, newvalue, user, reason, record_checkpoint, operation — M3 구현, P-11 §A), sys_journal_field(name, element_id, element, value), sys_attachment(table_name, table_sys_id, file_name, content_type, size_bytes, storage_key, hash)
 
 ### REST·연계 (M7)
 sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_credential(암호화), sys_oauth_client, sys_rest_test(Explorer 저장 케이스)
 
 ### 이벤트·작업 (M8)
-sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger, syslog
+sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger
 
 ## M1 구현 메모
-- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-1.2.0.json`.
-- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role.
+- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.5.0, P-06 스크립트 테이블 `V202612011500__script_engine.sql`).
+- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include.
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
 ## 공통 기반 테이블

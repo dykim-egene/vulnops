@@ -12,6 +12,7 @@ import java.util.UUID;
  * @param fields element → 필드. 조상 필드 포함(루트 먼저), 활성·비활성 모두 (비활성은 읽기·쓰기에서 제외). 각 필드의 {@link
  *     FieldMeta#table()}이 소유 물리 테이블
  * @param hierarchy 루트 → 자기 테이블 순 이름 (상속이 없으면 자기 하나, ADR-006)
+ * @param noAudit true면 sys_audit 기록 제외 (P-11 §A.2)
  */
 public record TableMeta(
     UUID sysId,
@@ -22,10 +23,35 @@ public record TableMeta(
     String numberPrefix,
     boolean updateSynch,
     Map<String, FieldMeta> fields,
-    List<String> hierarchy) {
+    List<String> hierarchy,
+    boolean noAudit) {
 
   public TableMeta {
     hierarchy = List.copyOf(hierarchy);
+  }
+
+  /** 감사 대상 테이블 */
+  public TableMeta(
+      UUID sysId,
+      String name,
+      String label,
+      String superClass,
+      boolean extendable,
+      String numberPrefix,
+      boolean updateSynch,
+      Map<String, FieldMeta> fields,
+      List<String> hierarchy) {
+    this(
+        sysId,
+        name,
+        label,
+        superClass,
+        extendable,
+        numberPrefix,
+        updateSynch,
+        fields,
+        hierarchy,
+        false);
   }
 
   /** 상속 없는 테이블 */

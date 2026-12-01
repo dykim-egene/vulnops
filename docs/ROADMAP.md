@@ -57,8 +57,8 @@
 - [x] spec 승인: P-04 §8, P-05 (2026-12-01)
 - [x] P-04 §8 유효 Role(그룹·상속·포함)·elevate·impersonate, 클라이언트 가장 메뉴·배너 (2026-12-01, 감사 연결은 P-11)
 - [x] P-05 ACL 엔진 (record/field/condition, baseline-security 1.1.0) (2026-12-01, script 규칙 평가·목록 후처리는 P-06)
-- [ ] P-11 감사 spec 승인·구현
-- [ ] ADR-003 GraalJS PoC → P-06 승인·구현 (GraalJS 추가 사용자 승인 2026-12-01)
+- [x] P-11 §A 감사 (sys_audit 필드 단위·삭제 스냅샷·이력 API·세션 이벤트, baseline-core 1.4.0 / baseline-security 1.2.0) (2026-12-01)
+- [x] ADR-003 GraalJS PoC → P-06 승인·구현 (GraalJS Community 25.0.5, BR before/after/query·include·ACL script·/ajax·백그라운드·syslog, baseline-core 1.5.0 / baseline-security 1.3.0) (2026-12-01, async BR은 P-12, 편집기 화면은 M5)
 - [ ] PR 머지
 
 ## 버전 태그

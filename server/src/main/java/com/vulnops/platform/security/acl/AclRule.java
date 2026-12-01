@@ -20,6 +20,7 @@ public record AclRule(
 
   public static final String RECORD = "record";
   public static final String FIELD = "field";
+  public static final String SCRIPT_INCLUDE = "script_include";
 
   public AclRule {
     roles = Set.copyOf(roles);
