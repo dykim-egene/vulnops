@@ -86,3 +86,4 @@
 
 ## 9. 결정 로그
 - 2026-11-26: 초안. 응답 래퍼는 `{result}` + 헤더 페이징으로 통일
+- 2026-12-01: M2 Table API 범위를 CRUD+목록 쿼리로 한정. stats/openapi/batch·`view` 파라미터·`ws_access`는 M5/M7로 이월 (P-03 §7)

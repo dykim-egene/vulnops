@@ -82,9 +82,9 @@ npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typ
 | ID | 기능 | 파일 | 상태 |
 |---|---|---|---|
 | P-01 | 코어 스키마 + 기본 레코드(Seed/Package Loader) | `docs/specs/platform/P-01-core-schema.md` | DONE |
-| P-02 | 테이블/딕셔너리 관리 (상속·Choice·Reference·자동번호) | `docs/specs/platform/P-02-dictionary.md` | TODO |
-| P-03 | 레코드 엔진 + Encoded Query + Table API | `docs/specs/platform/P-03-record-engine.md` | TODO |
-| P-04 | 인증·사용자·Role·작업그룹 (Impersonate 포함) | `docs/specs/platform/P-04-user-role-group.md` | TODO |
+| P-02 | 테이블/딕셔너리 관리 (상속·Choice·Reference·자동번호) | `docs/specs/platform/P-02-dictionary.md` | APPROVED |
+| P-03 | 레코드 엔진 + Encoded Query + Table API | `docs/specs/platform/P-03-record-engine.md` | APPROVED |
+| P-04 | 인증·사용자·Role·작업그룹 (Impersonate 포함) | `docs/specs/platform/P-04-user-role-group.md` | APPROVED |
 | P-05 | ACL (테이블/필드/조건/스크립트) | `docs/specs/platform/P-05-acl.md` | TODO |
 | P-06 | 스크립트 엔진: Business Rule, Script Include, System Property | `docs/specs/platform/P-06-script-engine.md` | DRAFT |
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DRAFT |
