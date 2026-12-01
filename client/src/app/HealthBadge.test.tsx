@@ -1,21 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { App } from './App';
+import { HealthBadge } from './HealthBadge';
 
 function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>
+      <HealthBadge />
     </QueryClientProvider>,
   );
 }
 
-describe('App', () => {
+describe('HealthBadge', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('서버 health를 표시한다', async () => {
@@ -24,7 +21,6 @@ describe('App', () => {
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'UP' }), { status: 200 })),
     );
     renderApp();
-    expect(screen.getByRole('heading', { name: 'VulnOps' })).toBeInTheDocument();
     expect(await screen.findByText('서버 상태: UP')).toBeInTheDocument();
   });
 

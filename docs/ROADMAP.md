@@ -7,15 +7,17 @@
 |---|---|---|---|
 | **M0 스캐폴딩 (로컬)** | 로컬 환경(`local-dev-setup.md`), Git 저장소·main 보호·PR 템플릿, server/client 골격, `docker/*.Dockerfile`, Testcontainers 샘플 테스트, `ci.yml`, `release.yml`(빌드→GHCR push, 태그 재태깅) | ADR-005 | 로컬에서 하이브리드·전체 컨테이너 방식 모두 health OK, PR CI 녹색, main 머지 시 GHCR에 `sha-…` 이미지 생성 |
 | **M1 코어 스키마 + 기본 레코드** | Flyway로 `sys_` 물리 테이블 생성, 테넌트 스키마 프로비저닝, Package Loader, baseline 패키지(코어 테이블의 자기 기술 딕셔너리, 기본 Role, admin 사용자, 시스템 속성, 번호 규칙) | P-01 | 새 테넌트 생성 시 스키마+기본 레코드가 자동 구성되고, `sys_db_object`/`sys_dictionary`가 코어 테이블 자신을 설명함 |
-| **M1.5 AWS DEV 환경** | VPC·보안 그룹, EC2 Rocky Linux(Docker, SSM Agent), RDS for PostgreSQL, IAM Role + GitHub OIDC, Secrets Manager, HTTPS(ALB+ACM 등), `release.yml`에 SSM 기반 DEV 자동 배포 job, 배포 가이드 8장 작성 | ADR-005 | main 머지 시 DEV에 `sha-…` 자동 배포, 헬스체크 실패 시 자동 롤백, 22번 포트 미개방 |
+| **M1.5 앱 셸(메인 화면)** | 상단 고정바(로고·즐겨찾기·히스토리·전역 검색·사용자 메뉴), 좌측 내비게이터(필터·고정/숨김 오버레이·전체/즐겨찾기/히스토리 탭), 메인 콘텐츠 영역(홈 페이지 설정에 따른 로딩), i18n `t()`. 메뉴 데이터는 M2 전까지 client fixture | P-09(§셸) | `npm run dev`로 셸 동작, 셸 테스트·lint·typecheck 통과. 메뉴 데이터 공급을 `api/navigation.ts`만 바꿔 Table API로 전환 가능한 구조 |
 | **M2 데이터 경로** | 로그인(JWT), 레코드 엔진, Encoded Query, Table API, 딕셔너리 기반 런타임 DDL, 테이블 상속, **Update Set 캡처(쓰기 경로에 내장)** | P-02, P-03, P-04(인증), P-07(캡처) | Table API로 사용자 정의 테이블 생성 → 레코드 CRUD 가능, 메타데이터 변경이 Update Set에 쌓임 |
 | **M3 보안·로직** | Role/Group, ACL 엔진, 스크립트 엔진(Business Rule, Script Include, System Property), 감사 | P-04, P-05, P-06, P-11(감사) | ACL·BR이 Table API 경로에서 동작, include() 사용 가능 |
-| **M4 이관 + PROD 릴리스** | Update Set 완료/내보내기/가져오기/Preview/Commit/Back out, 앱 패키지 Export, **PROD 환경(DEV와 동일 구성: EC2+RDS+SSM), `vX.Y.Z` 태그 → 재태깅 → 승인 → PROD 배포, 배포 전 RDS 스냅샷·복원 연습** | P-07, ADR-005 | DEV에서 만든 테이블·스크립트를 PROD로 이관 성공, `v0.4.0` 태그로 PROD 배포·롤백 성공 |
-| **M5 UI 엔진** | 범용 List/Form 렌더러, 메뉴/모듈, 폼 디자이너, UI Policy, Client Script, 관리 화면(딕셔너리·ACL·스크립트 편집) | P-08, P-09 | 코드 없이 메타데이터만으로 새 테이블의 리스트/폼 화면 동작 |
+| **M4 이관** | Update Set 완료/내보내기/가져오기/Preview/Commit/Back out, 앱 패키지 Export | P-07 | 로컬의 테넌트 A에서 만든 테이블·스크립트를 테넌트 B(또는 별도 로컬 인스턴스)로 이관 성공 |
+| **M5 UI 엔진** | 범용 List/Form 렌더러, 메뉴/모듈 관리(셸을 Table API에 연결), 즐겨찾기·히스토리 저장, 폼 디자이너, UI Policy, Client Script, 관리 화면(딕셔너리·ACL·스크립트 편집) | P-08, P-09 | 코드 없이 메타데이터만으로 새 테이블의 리스트/폼 화면 동작 |
 | **M6 취약점 앱 v1** | A-01을 `x_vuln` 패키지로 구현 (플랫폼 검증) | A-01 | 패키지 설치만으로 취약점 관리 동작, 부족한 플랫폼 기능 목록화 |
 | **M7 연계** | Scripted REST, REST API Explorer(테스트 도구), 연계 사용자/OAuth, Outbound REST, OpenAPI 자동 생성 | P-10 | 외부 시스템이 OAuth로 취약점 CRUD, Explorer에서 테스트 케이스 저장·재실행 |
 | **M8 업무 자동화** | Journal/첨부, 이벤트·알림·예약 작업, 워크플로우·승인, SLA | P-11, P-12, P-13, P-16 | 위험 수용 승인 워크플로우, 기한 초과 알림 |
 | **M9 수집·셀프서비스** | Import Set/Transform(스캐너 Import), 포털·요청 카탈로그, 로그·다국어 | P-14, P-15, P-17 | 스캐너 CSV/XML Import → 취약점 생성·중복 병합 |
+| **M10 AWS DEV 환경** | VPC·보안 그룹, EC2 Rocky Linux(Docker, SSM Agent), RDS for PostgreSQL, IAM Role + GitHub OIDC, Secrets Manager, HTTPS(ALB+ACM 등), `release.yml`에 SSM 기반 DEV 자동 배포 job, 배포 가이드 8장 작성 | ADR-005 | main 머지 시 DEV에 `sha-…` 자동 배포, 헬스체크 실패 시 자동 롤백, 22번 포트 미개방 |
+| **M11 PROD 릴리스** | PROD 환경(DEV와 동일 구성: EC2+RDS+SSM), `vX.Y.Z` 태그 → 재태깅 → 승인 → PROD 배포, 배포 전 RDS 스냅샷·복원 연습, DEV→PROD Update Set 이관 | ADR-005, P-07 | DEV에서 만든 테이블·스크립트를 PROD로 이관 성공, 태그로 PROD 배포·롤백 성공 |
 
 ## 진행 현황
 ### M0 스캐폴딩
@@ -36,11 +38,18 @@
 - [x] P-01 인수 조건 테스트 통과, 빈 DB에서 `docker compose up` → demo 자동 프로비저닝 확인
 - [ ] PR 머지 후 `v0.1.0` 태그 (사용자 요청 시)
 
+### M1.5 앱 셸 (P-09 §셸)
+- [x] P-09 셸 spec 승인 (화면 URL `/app/…`, navigator API는 api-contract 규칙)
+- [x] 상단바·내비게이터·메인 영역 구현, 테스트·lint·typecheck·build 통과
+- [x] `npm run dev`로 화면 확인 (2026-12-01)
+- [ ] PR 머지
+
 ## 버전 태그
-- 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M1.5부터 DEV 배포, M4부터 PROD 배포)
+- 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)
 - 절차: `docs/guides/docker-release-guide.md`
 
 ## 일정상 주의
-- AWS DEV를 M1 직후(M1.5)에 두는 이유: 배포할 기능(코어 스키마·테넌트 프로비저닝)이 생긴 시점에 배포를 익혀 두면, 이후 문제를 기능 문제와 배포 문제로 나눠 볼 수 있다. M1까지는 로컬에서만 검증한다.
+- 결정(2026-12-01): AWS DEV/PROD 배포를 M1.5·M4에서 맨 끝(M10·M11)으로 옮긴다. 세부 기능을 로컬에서 모두 완료한 뒤 배포한다. M9까지는 로컬(하이브리드·전체 컨테이너)에서만 검증하고, CI의 GHCR push는 유지한다.
+- 결정(2026-12-01): 빈 M1.5 자리에 앱 셸(메인 화면)을 둔다. 이후 모든 화면이 셸 안에서 동작하므로 레이아웃을 먼저 고정한다. 데이터 연결(메뉴 관리·즐겨찾기·히스토리 저장)은 Table API가 생긴 뒤 M5에서 한다.
 - Update Set 캡처를 M2에 넣은 이유: 메타데이터 쓰기 경로를 나중에 바꾸면 캡처 누락이 생긴다. UI·이관은 M4에서.
 - M6를 일찍 두는 이유: 플랫폼이 실제 앱을 만들 수 있는지 빨리 검증하기 위해서.

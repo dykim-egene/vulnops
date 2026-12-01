@@ -1,0 +1,71 @@
+:root {
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-text: #1c2430;
+  --color-muted: #5b6573;
+  --color-border: #dde2e8;
+  --color-hover: #eef1f5;
+  --color-accent: #0f766e;
+  --color-accent-weak: #e0f2ef;
+  --color-mark: #fde68a;
+  --color-topbar-bg: #17202b;
+  --color-topbar-fg: #e8edf3;
+  --color-topbar-hover: #26323f;
+  --color-backdrop: rgb(15 23 32 / 30%);
+
+  --topbar-h: 48px;
+  --nav-w: 280px;
+  --radius: 6px;
+  --shadow-pop: 0 8px 24px rgb(15 23 32 / 18%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --z-backdrop: 20;
+  --z-overlay: 30;
+  --z-popup: 40;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+mark {
+  background: var(--color-mark);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

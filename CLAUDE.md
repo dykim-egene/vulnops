@@ -15,7 +15,7 @@
 | DB | PostgreSQL 16, Flyway(코어 sys_ 테이블만), 앱 테이블은 런타임 DDL |
 | Script | 서버: GraalJS(Polyglot, 샌드박스) / 클라이언트: Web Worker 샌드박스 (ADR-003) |
 | Frontend | React 19 + TypeScript + Vite, React Router, TanStack Query, Monaco Editor |
-| Infra | Docker, Docker Compose(로컬), GitHub Actions, GHCR / 배포: AWS EC2 Rocky Linux + RDS + SSM (M1.5~) |
+| Infra | Docker, Docker Compose(로컬), GitHub Actions, GHCR / 배포: AWS EC2 Rocky Linux + RDS + SSM (M10~) |
 | Test | JUnit 5, Testcontainers / Vitest, RTL, MSW, Playwright |
 <!-- JPA는 쓰지 않는다: 사용자 정의 테이블은 컴파일 시점에 Entity가 없음 (ADR-001) -->
 
@@ -73,7 +73,7 @@ npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typ
 
 ## 8. Git / 버전 / 배포
 - `main`(보호) ← `feat/P-XX-설명`, `fix/...` / Conventional Commits (`feat(updateset): preview 충돌 감지`)
-- 이미지: GHCR `ghcr.io/{owner}/vulnops-{server|client}`. main 머지 → `sha-xxxxxxx` push / `vX.Y.Z` 태그 → 재태깅. 배포 job은 M1.5(DEV)·M4(PROD)에 SSM 방식으로 추가 — 그 전에 배포 스크립트를 만들지 않는다.
+- 이미지: GHCR `ghcr.io/{owner}/vulnops-{server|client}`. main 머지 → `sha-xxxxxxx` push / `vX.Y.Z` 태그 → 재태깅. 배포 job은 M10(DEV)·M11(PROD)에 SSM 방식으로 추가 — 그 전에 배포 스크립트를 만들지 않는다.
 - 배포에 `latest`·`main` 태그 사용 금지. 이미지 태그·Git 태그를 수동으로 만들거나 push하지 않는다 (사용자가 요청할 때만).
 - Flyway는 expand/contract (한 릴리스에서 컬럼 삭제·이름 변경 금지). 상세: ADR-005, `.claude/rules/docker-ci.md`
 
@@ -89,7 +89,7 @@ npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typ
 | P-06 | 스크립트 엔진: Business Rule, Script Include, System Property | `docs/specs/platform/P-06-script-engine.md` | DRAFT |
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DRAFT |
 | P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | TODO |
-| P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션 | `docs/specs/platform/P-09-list-menu.md` | TODO |
+| P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | DRAFT |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | DRAFT |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | TODO |
 | P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO |

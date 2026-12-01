@@ -15,7 +15,8 @@ src/
 │   └── admin/      # 딕셔너리, ACL, 스크립트, Update Set, REST Explorer 관리 화면
 └── shared/         # 공통 UI, hooks, utils
 ```
-- 앱(`x_*`) 전용 화면 컴포넌트를 만들지 않는다. 모든 업무 화면은 `/now/{table}_list`, `/now/{table}.do?sys_id=` 같은 범용 라우트로 렌더링한다. 특수 위젯이 필요하면 플랫폼 필드/컴포넌트로 추가한다.
+- 앱(`x_*`) 전용 화면 컴포넌트를 만들지 않는다. 모든 업무 화면은 `/app/{table}/list?query=&view=`, `/app/{table}/{sysId}`, `/app/{table}/new` 같은 범용 라우트로 렌더링한다 (규칙: P-09 §2.3). 특수 위젯이 필요하면 플랫폼 필드/컴포넌트로 추가한다.
+- 화면 URL에 ServiceNow 고유 이름(`/now/`, `.do`, `_list`, `sysparm_*`)을 쓰지 않는다.
 
 ## 코딩 규칙
 - TypeScript strict, `any` 금지.
