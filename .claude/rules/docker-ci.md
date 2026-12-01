@@ -33,12 +33,12 @@ paths:
 - 권한은 job 단위 최소 권한 (`contents: read`, 필요한 job만 `packages: write`).
 - 비밀값은 GitHub Environment(`dev`, `production`)별 secrets/vars로만. 워크플로 파일에 하드코딩 금지.
 
-## 배포 (M1.5부터)
+## 배포 (M10부터)
 - 현재는 GHCR push까지만. 배포 job은 **AWS SSM Run Command + GitHub OIDC** 방식으로만 추가한다 (SSH 배포 금지, 장기 AWS Access Key를 secrets에 저장 금지).
 - DB는 RDS(컨테이너 DB는 로컬 전용). 비밀값은 Secrets Manager/Parameter Store.
 - Flyway는 expand/contract 원칙 (ADR-005 §6).
 
 ## 로컬 compose.yaml (Windows Docker Desktop + WSL2)
 - `db`는 항상, `server`·`client`는 `profiles: [full]`. 포트는 `127.0.0.1`에만 바인딩.
-- 로컬은 소스 빌드(`build:`). 배포용 구성은 별도 파일로 M1.5에서 작성.
+- 로컬은 소스 빌드(`build:`). 배포용 구성은 별도 파일로 M10에서 작성.
 - `server`는 `db` healthy 이후 기동. 셸 스크립트·gradlew는 LF 유지(`.gitattributes`).
