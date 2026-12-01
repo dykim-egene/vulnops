@@ -83,7 +83,7 @@
 - [x] admin_overrides=false 규칙은 admin도 조건을 만족해야 통과
 - [x] security_admin 미활성 admin은 ACL 레코드 수정 403, elevate 후 성공
 - [x] ACL 레코드 변경 후 다음 요청부터 반영(캐시 무효화), 테넌트 A 변경이 테넌트 B에 영향 없음
-- [x] script 규칙은 P-06 전까지 실패로 처리 (P-06 완료 후 실제 평가 테스트로 교체 — 미완)
+- [x] script 규칙은 P-06 전까지 실패로 처리 → P-06에서 실제 평가로 교체 (`AclEngineTests.scriptRulesAreEvaluatedPerRow`, 행 단위 후처리·`X-Rows-Removed-By-Security`, 2026-12-01)
 
 ## 9. 범위 밖
 - `rest_endpoint` ACL(P-10), UI 전용 ACL(ui_page 등), Data Policy, 쿼리 BR(P-06)
@@ -99,3 +99,4 @@
   - Q4 script 규칙은 M3에서 항상 실패하므로 목록에서는 SQL로 내리기 전에 제외(경고 로그). 행 단위 후처리와 `X-Rows-Removed-By-Security`는 P-06에서
 - 2026-12-01 (구현): `AdminOnlyAccessEvaluator` → `security/acl/AclEngine`. 쓰기 응답(insert/update 결과)도 field read ACL로 필드를 뺀다. ACL condition에 `gs.getUserID()` 외 `javascript:`가 있으면 저장 시 400 (P-06에서 완화). 사용자가 없는 컨텍스트의 `gs.getUserID()`는 nil UUID로 치환(빈 값 = ISEMPTY 의미가 되는 것 방지). 캐시는 `sys_user_role` 변경에도 무효화하고, 트랜잭션 안에서 적재 후 롤백되면 버린다
 - 2026-12-01 (구현): 목록 거부(규칙 없음)가 403 → 빈 결과로 바뀌어 기존 테스트 2건(TableApiTests, RoleGroupImpersonationTests)의 기대값을 수정
+- 2026-12-01 (P-06): script 규칙을 스크립트 엔진으로 평가(실행 사용자, 오류면 거부). 목록에 script 규칙이 섞이면 SQL ACL 필터 없이 조회 후 행 단위 판정(`ReadFilter.ROW_CHECK`), 뺀 수는 `X-Rows-Removed-By-Security`. condition의 `gs.getUserID()` 외 `javascript:` 값은 실행 시 평가(저장 시 문법·표현식 구문만 검사, 구문 오류 422). `script_include` execute ACL은 apiName → `*` 수준

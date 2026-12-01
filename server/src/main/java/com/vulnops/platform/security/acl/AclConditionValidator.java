@@ -10,6 +10,7 @@ import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
+import com.vulnops.platform.script.ScriptRunner;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +19,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * ACL 저장 시 condition 검사 (P-05 §4): 문법과, 대상 테이블이 정해지면 필드·연산자·값까지 확인한다. 실패하면 400 ({@code
- * errors[].field=condition}). 지원하지 않는 {@code javascript:} 동적 값도 거부한다 (P-06 전).
+ * errors[].field=condition}). {@code gs.getUserID()} 외의 {@code javascript:} 동적 값이 있으면 문법만 검사한다
+ * (P-06).
  */
 @Component
 public class AclConditionValidator implements SchemaWriteHook {
@@ -47,7 +49,13 @@ public class AclConditionValidator implements SchemaWriteHook {
     }
     Optional<String> resolved = AclConditions.resolve(condition, new UUID(0L, 1L));
     if (resolved.isEmpty()) {
-      throw invalid("javascript: 동적 값은 " + AclConditions.USER_ID_TOKEN + "만 지원합니다");
+      // 그 밖의 javascript: 값은 실행 시점에 정해진다 (P-06): 문법만 검사하고, 표현식 구문은 ScriptSyntaxValidator가 본다
+      try {
+        EncodedQuery.parse(ScriptRunner.withPlaceholders(condition));
+        return;
+      } catch (ApiException e) {
+        throw invalid(e.getMessage());
+      }
     }
     try {
       EncodedQuery query = EncodedQuery.parse(resolved.get());

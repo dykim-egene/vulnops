@@ -1,0 +1,42 @@
+package com.vulnops.platform.script;
+
+/** 스크립트 종류별 감싸기. 감싼 앞부분은 첫 줄에만 붙이므로 오류 줄 번호는 원본과 같고, 첫 줄의 열만 {@link #prefixLength()}만큼 밀린다. */
+public enum ScriptKind {
+  /** BR: 함수 본문. {@code return}으로 조기 종료 가능 */
+  BUSINESS_RULE("(function (current, previous, action, g_scratchpad) {", "\n})"),
+  /** Script Include: 블록 문장. 마지막 표현식(완료 값)이 내보내는 값이고 class·let·const는 블록 안에 갇힌다 */
+  SCRIPT_INCLUDE("{", "\n}"),
+  /** ACL script: {@code answer} 변수 또는 return 값 */
+  ACL(
+      "(function (current) { var answer; var __r = (function () {",
+      "\n})(); return __r !== undefined ? __r : answer; })"),
+  /** 백그라운드 스크립트: 전역 스크립트, 완료 값이 결과 */
+  BACKGROUND("", ""),
+  /** condition의 {@code javascript:} 동적 값: 표현식 하나 */
+  EXPRESSION("(", "\n)");
+
+  private final String prefix;
+  private final String suffix;
+
+  ScriptKind(String prefix, String suffix) {
+    this.prefix = prefix;
+    this.suffix = suffix;
+  }
+
+  public String wrap(String source) {
+    return prefix + (source == null ? "" : source) + suffix;
+  }
+
+  public int prefixLength() {
+    return prefix.length();
+  }
+
+  /** 스크립트 필드가 있는 테이블의 스크립트 종류 */
+  public static ScriptKind forTable(String table) {
+    return switch (table) {
+      case "sys_script_include" -> SCRIPT_INCLUDE;
+      case "sys_security_acl" -> ACL;
+      default -> BUSINESS_RULE;
+    };
+  }
+}

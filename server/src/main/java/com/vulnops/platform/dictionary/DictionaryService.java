@@ -186,7 +186,7 @@ public class DictionaryService {
     Map<String, TableMeta> own = new HashMap<>();
     jdbc.sql(
             """
-            SELECT sys_id, name, label, super_class, is_extendable, number_prefix, update_synch
+            SELECT sys_id, name, label, super_class, is_extendable, number_prefix, update_synch, no_audit
               FROM sys_db_object
             """)
         .query(rs -> {
@@ -202,7 +202,9 @@ public class DictionaryService {
                   rs.getBoolean("is_extendable"),
                   rs.getString("number_prefix"),
                   rs.getBoolean("update_synch"),
-                  Map.of()));
+                  Map.of(),
+                  List.of(name),
+                  rs.getBoolean("no_audit")));
         });
 
     Map<String, TableMeta> tables = new HashMap<>();
@@ -226,7 +228,8 @@ public class DictionaryService {
               t.numberPrefix(),
               t.updateSynch(),
               Collections.unmodifiableMap(merged),
-              hierarchy));
+              hierarchy,
+              t.noAudit()));
     }
     return Map.copyOf(tables);
   }

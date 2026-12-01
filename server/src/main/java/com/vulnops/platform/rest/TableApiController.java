@@ -72,6 +72,9 @@ public class TableApiController {
     }
     HttpHeaders headers = new HttpHeaders();
     headers.set("X-Total-Count", String.valueOf(result.totalCount()));
+    if (result.removedBySecurity() > 0) {
+      headers.set("X-Rows-Removed-By-Security", String.valueOf(result.removedBySecurity()));
+    }
     List<String> links = new ArrayList<>();
     if (o + l < result.totalCount()) {
       links.add(link(o + l, l, "next"));

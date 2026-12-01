@@ -67,6 +67,25 @@ public record EncodedQuery(List<Group> groups, List<Order> orderBy) {
     return new EncodedQuery(all, List.of());
   }
 
+  /** 두 쿼리의 AND (묶음끼리 곱). 정렬은 이 쿼리 것만 남긴다. 한쪽이 비어 있으면 다른 쪽 조건. */
+  public EncodedQuery and(EncodedQuery other) {
+    if (other.groups().isEmpty()) {
+      return this;
+    }
+    if (groups.isEmpty()) {
+      return new EncodedQuery(other.groups(), orderBy);
+    }
+    List<Group> product = new java.util.ArrayList<>();
+    for (Group a : groups) {
+      for (Group b : other.groups()) {
+        List<Clause> clauses = new java.util.ArrayList<>(a.clauses());
+        clauses.addAll(b.clauses());
+        product.add(new Group(clauses));
+      }
+    }
+    return new EncodedQuery(product, orderBy);
+  }
+
   @Override
   public String toString() {
     String where =
