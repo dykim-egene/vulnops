@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setAccessToken } from '../../api/http';
@@ -73,6 +74,22 @@ describe('로그인 흐름', () => {
     fireEvent.click(screen.getByRole('button', { name: '로그아웃' }));
     expect(await screen.findByRole('heading', { name: /로그인/ })).toBeInTheDocument();
     expect(authState.hasRefreshCookie).toBe(false);
+  });
+
+  it('서버에 연결할 수 없으면 자격증명 오류와 다른 문구를 보여 준다', async () => {
+    server.use(http.post('/api/v1/auth/login', () => new HttpResponse(null, { status: 502 })));
+    renderApp('/login');
+    await screen.findByRole('heading', { name: /로그인/ });
+    fillAndSubmit('demo', 'admin', 'pw');
+    expect(await screen.findByRole('alert')).toHaveTextContent('서버에 연결할 수 없습니다.');
+  });
+
+  it('네트워크 오류도 연결 불가 문구를 보여 준다', async () => {
+    server.use(http.post('/api/v1/auth/login', () => HttpResponse.error()));
+    renderApp('/login');
+    await screen.findByRole('heading', { name: /로그인/ });
+    fillAndSubmit('demo', 'admin', 'pw');
+    expect(await screen.findByRole('alert')).toHaveTextContent('서버에 연결할 수 없습니다.');
   });
 });
 

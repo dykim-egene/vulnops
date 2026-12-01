@@ -18,7 +18,12 @@ function errorKey(error: unknown): MessageKey {
   if (error instanceof ApiError) {
     if (error.status === 401 || error.status === 400) return 'login.invalid';
     if (error.status === 429) return 'login.tooMany';
+    // 서버 다운·프록시 오류(502/503/504, Vite 프록시는 500)는 자격증명 문제와 구분해서 안내
+    if (error.status >= 500) return 'login.unavailable';
+    return 'login.error';
   }
+  // fetch 자체 실패 (네트워크 끊김)
+  if (error instanceof TypeError) return 'login.unavailable';
   return 'login.error';
 }
 

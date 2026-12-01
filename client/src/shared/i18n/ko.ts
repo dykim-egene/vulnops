@@ -30,6 +30,7 @@ export const ko = {
   'login.submitting': '로그인 중…',
   'login.invalid': '로그인 정보가 올바르지 않습니다.',
   'login.tooMany': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
+  'login.unavailable': '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인한 뒤 다시 시도하세요.',
   'login.error': '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.',
 
   'favorites.empty': '즐겨찾기가 없습니다.',
