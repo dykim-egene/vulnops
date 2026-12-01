@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,7 +101,8 @@ describe('홈 페이지', () => {
     renderShell('/');
     expect(await screen.findByRole('heading', { name: 'Main' })).toBeInTheDocument();
     expect(location()).toBe('/app/home');
-    expect(document.title).toBe('홈 | VulnOps');
+    // 제목은 effect에서 설정되므로 기다린다 (CI에서 간헐 실패)
+    await waitFor(() => expect(document.title).toBe('홈 | VulnOps'));
   });
 
   it('사용자 설정이 시스템 속성보다 우선한다', async () => {
