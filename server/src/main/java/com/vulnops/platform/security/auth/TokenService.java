@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -28,6 +29,9 @@ public class TokenService {
   public static final String CLAIM_USER_NAME = "user_name";
   public static final String CLAIM_SESSION = "sid";
 
+  /** RFC 8693 actor: Impersonate 중 실제 사용자 (P-04 §8.3) */
+  public static final String CLAIM_ACTOR = "act";
+
   private static final int REFRESH_BYTES = 32;
 
   private final JwtEncoder encoder;
@@ -40,14 +44,30 @@ public class TokenService {
   }
 
   public String tenantAccessToken(TenantKey tenant, UUID userId, String userName, UUID sessionId) {
+    return tenantAccessToken(tenant, userId, userName, sessionId, null);
+  }
+
+  /**
+   * @param actor Impersonate 중이면 실제 사용자 ({@code act} 클레임), 아니면 null
+   */
+  public String tenantAccessToken(
+      TenantKey tenant,
+      UUID userId,
+      String userName,
+      UUID sessionId,
+      AuthenticatedUser.Impersonator actor) {
     Instant now = Instant.now();
-    JwtClaimsSet claims =
+    JwtClaimsSet.Builder claims =
         base(now, props.accessTtl(), AUD_TENANT, userId)
             .claim(CLAIM_TENANT, tenant.value())
             .claim(CLAIM_USER_NAME, userName)
-            .claim(CLAIM_SESSION, sessionId.toString())
-            .build();
-    return encode(claims);
+            .claim(CLAIM_SESSION, sessionId.toString());
+    if (actor != null) {
+      claims.claim(
+          CLAIM_ACTOR,
+          Map.of("sub", actor.userSysId().toString(), CLAIM_USER_NAME, actor.userName()));
+    }
+    return encode(claims.build());
   }
 
   public String operatorAccessToken(UUID operatorId, String userName) {

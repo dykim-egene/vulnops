@@ -19,6 +19,11 @@ export const ko = {
   'user.profile': '프로필',
   'user.preferences': '환경 설정',
   'user.impersonate': '다른 사용자로 보기',
+  'user.impersonate.userName': '가장할 사용자 ID',
+  'user.impersonate.submit': '가장 시작',
+  'user.impersonate.failed': '가장할 수 없는 사용자입니다',
+  'user.impersonate.end': '가장 종료',
+  'user.impersonate.banner': '{user} 사용자로 보는 중 (실제 사용자: {by})',
   'user.logout': '로그아웃',
 
   'auth.loading': '세션을 확인하는 중…',

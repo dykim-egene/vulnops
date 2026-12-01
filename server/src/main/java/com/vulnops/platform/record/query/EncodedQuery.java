@@ -43,6 +43,30 @@ public record EncodedQuery(List<Group> groups, List<Order> orderBy) {
 
   public record Order(String field, boolean descending) {}
 
+  /** 조건·정렬에 쓰인 필드 경로 전부 (SAMEAS/NSAMEAS의 비교 대상 필드 포함). 필드 read ACL 검사용 (P-05 §3.4). */
+  public java.util.Set<String> fieldPaths() {
+    java.util.Set<String> paths = new java.util.LinkedHashSet<>();
+    for (Group g : groups) {
+      for (Clause c : g.clauses()) {
+        for (Condition cond : c.conditions()) {
+          paths.add(cond.field());
+          if (cond.operator() == Operator.SAMEAS || cond.operator() == Operator.NSAMEAS) {
+            paths.add(cond.value());
+          }
+        }
+      }
+    }
+    orderBy.forEach(o -> paths.add(o.field()));
+    return paths;
+  }
+
+  /** 두 쿼리의 OR (묶음 합치기). 정렬은 버린다. */
+  public EncodedQuery or(EncodedQuery other) {
+    List<Group> all = new java.util.ArrayList<>(groups);
+    all.addAll(other.groups());
+    return new EncodedQuery(all, List.of());
+  }
+
   @Override
   public String toString() {
     String where =

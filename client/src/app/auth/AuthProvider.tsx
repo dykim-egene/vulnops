@@ -10,6 +10,9 @@ interface AuthState {
   user: authApi.AuthUser | null;
   login: (tenant: string, userName: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** admin이 다른 사용자로 가장 (P-04 §8.3). 서버 데이터 캐시를 비워 대상 권한으로 다시 읽는다. */
+  impersonate: (userName: string) => Promise<void>;
+  endImpersonation: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -59,7 +62,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [endSession]);
 
-  const value = useMemo(() => ({ status, user, login, logout }), [status, user, login, logout]);
+  const impersonate = useCallback(
+    async (userName: string) => {
+      setUser(await authApi.impersonate(userName));
+      queryClient.clear();
+    },
+    [queryClient],
+  );
+
+  const endImpersonation = useCallback(async () => {
+    setUser(await authApi.endImpersonation());
+    queryClient.clear();
+  }, [queryClient]);
+
+  const value = useMemo(
+    () => ({ status, user, login, logout, impersonate, endImpersonation }),
+    [status, user, login, logout, impersonate, endImpersonation],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

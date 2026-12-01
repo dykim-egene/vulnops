@@ -39,6 +39,12 @@ public final class RecordData {
     values.put(element, value);
   }
 
+  /** 값과 표시값을 함께 제거한다 (읽기 거부 필드, P-05 §3.4) */
+  public void remove(String element) {
+    values.remove(element);
+    displayValues.remove(element);
+  }
+
   public Map<String, Object> values() {
     return Collections.unmodifiableMap(values);
   }

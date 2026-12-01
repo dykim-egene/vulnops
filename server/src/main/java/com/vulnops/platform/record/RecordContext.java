@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
  *
  * <p>{@code system=true}는 서버 내부 전용 (로그인 처리, Package Loader, 기동 작업). 외부 입력·스크립트로 만들 수 없도록 생성 메서드를
  * 구분한다.
+ *
+ * @param impersonatorName Impersonate 중이면 실제 사용자 이름 (감사 reason, P-04 §8.3), 아니면 null
  */
 public record RecordContext(
     TenantKey tenant,
@@ -20,7 +22,8 @@ public record RecordContext(
     Set<String> roles,
     boolean system,
     CaptureMode captureMode,
-    boolean packageApply) {
+    boolean packageApply,
+    String impersonatorName) {
 
   public static final String SYSTEM_USER = "system";
 
@@ -48,7 +51,8 @@ public record RecordContext(
         Set.copyOf(user.roles()),
         false,
         CaptureMode.CURRENT,
-        false);
+        false,
+        user.impersonating() ? user.impersonator().userName() : null);
   }
 
   /** 서버 내부 작업용. 컨트롤러·스크립트 API에서 호출하지 않는다. */
@@ -58,7 +62,7 @@ public record RecordContext(
 
   /** 서버 내부 작업용 (작성자 이름 지정, 예: {@code system:provisioner}). */
   public static RecordContext system(TenantKey tenant, String actor) {
-    return new RecordContext(tenant, null, actor, Set.of(), true, CaptureMode.CURRENT, false);
+    return new RecordContext(tenant, null, actor, Set.of(), true, CaptureMode.CURRENT, false, null);
   }
 
   /**
@@ -66,7 +70,8 @@ public record RecordContext(
    * sys_policy} 입력을 받는 유일한 컨텍스트다.
    */
   public static RecordContext packageLoader(TenantKey tenant) {
-    return new RecordContext(tenant, null, PACKAGE_USER, Set.of(), true, CaptureMode.NONE, true);
+    return new RecordContext(
+        tenant, null, PACKAGE_USER, Set.of(), true, CaptureMode.NONE, true, null);
   }
 
   /**
@@ -74,12 +79,14 @@ public record RecordContext(
    * 기록된다.
    */
   public RecordContext elevated() {
-    return new RecordContext(tenant, userSysId, userName, roles, true, captureMode, packageApply);
+    return new RecordContext(
+        tenant, userSysId, userName, roles, true, captureMode, packageApply, impersonatorName);
   }
 
   /** 캡처 방식만 바꾼 컨텍스트 */
   public RecordContext withCaptureMode(CaptureMode mode) {
-    return new RecordContext(tenant, userSysId, userName, roles, system, mode, packageApply);
+    return new RecordContext(
+        tenant, userSysId, userName, roles, system, mode, packageApply, impersonatorName);
   }
 
   public boolean hasRole(String role) {

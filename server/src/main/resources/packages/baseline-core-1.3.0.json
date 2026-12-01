@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.2.0",
+    "version" : "1.3.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:346fcce0a561666c451ad5852474d032e9ede768f82480ce2512c4f113f45216"
+    "checksum" : "sha256:289df8cc8d8633cae1fdd4150b08181f6d48e0b446756a2ae5ea0686ddc08520"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -7967,6 +7967,44 @@
       "internal_type" : "long",
       "max_length" : null,
       "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2302f-d95f-7ec6-8ad6-f32cf926299a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_session",
+      "element" : "elevated_roles",
+      "column_label" : "Elevated roles",
+      "internal_type" : "string",
+      "max_length" : 1000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2302f-d964-7cf0-9c37-e6cabb559134",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_session",
+      "element" : "impersonated_user",
+      "column_label" : "Impersonated user",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
       "mandatory" : false,
       "read_only" : true,
       "unique" : false,

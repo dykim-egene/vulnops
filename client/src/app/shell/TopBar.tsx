@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../shared/i18n';
 import { HistoryIcon, MenuIcon, StarIcon } from '../../shared/icons';
@@ -29,10 +30,49 @@ function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase() || '?';
 }
 
+function ImpersonateForm({ onDone }: { onDone: () => void }) {
+  const { impersonate } = useAuth();
+  const [userName, setUserName] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!userName.trim()) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await impersonate(userName.trim());
+      onDone();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className={styles.menuForm} onSubmit={(e) => void submit(e)}>
+      <label className={styles.menuMeta}>
+        {t('user.impersonate.userName')}
+        <input value={userName} onChange={(e) => setUserName(e.target.value)} autoFocus />
+      </label>
+      {failed && (
+        <p role="alert" className={styles.menuError}>
+          {t('user.impersonate.failed')}
+        </p>
+      )}
+      <button type="submit" className={styles.menuItem} disabled={busy}>
+        {t('user.impersonate.submit')}
+      </button>
+    </form>
+  );
+}
+
 function UserMenu() {
   const { data: user } = useCurrentUser();
-  const { logout } = useAuth();
+  const { logout, endImpersonation } = useAuth();
+  const [impersonating, setImpersonating] = useState(false);
   const name = user?.name ?? '';
+  const canImpersonate = !user?.impersonator && (user?.roles ?? []).includes('admin');
   return (
     <Dropdown
       label={t('topbar.user')}
@@ -47,17 +87,46 @@ function UserMenu() {
         </>
       }
     >
-      {() => (
+      {(close) => (
         <>
           <div className={styles.userCard}>
             <strong>{name}</strong>
             <span className={styles.menuMeta}>{user?.user_name}</span>
           </div>
           <ul className={styles.menuList}>
-            {/* 프로필·설정은 M5, Impersonate는 M3 (P-04 §8) */}
+            {/* 프로필·설정은 M5 */}
             <li><button type="button" className={styles.menuItem} disabled>{t('user.profile')}</button></li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.preferences')}</button></li>
-            <li><button type="button" className={styles.menuItem} disabled>{t('user.impersonate')}</button></li>
+            {canImpersonate && (
+              <li>
+                {impersonating ? (
+                  <ImpersonateForm
+                    onDone={() => {
+                      setImpersonating(false);
+                      close();
+                    }}
+                  />
+                ) : (
+                  <button type="button" className={styles.menuItem} onClick={() => setImpersonating(true)}>
+                    {t('user.impersonate')}
+                  </button>
+                )}
+              </li>
+            )}
+            {user?.impersonator && (
+              <li>
+                <button
+                  type="button"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    close();
+                    void endImpersonation();
+                  }}
+                >
+                  {t('user.impersonate.end')}
+                </button>
+              </li>
+            )}
             <li>
               <button type="button" className={styles.menuItem} onClick={() => void logout()}>
                 {t('user.logout')}
@@ -70,6 +139,17 @@ function UserMenu() {
         </>
       )}
     </Dropdown>
+  );
+}
+
+/** 가장 중 표시 (P-04 §8.3) */
+function ImpersonationBanner() {
+  const { data: user } = useCurrentUser();
+  if (!user?.impersonator) return null;
+  return (
+    <p role="status" className={styles.impersonationBanner}>
+      {t('user.impersonate.banner', { user: user.user_name, by: user.impersonator })}
+    </p>
   );
 }
 
@@ -113,6 +193,7 @@ export function TopBar() {
         {(close) => <LinkList links={history} empty={t('history.empty')} onNavigate={close} />}
       </Dropdown>
       <div className={styles.spacer} />
+      <ImpersonationBanner />
       <GlobalSearch />
       <UserMenu />
     </header>
