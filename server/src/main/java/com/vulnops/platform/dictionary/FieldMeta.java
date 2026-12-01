@@ -7,7 +7,8 @@ import java.util.Set;
  *
  * @param table 이 필드를 소유한 물리 테이블 (상속 시 조상 테이블일 수 있음 — P-02)
  * @param maxLength string 계열의 최대 길이 (딕셔너리 값 → 없으면 필드 타입 기본 길이), 그 외 null
- * @param hasChoices 활성 sys_choice가 정의돼 있음 (integer 필드도 choice 목록을 가질 수 있음 — task.priority)
+ * @param choiceTable 이 필드의 활성 sys_choice를 가진 테이블 (자기 → 가까운 조상 순, P-02 §6). 없으면 null. integer 필드도
+ *     choice 목록을 가질 수 있다 (task.priority)
  */
 public record FieldMeta(
     String table,
@@ -23,7 +24,7 @@ public record FieldMeta(
     boolean display,
     String defaultValue,
     boolean active,
-    boolean hasChoices) {
+    String choiceTable) {
 
   /** 시스템이 관리하는 표준 컬럼. 입력은 무시한다 (insert의 sys_id는 예외 — P-03 §5). */
   public static final Set<String> SYSTEM_FIELDS =
@@ -44,7 +45,30 @@ public record FieldMeta(
 
   /** choice 타입이거나 choice 목록이 있는 필드: 값 검증·표시값 대상 */
   public boolean isChoice() {
-    return hasChoices || "choice".equals(internalType);
+    return choiceTable != null || "choice".equals(internalType);
+  }
+
+  /** choice 값을 조회할 테이블 */
+  public String choiceSource() {
+    return choiceTable != null ? choiceTable : table;
+  }
+
+  public FieldMeta withChoiceTable(String choiceTable) {
+    return new FieldMeta(
+        table,
+        element,
+        label,
+        internalType,
+        type,
+        maxLength,
+        reference,
+        mandatory,
+        readOnly,
+        unique,
+        display,
+        defaultValue,
+        active,
+        choiceTable);
   }
 
   public boolean isReference() {

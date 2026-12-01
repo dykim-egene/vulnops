@@ -68,17 +68,24 @@
 - 테넌트별 `DictionaryCache` (테이블 → 필드 목록·타입·상속 체인). 메타데이터 쓰기 트랜잭션 **커밋 후** 해당 테넌트 캐시 무효화
 - 단일 서버 기준. 다중 인스턴스 무효화는 범위 밖 (M10)
 
+## 9-1. 구현 계획 (2026-12-01 승인, M2 3단계)
+1. TableMeta 상속 체인(`hierarchy`) + 조상 필드 병합, choice는 가까운 테이블 우선
+2. `platform/dictionary/ddl/`: IdentifierRules, DdlGenerator(SQL 생성만), DictionaryWriteHandler(레코드 엔진 4a 단계)
+3. RecordService·QuerySqlTranslator·RecordNumbering·RecordValidator 상속 지원, DDL 테이블 쓰기 차단 해제
+4. 테스트: IdentifierRulesTest, DdlGeneratorTest, RuntimeDictionaryTests, 정합성 테스트 확장
+- 이월: Package Loader의 DDL 엔트리(5단계), 자동 생성 딕셔너리의 캡처(4단계)
+
 ## 10. 인수 조건
-- [ ] Table API로 `sys_db_object` insert → 물리 테이블 생성 + 표준 컬럼 딕셔너리 자동 생성, 정합성 테스트 통과
-- [ ] `sys_dictionary` insert → 컬럼 추가, 기본값이 기존 행에 채워짐
-- [ ] `task`를 상속한 `c_incident` 생성 → insert 시 task·c_incident 양쪽에 행, `sys_class_name='c_incident'`, task 조회에 포함
-- [ ] 자식 테이블에 조상과 같은 element 추가 → 400
-- [ ] choice 필드에 목록 외 값 → 400 / reference 필드에 없는 sys_id → 400
-- [ ] `c_incident` insert 시 task 번호 규칙(TSK…) 자동 부여
-- [ ] 필드 삭제 → active=false, 물리 컬럼 유지, Table API 응답에서 제외
-- [ ] 잘못된 식별자(`a;drop`, 예약어 테이블명, `sys_x`) → 400
-- [ ] DDL 도중 오류 → 레코드·DDL 모두 롤백
-- [ ] Package Loader로 새 테이블+필드 정의 패키지 적용 → 물리 테이블 생성
+- [x] Table API로 `sys_db_object` insert → 물리 테이블 생성 + 표준 컬럼 딕셔너리 자동 생성, 정합성 테스트 통과
+- [x] `sys_dictionary` insert → 컬럼 추가, 기본값이 기존 행에 채워짐
+- [x] `task`를 상속한 `c_incident` 생성 → insert 시 task·c_incident 양쪽에 행, `sys_class_name='c_incident'`, task 조회에 포함
+- [x] 자식 테이블에 조상과 같은 element 추가 → 400
+- [x] choice 필드에 목록 외 값 → 400 / reference 필드에 없는 sys_id → 400
+- [x] `c_incident` insert 시 task 번호 규칙(TSK…) 자동 부여
+- [x] 필드 삭제 → active=false, 물리 컬럼 유지, Table API 응답에서 제외
+- [x] 잘못된 식별자(`a;drop`, 예약어 테이블명, `sys_x`) → 400
+- [x] DDL 도중 오류 → 레코드·DDL 모두 롤백
+- [ ] Package Loader로 새 테이블+필드 정의 패키지 적용 → 물리 테이블 생성 (M2 5단계)
 
 ## 11. 범위 밖
 - 타입 확대 변경, 물리 컬럼 삭제, 부모 조회 시 하위 필드 포함, 테이블 이름 변경, 다중 인스턴스 캐시, 딕셔너리 관리 화면(M5)
@@ -86,3 +93,15 @@
 ## 12. 결정 로그
 - 2026-12-01: 초안. 상속은 테이블별 분리 + JOIN으로 결정 (사용자 승인, ADR-006)
 - 2026-12-01: spec 승인. global 사용자 정의 테이블 접두어는 `u_` 대신 `c_`로 한다 (사용자 결정)
+- 2026-12-01: M2 3단계 구현 시 결정
+  - 식별자 최대 63자 (PostgreSQL 식별자 한도, §3·§5의 80자에서 변경). 인덱스·트리거 이름이 63자를 넘으면 앞부분 + 해시 8자
+  - baseline(protected) 테이블에 추가하는 필드는 스코프 접두어(`c_` / `{scope}_`) 필수 — 이후 코어 마이그레이션과 이름 충돌 방지
+  - 생성 후 변경 불가: sys_db_object의 name·super_class·is_extendable·update_synch·number_prefix(번호 규칙은 `sys_number`를 직접 수정), sys_dictionary의 name·element·internal_type·reference
+  - 상속 테이블의 update_synch는 루트와 같아야 한다
+  - 기본값: 필드 추가 시 기존 행을 바인딩한 UPDATE로 채우고, DB DEFAULT는 두지 않는다 (insert 시 레코드 엔진이 딕셔너리 기본값 적용)
+  - mandatory는 물리 NOT NULL로 만들지 않는다. 정합성 테스트의 mandatory=NOT NULL 비교는 baseline 테이블과 `sys_` 표준 컬럼에만 적용
+  - 딕셔너리 기본값이 빈 문자열인 mandatory 필드(`sys_dictionary.element`)는 빈 값을 허용
+  - 자동 생성 레코드(표준 컬럼 딕셔너리, number 필드, sys_number)는 레코드 엔진을 system 컨텍스트로 호출해 만든다 (`sys_created_by=system`). 캡처 여부는 4단계에서 결정
+  - 테이블 삭제 시 그 테이블의 sys_dictionary·sys_choice·sys_number·카운터는 직접 SQL로 정리
+  - 부모 테이블 경로로 삭제해도 `sys_class_name`의 실제 클래스 계층 전체를 지운다
+  - 물리 테이블·컬럼이 이미 있으면 system 컨텍스트는 DDL을 건너뛴다 (코어 자기 기술 패키지 — 5단계 Package Loader 전환 대비), 사용자 요청은 400

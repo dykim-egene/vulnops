@@ -156,6 +156,6 @@ class QuerySqlTranslatorTest {
         false,
         null,
         true,
-        false);
+        null);
   }
 }

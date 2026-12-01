@@ -90,7 +90,9 @@ public class RecordValidator {
         continue;
       }
       Object value = record.get(f.element());
-      if (f.mandatory() && (value == null || "".equals(value))) {
+      // 기본값이 빈 문자열인 필드(sys_dictionary.element 등)는 빈 값이 정상 값이다 — DB 기본값 ''가 채운다
+      boolean emptyAllowed = "".equals(f.defaultValue());
+      if (f.mandatory() && !emptyAllowed && (value == null || "".equals(value))) {
         // 비밀번호는 응답·이전 값에 없으므로 이번 입력만 본다 (기존 해시는 DB에 있음)
         if (f.type() != FieldType.PASSWORD || changed.containsKey(f.element())) {
           errors.add(new FieldError(f.element(), "필수 항목입니다"));
@@ -139,7 +141,7 @@ public class RecordValidator {
                 SELECT DISTINCT value FROM sys_choice
                  WHERE name = ? AND element = ? AND inactive = false
                 """)
-            .param(table.name())
+            .param(f.choiceSource())
             .param(f.element())
             .query(String.class)
             .list();
@@ -165,7 +167,7 @@ public class RecordValidator {
     String cast = f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?";
     return jdbc.sql(
                 "SELECT count(*) FROM "
-                    + QuerySqlTranslator.quote(table.name())
+                    + QuerySqlTranslator.quote(f.table())
                     + " WHERE "
                     + QuerySqlTranslator.quote(f.element())
                     + " = "

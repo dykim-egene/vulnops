@@ -41,9 +41,12 @@ public final class ValueConverter {
         case LONG -> toBigDecimal(raw).longValueExact();
         case DECIMAL -> toBigDecimal(raw);
         case BOOLEAN -> toBoolean(raw);
-        case DATE_TIME -> OffsetDateTime.parse(text(raw)).withOffsetSameInstant(ZoneOffset.UTC);
-        case DATE -> LocalDate.parse(text(raw));
-        case UUID -> UUID.fromString(text(raw));
+        // 서버 내부 호출은 이미 변환된 값을 넘길 수 있다
+        case DATE_TIME ->
+            (raw instanceof OffsetDateTime t ? t : OffsetDateTime.parse(text(raw)))
+                .withOffsetSameInstant(ZoneOffset.UTC);
+        case DATE -> raw instanceof LocalDate d ? d : LocalDate.parse(text(raw));
+        case UUID -> raw instanceof UUID u ? u : UUID.fromString(text(raw));
         case JSON -> raw instanceof String s ? validJson(s) : JSON.writeValueAsString(raw);
         case NONE -> throw new ConversionException("값을 저장할 수 없는 필드입니다");
       };

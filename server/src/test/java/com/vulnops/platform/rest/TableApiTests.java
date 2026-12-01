@@ -271,11 +271,14 @@ class TableApiTests extends AbstractIntegrationTest {
     assertThat((String) JsonPath.read(body(created), "$.result.sys_update_name"))
         .startsWith("sys_properties_");
 
+    // baseline 테이블에 추가하는 필드는 스코프 접두어 필요 (P-02 결정 로그)
     assertThat(
             body(
                 post(
-                    "/api/v1/table/sys_dictionary", admin, Map.of("name", "task", "element", "x"))))
-        .contains("DDL_NOT_SUPPORTED_YET");
+                    "/api/v1/table/sys_dictionary",
+                    admin,
+                    Map.of("name", "task", "element", "x", "internal_type", "string"))))
+        .contains("VALIDATION_FAILED", "\"field\":\"element\"");
     assertThat(post("/api/v1/table/sys_user_session", admin, Map.of()))
         .hasStatus(HttpStatus.FORBIDDEN);
 

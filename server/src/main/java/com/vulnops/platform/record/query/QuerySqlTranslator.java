@@ -20,7 +20,8 @@ import java.util.function.Function;
 /**
  * Encoded Query AST → SQL 조각 (P-03 §6). 식별자는 딕셔너리에서 찾은 이름만 인용해서 쓰고, 값은 모두 바인딩한다.
  *
- * <p>루트 테이블 별칭은 {@code t0}. dot-walk는 참조 필드마다 {@code LEFT JOIN}을 하나씩 추가한다 (같은 경로는 재사용).
+ * <p>조회 테이블 별칭은 {@code t0}, 그 조상 테이블은 {@code t0_0}(루트), {@code t0_1} … (ADR-006: INNER JOIN, sys_id
+ * 공유). dot-walk는 참조 필드마다 {@code LEFT JOIN}을 하나씩 추가한다 (같은 경로는 재사용, 대상의 조상도 LEFT JOIN).
  */
 public final class QuerySqlTranslator {
 
@@ -84,8 +85,46 @@ public final class QuerySqlTranslator {
     return String.join(", ", parts);
   }
 
+  /** dot-walk로 추가된 JOIN (조회 테이블 자신의 상속 JOIN은 제외) */
   public String joins() {
     return joins.toString();
+  }
+
+  /** FROM 절 전체: 조회 테이블 + 조상 JOIN + dot-walk JOIN. where/orderBy 호출 뒤에 쓴다. */
+  public String from() {
+    return quote(root.name()) + " " + ROOT_ALIAS + hierarchyJoins(root, ROOT_ALIAS, false) + joins;
+  }
+
+  /** 테이블의 조상 테이블 JOIN. {@code alias}는 자기 테이블 별칭. */
+  public static String hierarchyJoins(TableMeta table, String alias, boolean left) {
+    StringBuilder sb = new StringBuilder();
+    List<String> hierarchy = table.hierarchy();
+    for (int i = 0; i < hierarchy.size() - 1; i++) {
+      String a = alias + "_" + i;
+      sb.append(left ? " LEFT JOIN " : " JOIN ")
+          .append(quote(hierarchy.get(i)))
+          .append(' ')
+          .append(a)
+          .append(" ON ")
+          .append(a)
+          .append(".\"sys_id\" = ")
+          .append(alias)
+          .append(".\"sys_id\"");
+    }
+    return sb.toString();
+  }
+
+  /** 필드 컬럼 참조: 필드를 소유한 계층 테이블의 별칭을 쓴다. */
+  public static String column(TableMeta table, String alias, FieldMeta field) {
+    String owner = field.table();
+    if (owner.equals(table.name())) {
+      return alias + "." + quote(field.element());
+    }
+    int index = table.hierarchy().indexOf(owner);
+    if (index < 0) {
+      throw new IllegalStateException("field owner not in hierarchy: " + owner);
+    }
+    return alias + "_" + index + "." + quote(field.element());
   }
 
   public List<Object> params() {
@@ -214,8 +253,9 @@ public final class QuerySqlTranslator {
     StringBuilder prefix = new StringBuilder();
     for (int i = 0; i < parts.length; i++) {
       FieldMeta field = queryableField(table, parts[i], path);
+      String columnSql = column(table, alias, field);
       if (i == parts.length - 1) {
-        return new Column(alias, field, path);
+        return new Column(columnSql, field, path);
       }
       if (!field.isReference()) {
         throw RecordErrors.invalidQuery(path + ": 참조 필드가 아니라 dot-walk 할 수 없습니다");
@@ -225,11 +265,9 @@ public final class QuerySqlTranslator {
         throw RecordErrors.invalidQuery(path + ": 참조 테이블이 없습니다");
       }
       prefix.append(prefix.isEmpty() ? "" : ".").append(parts[i]);
-      String parentAlias = alias;
-      String key = prefix.toString();
       alias =
           joinAliases.computeIfAbsent(
-              key,
+              prefix.toString(),
               k -> {
                 String a = "t" + (joinAliases.size() + 1);
                 joins
@@ -240,9 +278,8 @@ public final class QuerySqlTranslator {
                     .append(" ON ")
                     .append(a)
                     .append(".\"sys_id\" = ")
-                    .append(parentAlias)
-                    .append('.')
-                    .append(quote(field.element()));
+                    .append(columnSql)
+                    .append(hierarchyJoins(target, a, true));
                 return a;
               });
       table = target;
@@ -266,9 +303,5 @@ public final class QuerySqlTranslator {
     return '"' + identifier + '"';
   }
 
-  private record Column(String alias, FieldMeta field, String path) {
-    String sql() {
-      return alias + "." + quote(field.element());
-    }
-  }
+  private record Column(String sql, FieldMeta field, String path) {}
 }

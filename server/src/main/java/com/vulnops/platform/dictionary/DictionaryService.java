@@ -2,10 +2,12 @@ package com.vulnops.platform.dictionary;
 
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -31,6 +33,9 @@ public class DictionaryService {
 
   /** 테이블·컬럼 이름 형식 (P-02 §3·§5). 딕셔너리 확인 전 1차 필터 */
   public static final Pattern IDENTIFIER = Pattern.compile("^[a-z][a-z0-9_]{0,79}$");
+
+  /** 상속 깊이 제한 (루트 포함 테이블 수, P-02 §4) */
+  public static final int MAX_DEPTH = 5;
 
   private final TenantJdbc tenantJdbc;
   private final Map<TenantKey, Map<String, TableMeta>> cache = new ConcurrentHashMap<>();
@@ -86,6 +91,29 @@ public class DictionaryService {
     } else {
       evict(tenant);
     }
+  }
+
+  /** 루트 → 자기 순. 순환·깊이 초과(P-02 §4: 5)는 데이터 오류이므로 자기 테이블만 쓴다. */
+  static List<String> hierarchy(TableMeta table, Map<String, TableMeta> own) {
+    List<String> chain = new ArrayList<>();
+    TableMeta current = table;
+    while (current != null) {
+      if (chain.contains(current.name()) || chain.size() >= MAX_DEPTH) {
+        return List.of(table.name());
+      }
+      chain.addFirst(current.name());
+      current = current.superClass() == null ? null : own.get(current.superClass());
+    }
+    return chain;
+  }
+
+  private static String choiceTable(List<String> hierarchy, String element, Set<String> choices) {
+    for (int i = hierarchy.size() - 1; i >= 0; i--) {
+      if (choices.contains(hierarchy.get(i) + "." + element)) {
+        return hierarchy.get(i);
+      }
+    }
+    return null;
   }
 
   private static boolean isDirtyInCurrentTransaction(TenantKey tenant) {
@@ -145,7 +173,7 @@ public class DictionaryService {
                   rs.getBoolean("display"),
                   rs.getString("default_value"),
                   rs.getBoolean("active"),
-                  choiceFields.contains(rs.getString("name") + "." + rs.getString("element")));
+                  null);
           fieldsByTable.computeIfAbsent(f.table(), k -> new LinkedHashMap<>()).put(f.element(), f);
         });
 
@@ -155,7 +183,7 @@ public class DictionaryService {
           namesById.put(rs.getObject("sys_id", UUID.class), rs.getString("name"));
         });
 
-    Map<String, TableMeta> tables = new HashMap<>();
+    Map<String, TableMeta> own = new HashMap<>();
     jdbc.sql(
             """
             SELECT sys_id, name, label, super_class, is_extendable, number_prefix, update_synch
@@ -164,7 +192,7 @@ public class DictionaryService {
         .query(rs -> {
           String name = rs.getString("name");
           UUID superId = rs.getObject("super_class", UUID.class);
-          tables.put(
+          own.put(
               name,
               new TableMeta(
                   rs.getObject("sys_id", UUID.class),
@@ -174,9 +202,32 @@ public class DictionaryService {
                   rs.getBoolean("is_extendable"),
                   rs.getString("number_prefix"),
                   rs.getBoolean("update_synch"),
-                  Collections.unmodifiableMap(
-                      fieldsByTable.getOrDefault(name, new LinkedHashMap<>()))));
+                  Map.of()));
         });
+
+    Map<String, TableMeta> tables = new HashMap<>();
+    for (TableMeta t : own.values()) {
+      List<String> hierarchy = hierarchy(t, own);
+      // 루트 → 자기 순으로 병합. 같은 element(상속 테이블의 sys_id)는 조상 정의를 유지한다
+      Map<String, FieldMeta> merged = new LinkedHashMap<>();
+      for (String table : hierarchy) {
+        fieldsByTable.getOrDefault(table, new LinkedHashMap<>()).forEach(merged::putIfAbsent);
+      }
+      merged.replaceAll(
+          (element, f) -> f.withChoiceTable(choiceTable(hierarchy, element, choiceFields)));
+      tables.put(
+          t.name(),
+          new TableMeta(
+              t.sysId(),
+              t.name(),
+              t.label(),
+              t.superClass(),
+              t.extendable(),
+              t.numberPrefix(),
+              t.updateSynch(),
+              Collections.unmodifiableMap(merged),
+              hierarchy));
+    }
     return Map.copyOf(tables);
   }
 }

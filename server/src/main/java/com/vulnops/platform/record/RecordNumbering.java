@@ -14,11 +14,19 @@ import org.springframework.stereotype.Component;
 public class RecordNumbering {
 
   public Optional<String> next(JdbcClient jdbc, TableMeta table) {
-    Optional<Rule> rule =
-        jdbc.sql("SELECT prefix, maximum_digits FROM sys_number WHERE category = ?")
-            .param(table.name())
-            .query((rs, i) -> new Rule(rs.getString("prefix"), rs.getInt("maximum_digits")))
-            .optional();
+    Optional<Rule> rule = Optional.empty();
+    String category = null;
+    for (String t : table.hierarchy().reversed()) {
+      rule =
+          jdbc.sql("SELECT prefix, maximum_digits FROM sys_number WHERE category = ?")
+              .param(t)
+              .query((rs, i) -> new Rule(rs.getString("prefix"), rs.getInt("maximum_digits")))
+              .optional();
+      if (rule.isPresent()) {
+        category = t;
+        break;
+      }
+    }
     if (rule.isEmpty()) {
       return Optional.empty();
     }
@@ -33,7 +41,7 @@ public class RecordNumbering {
                 RETURNING number
                 """)
             .param(SysIds.newId())
-            .param(table.name())
+            .param(category)
             .query(Long.class)
             .single();
     Rule r = rule.get();

@@ -1,6 +1,7 @@
 package com.vulnops.platform.dictionary;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,7 +9,9 @@ import java.util.UUID;
 /**
  * 테이블 정의 (sys_db_object + 필드).
  *
- * @param fields element → 필드. 활성·비활성 모두 포함 (비활성은 읽기·쓰기에서 제외)
+ * @param fields element → 필드. 조상 필드 포함(루트 먼저), 활성·비활성 모두 (비활성은 읽기·쓰기에서 제외). 각 필드의 {@link
+ *     FieldMeta#table()}이 소유 물리 테이블
+ * @param hierarchy 루트 → 자기 테이블 순 이름 (상속이 없으면 자기 하나, ADR-006)
  */
 public record TableMeta(
     UUID sysId,
@@ -18,7 +21,43 @@ public record TableMeta(
     boolean extendable,
     String numberPrefix,
     boolean updateSynch,
-    Map<String, FieldMeta> fields) {
+    Map<String, FieldMeta> fields,
+    List<String> hierarchy) {
+
+  public TableMeta {
+    hierarchy = List.copyOf(hierarchy);
+  }
+
+  /** 상속 없는 테이블 */
+  public TableMeta(
+      UUID sysId,
+      String name,
+      String label,
+      String superClass,
+      boolean extendable,
+      String numberPrefix,
+      boolean updateSynch,
+      Map<String, FieldMeta> fields) {
+    this(
+        sysId,
+        name,
+        label,
+        superClass,
+        extendable,
+        numberPrefix,
+        updateSynch,
+        fields,
+        List.of(name));
+  }
+
+  public String root() {
+    return hierarchy.getFirst();
+  }
+
+  /** 상속 계층에 있는 다른 테이블이 소유한 필드인지 */
+  public boolean isInherited(FieldMeta field) {
+    return !field.table().equals(name);
+  }
 
   public Optional<FieldMeta> field(String element) {
     return Optional.ofNullable(fields.get(element));

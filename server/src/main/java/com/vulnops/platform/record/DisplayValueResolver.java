@@ -66,7 +66,7 @@ public class DisplayValueResolver {
               "SELECT \"sys_id\", CAST("
                   + QuerySqlTranslator.quote(display.element())
                   + " AS text) AS label FROM "
-                  + QuerySqlTranslator.quote(target.name())
+                  + QuerySqlTranslator.quote(display.table())
                   + " WHERE \"sys_id\" IN ("
                   + marks
                   + ")")
@@ -97,7 +97,7 @@ public class DisplayValueResolver {
             SELECT value, label, language FROM sys_choice
              WHERE name = ? AND element = ? AND inactive = false
             """)
-        .param(table.name())
+        .param(f.choiceSource())
         .param(f.element())
         .query(rs -> {
           String lang = rs.getString("language");

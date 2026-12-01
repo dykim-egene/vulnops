@@ -14,6 +14,7 @@ import com.vulnops.platform.record.pipeline.AuditWriter;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner.When;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.pipeline.UpdateSetCapture;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
@@ -47,9 +48,6 @@ public class RecordService {
   public static final int DEFAULT_LIMIT = 20;
   public static final int MAX_LIMIT = 1000;
 
-  /** 물리 DDL은 P-02(M2 3단계). 그 전까지 딕셔너리 정의 쓰기는 거부한다. */
-  static final Set<String> DDL_TABLES = Set.of("sys_db_object", "sys_dictionary");
-
   /** 서버가 관리하는 운영 테이블. system 컨텍스트만 쓸 수 있다. */
   static final Set<String> SYSTEM_MANAGED_TABLES =
       Set.of("sys_user_session", "sys_package_history", "sys_number_counter");
@@ -70,6 +68,7 @@ public class RecordService {
   private final RecordNumbering numbering;
   private final DisplayValueResolver displayValues;
   private final PasswordEncoder passwordEncoder;
+  private final List<SchemaWriteHook> schemaHooks;
 
   public RecordService(
       TenantJdbc tenantJdbc,
@@ -81,7 +80,8 @@ public class RecordService {
       UpdateSetCapture capture,
       RecordNumbering numbering,
       DisplayValueResolver displayValues,
-      PasswordEncoder passwordEncoder) {
+      PasswordEncoder passwordEncoder,
+      List<SchemaWriteHook> schemaHooks) {
     this.tenantJdbc = tenantJdbc;
     this.dictionary = dictionary;
     this.access = access;
@@ -92,6 +92,7 @@ public class RecordService {
     this.numbering = numbering;
     this.displayValues = displayValues;
     this.passwordEncoder = passwordEncoder;
+    this.schemaHooks = List.copyOf(schemaHooks);
   }
 
   /** 테이블 메타 (없으면 404). Table API의 fields 검증 등에 쓴다. */
@@ -135,7 +136,7 @@ public class RecordService {
           QuerySqlTranslator sql = new QuerySqlTranslator(table, tables(ctx));
           String where = sql.where(query);
           String order = sql.orderBy(query);
-          String from = " FROM " + quote(table.name()) + " " + ROOT_ALIAS + sql.joins();
+          String from = " FROM " + sql.from();
           List<Object> params = new ArrayList<>(sql.params());
 
           long total =
@@ -191,8 +192,13 @@ public class RecordService {
           assignNumber(jdbc, table, record);
           Map<String, Object> changed = new LinkedHashMap<>(record.values());
           validator.validateRecord(jdbc, table, record, changed, tables(ctx));
-          // 4. 저장
+          hooks(table)
+              .forEach(h -> h.beforeSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
+          // 4. 저장 (+ 4a DDL)
           insertRow(jdbc, ctx, table, record);
+          markDictionaryDirty(ctx, table);
+          hooks(table)
+              .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           RecordData saved = select(jdbc, table, record.sysId(), false).orElseThrow();
           afterWrite(ctx, table, Operation.CREATE, null, saved);
           return saved;
@@ -255,8 +261,15 @@ public class RecordService {
           }
           // 3. 검증
           validator.validateRecord(jdbc, table, current, changed, tables(ctx));
-          // 4. 저장
+          hooks(table)
+              .forEach(
+                  h -> h.beforeSave(event(ctx, jdbc, table, Operation.WRITE, previous, current)));
+          // 4. 저장 (+ 4a DDL)
           updateRow(jdbc, ctx, table, sysId, previous.modCount(), changed);
+          markDictionaryDirty(ctx, table);
+          hooks(table)
+              .forEach(
+                  h -> h.afterSave(event(ctx, jdbc, table, Operation.WRITE, previous, current)));
           RecordData saved = select(jdbc, table, sysId, false).orElseThrow();
           afterWrite(ctx, table, Operation.WRITE, previous, saved);
           return saved;
@@ -267,21 +280,39 @@ public class RecordService {
     tenantJdbc.inTenant(
         ctx.tenant(),
         jdbc -> {
-          TableMeta table = writableTable(ctx, tableName);
+          TableMeta requested = writableTable(ctx, tableName);
+          RecordData found =
+              select(jdbc, requested, sysId, true).orElseThrow(RecordErrors::recordNotFound);
+          // 부모 테이블로 지워도 실제 클래스의 계층 전체를 지운다 (ADR-006)
+          TableMeta table = actualClass(ctx, requested, found);
           RecordData previous =
-              select(jdbc, table, sysId, true).orElseThrow(RecordErrors::recordNotFound);
+              table == requested ? found : select(jdbc, table, sysId, true).orElseThrow();
           requireAccess(ctx, table, Operation.DELETE, previous);
           if (expectedModCount != null && expectedModCount != previous.modCount()) {
             throw RecordErrors.modCountConflict();
           }
+          for (SchemaWriteHook h : hooks(table)) {
+            Map<String, Object> soft =
+                h.deleteAsUpdate(event(ctx, jdbc, table, Operation.DELETE, previous, null));
+            if (soft != null) {
+              update(ctx, table.name(), sysId, soft, null, false);
+              return null;
+            }
+          }
           businessRules.run(ctx, table, When.BEFORE, Operation.DELETE, previous, null);
+          hooks(table)
+              .forEach(
+                  h -> h.beforeSave(event(ctx, jdbc, table, Operation.DELETE, previous, null)));
           try {
-            jdbc.sql("DELETE FROM " + quote(table.name()) + " WHERE \"sys_id\" = ?")
-                .param(sysId)
-                .update();
+            for (String t : table.hierarchy().reversed()) {
+              jdbc.sql("DELETE FROM " + quote(t) + " WHERE \"sys_id\" = ?").param(sysId).update();
+            }
           } catch (DataAccessException e) {
             throw translate(e);
           }
+          markDictionaryDirty(ctx, table);
+          hooks(table)
+              .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.DELETE, previous, null)));
           afterWrite(ctx, table, Operation.DELETE, previous, null);
           return null;
         });
@@ -295,16 +326,42 @@ public class RecordService {
     audit.record(ctx, table, op, previous, current);
     capture.capture(ctx, table, op, current != null ? current : previous);
     businessRules.run(ctx, table, When.AFTER, op, previous, current);
+  }
+
+  /** 딕셔너리 테이블을 바꿨으면 이 트랜잭션의 이후 조회는 미커밋 상태를 읽고, 커밋 후 캐시를 비운다. */
+  private void markDictionaryDirty(RecordContext ctx, TableMeta table) {
     if (DictionaryService.DICTIONARY_TABLES.contains(table.name())) {
       dictionary.evictAfterCommit(ctx.tenant());
     }
   }
 
+  private List<SchemaWriteHook> hooks(TableMeta table) {
+    return schemaHooks.stream().filter(h -> h.supports(table.name())).toList();
+  }
+
+  private static SchemaWriteHook.Event event(
+      RecordContext ctx,
+      JdbcClient jdbc,
+      TableMeta table,
+      Operation op,
+      RecordData previous,
+      RecordData current) {
+    return new SchemaWriteHook.Event(ctx, jdbc, table, op, previous, current);
+  }
+
+  /** 레코드의 sys_class_name이 요청 테이블의 하위 테이블이면 그 테이블 메타 */
+  private TableMeta actualClass(RecordContext ctx, TableMeta requested, RecordData record) {
+    if (!(record.get("sys_class_name") instanceof String cls) || cls.equals(requested.name())) {
+      return requested;
+    }
+    return dictionary
+        .table(ctx.tenant(), cls)
+        .filter(t -> t.hierarchy().contains(requested.name()))
+        .orElse(requested);
+  }
+
   private TableMeta writableTable(RecordContext ctx, String tableName) {
     TableMeta table = table(ctx, tableName);
-    if (!ctx.system() && DDL_TABLES.contains(table.name())) {
-      throw RecordErrors.badRequest("DDL_NOT_SUPPORTED_YET", "테이블·필드 정의 변경은 아직 지원하지 않습니다 (P-02)");
-    }
     if (!ctx.system() && SYSTEM_MANAGED_TABLES.contains(table.name())) {
       throw new ApiException(HttpStatus.FORBIDDEN, "SYSTEM_MANAGED", "System managed table");
     }
@@ -356,39 +413,48 @@ public class RecordService {
     }
   }
 
+  /** 계층 테이블마다 행을 넣는다 (루트 먼저). 표준 컬럼·sys_class_name은 루트에만 있다 (ADR-006). */
   private void insertRow(JdbcClient jdbc, RecordContext ctx, TableMeta table, RecordData record) {
-    List<String> columns = new ArrayList<>(List.of("sys_id", "sys_created_by", "sys_updated_by"));
-    List<String> marks = new ArrayList<>(List.of("?", "?", "?"));
-    List<Object> params = new ArrayList<>(List.of(record.sysId(), ctx.actor(), ctx.actor()));
-    if (table.has("sys_class_name")) {
-      columns.add("sys_class_name");
-      marks.add("?");
-      params.add(table.name());
-    }
-    for (Map.Entry<String, Object> e : record.values().entrySet()) {
-      FieldMeta f = table.field(e.getKey()).orElse(null);
-      if (f == null || f.isSystem() || e.getValue() == null) {
-        continue;
+    for (String owner : table.hierarchy()) {
+      List<String> columns = new ArrayList<>(List.of("sys_id"));
+      List<String> marks = new ArrayList<>(List.of("?"));
+      List<Object> params = new ArrayList<>(List.of(record.sysId()));
+      if (owner.equals(table.root())) {
+        columns.addAll(List.of("sys_created_by", "sys_updated_by"));
+        marks.addAll(List.of("?", "?"));
+        params.addAll(List.of(ctx.actor(), ctx.actor()));
+        if (table.has("sys_class_name")) {
+          columns.add("sys_class_name");
+          marks.add("?");
+          params.add(table.name());
+        }
       }
-      columns.add(f.element());
-      marks.add(f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?");
-      params.add(storedValue(f, e.getValue()));
-    }
-    String sql =
-        "INSERT INTO "
-            + quote(table.name())
-            + " ("
-            + String.join(", ", columns.stream().map(c -> quote(c)).toList())
-            + ") VALUES ("
-            + String.join(", ", marks)
-            + ")";
-    try {
-      jdbc.sql(sql).params(params).update();
-    } catch (DataAccessException e) {
-      throw translate(e);
+      for (Map.Entry<String, Object> e : record.values().entrySet()) {
+        FieldMeta f = table.field(e.getKey()).orElse(null);
+        if (f == null || f.isSystem() || e.getValue() == null || !f.table().equals(owner)) {
+          continue;
+        }
+        columns.add(f.element());
+        marks.add(f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?");
+        params.add(storedValue(f, e.getValue()));
+      }
+      String sql =
+          "INSERT INTO "
+              + quote(owner)
+              + " ("
+              + String.join(", ", columns.stream().map(c -> quote(c)).toList())
+              + ") VALUES ("
+              + String.join(", ", marks)
+              + ")";
+      try {
+        jdbc.sql(sql).params(params).update();
+      } catch (DataAccessException e) {
+        throw translate(e);
+      }
     }
   }
 
+  /** 루트에서 낙관적 락·표준 컬럼을 갱신하고, 바뀐 필드는 소유 테이블별로 UPDATE (ADR-006). */
   private void updateRow(
       JdbcClient jdbc,
       RecordContext ctx,
@@ -396,36 +462,45 @@ public class RecordService {
       UUID sysId,
       int modCount,
       Map<String, Object> changed) {
-    List<String> sets = new ArrayList<>();
-    List<Object> params = new ArrayList<>();
-    for (Map.Entry<String, Object> e : changed.entrySet()) {
-      FieldMeta f = table.field(e.getKey()).orElseThrow();
-      sets.add(
-          quote(f.element()) + " = " + (f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?"));
-      params.add(e.getValue() == null ? null : storedValue(f, e.getValue()));
-    }
-    sets.add("\"sys_updated_on\" = now()");
-    sets.add("\"sys_updated_by\" = ?");
-    params.add(ctx.actor());
-    sets.add("\"sys_mod_count\" = \"sys_mod_count\" + 1");
-    params.add(sysId);
-    params.add(modCount);
-    int updated;
-    try {
-      updated =
-          jdbc.sql(
-                  "UPDATE "
-                      + quote(table.name())
-                      + " SET "
-                      + String.join(", ", sets)
-                      + " WHERE \"sys_id\" = ? AND \"sys_mod_count\" = ?")
-              .params(params)
-              .update();
-    } catch (DataAccessException e) {
-      throw translate(e);
-    }
-    if (updated == 0) {
-      throw RecordErrors.modCountConflict();
+    for (String owner : table.hierarchy()) {
+      boolean root = owner.equals(table.root());
+      List<String> sets = new ArrayList<>();
+      List<Object> params = new ArrayList<>();
+      for (Map.Entry<String, Object> e : changed.entrySet()) {
+        FieldMeta f = table.field(e.getKey()).orElseThrow();
+        if (!f.table().equals(owner)) {
+          continue;
+        }
+        sets.add(
+            quote(f.element()) + " = " + (f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?"));
+        params.add(e.getValue() == null ? null : storedValue(f, e.getValue()));
+      }
+      if (root) {
+        sets.add("\"sys_updated_on\" = now()");
+        sets.add("\"sys_updated_by\" = ?");
+        params.add(ctx.actor());
+        sets.add("\"sys_mod_count\" = \"sys_mod_count\" + 1");
+      } else if (sets.isEmpty()) {
+        continue;
+      }
+      params.add(sysId);
+      String where = " WHERE \"sys_id\" = ?";
+      if (root) {
+        params.add(modCount);
+        where += " AND \"sys_mod_count\" = ?";
+      }
+      int updated;
+      try {
+        updated =
+            jdbc.sql("UPDATE " + quote(owner) + " SET " + String.join(", ", sets) + where)
+                .params(params)
+                .update();
+      } catch (DataAccessException e) {
+        throw translate(e);
+      }
+      if (root && updated == 0) {
+        throw RecordErrors.modCountConflict();
+      }
     }
   }
 
@@ -446,6 +521,7 @@ public class RecordService {
                 + quote(table.name())
                 + " "
                 + ROOT_ALIAS
+                + QuerySqlTranslator.hierarchyJoins(table, ROOT_ALIAS, false)
                 + " WHERE "
                 + ROOT_ALIAS
                 + ".\"sys_id\" = ?"
@@ -467,9 +543,7 @@ public class RecordService {
         ", ",
         readableFields(table).stream()
             .map(f ->
-                ROOT_ALIAS
-                    + "."
-                    + quote(f.element())
+                QuerySqlTranslator.column(table, ROOT_ALIAS, f)
                     + (f.type() == FieldType.JSON ? "::text" : "")
                     + " AS "
                     + quote(f.element()))
