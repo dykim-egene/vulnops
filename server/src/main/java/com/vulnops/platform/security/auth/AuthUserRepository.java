@@ -1,7 +1,15 @@
 package com.vulnops.platform.security.auth;
 
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.tenant.TenantKey;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -11,11 +19,21 @@ import org.springframework.stereotype.Repository;
 /**
  * 인증에 필요한 sys_user·Role·시스템 속성 접근. 호출자가 연 테넌트 트랜잭션의 JdbcClient를 받는다.
  *
- * <p>임시 직접 SQL (P-03 §9): RecordService가 생기면 로그인 기록 쓰기를 그 경로로 옮긴다. 식별자는 고정, 값은 바인딩. 로그인 기록(실패
- * 횟수·잠금·마지막 로그인)은 표준 컬럼(sys_updated_*, sys_mod_count)을 바꾸지 않는다.
+ * <p>쓰기(로그인 기록: 실패 횟수·잠금·마지막 로그인)는 레코드 엔진(system, 작성자 {@value #AUTH_USER})으로 한다 (P-03 §9). 일반 쓰기와
+ * 같이 sys_mod_count가 오른다. 읽기는 인증 내부 예외로 직접 SQL이다: 레코드 엔진은 비밀번호 해시를 읽지 않고 행 잠금(FOR UPDATE)을 제공하지 않는다.
+ * 식별자는 고정, 값은 바인딩.
  */
 @Repository
 public class AuthUserRepository {
+
+  static final String AUTH_USER = "system:auth";
+  private static final String USER_TABLE = "sys_user";
+
+  private final RecordService records;
+
+  public AuthUserRepository(RecordService records) {
+    this.records = records;
+  }
 
   /** 잠금 확인과 실패 횟수 증가가 경합하지 않도록 행을 잠근다. */
   public Optional<LoginUser> findForLogin(JdbcClient jdbc, String userName) {
@@ -55,34 +73,34 @@ public class AuthUserRepository {
         .optional();
   }
 
-  /** 실패 횟수 +1, {@code maxAttempts}에 도달하면 잠금. */
-  public void recordFailure(JdbcClient jdbc, UUID userId, int maxAttempts) {
-    jdbc.sql(
-            """
-            UPDATE sys_user
-               SET failed_attempts = failed_attempts + 1,
-                   locked_out = locked_out OR failed_attempts + 1 >= ?,
-                   locked_on = CASE WHEN NOT locked_out AND failed_attempts + 1 >= ? THEN now()
-                                    ELSE locked_on END
-             WHERE sys_id = ?
-            """)
-        .param(maxAttempts)
-        .param(maxAttempts)
-        .param(userId)
-        .update();
+  /** 실패 횟수 +1, {@code maxAttempts}에 도달하면 잠금. 호출자가 {@link #findForLogin}으로 행을 잠근 트랜잭션 안에서 호출한다. */
+  public void recordFailure(TenantKey key, UUID userId, int maxAttempts) {
+    RecordContext ctx = RecordContext.system(key, AUTH_USER);
+    RecordData user = records.get(ctx, USER_TABLE, userId, DisplayMode.FALSE).orElseThrow();
+    int failed = (user.get("failed_attempts") instanceof Integer n ? n : 0) + 1;
+    boolean wasLocked = Boolean.TRUE.equals(user.get("locked_out"));
+    Map<String, Object> changes = new LinkedHashMap<>();
+    changes.put("failed_attempts", failed);
+    if (!wasLocked && failed >= maxAttempts) {
+      changes.put("locked_out", true);
+      changes.put("locked_on", OffsetDateTime.now(ZoneOffset.UTC));
+    }
+    records.update(ctx, USER_TABLE, userId, changes, null, false);
   }
 
-  public void unlock(JdbcClient jdbc, UUID userId) {
-    jdbc.sql(
-            "UPDATE sys_user SET failed_attempts = 0, locked_out = false, locked_on = NULL WHERE sys_id = ?")
-        .param(userId)
-        .update();
+  public void unlock(TenantKey key, UUID userId) {
+    Map<String, Object> changes = new LinkedHashMap<>();
+    changes.put("failed_attempts", 0);
+    changes.put("locked_out", false);
+    changes.put("locked_on", null);
+    records.update(RecordContext.system(key, AUTH_USER), USER_TABLE, userId, changes, null, false);
   }
 
-  public void recordSuccess(JdbcClient jdbc, UUID userId) {
-    jdbc.sql("UPDATE sys_user SET failed_attempts = 0, last_login_time = now() WHERE sys_id = ?")
-        .param(userId)
-        .update();
+  public void recordSuccess(TenantKey key, UUID userId) {
+    Map<String, Object> changes = new LinkedHashMap<>();
+    changes.put("failed_attempts", 0);
+    changes.put("last_login_time", OffsetDateTime.now(ZoneOffset.UTC));
+    records.update(RecordContext.system(key, AUTH_USER), USER_TABLE, userId, changes, null, false);
   }
 
   /** M2: 직접 부여된 Role만. 포함 관계·그룹 Role 전개는 M3 (P-04 §8). */

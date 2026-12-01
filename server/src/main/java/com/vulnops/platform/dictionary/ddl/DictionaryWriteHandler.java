@@ -159,31 +159,65 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       return; // beforeCreateTable에서 system 컨텍스트의 코어 테이블로 확인됨
     }
     e.jdbc().sql(DdlGenerator.createTable(name)).update();
-    RecordContext system = RecordContext.system(e.ctx().tenant());
+    // 사용자 작업에 딸린 쓰기: 같은 Update Set·스코프로 캡처되도록 사용자 컨텍스트를 유지한다
+    RecordContext system = e.ctx().elevated();
     RecordService rs = records.getObject();
+    Object scope = t.get("sys_scope");
     boolean root = !(t.get("super_class") instanceof UUID);
     String label = (String) t.get("label");
 
-    insertField(rs, system, name, "", label, "collection", null, false, null, null);
-    insertField(rs, system, name, "sys_id", "Sys ID", "GUID", null, true, null, null);
+    insertField(rs, system, scope, name, "", label, "collection", null, false, null, null);
+    insertField(rs, system, scope, name, "sys_id", "Sys ID", "GUID", null, true, null, null);
     if (root) {
       insertField(
-          rs, system, name, "sys_created_on", "Created", "glide_date_time", null, true, null, null);
+          rs,
+          system,
+          scope,
+          name,
+          "sys_created_on",
+          "Created",
+          "glide_date_time",
+          null,
+          true,
+          null,
+          null);
       insertField(
-          rs, system, name, "sys_created_by", "Created by", "string", 100, true, null, null);
+          rs, system, scope, name, "sys_created_by", "Created by", "string", 100, true, null, null);
       insertField(
-          rs, system, name, "sys_updated_on", "Updated", "glide_date_time", null, true, null, null);
+          rs,
+          system,
+          scope,
+          name,
+          "sys_updated_on",
+          "Updated",
+          "glide_date_time",
+          null,
+          true,
+          null,
+          null);
       insertField(
-          rs, system, name, "sys_updated_by", "Updated by", "string", 100, true, null, null);
-      insertField(rs, system, name, "sys_mod_count", "Updates", "integer", null, true, "0", null);
+          rs, system, scope, name, "sys_updated_by", "Updated by", "string", 100, true, null, null);
+      insertField(
+          rs, system, scope, name, "sys_mod_count", "Updates", "integer", null, true, "0", null);
       if (bool(t, "is_extendable")) {
         insertField(
-            rs, system, name, "sys_class_name", "Class", "sys_class_name", 80, true, name, null);
+            rs,
+            system,
+            scope,
+            name,
+            "sys_class_name",
+            "Class",
+            "sys_class_name",
+            80,
+            true,
+            name,
+            null);
       }
       if (bool(t, "update_synch")) {
         insertField(
             rs,
             system,
+            scope,
             name,
             "sys_scope",
             "Application",
@@ -193,9 +227,29 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             null,
             "sys_scope");
         insertField(
-            rs, system, name, "sys_update_name", "Update name", "string", 250, true, null, null);
+            rs,
+            system,
+            scope,
+            name,
+            "sys_update_name",
+            "Update name",
+            "string",
+            250,
+            true,
+            null,
+            null);
         insertField(
-            rs, system, name, "sys_policy", "Protection policy", "choice", 20, true, "", null);
+            rs,
+            system,
+            scope,
+            name,
+            "sys_policy",
+            "Protection policy",
+            "choice",
+            20,
+            true,
+            "",
+            null);
         e.jdbc().sql(DdlGenerator.protectDeleteTrigger(name)).update();
       }
     }
@@ -203,7 +257,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     if (prefix != null) {
       TableMeta meta = dictionary.table(e.ctx().tenant(), name).orElseThrow();
       if (meta.activeField("number").isEmpty()) {
-        insertField(rs, system, name, "number", "Number", "string", 40, false, null, null);
+        insertField(rs, system, scope, name, "number", "Number", "string", 40, false, null, null);
       }
       Map<String, Object> rule = new LinkedHashMap<>();
       rule.put("category", name);
@@ -447,6 +501,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
   private static void insertField(
       RecordService rs,
       RecordContext system,
+      Object scope,
       String table,
       String element,
       String label,
@@ -466,6 +521,9 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     v.put("read_only", standard);
     v.put("unique", "sys_id".equals(element));
     v.put("default_value", defaultValue);
+    if (scope != null) {
+      v.put("sys_scope", scope);
+    }
     rs.insert(system, DICTIONARY, v);
   }
 
@@ -480,13 +538,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             .list();
     RecordService rs = records.getObject();
     for (UUID id : others) {
-      rs.update(
-          RecordContext.system(ctx.tenant()),
-          DICTIONARY,
-          id,
-          Map.of("display", false),
-          null,
-          false);
+      rs.update(ctx.elevated(), DICTIONARY, id, Map.of("display", false), null, false);
     }
   }
 

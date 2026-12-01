@@ -1,13 +1,22 @@
 package com.vulnops.platform.updateset.pkg;
 
 import com.vulnops.common.SysIds;
+import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.updateset.pkg.PackageApplyResult.Skipped;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -20,7 +29,9 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>패키지 하나 = 트랜잭션 하나. 실패하면 그 패키지의 변경은 모두 롤백된다.
  *   <li>같은 checksum이 이미 적용됐으면 건너뛴다(UNCHANGED). 다른 checksum이어도 값이 같은 레코드는 갱신하지 않는다.
  *   <li>엔트리 적용 순서는 엔진이 정한다(파일 순서 무관): sys_scope → sys_glide_object → sys_db_object → sys_dictionary
- *       → sys_choice → 그 외(테이블 이름순), 같은 테이블은 sys_id 순.
+ *       → sys_choice → 그 외(테이블 이름순), 같은 테이블은 sys_id 순. 레코드 엔진 경로는 여기에 참조 순서를 더한다(참조 대상 테이블 먼저).
+ *   <li>쓰기 경로: {@value #BOOTSTRAP_PACKAGE}는 부트스트랩({@link BootstrapRecordWriter}), 나머지는 레코드
+ *       엔진({@link RecordPackageWriter}, Update Set 캡처 없음) (P-03 §9).
  *   <li>테넌트가 수정한 baseline(protected) 레코드는 덮어쓰지 않고 skipped로 기록한다.
  * </ul>
  */
@@ -39,14 +50,26 @@ public class PackageLoader {
           .thenComparing(PackageEntry::table)
           .thenComparing(PackageEntry::sysId);
 
+  /** 딕셔너리 자신을 정의하는 패키지. 레코드 엔진이 딕셔너리 없이는 동작하지 않으므로 부트스트랩 경로로 쓴다. */
+  public static final String BOOTSTRAP_PACKAGE = "baseline-core";
+
   private final TenantJdbc tenantJdbc;
   private final PackageCatalog catalog;
   private final JsonMapper mapper;
+  private final RecordService records;
+  private final DictionaryService dictionary;
 
-  public PackageLoader(TenantJdbc tenantJdbc, PackageCatalog catalog, JsonMapper mapper) {
+  public PackageLoader(
+      TenantJdbc tenantJdbc,
+      PackageCatalog catalog,
+      JsonMapper mapper,
+      RecordService records,
+      DictionaryService dictionary) {
     this.tenantJdbc = tenantJdbc;
     this.catalog = catalog;
     this.mapper = mapper;
+    this.records = records;
+    this.dictionary = dictionary;
   }
 
   /** classpath의 패키지 전부를 의존 순서로 적용한다. */
@@ -69,7 +92,7 @@ public class PackageLoader {
     Optional<String> lastChecksum =
         jdbc.sql(
                 "SELECT checksum FROM sys_package_history WHERE package = ?"
-                    + " ORDER BY applied_on DESC, sys_id DESC LIMIT 1")
+                    + " ORDER BY sequence DESC LIMIT 1")
             .param(m.name())
             .query(String.class)
             .optional();
@@ -78,9 +101,15 @@ public class PackageLoader {
           m.name(), m.version(), PackageApplyResult.Status.UNCHANGED, 0, 0, 0, List.of());
     }
 
-    TenantSchemaCatalog schema = TenantSchemaCatalog.load(jdbc);
+    boolean bootstrap = BOOTSTRAP_PACKAGE.equals(m.name());
+    TenantSchemaCatalog schema = bootstrap ? TenantSchemaCatalog.load(jdbc) : null;
+    Map<String, TableMeta> tables = bootstrap ? Map.of() : dictionary.tables(key);
+    RecordContext ctx = RecordContext.packageLoader(key);
     UUID scopeId = resolveScope(jdbc, doc);
-    List<PackageEntry> entries = doc.entries().stream().sorted(APPLY_ORDER).toList();
+    List<PackageEntry> entries =
+        bootstrap
+            ? doc.entries().stream().sorted(APPLY_ORDER).toList()
+            : referenceOrder(doc.entries(), tables);
 
     int inserted = 0;
     int updated = 0;
@@ -92,14 +121,19 @@ public class PackageLoader {
         throw new PackageIntegrityException(
             "DELETE entries are not supported until P-07: " + m.name());
       }
-      TenantSchemaCatalog.Table table =
-          schema
-              .table(entry.table())
-              .orElseThrow(() ->
-                  new PackageIntegrityException(
-                      "unknown table in package " + m.name() + ": " + entry.table()));
-      checkPhysicalSchema(schema, entry, m);
-      switch (BootstrapRecordWriter.write(jdbc, table, entry, scopeId, m.isBaseline())) {
+      BootstrapRecordWriter.Outcome outcome;
+      if (bootstrap) {
+        TenantSchemaCatalog.Table table =
+            schema.table(entry.table()).orElseThrow(() -> unknownTable(m, entry));
+        checkPhysicalSchema(schema, entry, m);
+        outcome = BootstrapRecordWriter.write(jdbc, table, entry, scopeId, m.isBaseline());
+      } else {
+        // 앞선 엔트리가 딕셔너리를 바꿨을 수 있으므로 매번 조회한다 (이 트랜잭션의 미커밋 상태)
+        TableMeta table =
+            dictionary.table(key, entry.table()).orElseThrow(() -> unknownTable(m, entry));
+        outcome = RecordPackageWriter.write(records, ctx, table, entry, scopeId, m.isBaseline());
+      }
+      switch (outcome) {
         case INSERTED -> inserted++;
         case UPDATED -> updated++;
         case UNCHANGED -> unchanged++;
@@ -125,6 +159,11 @@ public class PackageLoader {
         .param(mapper.writeValueAsString(skipped))
         .update();
 
+    if (bootstrap) {
+      // 직접 쓴 딕셔너리 변경을 커밋 후 레코드 엔진이 보도록 캐시를 비운다
+      dictionary.evictAfterCommit(key);
+    }
+
     return new PackageApplyResult(
         m.name(),
         m.version(),
@@ -133,6 +172,57 @@ public class PackageLoader {
         updated,
         unchanged,
         skipped);
+  }
+
+  private static PackageIntegrityException unknownTable(PackageManifest m, PackageEntry entry) {
+    return new PackageIntegrityException(
+        "unknown table in package " + m.name() + ": " + entry.table());
+  }
+
+  /**
+   * 레코드 엔진 경로의 적용 순서: 패키지 안에서 참조되는 테이블을 먼저 쓴다 (참조 검증, P-03 §5). 같은 단계에서는 {@link #APPLY_ORDER}. 순환
+   * 참조가 있으면 남은 테이블은 {@link #APPLY_ORDER}대로 둔다.
+   */
+  static List<PackageEntry> referenceOrder(
+      List<PackageEntry> entries, Map<String, TableMeta> tables) {
+    List<PackageEntry> sorted = entries.stream().sorted(APPLY_ORDER).toList();
+    Map<String, List<PackageEntry>> byTable = new LinkedHashMap<>();
+    sorted.forEach(e -> byTable.computeIfAbsent(e.table(), t -> new ArrayList<>()).add(e));
+
+    Map<String, Set<String>> deps = new LinkedHashMap<>();
+    for (String t : byTable.keySet()) {
+      Set<String> d = new LinkedHashSet<>();
+      TableMeta meta = tables.get(t);
+      if (meta != null) {
+        for (FieldMeta f : meta.allFields()) {
+          if (f.isReference()
+              && f.reference() != null
+              && !f.reference().equals(t)
+              && byTable.containsKey(f.reference())) {
+            d.add(f.reference());
+          }
+        }
+      }
+      deps.put(t, d);
+    }
+
+    List<PackageEntry> out = new ArrayList<>();
+    Set<String> done = new LinkedHashSet<>();
+    while (done.size() < byTable.size()) {
+      String next =
+          byTable.keySet().stream()
+              .filter(t -> !done.contains(t) && done.containsAll(deps.get(t)))
+              .findFirst()
+              // 순환: 남은 것 중 첫 테이블
+              .orElseGet(() ->
+                  byTable.keySet().stream()
+                      .filter(t -> !done.contains(t))
+                      .findFirst()
+                      .orElseThrow());
+      done.add(next);
+      out.addAll(byTable.get(next));
+    }
+    return out;
   }
 
   /** M1에는 DDL 엔진(P-02)이 없다. 테이블·필드 정의 레코드는 이미 존재하는 물리 테이블·컬럼(코어 Flyway)을 설명하는 경우에만 허용한다. */

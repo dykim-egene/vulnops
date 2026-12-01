@@ -200,7 +200,7 @@ public class RecordService {
           hooks(table)
               .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           RecordData saved = select(jdbc, table, record.sysId(), false).orElseThrow();
-          afterWrite(ctx, table, Operation.CREATE, null, saved);
+          afterWrite(ctx, jdbc, table, Operation.CREATE, null, saved);
           return saved;
         });
   }
@@ -248,7 +248,7 @@ public class RecordService {
           Map<String, Object> changed = new LinkedHashMap<>();
           for (Map.Entry<String, Object> e : current.values().entrySet()) {
             FieldMeta f = table.field(e.getKey()).orElse(null);
-            if (f == null || f.isSystem()) {
+            if (f == null || !storable(ctx, f)) {
               continue;
             }
             boolean secretInput = f.type().isSecret() && changes.containsKey(e.getKey());
@@ -271,7 +271,7 @@ public class RecordService {
               .forEach(
                   h -> h.afterSave(event(ctx, jdbc, table, Operation.WRITE, previous, current)));
           RecordData saved = select(jdbc, table, sysId, false).orElseThrow();
-          afterWrite(ctx, table, Operation.WRITE, previous, saved);
+          afterWrite(ctx, jdbc, table, Operation.WRITE, previous, saved);
           return saved;
         });
   }
@@ -313,7 +313,7 @@ public class RecordService {
           markDictionaryDirty(ctx, table);
           hooks(table)
               .forEach(h -> h.afterSave(event(ctx, jdbc, table, Operation.DELETE, previous, null)));
-          afterWrite(ctx, table, Operation.DELETE, previous, null);
+          afterWrite(ctx, jdbc, table, Operation.DELETE, previous, null);
           return null;
         });
   }
@@ -322,10 +322,32 @@ public class RecordService {
 
   /** 5~8단계: 감사 → Update Set 캡처 → BR after → 커밋 후 캐시 무효화 */
   private void afterWrite(
-      RecordContext ctx, TableMeta table, Operation op, RecordData previous, RecordData current) {
+      RecordContext ctx,
+      JdbcClient jdbc,
+      TableMeta table,
+      Operation op,
+      RecordData previous,
+      RecordData current) {
     audit.record(ctx, table, op, previous, current);
-    capture.capture(ctx, table, op, current != null ? current : previous);
+    captureActualClass(ctx, jdbc, table, op, previous, current);
     businessRules.run(ctx, table, When.AFTER, op, previous, current);
+  }
+
+  /** 부모 테이블로 쓴 경우에도 실제 클래스 기준으로 캡처한다 (P-03 §8: payload = 레코드 전체) */
+  private void captureActualClass(
+      RecordContext ctx,
+      JdbcClient jdbc,
+      TableMeta table,
+      Operation op,
+      RecordData previous,
+      RecordData current) {
+    RecordData any = current != null ? current : previous;
+    TableMeta actual = actualClass(ctx, table, any);
+    // previous는 이미 변경됐으므로 다시 읽지 않는다 (캡처는 sys_mod_count만 사용). delete는 이미 실제 클래스다.
+    if (actual != table && current != null) {
+      current = select(jdbc, actual, current.sysId(), false).orElseThrow();
+    }
+    capture.capture(ctx, actual, op, previous, current);
   }
 
   /** 딕셔너리 테이블을 바꿨으면 이 트랜잭션의 이후 조회는 미커밋 상태를 읽고, 커밋 후 캐시를 비운다. */
@@ -333,6 +355,11 @@ public class RecordService {
     if (DictionaryService.DICTIONARY_TABLES.contains(table.name())) {
       dictionary.evictAfterCommit(ctx.tenant());
     }
+  }
+
+  /** 입력으로 저장할 수 있는 필드: 표준 컬럼 제외. 단 Package Loader는 sys_policy를 쓴다 (P-01 baseline protected). */
+  private static boolean storable(RecordContext ctx, FieldMeta f) {
+    return !f.isSystem() || (ctx.packageApply() && "sys_policy".equals(f.element()));
   }
 
   private List<SchemaWriteHook> hooks(TableMeta table) {
@@ -431,7 +458,7 @@ public class RecordService {
       }
       for (Map.Entry<String, Object> e : record.values().entrySet()) {
         FieldMeta f = table.field(e.getKey()).orElse(null);
-        if (f == null || f.isSystem() || e.getValue() == null || !f.table().equals(owner)) {
+        if (f == null || !storable(ctx, f) || e.getValue() == null || !f.table().equals(owner)) {
           continue;
         }
         columns.add(f.element());

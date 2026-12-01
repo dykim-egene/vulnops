@@ -94,6 +94,37 @@ class AuthApiTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void loginRecordGoesThroughRecordEngineAndBumpsModCount() {
+    String user = createUser("human", true);
+    int before = modCount(user);
+    assertThat(login(DEMO, user, "wrong-password")).hasStatus(HttpStatus.UNAUTHORIZED);
+    assertThat(modCount(user)).isEqualTo(before + 1);
+    assertThat(login(DEMO, user, PASSWORD)).hasStatusOk();
+    assertThat(modCount(user)).isEqualTo(before + 2);
+    String updatedBy =
+        tenantJdbc.inTenant(
+            TenantKey.of(DEMO),
+            j ->
+                j.sql(
+                        "SELECT sys_updated_by || '/' || failed_attempts || '/'"
+                            + " || (last_login_time IS NOT NULL) FROM sys_user WHERE user_name = ?")
+                    .param(user)
+                    .query(String.class)
+                    .single());
+    assertThat(updatedBy).isEqualTo("system:auth/0/true");
+  }
+
+  private int modCount(String user) {
+    return tenantJdbc.inTenant(
+        TenantKey.of(DEMO),
+        j ->
+            j.sql("SELECT sys_mod_count FROM sys_user WHERE user_name = ?")
+                .param(user)
+                .query(Integer.class)
+                .single());
+  }
+
+  @Test
   void allFailureCausesLookTheSame() {
     String inactive = createUser("human", false);
     String integration = createUser("integration", true);

@@ -44,6 +44,10 @@ public class RecordValidator {
       if (field.isSystem()) {
         if (insert && "sys_id".equals(element) && e.getValue() != null) {
           convert(field, e.getValue(), errors).ifPresent(v -> changes.put(element, v));
+        } else if (ctx.packageApply() && "sys_policy".equals(element)) {
+          // baseline protected 표시는 Package Loader만 쓴다 (P-01)
+          convert(field, e.getValue() == null ? "" : e.getValue(), errors)
+              .ifPresent(v -> changes.put(element, v));
         }
         continue;
       }

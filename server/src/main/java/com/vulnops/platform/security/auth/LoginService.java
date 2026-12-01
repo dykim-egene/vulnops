@@ -95,7 +95,7 @@ public class LoginService {
         && lockoutMinutes > 0
         && user.lockedOn() != null
         && user.lockedOn().plusMinutes(lockoutMinutes).isBefore(OffsetDateTime.now())) {
-      users.unlock(jdbc, user.sysId());
+      users.unlock(key, user.sysId());
       locked = false;
     }
     boolean passwordOk = passwordEncoder.matches(password, user.passwordHash());
@@ -104,7 +104,7 @@ public class LoginService {
       return Optional.empty();
     }
     if (!passwordOk) {
-      users.recordFailure(jdbc, user.sysId(), users.intProperty(jdbc, PROP_MAX_FAILED, 5));
+      users.recordFailure(key, user.sysId(), users.intProperty(jdbc, PROP_MAX_FAILED, 5));
       log.info("login failed: bad password tenant={} user={} ip={}", key, userName, client.ip());
       return Optional.empty();
     }
@@ -116,11 +116,11 @@ public class LoginService {
           client.ip());
       return Optional.empty();
     }
-    users.recordSuccess(jdbc, user.sysId());
+    users.recordSuccess(key, user.sysId());
     UUID sessionId = SysIds.newId();
     String refresh = tokens.newRefreshToken(key);
     sessions.insert(
-        jdbc,
+        key,
         sessionId,
         user.sysId(),
         TokenService.hash(refresh),
@@ -151,7 +151,7 @@ public class LoginService {
     Optional<SessionRow> found = sessions.findByRefreshHashForUpdate(jdbc, hash);
     if (found.isEmpty()) {
       Optional<UUID> reused = sessions.findByPreviousHash(jdbc, hash);
-      reused.ifPresent(id -> sessions.revoke(jdbc, id, "reuse_detected"));
+      reused.ifPresent(id -> sessions.revoke(key, id, "reuse_detected"));
       return new RefreshOutcome(null, reused.orElse(null));
     }
     SessionRow session = found.get();
@@ -168,7 +168,7 @@ public class LoginService {
       return new RefreshOutcome(null, null);
     }
     String refresh = tokens.newRefreshToken(key);
-    sessions.rotate(jdbc, session.sysId(), TokenService.hash(refresh));
+    sessions.rotate(key, session.sysId(), TokenService.hash(refresh));
     return new RefreshOutcome(issue(key, info, session.sysId(), refresh), null);
   }
 
@@ -184,7 +184,7 @@ public class LoginService {
             key,
             jdbc -> {
               Optional<SessionRow> s = sessions.findByRefreshHashForUpdate(jdbc, hash);
-              s.ifPresent(row -> sessions.revoke(jdbc, row.sysId(), "logout"));
+              s.ifPresent(row -> sessions.revoke(key, row.sysId(), "logout"));
               return s.map(SessionRow::sysId);
             });
     revoked.ifPresent(id -> principals.evict(key, id));

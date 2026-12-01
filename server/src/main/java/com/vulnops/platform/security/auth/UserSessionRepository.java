@@ -1,6 +1,14 @@
 package com.vulnops.platform.security.auth;
 
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.tenant.TenantKey;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,30 +23,32 @@ import org.springframework.stereotype.Repository;
 public class UserSessionRepository {
 
   static final String CREATED_BY = "system:auth";
+  private static final String TABLE = "sys_user_session";
+
+  private final RecordService records;
+
+  public UserSessionRepository(RecordService records) {
+    this.records = records;
+  }
 
   public void insert(
-      JdbcClient jdbc,
+      TenantKey key,
       UUID sessionId,
       UUID userId,
       String refreshHash,
       OffsetDateTime expiresOn,
       ClientInfo client) {
-    jdbc.sql(
-            """
-            INSERT INTO sys_user_session
-              (sys_id, sys_created_by, sys_updated_by, "user", refresh_hash, issued_on, expires_on,
-               last_used_on, client_ip, user_agent)
-            VALUES (?, ?, ?, ?, ?, now(), ?, now(), ?, ?)
-            """)
-        .param(sessionId)
-        .param(CREATED_BY)
-        .param(CREATED_BY)
-        .param(userId)
-        .param(refreshHash)
-        .param(expiresOn)
-        .param(client.ip())
-        .param(client.userAgent())
-        .update();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("sys_id", sessionId);
+    v.put("user", userId);
+    v.put("refresh_hash", refreshHash);
+    v.put("issued_on", now);
+    v.put("expires_on", expiresOn);
+    v.put("last_used_on", now);
+    v.put("client_ip", client.ip());
+    v.put("user_agent", client.userAgent());
+    records.insert(ctx(key), TABLE, v);
   }
 
   public Optional<SessionRow> findByRefreshHashForUpdate(JdbcClient jdbc, String refreshHash) {
@@ -65,27 +75,33 @@ public class UserSessionRepository {
         .optional();
   }
 
-  public void rotate(JdbcClient jdbc, UUID sessionId, String newRefreshHash) {
-    jdbc.sql(
-            """
-            UPDATE sys_user_session
-               SET previous_hash = refresh_hash, refresh_hash = ?, last_used_on = now()
-             WHERE sys_id = ?
-            """)
-        .param(newRefreshHash)
-        .param(sessionId)
-        .update();
+  /** 호출자가 {@link #findByRefreshHashForUpdate}로 행을 잠근 트랜잭션 안에서 호출한다. */
+  public void rotate(TenantKey key, UUID sessionId, String newRefreshHash) {
+    RecordContext ctx = ctx(key);
+    RecordData current = records.get(ctx, TABLE, sessionId, DisplayMode.FALSE).orElseThrow();
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("previous_hash", current.get("refresh_hash"));
+    v.put("refresh_hash", newRefreshHash);
+    v.put("last_used_on", OffsetDateTime.now(ZoneOffset.UTC));
+    records.update(ctx, TABLE, sessionId, v, null, false);
   }
 
-  public void revoke(JdbcClient jdbc, UUID sessionId, String reason) {
-    jdbc.sql(
-            """
-            UPDATE sys_user_session SET revoked_on = now(), revoked_reason = ?
-             WHERE sys_id = ? AND revoked_on IS NULL
-            """)
-        .param(reason)
-        .param(sessionId)
-        .update();
+  /** 이미 폐기된 세션은 그대로 둔다. */
+  public void revoke(TenantKey key, UUID sessionId, String reason) {
+    RecordContext ctx = ctx(key);
+    records
+        .get(ctx, TABLE, sessionId, DisplayMode.FALSE)
+        .filter(s -> s.get("revoked_on") == null)
+        .ifPresent(s -> {
+          Map<String, Object> v = new LinkedHashMap<>();
+          v.put("revoked_on", OffsetDateTime.now(ZoneOffset.UTC));
+          v.put("revoked_reason", reason);
+          records.update(ctx, TABLE, sessionId, v, null, false);
+        });
+  }
+
+  private static RecordContext ctx(TenantKey key) {
+    return RecordContext.system(key, CREATED_BY);
   }
 
   public record SessionRow(

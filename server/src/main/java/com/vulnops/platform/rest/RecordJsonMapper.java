@@ -1,18 +1,14 @@
 package com.vulnops.platform.rest;
 
 import com.vulnops.platform.dictionary.FieldMeta;
-import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordData;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
+import com.vulnops.platform.record.RecordJsonValues;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * {@link RecordData} → Table API JSON (P-10 §2, api-contract.md). 필드명은 element 그대로, 시간은 ISO-8601
@@ -26,8 +22,6 @@ import tools.jackson.databind.json.JsonMapper;
  * </ul>
  */
 final class RecordJsonMapper {
-
-  private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private RecordJsonMapper() {}
 
@@ -44,7 +38,7 @@ final class RecordJsonMapper {
         continue;
       }
       FieldMeta field = table.field(element).orElse(null);
-      Object value = jsonValue(field, record.get(element));
+      Object value = RecordJsonValues.toJson(field, record.get(element));
       String display = record.displayValue(element).orElse(null);
       switch (mode) {
         case FALSE -> out.put(element, value);
@@ -64,21 +58,6 @@ final class RecordJsonMapper {
       }
     }
     return out;
-  }
-
-  private static Object jsonValue(FieldMeta field, Object value) {
-    if (value == null) {
-      return null;
-    }
-    if (field != null && field.type() == FieldType.JSON && value instanceof String s) {
-      return JSON.readTree(s);
-    }
-    return switch (value) {
-      case OffsetDateTime t -> DateTimeFormatter.ISO_INSTANT.format(t.toInstant());
-      case LocalDate d -> d.toString();
-      case UUID u -> u.toString();
-      default -> value;
-    };
   }
 
   private static String displayText(Object value) {

@@ -48,8 +48,8 @@
 - [x] spec 승인: P-02·P-03·P-04, ADR-006(상속: 테이블별 분리+JOIN) (2026-12-01)
 - [x] P-04 인증 (JWT·refresh·로그인 화면) (2026-12-01)
 - [x] P-02 딕셔너리·런타임 DDL·상속 (2026-12-01, Package Loader DDL은 5단계)
-- [ ] P-03 레코드 엔진·Encoded Query·Table API + Update Set 캡처 — 레코드 엔진·쿼리·Table API 완료(2026-12-01), 캡처는 4단계
-- [ ] Package Loader의 RecordService 전환, 인수 조건 테스트 통과
+- [x] P-03 레코드 엔진·Encoded Query·Table API + Update Set 캡처 (2026-12-01, 캡처: `sys_update_version`·`sys_user_preference` 추가, baseline-core 1.2.0)
+- [x] Package Loader의 RecordService 전환, 인수 조건 테스트 통과 (2026-12-01, baseline-core만 부트스트랩 경로, 로그인 기록·세션도 RecordService)
 - [ ] PR 머지
 
 ## 버전 태그

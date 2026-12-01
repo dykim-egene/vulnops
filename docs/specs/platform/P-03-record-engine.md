@@ -109,16 +109,16 @@ M2 5단계 중 2단계(코어 테이블 대상). 1단계 P-04 인증 완료, 3�
 
 ## 10. 인수 조건
 - [x] Table API로 사용자 정의 테이블 생성(P-02) → 같은 테이블에 레코드 CRUD 가능 (ROADMAP M2 완료 기준)
-- [ ] 메타데이터(`sys_dictionary`) 변경 → 현재 Update Set에 엔트리 1건, 3번 수정해도 1건(최종 payload) + 버전 3건
-- [ ] 업무 테이블 레코드 변경 → 엔트리 없음
-- [ ] complete 세트·스코프 불일치 → 400, 레코드 저장도 롤백
+- [x] 메타데이터(`sys_dictionary`) 변경 → 현재 Update Set에 엔트리 1건, 3번 수정해도 1건(최종 payload) + 버전 3건
+- [x] 업무 테이블 레코드 변경 → 엔트리 없음
+- [x] complete 세트·스코프 불일치 → 400, 레코드 저장도 롤백
 - [x] If-Match 불일치 → 409
 - [x] admin이 아닌 사용자 → 403 (M2 임시 ACL)
 - [x] Encoded Query: 연산자별 단위 테스트, `^OR`/`^NQ`/정렬/dot-walk, 허용 외 연산자·없는 필드·`sys_id;drop` → 400
 - [x] SQL 인젝션 시도(테이블명·필드명·정렬·값) 차단 테스트
 - [x] 테넌트 A 토큰으로 테넌트 B 데이터 접근 불가 (Table API 수준)
 - [x] 상속 테이블 CRUD (P-02 인수 조건과 공유)
-- [ ] Package Loader 전환 후 P-01 인수 조건 테스트 전부 통과
+- [x] Package Loader 전환 후 P-01 인수 조건 테스트 전부 통과
 
 ## 11. 범위 밖
 - ACL·BR·감사 실제 구현(M3), 집계·OpenAPI·batch API, 상대 날짜 쿼리, 부모 조회 시 하위 필드
@@ -126,6 +126,28 @@ M2 5단계 중 2단계(코어 테이블 대상). 1단계 P-04 인증 완료, 3�
 ## 12. 결정 로그
 - 2026-12-01: 초안. M2 ACL은 admin/system만 허용하는 임시 구현, 쓰기 경로의 BR·감사는 no-op 인터페이스로 자리만 둔다. Table API의 stats/openapi/batch는 M2 범위에서 뺀다 (P-10 결정 로그에도 기록)
 - 2026-12-01: spec 승인 (사용자)
+- 2026-12-01: 5단계(Package Loader·로그인 기록 전환) 구현 시 결정 (사용자 승인: 권장안)
+  - `baseline-core`는 항상 부트스트랩 경로(`BootstrapRecordWriter`). 딕셔너리 자신을 정의하므로 업그레이드 때도 Flyway 스키마 설명 방식 유지. 적용 후 딕셔너리 캐시를 커밋 후 비운다
+  - 나머지 패키지는 `RecordPackageWriter` → RecordService(`RecordContext.packageLoader`: system, 작성자 `system:package`, `captureMode=NONE`). 검증·런타임 DDL 수행, 멱등(UNCHANGED = sys_mod_count 그대로)·tenant-modified skip 규칙 유지
+  - `sys_policy` 입력은 packageLoader 컨텍스트만 허용 (`packageApply` 플래그)
+  - 레코드 엔진 경로의 적용 순서: 기존 순서에 참조 순서를 더함(패키지 안에서 참조되는 테이블 먼저, 순환 시 기존 순서). 예: `sys_security_acl_role`은 `sys_user_role` 뒤
+  - `sys_package_history` 기록은 패키지 엔진 자체 로그라 직접 SQL 유지. 적용 순서 판단은 `sequence`(DB 시퀀스) — 시계 역행 시 `applied_on` 순서가 뒤집혀 테스트가 간헐 실패하던 문제 수정
+  - 로그인 기록(실패 횟수·잠금·마지막 로그인)·세션 insert/회전/폐기는 RecordService(system, 작성자 `system:auth`). 로그인 기록도 sys_mod_count를 올린다 (관리자 편집 중 로그인 시 409 가능 — 수용)
+  - 인증 읽기(비밀번호 해시, refresh 해시 FOR UPDATE)는 인증 내부 예외로 직접 SQL 유지: 레코드 엔진은 비밀 필드를 읽지 않고 행 잠금을 제공하지 않음
+  - `TenantAdminInitializer`: RecordService(system, `system:provisioner`), 비밀번호 해시는 엔진(password 타입)이 생성
+  - 남은 과제(M4/M6): 앱 패키지가 새 테이블과 표준 필드 딕셔너리를 함께 담으면, 테이블 생성 시 자동 생성된 표준 필드(임의 sys_id)와 겹친다. 상속 테이블의 부모 선적용 순서도 M6에서 확인. 패키지 적용 시 BR 생략 플래그는 M3
+- 2026-12-01: 4단계(Update Set 캡처) 구현 시 결정
+  - 코어 테이블 추가: `sys_user_preference`(user+name unique), `sys_update_version`(name, table_name, target_sys_id, action, payload, `source`=Update Set 참조). baseline-core 1.2.0
+  - `sys_update_entry`는 (update_set, name) unique로 upsert. `sequence`는 테넌트별 DB 시퀀스 `sys_update_entry_sequence_seq`(테넌트 안 전체 순서). upsert 시 `base_mod_count`는 처음 값 유지(이 세트에서 처음 바꾸기 직전 sys_mod_count, insert는 null) — M4 충돌 감지 기준
+  - 스코프별 `Default` 세트는 부분 unique index로 1개. 캡처 시 없으면 자동 생성, `GET current`는 만들지 않음(없으면 `sysId: null`)
+  - `sys_scope` 컬럼이 없는 update_synch 테이블은 global 스코프로 본다. 세트 `application`이 null이면 global
+  - 버전은 insert 포함 변경마다 1건 (insert 후 3번 수정 → 버전 4건)
+  - payload에서 비밀 타입(password 등) 필드 제외
+  - 부모 테이블로 수정해도 실제 클래스로 다시 읽어 payload 생성
+  - 사용자 작업에 딸린 내부 쓰기(테이블 생성 시 표준 필드 딕셔너리, display 해제)는 `RecordContext.elevated()`(system 권한 + 사용자·captureMode 유지)로 실행해 같은 세트에 사용자 이름으로 기록. 자동 생성 딕셔너리의 `sys_scope`는 테이블 스코프를 따른다
+  - `RecordContext.captureMode`(CURRENT/NONE) 추가. NONE은 5단계 Package Loader 전환에서 사용
+  - `PUT /api/v1/updateset/current`: in_progress 세트만(아니면 400 `UPDATE_SET_NOT_IN_PROGRESS`, 없으면 404 `UPDATE_SET_NOT_FOUND`). 기본설정은 system 권한으로 저장(M2 임시 ACL이 admin만 허용하므로)
+  - OpenAPI 어노테이션: springdoc 의존성이 아직 없어 M7(P-10 OpenAPI)로 미룸
 - 2026-12-01: 2단계(코어 테이블 대상) 구현 시 결정
   - `RecordService` 메서드는 `RecordContext`를 첫 인자로 받고, 입력은 JSON 값 Map → `RecordValidator.convertInput`이 딕셔너리 타입으로 변환
   - choice 검증·표시값 대상 = internal_type `choice` 또는 활성 `sys_choice`가 있는 필드(예: integer `task.priority`). 목록이 정의되지 않은 choice 필드는 값을 제한하지 않음. `sys_choice` 변경도 딕셔너리 캐시 무효화 대상
