@@ -35,7 +35,7 @@ import org.springframework.stereotype.Component;
  * 롤백된다 (PostgreSQL 트랜잭션 DDL).
  *
  * <p>파생 레코드(표준 컬럼 딕셔너리, 번호 규칙)는 레코드 엔진을 system 컨텍스트로 다시 호출해서 만든다 — 같은 경로로 컬럼이 추가된다. 테이블 삭제 시 그 테이블의
- * 딕셔너리·choice·번호 정리만 직접 SQL로 한다 (삭제된 테이블의 부속 레코드).
+ * 딕셔너리·choice·번호 규칙도 레코드 엔진으로 지워 감사·Update Set에 DELETE로 남긴다 (운영 데이터인 번호 카운터만 직접 SQL).
  */
 @Component
 public class DictionaryWriteHandler implements SchemaWriteHook {
@@ -110,6 +110,9 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       return null;
     }
     RecordData field = e.previous();
+    if (tableDropped(e, str(field, "name"))) {
+      return null; // 테이블과 함께 실제 삭제
+    }
     String element = str(field, "element");
     if (element.isEmpty()) {
       throw RecordErrors.badRequest("TABLE_RECORD", "테이블 레코드는 테이블(sys_db_object)을 삭제하세요");
@@ -298,15 +301,34 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     if (physicalTableExists(e.jdbc(), name)) {
       e.jdbc().sql(DdlGenerator.dropTable(name)).update();
     }
-    // 삭제된 테이블의 부속 레코드 정리 (레코드 엔진 밖 직접 SQL — 클래스 주석 참고)
-    for (String sql :
+    // 부속 메타데이터는 레코드 엔진으로 지운다 — 감사·Update Set 캡처(DELETE)가 남아야 이관 시 고아 레코드가 생기지 않는다
+    RecordContext system = e.ctx().elevated();
+    RecordService rs = records.getObject();
+    for (String[] q :
         List.of(
-            "DELETE FROM sys_dictionary WHERE name = ?",
-            "DELETE FROM sys_choice WHERE name = ?",
-            "DELETE FROM sys_number WHERE category = ?",
-            "DELETE FROM sys_number_counter WHERE category = ?")) {
-      e.jdbc().sql(sql).param(name).update();
+            new String[] {"sys_choice", "SELECT sys_id FROM sys_choice WHERE name = ?"},
+            // 필드 먼저, 테이블 레코드(element 빈 값)는 마지막
+            new String[] {
+              DICTIONARY,
+              "SELECT sys_id FROM sys_dictionary WHERE name = ? ORDER BY element = '', element"
+            },
+            new String[] {"sys_number", "SELECT sys_id FROM sys_number WHERE category = ?"})) {
+      for (UUID id : e.jdbc().sql(q[1]).param(name).query(UUID.class).list()) {
+        rs.delete(system, q[0], id, null);
+      }
     }
+    // 현재 번호는 운영 데이터(캡처 대상 아님, RecordNumbering이 직접 증가)
+    e.jdbc().sql("DELETE FROM sys_number_counter WHERE category = ?").param(name).update();
+  }
+
+  /** 테이블 삭제(dropTable)에 따른 딕셔너리 정리인지: 해당 테이블의 sys_db_object가 이미 없다 */
+  private static boolean tableDropped(Event e, String table) {
+    return e.jdbc()
+            .sql("SELECT count(*) FROM sys_db_object WHERE name = ?")
+            .param(table)
+            .query(Long.class)
+            .single()
+        == 0;
   }
 
   // ------------------------------------------------------------ sys_dictionary
