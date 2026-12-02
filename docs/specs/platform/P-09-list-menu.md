@@ -112,8 +112,8 @@
 ### 즐겨찾기·히스토리 (M5)
 | 테이블 | 컬럼 | 비고 |
 |---|---|---|
-| sys_ui_bookmark | user, title, url, module(reference, 선택), order | 사용자 데이터 (캡처 안 함). 본인 것만 읽기/쓰기 |
-| sys_ui_navigator_history | user, title, url, table_name, document_key, visited_on | 사용자 데이터. 사용자당 최신 100개 유지 |
+| sys_ui_bookmark | user, title, url, module(reference, 선택), order | 사용자 데이터 (캡처 안 함, `no_audit=true`). 본인 것만 읽기/쓰기 |
+| sys_ui_navigator_history | user, title, url, table_name, document_key, visited_on | 사용자 데이터 (`no_audit=true`). 사용자당 최신 100개 유지 |
 
 - 고정 상태는 사용자 설정 `vulnops.ui.navigator.pinned`(true/false)로 저장.
 
@@ -183,7 +183,7 @@ client/src/
 | 테이블 | 핵심 컬럼 | 비고 |
 |---|---|---|
 | sys_ui_list | table, view(reference sys_ui_view), columns(json), default_order(string 250, 예 `ORDERBYDESCsys_updated_on`), page_size(integer, 기본 20) | 메타데이터 (캡처·패키지 대상). (table, view) unique |
-| sys_ui_list_user | user, table, view, columns(json), page_size | 사용자 데이터 (캡처 안 함). 본인 것만 읽기/쓰기. (user, table, view) unique |
+| sys_ui_list_user | user, table, view, columns(json), page_size | 사용자 데이터 (캡처 안 함, `no_audit=true`). 본인 것만 읽기/쓰기 — ACL·user 강제는 §7.5와 같음. (user, table, view) unique |
 - `columns` 형식: `[{"field": "number"}, {"field": "assigned_to.name"}]` — dot-walk 최대 3단계(P-03), 최대 20개. 저장 시 딕셔너리로 필드 존재 검사 → 400 `errors[].field=columns`.
 
 ### 7.2 컬럼 해석 규칙
@@ -220,7 +220,9 @@ client/src/
 ### 7.5 메뉴·즐겨찾기·히스토리 연결 (M5.1)
 - 테이블: `sys_app_application`, `sys_app_module`(§3, 메타데이터), `sys_ui_bookmark`, `sys_ui_navigator_history`(사용자 데이터)를 Flyway + baseline-core 자기 기술 레코드로 추가.
 - `GET /api/v1/ui/navigator` 구현(§4), `client/src/api/navigation.ts` fixture → HTTP 교체. fixture 메뉴는 baseline 패키지 레코드로 옮긴다.
-- 즐겨찾기·히스토리 ACL: 로그인 사용자 create, read/write/delete는 조건 `user=javascript:gs.getUserID()`. before insert에서 `user`를 현재 사용자로 강제(다른 값이면 무시하고 덮어씀).
+- 사용자 데이터 테이블(`sys_ui_bookmark`, `sys_ui_navigator_history`, `sys_ui_list_user`)은 `no_audit=true` (페이지 이동마다 감사가 쌓이지 않게. `syslog`와 같은 방식).
+- ACL: 로그인 사용자 create, read/write/delete는 조건 `user=javascript:gs.getUserID()`. before insert에서 `user`를 현재 사용자로 강제(다른 값이면 무시하고 덮어씀). before update에서 `user` 변경은 400 `errors[].field=user` (다른 사용자에게 레코드를 넘기지 못하게).
+- `url`(즐겨찾기·히스토리)은 `/app/`로 시작하는 같은 출처 상대 경로만 허용(`//`·`\`·제어문자 불가), 그 외 400 `errors[].field=url`. 클라이언트도 같은 규칙으로 다시 검증하고 라우터 링크로만 렌더링한다 (§4 모듈 URL 검증 재사용). 외부 URL 즐겨찾기는 범위 밖.
 - 히스토리 기록: 페이지 이동 시 클라이언트가 POST(같은 URL이 최신 항목이면 `visited_on`만 PATCH). 사용자당 100개 초과분은 after insert에서 오래된 것부터 삭제(엔진 경로, system 컨텍스트).
 - 고정 상태·홈 페이지: `sys_user_preference`(`vulnops.ui.navigator.pinned`, `vulnops.ui.home_page`), 시스템 속성 `vulnops.ui.home_page`를 baseline-system에 추가 (§2.4).
 
@@ -237,3 +239,4 @@ client/src/
 - 2026-12-01: M1.5 구현 완료. 인수 조건은 `client/src/app/shell/AppShell.test.tsx`(통합)·`navigatorModel.test.ts`·`shared/url.test.ts`로 검증. 히스토리 제목은 현재 URL과 같은 모듈이 있으면 모듈 제목, 없으면 페이지 기본 제목(`{table} 리스트` 등). 404 페이지는 히스토리에 남기지 않는다.
 - 2026-12-02: M5 §7 리스트 레이아웃·연결 초안. 리스트/폼 메타데이터는 번들 API(`/api/v1/ui/list|form/{table}`), 데이터는 Table API로 분리 (P-08 결정 로그). 클라이언트 테스트는 M5부터 MSW 사용 (M1.5의 `vi.mock` 결정 재결정). 메뉴 fixture는 baseline 패키지 레코드로 이전.
 - 2026-12-02: M5 범위(§3·§4·§7) 승인 (P-08과 함께).
+- 2026-12-02 (PR #22 리뷰 반영): 사용자 데이터 테이블 3개 `no_audit=true`, `user` 변경 금지(before update 400)와 `sys_ui_list_user`에 같은 ACL 적용, 즐겨찾기·히스토리 `url`은 `/app/` 상대 경로만 허용.

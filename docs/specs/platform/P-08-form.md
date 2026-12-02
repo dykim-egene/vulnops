@@ -77,7 +77,7 @@
 - 캐시: 메타데이터 변경 시 무효화되는 서버 캐시(딕셔너리 캐시와 같은 방식). ACL 평가는 캐시하지 않는다.
 
 ### 5.3 Table API `view` 파라미터 (P-03 이월분)
-- `GET /api/v1/table/{table}?view=`: `fields`가 없으면 그 뷰의 **리스트 레이아웃 컬럼**(P-09 §7 해석 규칙) + `sys_id`만 반환. `fields`가 있으면 `view`는 무시.
+- `GET /api/v1/table/{table}?view=`: `fields`가 없으면 그 뷰의 **리스트 레이아웃 컬럼** + `sys_id`만 반환. 해석은 P-09 §7.2의 2~5단계만 쓰고 개인 설정(`sys_ui_list_user`)은 보지 않는다 (같은 호출이 사용자마다 다른 모양이 되지 않게). `fields`가 있으면 `view`는 무시.
 - 단건 GET의 `view`: 폼 레이아웃에 있는 필드 + `sys_id`·`sys_mod_count`·`sys_class_name`.
 
 ## 6. 범용 폼 렌더러 (M5.1)
@@ -132,15 +132,16 @@
 - 버전: `GET /api/v1/updateset/versions/…` 목록, 두 버전(또는 버전↔현재) 선택 → 필드별 diff 표, [이 버전으로 복원] (확인 대화상자, 현재 Update Set에 캡처됨을 안내).
 
 ## 7. UI Policy (M5.2)
-- 조건(`conditions`)은 **클라이언트에서** 현재 폼 값으로 평가한다. 지원 연산자는 Encoded Query 화이트리스트(P-03 §6) 중 `SAMEAS`/`NSAMEAS` 포함 전부, `ORDERBY` 무시. dot-walk(`a.b`)는 저장 시 400 (폼 값만으로 평가 불가). 빈 조건 = 항상 참.
+- 조건(`conditions`)은 **클라이언트에서** 현재 폼 값으로 평가한다. 지원 연산자는 Encoded Query 화이트리스트(P-03 §6) 중 `SAMEAS`/`NSAMEAS` 포함 전부, `ORDERBY` 무시. dot-walk(`a.b`)는 저장 시 400 (폼 값만으로 평가 불가). 동적 값은 `javascript:gs.getUserID()`만 허용하고 현재 사용자 sys_id(`form.getUser().sys_id`)로 치환한다. 그 밖의 `javascript:` 값은 저장 시 400. 빈 조건 = 항상 참.
 - 평가 시점: 로드 시(`on_load=true`인 정책만) + 어떤 필드든 값이 바뀔 때마다 전체 재평가. 
 - 조건 참 → 액션 적용, 거짓 → `reverse_if_false`면 반대 값 적용(`leave`는 무시), 아니면 아무것도 안 함.
 - 같은 필드에 여러 정책이 있으면 `order`가 큰 정책이 나중에 적용되어 이긴다. 그다음 Client Script(`form.setX`)가 덮어쓸 수 있다.
 - 우선 규칙 (정책·스크립트 모두):
   1. field write ACL 거부 또는 딕셔너리 `read_only` → 항상 읽기전용 (해제 불가)
   2. 딕셔너리 `mandatory=true` → 필수 해제 불가
-  3. 필수이면서 값이 빈 필드는 숨김·읽기전용 지정을 무시 (저장 불가 상태 방지)
-- 서버 저장 시 `conditions` 파싱·dot-walk 검사, `sys_ui_policy_action.field`가 대상 테이블(상속 포함) 필드인지 검사 → 400.
+  3. 필수이면서 값이 빈 필드는 UI Policy·스크립트의 숨김·읽기전용 지정을 무시 (저장 불가 상태 방지). 단 규칙 1의 읽기전용은 그대로 유지한다
+  4. 규칙 1로 사용자가 쓸 수 없는 필드는 클라이언트 필수 검사에서 제외한다. 필수 여부는 서버(BR·Data Policy·딕셔너리)가 판단하고, 거부되면 §6.2대로 표시한다
+- 서버 저장 시 `conditions` 파싱·dot-walk·`javascript:` 값 검사, `sys_ui_policy_action.field`가 대상 테이블(상속 포함) 필드인지 검사 → 400.
 
 ## 8. Client Script (M5.2, ADR-003 클라이언트)
 ### 8.1 실행 모델
@@ -151,8 +152,8 @@
 - onSubmit: 저장 버튼 → 클라이언트 검사 → onSubmit 스크립트(order순, `boolean | Promise<boolean>`). 하나라도 `false`면 저장 중단.
 
 ### 8.2 격리 (PoC 대상)
-- Worker 스크립트 응답에 전용 CSP 헤더: `default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'` (nginx·Vite dev 서버 설정). 페이지 CSP는 `script-src 'self'`(unsafe-eval 없음), `worker-src 'self'`.
-- 방어 심화: 사용자 코드 실행 전 Worker 전역에서 `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts`, `indexedDB`, `caches`, `BroadcastChannel`을 제거(프로토타입 포함).
+- Worker 스크립트 응답에 전용 CSP 헤더: `default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'; worker-src 'none'` (nginx·Vite dev 서버 설정). 페이지 CSP는 `script-src 'self'`(unsafe-eval 없음), `worker-src 'self'`.
+- 방어 심화: 사용자 코드 실행 전 Worker 전역에서 `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts`, `indexedDB`, `caches`, `BroadcastChannel`, `Worker`, `SharedWorker`를 제거(프로토타입 포함). 같은 출처 동적 `import()`는 CSP `script-src 'self'`로 막을 수 없지만, API는 메모리의 Bearer 토큰이 있어야 하므로(쿠키 인증 아님) Worker에서 보낸 요청은 401이 된다.
 - Worker는 토큰·쿠키를 받지 않는다. 서버 호출은 `form.callInclude()` → 메인 스레드가 `/api/v1/ajax/{api}/{method}`(P-06, 사용자 권한·execute ACL) 호출. 폼당 동시 4건, 분당 60건 제한.
 - 메인 스레드는 Worker 메시지를 허용 목록(`op`)·인자 타입·길이(메시지 1000자, 값 64KB)로 검증하고 그 외는 버린다. 스크립트가 만든 문자열은 모두 텍스트로 렌더링.
 - 실행 시간: onLoad·onChange 호출 1건 1초, onSubmit 전체 10초. 초과 시 Worker를 종료·재생성하고 그 폼 세션에서 해당 스크립트를 비활성화.
@@ -168,6 +169,8 @@
 ### 8.5 PoC 체크리스트 (ADR-003 갱신)
 - [ ] Worker 안 사용자 코드에서 `document.cookie`, `localStorage` 접근 불가 (정의 안 됨)
 - [ ] `fetch`·`XMLHttpRequest`·`importScripts('https://…')`·`new WebSocket` 시도가 실패 (CSP + 전역 제거 둘 다 확인)
+- [ ] `import('https://…')`(다른 출처)가 실패하고, `import('/api/v1/table/sys_user')`(같은 출처)는 인증 없이 401로 끝난다
+- [ ] `new Worker(…)`·`new SharedWorker(…)` 생성 불가
 - [ ] 무한 루프 onChange가 1초 후 종료되고 폼은 계속 동작
 - [ ] Worker가 보낸 허용 목록 밖 메시지·HTML 문자열이 실행·렌더링되지 않음
 - 검증 도구: **Playwright** E2E (jsdom에는 Worker 없음, §14 Q1). M5.2에서 설치하고 CI job 추가, 결과를 ADR-003에 기록
@@ -183,7 +186,7 @@ baseline 패키지에 메뉴(P-09 `sys_app_application`/`sys_app_module`)와 필
 | 시스템 UI | 뷰, 폼, 리스트 레이아웃, UI Policy, Client Script, UI Script, 애플리케이션 메뉴, 모듈 | UI Policy 폼 관련 목록: 액션 / 애플리케이션 메뉴 폼 관련 목록: 모듈 |
 | 스크립트 | Business Rule, Script Include, 시스템 로그(syslog), 백그라운드 스크립트(§9.2) | Script Include 폼 관련 목록: "이 Include를 사용하는 스크립트"(§9.3) |
 | Update Set | 로컬 Update Set, 원격 Update Set, 가져오기(§9.2) | Update Set 폼 관련 목록: 엔트리 |
-- 메뉴 roles는 모두 `admin` (스크립트 메뉴는 `admin,script_admin`).
+- 메뉴 roles는 모두 `admin` (스크립트 메뉴는 `admin,script_admin`, 단 백그라운드 스크립트 모듈은 `admin` — P-06 API가 admin 전용).
 
 ### 9.2 전용 화면 (`platform/admin`)
 플랫폼 `sys_` 테이블 전용 **폼 확장 패널**은 `platform/admin`의 레지스트리로만 등록한다 (앱 `x_` 테이블은 등록 불가 — client/CLAUDE.md 원칙 유지).
@@ -193,13 +196,13 @@ baseline 패키지에 메뉴(P-09 `sys_app_application`/`sys_app_module`)와 필
 | Update Set 상세 | `sys_update_set` 폼 확장 패널 | [완료], [Export], 엔트리별 payload JSON diff (이전 버전 ↔ 엔트리) |
 | 원격 Update Set | `sys_remote_update_set` 폼 확장 패널 | [Preview] → 문제 목록(유형·코드·설명)과 해결 선택(accept/skip) → [Commit](error 남으면 비활성) → [Back out]. 각 버튼 확인 대화상자 |
 | 가져오기 | `/app/updateset-import` | 파일 선택(.json, 10MB) → `POST /api/v1/updateset/import` → 원격 세트 폼으로 이동 |
-| 백그라운드 스크립트 | `/app/script-background` | Monaco(server) + [실행] → P-06 백그라운드 API 결과·로그 표시. admin/script_admin |
+| 백그라운드 스크립트 | `/app/script-background` | Monaco(server) + [실행] → P-06 백그라운드 API 결과·로그 표시. admin만 (P-06 `POST /api/v1/script/background`와 같은 권한) |
 | 폼 디자이너 | `/app/form-designer?table=&view=` | §10 |
 - 한 단계 경로는 셸 고정 페이지 규칙(P-09 §2.3)을 따른다. 하이픈은 테이블 이름에 쓸 수 없으므로 겹치지 않는다.
 
 ### 9.3 스크립트 편집 지원
 - Monaco `.d.ts`: 서버(`Record`, `gs`, `include`, `current`/`previous` — `server-script-api.md`), 클라이언트(`form` — `client-script-api.md`). `client/src/platform/script/types/`에 정적 파일로 두고 API 문서와 함께 갱신.
-- "이 Include를 사용하는 스크립트": `GET /api/v1/script/usages?api_name=` (admin/script_admin) → `sys_script`·`sys_script_include`·`sys_security_acl`·`sys_client_script` 중 script에 `include('{api_name}')` 문자열이 있는 레코드 목록. 문자열 검색이며 동적 이름은 찾지 못한다고 화면에 표시.
+- "이 Include를 사용하는 스크립트": `GET /api/v1/script/usages?api_name=` (admin/script_admin) → 서버 스크립트(`sys_script`·`sys_script_include`·`sys_security_acl`)는 `include('{api_name}')`, 클라이언트 스크립트(`sys_client_script`·`sys_ui_script`)는 `callInclude('{api_name}'` 문자열이 있는 레코드 목록 (따옴표 `'`·`"` 모두). 문자열 검색이며 동적 이름은 찾지 못한다고 화면에 표시.
 
 ## 10. 폼 디자이너 (M5.3)
 - 진입: 폼 머리줄 메뉴 "폼 디자인"(admin) 또는 `/app/form-designer?table=&view=`.
@@ -265,3 +268,4 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
 - 2026-12-02: 폼 메타데이터(레이아웃·정책·스크립트·권한)는 번들 API 1회 호출, 레코드 값은 Table API로 분리 — 레코드 엔진 단일 데이터 경로 유지, 메타데이터만 캐시.
 - 2026-12-02: UI Policy 조건은 클라이언트 평가(dot-walk 금지). 서버 왕복 없이 필드 변경마다 재평가하기 위함. 클라이언트 검증은 UX이고 서버가 다시 검증 (ADR-003 공통).
 - 2026-12-02: 승인. 미결 Q1~Q5를 제안대로 결정(§14). Playwright 도입 승인(M5.2).
+- 2026-12-02 (PR #22 리뷰 반영): Table API `view`는 개인 리스트 설정을 보지 않음. UI Policy 조건의 `javascript:`는 `gs.getUserID()`만 허용(클라이언트 치환). 우선 규칙에 "쓸 수 없는 필드는 읽기전용 유지·클라이언트 필수 검사 제외" 추가. Worker에서 `Worker`/`SharedWorker` 제거·`worker-src 'none'`·`import()` PoC 항목 추가. 백그라운드 스크립트 화면은 admin만(P-06 API와 일치). Include 사용처 검색에 `callInclude(`·`sys_ui_script` 포함.

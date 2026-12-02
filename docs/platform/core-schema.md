@@ -21,7 +21,7 @@
 |---|---|---|
 | sys_scope | scope(unique), name, version, vendor | `global`, 앱 스코프 |
 | sys_db_object | name(unique), label, super_class, is_extendable, number_prefix, update_synch, no_audit, access(public/private) | update_synch=true면 Update Set 캡처, no_audit=true면 감사 제외 |
-| sys_dictionary | name(table), element, column_label, internal_type, max_length, reference, mandatory, read_only, unique, default_value, display, active | element 빈 값 = 테이블 레코드 |
+| sys_dictionary | name(table), element, column_label, internal_type, max_length, reference, mandatory, read_only, unique, default_value, display, active, attributes(M5.1) | element 빈 값 = 테이블 레코드 |
 | sys_glide_object | name, label, scalar_type, sql_type(PostgreSQL udt), scalar_length, ui_type | 필드 타입 정의 (string, integer, long, decimal, boolean, glide_date_time, glide_date, reference, choice, GUID, sys_class_name, script, conditions, json, html, url, email, password, password2, journal, collection). 정합성 테스트가 sql_type으로 물리 타입을 검사 |
 | sys_choice | name, element, value, label, sequence, language, inactive | |
 | sys_number | category(table), prefix, maximum_digits | 번호 규칙 (메타데이터) |
@@ -57,11 +57,11 @@
 | sys_ui_view | M5.1 | name(unique), title |
 | sys_ui_form | M5.1 | table, view, layout(json — `form-schema.md`), active. (table, view) unique |
 | sys_ui_list | M5.1 | table, view, columns(json), default_order, page_size. (table, view) unique |
-| sys_ui_list_user | M5.1 | user, table, view, columns(json), page_size — 사용자 데이터(캡처 안 함) |
+| sys_ui_list_user | M5.1 | user, table, view, columns(json), page_size — 사용자 데이터(캡처 안 함, no_audit) |
 | sys_app_application | M5.1 | title, order, roles, active, hint, description (메뉴) |
 | sys_app_module | M5.1 | title, application, order, link_type, name, filter, view_name, query, roles, override_menu_roles, window_name, active, hint |
-| sys_ui_bookmark | M5.1 | user, title, url, module, order — 사용자 데이터 |
-| sys_ui_navigator_history | M5.1 | user, title, url, table_name, document_key, visited_on — 사용자 데이터, 사용자당 100개 |
+| sys_ui_bookmark | M5.1 | user, title, url(`/app/` 경로만), module, order — 사용자 데이터(no_audit) |
+| sys_ui_navigator_history | M5.1 | user, title, url(`/app/` 경로만), table_name, document_key, visited_on — 사용자 데이터(no_audit), 사용자당 100개 |
 | sys_ui_policy / sys_ui_policy_action | M5.2 | table, short_description, conditions, view, on_load, reverse_if_false, inherit, order, active / ui_policy, field, visible, mandatory, read_only |
 | sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, inherit, active |
 | sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
@@ -90,7 +90,7 @@ sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Schedu
 
 ## M1 구현 메모
 - 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.6.0, P-07 이관 테이블 `V202612021000__update_set_transfer.sql`).
-- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include.
+- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2).
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
 ## 공통 기반 테이블

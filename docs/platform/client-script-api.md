@@ -61,7 +61,7 @@ async function onSubmit(action) {            // action: 'insert' | 'update'
 - `console.log/info/warn/error`는 브라우저 콘솔에 `[client-script {name}]` 접두어로 출력된다.
 
 ## 쓸 수 없는 것
-`document`, `window`, `localStorage`, 쿠키, `fetch`/`XMLHttpRequest`/`WebSocket`/`EventSource`, `importScripts`, `indexedDB`, 타이머 기반 장기 작업(제한 시간 초과). 서버 데이터는 `callInclude`로만.
+`document`, `window`, `localStorage`, 쿠키, `fetch`/`XMLHttpRequest`/`WebSocket`/`EventSource`, `importScripts`, `Worker`/`SharedWorker`, 다른 출처 `import()`, `indexedDB`, 타이머 기반 장기 작업(제한 시간 초과). 서버 데이터는 `callInclude`로만.
 
 ## 메시지 프로토콜 (구현 참고)
 Worker ↔ 메인 스레드 `postMessage`. 메인 스레드는 `op` 허용 목록·인자 타입·길이를 검증하고 그 외는 버린다.
