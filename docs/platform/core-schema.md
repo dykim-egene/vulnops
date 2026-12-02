@@ -51,8 +51,21 @@
 | syslog | level(debug/info/warn/error), source, source_table, source_sys_id, message — 운영 로그(update_synch=false, no_audit=true). 쓰기는 SyslogWriter(별도 트랜잭션)만, 엔진 경로는 system 전용. P-17에서 확장 |
 | sys_data_policy | model_table, conditions, apply_import_set, apply_ws, rules[] |
 
-### UI (M5)
-sys_ui_view, sys_ui_form, sys_ui_policy, sys_client_script, sys_ui_script(클라이언트 라이브러리), sys_ui_list, sys_app_application(메뉴), sys_app_module
+### UI (M5, P-08·P-09)
+| 테이블 | 단계 | 핵심 컬럼 |
+|---|---|---|
+| sys_ui_view | M5.1 | name(unique), title |
+| sys_ui_form | M5.1 | table, view, layout(json — `form-schema.md`), active. (table, view) unique |
+| sys_ui_list | M5.1 | table, view, columns(json), default_order, page_size. (table, view) unique |
+| sys_ui_list_user | M5.1 | user, table, view, columns(json), page_size — 사용자 데이터(캡처 안 함) |
+| sys_app_application | M5.1 | title, order, roles, active, hint, description (메뉴) |
+| sys_app_module | M5.1 | title, application, order, link_type, name, filter, view_name, query, roles, override_menu_roles, window_name, active, hint |
+| sys_ui_bookmark | M5.1 | user, title, url, module, order — 사용자 데이터 |
+| sys_ui_navigator_history | M5.1 | user, title, url, table_name, document_key, visited_on — 사용자 데이터, 사용자당 100개 |
+| sys_ui_policy / sys_ui_policy_action | M5.2 | table, short_description, conditions, view, on_load, reverse_if_false, inherit, order, active / ui_policy, field, visible, mandatory, read_only |
+| sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, inherit, active |
+| sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
+- M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키) 추가 — P-08 §4.
 
 ### Update Set (M2 캡처, M4 이관)
 | 테이블 | 핵심 컬럼 |

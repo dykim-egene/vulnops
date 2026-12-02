@@ -1,6 +1,6 @@
 # P-09: 리스트 레이아웃, 메뉴/모듈, 내비게이션 (앱 셸)
 
-> 상태: M1.5 셸 완료(데이터는 fixture), M5 남음 · 마일스톤: M1.5(셸, fixture 데이터) / M5(메뉴 관리·데이터 연결·리스트 레이아웃) · 참조: core-schema.md(UI), client/CLAUDE.md
+> 상태: M1.5 셸 완료(데이터는 fixture), M5 §3·§4·§7 APPROVED (2026-12-02) · 마일스톤: M1.5(셸, fixture 데이터) / M5.1(메뉴·즐겨찾기·히스토리 서버 연결, 리스트 레이아웃) — M5 단계 구분은 P-08 §2 · 참조: core-schema.md(UI), client/CLAUDE.md, P-08
 
 ## 1. 목적
 모든 화면이 공통으로 쓰는 **앱 셸**(상단 고정바 + 좌측 내비게이터 + 메인 콘텐츠)을 정의한다.
@@ -172,9 +172,57 @@ client/src/
 - [ ] Role 조건(§3)에 맞지 않는 사용자에게 메뉴가 보이지 않는다 (서버 응답에서 제외).
 - [ ] 메뉴 레코드 변경이 현재 Update Set에 캡처되고 앱 패키지로 Export된다.
 - [ ] 즐겨찾기·히스토리·고정 상태가 새로고침·재로그인 후에도 유지되고, 다른 사용자의 것은 보이지 않는다.
+- [ ] 리스트 컬럼이 §7.2 해석 규칙대로 결정되고, 개인 컬럼 설정·페이지 크기가 새로고침 후 유지된다.
+- [ ] 필터 빌더로 AND/OR/그룹 조건을 만들면 URL `query`에 반영되고 breadcrumb 클릭으로 조건을 줄일 수 있다.
+- [ ] 컬럼 정렬·페이징이 `X-Total-Count`와 맞게 동작한다.
+- [ ] field read ACL 거부 필드는 컬럼·필터 필드 목록에 나오지 않는다.
+- [ ] 선택 삭제에서 일부 실패 시 실패 건과 사유가 표시된다.
 
-## 7. 리스트 레이아웃 (M5 착수 시 작성)
-- `sys_ui_list`(테이블·뷰별 컬럼), 개인 리스트 설정, 리스트 필터 빌더(Encoded Query), 페이지 크기, 정렬.
+## 7. 리스트 레이아웃 (M5.1)
+### 7.1 데이터 모델
+| 테이블 | 핵심 컬럼 | 비고 |
+|---|---|---|
+| sys_ui_list | table, view(reference sys_ui_view), columns(json), default_order(string 250, 예 `ORDERBYDESCsys_updated_on`), page_size(integer, 기본 20) | 메타데이터 (캡처·패키지 대상). (table, view) unique |
+| sys_ui_list_user | user, table, view, columns(json), page_size | 사용자 데이터 (캡처 안 함). 본인 것만 읽기/쓰기. (user, table, view) unique |
+- `columns` 형식: `[{"field": "number"}, {"field": "assigned_to.name"}]` — dot-walk 최대 3단계(P-03), 최대 20개. 저장 시 딕셔너리로 필드 존재 검사 → 400 `errors[].field=columns`.
+
+### 7.2 컬럼 해석 규칙
+1. 사용자 설정 `sys_ui_list_user(user, table, view)` → 2. `sys_ui_list(table, view)` → 3. `(table, default)` → 4. 상속 체인의 부모에서 2~3 반복 → 5. **자동**: 표시 필드(P-02 §7 규칙) + 딕셔너리 순 활성 필드 최대 6개(표준 컬럼·script·json·html·journal·password 계열 제외) + `sys_updated_on`
+- field read ACL 거부 컬럼은 서버가 제외한다 (사용자에게 "숨김" 표시 없음).
+- 정렬: URL `query`의 `ORDERBY…` → 없으면 `default_order` → 없으면 `ORDERBYDESCsys_updated_on`.
+
+### 7.3 리스트 번들 API·데이터
+- `GET /api/v1/ui/list/{table}?view=` → `{table, label, view, columns:[{field, label, type, sortable}], default_order, page_size, personalized, permissions:{create, delete}, filter_fields:[{field, label, type, choices?, reference?}]}`. `filter_fields`는 쿼리 가능한 필드(P-05 결정 로그 Q3 기준)만.
+- 데이터: `GET /api/v1/table/{table}?query=&fields={columns}&display_value=all&limit=&offset=`, 총 건수는 `X-Total-Count`.
+- 개인 설정 저장·초기화: Table API `sys_ui_list_user` (초기화 = 레코드 삭제).
+
+### 7.4 화면 (`/app/{table}/list?query=&view=`)
+```
+┌ 취약점  [새로 만들기] [⚙ 컬럼]                      1-20 / 134  [◀][▶] [20▾] ┐
+│ 필터: 전체 > 상태 = 열림 > 우선순위 <= 2   [▼ 조건 편집]                     │  breadcrumb
+├──┬────────────┬──────────┬────────┬─────────────────────────────────────────┤
+│☐ │ 번호 ▲      │ 상태      │ 담당자  │ …                                        │
+│☐ │ VUL0001001 │ 열림      │ 홍길동  │                                          │
+└──┴────────────┴──────────┴────────┴─────────────────────────────────────────┘
+ 선택한 2건: [삭제]
+```
+- **필터 빌더**: 행 = (필드, 연산자, 값). 행 간 AND / OR(`^OR`), 그룹 추가(`^NQ`). 필드 타입별 연산자·값 위젯(choice → 선택, reference → 자동완성, 날짜 → 날짜 입력, boolean → 참/거짓). dot-walk 필드 선택은 reference 필드 펼침(최대 3단계). 결과는 Encoded Query 문자열로 직렬화해 URL `query`에 반영(뒤로 가기로 이전 필터 복귀). 파서·직렬화는 `platform/query/encodedQuery.ts`(P-08과 공용).
+- **breadcrumb**: 조건마다 클릭 시 그 지점까지만 남김. "전체"는 조건 제거(정렬은 유지).
+- **정렬**: 컬럼 머리글 클릭 → 오름 → 내림 순환 (단일 정렬). `sortable=false`(json 등)는 클릭 불가.
+- **페이지**: 크기 20/50/100 (최대 100, 개인 설정에 저장), 이전/다음, `1-20 / 134` 표시.
+- **행**: 첫 컬럼(표시 필드) 링크 → `/app/{table}/{sysId}?view=`. reference 값은 대상 레코드 링크.
+- **선택 삭제**: delete 권한 있을 때만. 확인 대화상자 → 건별 `DELETE` 순차 실행(배치 API는 M7), 실패 건은 사유와 함께 목록 표시.
+- **컬럼 설정** `⚙`: 사용 가능 필드 ↔ 선택 컬럼(순서 변경) 대화상자 → 개인 설정 저장. admin은 [뷰 기본값으로 저장] 버튼으로 `sys_ui_list` 저장(Update Set 캡처).
+- 빈 결과: "레코드가 없습니다". 403: "이 테이블을 볼 권한이 없습니다". 없는 테이블 404 → 셸의 "페이지를 찾을 수 없음".
+- 관련 목록(P-08 §6.4)은 같은 컴포넌트를 고정 조건·축소 모드(필터 빌더 숨김, breadcrumb은 표시)로 임베드한다.
+- 쿼리 키: `['ui', 'list', table, view]`, `['table', table, query, fields, limit, offset]`.
+
+### 7.5 메뉴·즐겨찾기·히스토리 연결 (M5.1)
+- 테이블: `sys_app_application`, `sys_app_module`(§3, 메타데이터), `sys_ui_bookmark`, `sys_ui_navigator_history`(사용자 데이터)를 Flyway + baseline-core 자기 기술 레코드로 추가.
+- `GET /api/v1/ui/navigator` 구현(§4), `client/src/api/navigation.ts` fixture → HTTP 교체. fixture 메뉴는 baseline 패키지 레코드로 옮긴다.
+- 즐겨찾기·히스토리 ACL: 로그인 사용자 create, read/write/delete는 조건 `user=javascript:gs.getUserID()`. before insert에서 `user`를 현재 사용자로 강제(다른 값이면 무시하고 덮어씀).
+- 히스토리 기록: 페이지 이동 시 클라이언트가 POST(같은 URL이 최신 항목이면 `visited_on`만 PATCH). 사용자당 100개 초과분은 after insert에서 오래된 것부터 삭제(엔진 경로, system 컨텍스트).
+- 고정 상태·홈 페이지: `sys_user_preference`(`vulnops.ui.navigator.pinned`, `vulnops.ui.home_page`), 시스템 속성 `vulnops.ui.home_page`를 baseline-system에 추가 (§2.4).
 
 ## 8. 범위 밖
 - 레코드 전문 검색(전역 검색 결과 페이지), 홈페이지/대시보드 위젯, 메뉴 제목 다국어(P-17), Impersonate(P-04), 다크 테마.
@@ -187,3 +235,5 @@ client/src/
 - 2026-12-01: 화면 URL에 ServiceNow 고유 이름을 쓰지 않는다. prefix `/now/` → `/app/`, `{table}_list`·`{table}.do?sys_id=`·`sysparm_*`·`sys_id=-1` 대신 `/app/{table}/list?query=&view=`, `/app/{table}/{sysId}`, `/app/{table}/new`. REST(`/api/v1/table/{table}/{sys_id}`)와 같은 모양. 내부 이름(`sys_` 테이블, `sys_id`)은 이번 범위 밖.
 - 2026-12-01: navigator API를 api-contract 규칙에 맞춤 — `/api/v1/ui/navigator`, `result` 래핑, snake_case 필드. M1.5 테스트는 MSW 대신 `api/navigation` 모듈을 `vi.mock`으로 대체한다 (fixture 결정, 네트워크 호출 없음). M5에서 HTTP로 바꿀 때 MSW 도입 여부를 다시 정한다.
 - 2026-12-01: M1.5 구현 완료. 인수 조건은 `client/src/app/shell/AppShell.test.tsx`(통합)·`navigatorModel.test.ts`·`shared/url.test.ts`로 검증. 히스토리 제목은 현재 URL과 같은 모듈이 있으면 모듈 제목, 없으면 페이지 기본 제목(`{table} 리스트` 등). 404 페이지는 히스토리에 남기지 않는다.
+- 2026-12-02: M5 §7 리스트 레이아웃·연결 초안. 리스트/폼 메타데이터는 번들 API(`/api/v1/ui/list|form/{table}`), 데이터는 Table API로 분리 (P-08 결정 로그). 클라이언트 테스트는 M5부터 MSW 사용 (M1.5의 `vi.mock` 결정 재결정). 메뉴 fixture는 baseline 패키지 레코드로 이전.
+- 2026-12-02: M5 범위(§3·§4·§7) 승인 (P-08과 함께).
