@@ -1,13 +1,17 @@
 package com.vulnops.platform.rest;
 
+import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.FieldPaths;
 import com.vulnops.platform.record.QueryResult;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.ui.ListBundleService;
+import com.vulnops.platform.ui.UiLayoutResolver;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,10 +46,24 @@ public class TableApiController {
 
   private static final Pattern IF_MATCH = Pattern.compile("^(?:W/)?\"?(\\d{1,9})\"?$");
 
-  private final RecordService records;
+  /** 단건 {@code view} 응답에 항상 넣는 필드 (P-08 §5.3) */
+  private static final List<String> FORM_VIEW_FIELDS =
+      List.of("sys_id", "sys_mod_count", "sys_class_name");
 
-  public TableApiController(RecordService records) {
+  private final RecordService records;
+  private final DictionaryService dictionary;
+  private final ListBundleService lists;
+  private final UiLayoutResolver layouts;
+
+  public TableApiController(
+      RecordService records,
+      DictionaryService dictionary,
+      ListBundleService lists,
+      UiLayoutResolver layouts) {
     this.records = records;
+    this.dictionary = dictionary;
+    this.lists = lists;
+    this.layouts = layouts;
   }
 
   @GetMapping
@@ -55,20 +73,27 @@ public class TableApiController {
       @RequestParam(required = false) String fields,
       @RequestParam(required = false) Integer limit,
       @RequestParam(required = false) Integer offset,
+      @RequestParam(required = false) String view,
       @RequestParam(name = "display_value", required = false) String displayValue,
       @RequestParam(name = "exclude_reference_link", defaultValue = "false")
           boolean excludeReferenceLink) {
     RecordContext ctx = RecordContext.currentUser();
     TableMeta meta = records.table(ctx, table);
     List<String> fieldList = fields(meta, fields);
+    if (fieldList.isEmpty() && view != null) {
+      // 리스트 레이아웃 컬럼 + sys_id (개인 설정은 보지 않음, P-08 §5.3)
+      fieldList = withSysId(lists.viewColumns(ctx, meta, view));
+    }
     DisplayMode mode = DisplayMode.parse(displayValue);
     int l = limit == null ? RecordService.DEFAULT_LIMIT : Math.min(limit, RecordService.MAX_LIMIT);
     int o = offset == null ? 0 : offset;
     QueryResult result = records.query(ctx, table, EncodedQuery.parse(query), l, o, mode);
+    resolveDotWalk(ctx, meta, result.rows(), fieldList, mode);
 
+    Map<String, TableMeta> all = tablesFor(ctx, fieldList);
     List<Map<String, Object>> rows = new ArrayList<>();
     for (RecordData r : result.rows()) {
-      rows.add(RecordJsonMapper.toJson(meta, r, fieldList, mode, excludeReferenceLink));
+      rows.add(RecordJsonMapper.toJson(meta, all, r, fieldList, mode, excludeReferenceLink));
     }
     HttpHeaders headers = new HttpHeaders();
     headers.set("X-Total-Count", String.valueOf(result.totalCount()));
@@ -93,16 +118,32 @@ public class TableApiController {
       @PathVariable String table,
       @PathVariable String sysId,
       @RequestParam(required = false) String fields,
+      @RequestParam(required = false) String view,
       @RequestParam(name = "display_value", required = false) String displayValue,
       @RequestParam(name = "exclude_reference_link", defaultValue = "false")
           boolean excludeReferenceLink) {
     RecordContext ctx = RecordContext.currentUser();
     TableMeta meta = records.table(ctx, table);
     List<String> fieldList = fields(meta, fields);
+    if (fieldList.isEmpty() && view != null) {
+      // 폼 레이아웃 필드 + sys_id·sys_mod_count·sys_class_name (P-08 §5.3)
+      List<String> formFields =
+          new ArrayList<>(
+              UiLayoutResolver.layoutFields(layouts.form(ctx.tenant(), meta, view).layout()));
+      FORM_VIEW_FIELDS.stream().filter(f -> !formFields.contains(f)).forEach(formFields::add);
+      fieldList = formFields;
+    }
     DisplayMode mode = DisplayMode.parse(displayValue);
     RecordData r =
         records.get(ctx, table, id(sysId), mode).orElseThrow(RecordErrors::recordNotFound);
-    return ok(meta, r, fieldList, mode, excludeReferenceLink);
+    resolveDotWalk(ctx, meta, List.of(r), fieldList, mode);
+    Map<String, TableMeta> all = tablesFor(ctx, fieldList);
+    return ResponseEntity.ok()
+        .eTag(etag(r))
+        .body(
+            Map.of(
+                "result",
+                RecordJsonMapper.toJson(meta, all, r, fieldList, mode, excludeReferenceLink)));
   }
 
   @PostMapping
@@ -153,6 +194,13 @@ public class TableApiController {
     return ok(meta, r, List.of(), DisplayMode.FALSE, false);
   }
 
+  /** dot-walk 필드가 있을 때만 전체 테이블 (마지막 필드 메타 조회용) */
+  private Map<String, TableMeta> tablesFor(RecordContext ctx, List<String> fields) {
+    return fields.stream().anyMatch(FieldPaths::isDotWalk)
+        ? dictionary.tables(ctx.tenant())
+        : Map.of();
+  }
+
   private static ResponseEntity<Map<String, Object>> ok(
       TableMeta meta, RecordData r, List<String> fields, DisplayMode mode, boolean noLink) {
     return ResponseEntity.ok()
@@ -164,20 +212,52 @@ public class TableApiController {
     return "\"" + r.modCount() + "\"";
   }
 
-  /** 반환 필드 목록. 없는 필드·비밀 필드는 400 */
-  private static List<String> fields(TableMeta meta, String fields) {
+  /** 반환 필드 목록 (dot-walk 3단계 허용, P-09 §7.3). 없는 필드·비밀 필드는 400 */
+  private List<String> fields(TableMeta meta, String fields) {
     if (fields == null || fields.isBlank()) {
       return List.of();
     }
     List<String> list =
         Arrays.stream(fields.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    Map<String, TableMeta> all = null;
     for (String f : list) {
-      boolean ok = meta.activeField(f).filter(m -> !m.type().isSecret()).isPresent();
+      boolean ok;
+      if (FieldPaths.isDotWalk(f)) {
+        if (all == null) {
+          all = dictionary.tables(RecordContext.currentUser().tenant());
+        }
+        ok =
+            FieldPaths.resolve(meta, f, all)
+                .filter(chain -> !chain.getLast().type().isSecret())
+                .isPresent();
+      } else {
+        ok = meta.activeField(f).filter(m -> !m.type().isSecret()).isPresent();
+      }
       if (!ok) {
         throw RecordErrors.badRequest("INVALID_PARAMETER", "알 수 없는 필드: " + f);
       }
     }
     return list;
+  }
+
+  private void resolveDotWalk(
+      RecordContext ctx,
+      TableMeta meta,
+      List<RecordData> rows,
+      List<String> fields,
+      DisplayMode mode) {
+    List<String> paths = fields.stream().filter(FieldPaths::isDotWalk).toList();
+    if (!paths.isEmpty() && !rows.isEmpty()) {
+      records.resolvePaths(ctx, meta, rows, paths, mode);
+    }
+  }
+
+  private static List<String> withSysId(List<String> columns) {
+    List<String> out = new ArrayList<>(columns);
+    if (!out.contains("sys_id")) {
+      out.add("sys_id");
+    }
+    return out;
   }
 
   private static UUID id(String sysId) {

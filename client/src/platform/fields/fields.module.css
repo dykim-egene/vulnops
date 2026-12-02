@@ -1,0 +1,100 @@
+.input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.input[readonly] {
+  background: var(--color-bg);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+}
+
+.readOnly {
+  display: inline-block;
+  min-height: 28px;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.inline {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.smallButton {
+  padding: 2px var(--space-2);
+  font-size: 12px;
+}
+
+.reference {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.openLink {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.listbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-popup);
+  min-width: 240px;
+  max-height: 280px;
+  margin: 2px 0 0;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+
+.option,
+.optionActive {
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+
+.option:hover,
+.optionActive {
+  background: var(--color-hover);
+}
+
+.html {
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+.raw {
+  display: grid;
+  gap: var(--space-2);
+}

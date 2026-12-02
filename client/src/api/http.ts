@@ -3,16 +3,23 @@
  * 401이면 refresh를 1회 시도하고, 동시에 들어온 refresh는 하나로 묶는다. refresh도 실패하면 세션 만료 핸들러를 부른다.
  */
 
-/** RFC 9457 Problem Details + `code` (api-contract.md) */
+export interface FieldErrorDetail {
+  field: string;
+  message: string;
+}
+
+/** RFC 9457 Problem Details + `code`, `errors[]` (api-contract.md) */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string | undefined;
+  readonly errors: FieldErrorDetail[];
 
-  constructor(status: number, code: string | undefined, message: string) {
+  constructor(status: number, code: string | undefined, message: string, errors: FieldErrorDetail[] = []) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.errors = errors;
   }
 }
 
@@ -53,14 +60,21 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
 async function toApiError(res: Response): Promise<ApiError> {
   let code: string | undefined;
   let message = `HTTP ${res.status}`;
+  let errors: FieldErrorDetail[] = [];
   try {
-    const body = (await res.json()) as { code?: string; detail?: string; title?: string };
+    const body = (await res.json()) as { code?: string; detail?: string; title?: string; errors?: unknown };
     code = body.code;
     message = body.detail ?? body.title ?? message;
+    if (Array.isArray(body.errors)) {
+      errors = body.errors.filter(
+        (e): e is FieldErrorDetail =>
+          typeof e === 'object' && e !== null && typeof (e as FieldErrorDetail).field === 'string' && typeof (e as FieldErrorDetail).message === 'string',
+      );
+    }
   } catch {
     // 본문이 JSON이 아니면 상태 코드만 사용
   }
-  return new ApiError(res.status, code, message);
+  return new ApiError(res.status, code, message, errors);
 }
 
 /** refresh 쿠키로 새 access token을 받는다. 동시 호출은 같은 요청을 공유한다. 실패하면 null. */
@@ -98,6 +112,16 @@ function send(path: string, init: RequestInit): Promise<Response> {
 
 /** 인증이 필요한 API 호출. 성공 시 응답의 `result`를 돌려준다 (204면 undefined). */
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return (await apiRequest<T>(path, init)).result;
+}
+
+export interface ApiResponse<T> {
+  result: T;
+  headers: Headers;
+}
+
+/** {@link apiFetch}와 같지만 응답 헤더(`X-Total-Count`, `ETag`)도 돌려준다. */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
   let res = await send(path, init);
   if (res.status === 401) {
     const refreshed = await refreshAccessToken();
@@ -110,9 +134,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     }
   }
   if (!res.ok) throw await toApiError(res);
-  if (res.status === 204) return undefined as T;
+  if (res.status === 204) return { result: undefined as T, headers: res.headers };
   const body = (await res.json()) as { result: T };
-  return body.result;
+  return { result: body.result, headers: res.headers };
 }
 
 /** 인증 없이 호출하는 공개 API (로그인 등). 401을 refresh로 처리하지 않는다. */

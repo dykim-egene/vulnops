@@ -58,6 +58,7 @@ describe('appPaths', () => {
   it('isAppPath / isTableName / isSysId', () => {
     expect(isAppPath('/app/home')).toBe(true);
     expect(isAppPath('/apps/home')).toBe(false);
+    expect(isAppPath('/app//evil.example.com')).toBe(false);
     expect(isTableName('x_vuln_finding')).toBe(true);
     expect(isTableName('Bad-Name')).toBe(false);
     expect(isSysId('0190a6b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b')).toBe(true);

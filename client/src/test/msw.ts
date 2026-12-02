@@ -5,8 +5,12 @@ import { setupServer } from 'msw/node';
 export const authState = {
   hasRefreshCookie: false,
   refreshCalls: 0,
-  /** 이 값이 아닌 access token은 401 */
+  /** 마지막으로 발급한 access token */
   validToken: 'access-1',
+  /**
+   * 이 테스트에서 발급한 access token (실제 JWT처럼 refresh 후에도 만료 전까지 유효).
+   */
+  issuedTokens: new Set<string>(['access-1']),
 };
 
 export const user = { sys_id: 'u1', user_name: 'admin', name: '시스템 관리자', time_zone: null, language: null };
@@ -32,6 +36,7 @@ export const handlers = [
     authState.refreshCalls += 1;
     if (!authState.hasRefreshCookie) return unauthorized();
     authState.validToken = `access-r${authState.refreshCalls}`;
+    authState.issuedTokens.add(authState.validToken);
     return HttpResponse.json(tokens(authState.validToken));
   }),
   http.post('/api/v1/auth/logout', () => {
@@ -39,10 +44,31 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.get('/api/v1/auth/me', ({ request }) => {
-    if (request.headers.get('Authorization') !== `Bearer ${authState.validToken}`) return unauthorized();
+    const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
+    if (!authState.issuedTokens.has(token)) return unauthorized();
     return HttpResponse.json({ result: { user, tenant: 'demo', roles: ['admin'] } });
   }),
   http.get('/actuator/health', () => HttpResponse.json({ status: 'UP' })),
+  // 셸 기본값: 빈 메뉴, 빈 사용자 데이터 (P-09 §7.5). 화면 테스트는 server.use로 덮어쓴다
+  http.get('/api/v1/ui/navigator', () => HttpResponse.json({ result: { applications: [] } })),
+  http.get('/api/v1/table/:table', () =>
+    HttpResponse.json({ result: [] }, { headers: { 'X-Total-Count': '0' } }),
+  ),
+  http.post('/api/v1/table/:table', () =>
+    HttpResponse.json({ result: { sys_id: '00000000-0000-7000-8000-000000000001' } }, { status: 201 }),
+  ),
+  // admin 셸의 Update Set 선택기 (P-07 §6)
+  http.get('/api/v1/updateset/current', () =>
+    HttpResponse.json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null } }),
+  ),
+  /**
+   * 맨 마지막: 처리기가 없는 요청을 실제 네트워크로 내보내지 않는다. 내보내면 로컬에서 떠 있는 서버(localhost:3000)가
+   * 401을 돌려줘 → refresh 후에도 401 → 세션 만료로 테스트가 간헐 실패했다. 501로 막고 어떤 요청인지 경고한다.
+   */
+  http.all('*', ({ request }) => {
+    console.warn(`[MSW] 처리기 없는 요청: ${request.method} ${request.url}`);
+    return HttpResponse.json({ title: 'No test handler', status: 501 }, { status: 501 });
+  }),
 ];
 
 export const server = setupServer(...handlers);
@@ -51,4 +77,5 @@ export function resetAuthState() {
   authState.hasRefreshCookie = false;
   authState.refreshCalls = 0;
   authState.validToken = 'access-1';
+  authState.issuedTokens = new Set(['access-1']);
 }

@@ -144,7 +144,7 @@ public class DictionaryService {
     jdbc.sql(
             """
             SELECT name, element, column_label, internal_type, max_length, reference, mandatory,
-                   read_only, "unique", display, default_value, active
+                   read_only, "unique", display, default_value, active, attributes
               FROM sys_dictionary WHERE element <> '' ORDER BY name, sys_id
             """)
         .query(rs -> {
@@ -173,7 +173,8 @@ public class DictionaryService {
                   rs.getBoolean("display"),
                   rs.getString("default_value"),
                   rs.getBoolean("active"),
-                  null);
+                  null,
+                  FieldAttributes.parse(rs.getString("attributes")));
           fieldsByTable.computeIfAbsent(f.table(), k -> new LinkedHashMap<>()).put(f.element(), f);
         });
 

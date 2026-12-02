@@ -1,0 +1,68 @@
+import type { ComponentType } from 'react';
+import type { FieldInfo } from '../../api/ui';
+import { ConditionsField, FieldNameField, TableNameField } from './MetaFields';
+import { ReferenceField } from './ReferenceField';
+import type { FieldWidgetProps } from './types';
+import {
+  BooleanField,
+  ChoiceField,
+  CodeField,
+  DateField,
+  DateTimeField,
+  HtmlField,
+  JournalPlaceholder,
+  LinkTextField,
+  NumberField,
+  PasswordField,
+  ReadOnlyText,
+  TextField,
+} from './widgets';
+
+type Widget = ComponentType<FieldWidgetProps>;
+
+/** 딕셔너리 type → 위젯 (P-08 §6.3). 테이블 이름으로 분기하지 않는다 — `attributes.widget`만 본다. */
+const BY_TYPE: Record<string, Widget> = {
+  string: TextField,
+  integer: NumberField,
+  long: NumberField,
+  decimal: NumberField,
+  boolean: BooleanField,
+  choice: ChoiceField,
+  reference: ReferenceField,
+  glide_date_time: DateTimeField,
+  glide_date: DateField,
+  conditions: ConditionsField,
+  script: CodeField,
+  json: CodeField,
+  html: HtmlField,
+  url: LinkTextField,
+  email: LinkTextField,
+  password: PasswordField,
+  GUID: ReadOnlyText,
+  sys_class_name: ReadOnlyText,
+  journal: JournalPlaceholder,
+};
+
+const BY_WIDGET: Record<string, Widget> = {
+  table_name: TableNameField,
+  field_name: FieldNameField,
+};
+
+/** 렌더링하지 않는 타입 */
+export const HIDDEN_TYPES: ReadonlySet<string> = new Set(['password2', 'collection']);
+
+const warned = new Set<string>();
+
+export function widgetFor(info: FieldInfo): Widget {
+  const custom = info.attributes.widget ? BY_WIDGET[info.attributes.widget] : undefined;
+  if (custom && info.type === 'string') return custom;
+  // choice 목록이 있는 string·integer는 선택 상자
+  if (info.choices && info.choices.length > 0 && info.type !== 'boolean') return ChoiceField;
+  const widget = BY_TYPE[info.type];
+  if (widget) return widget;
+  if (!warned.has(info.type)) {
+    warned.add(info.type);
+    console.warn(`알 수 없는 필드 타입 '${info.type}' — 읽기전용으로 표시합니다`);
+  }
+  return ReadOnlyText;
+}

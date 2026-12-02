@@ -208,7 +208,7 @@ baseline 패키지에 메뉴(P-09 `sys_app_application`/`sys_app_module`)와 필
 - 진입: 폼 머리줄 메뉴 "폼 디자인"(admin) 또는 `/app/form-designer?table=&view=`.
 - 화면: 좌측 팔레트(레이아웃에 없는 필드 목록 + 필터, [새 필드] → sys_dictionary 생성 대화상자), 중앙 캔버스(섹션: 제목·1/2열, 요소: 필드·spacer·annotation, 관련 목록 영역).
 - 조작: @dnd-kit으로 팔레트→캔버스, 섹션 안·섹션 간 이동, 섹션 순서 변경. 키보드 대안: 요소 선택 후 위/아래/다른 섹션 이동 버튼 (`@dnd-kit` 키보드 센서 + 버튼).
-- [저장]: `sys_ui_form` upsert(없으면 insert) → 현재 Update Set에 캡처. 서버가 `form-definition.schema.json` + 필드 존재 검사 → 400 `errors[].field=layout`.
+- [저장]: `sys_ui_form` upsert(없으면 insert) → 현재 Update Set에 캡처. 서버가 `FormLayoutValidator`(form-schema.md 규칙 + 필드 존재 검사) → 400 `errors[].field=layout`.
 - [미리보기]: 현재 레이아웃으로 범용 폼을 새 레코드 모드(저장 비활성)로 렌더링.
 - 상속 테이블에서 부모 레이아웃을 쓰는 중이면 "부모 레이아웃 사용 중" 표시, 저장 시 이 테이블용 레코드를 새로 만든다.
 - 동시 편집: 저장 시 `If-Match`, 409면 "다른 사용자가 변경함" + 다시 불러오기.
@@ -229,15 +229,16 @@ client/src/platform/
 
 ## 12. 인수 조건
 ### M5.1
-- [ ] 새 테이블(필드 5종: string·choice·reference·boolean·glide_date_time)을 Table API로 만들고 LIST 모듈을 추가하면, 코드 변경 없이 리스트 → 새로 만들기 → 저장 → 수정 → 삭제가 된다.
-- [ ] `sys_ui_form`이 없으면 자동 레이아웃, 부모 테이블 레이아웃이 있으면 그것을 쓴다. `view` 미존재 시 default로 대체.
-- [ ] field write ACL 거부 필드는 읽기전용, read 거부 필드는 화면에 없다. delete 권한이 없으면 삭제 버튼이 없다.
-- [ ] 다른 탭에서 먼저 수정한 레코드를 저장하면 409 안내와 다시 불러오기가 동작한다.
-- [ ] BR abort·필드 검증 오류가 각각 폼 상단·필드 아래에 표시된다.
-- [ ] 관련 목록에서 새로 만들기 시 참조 필드가 미리 채워진다.
-- [ ] 히스토리 탭에 감사 이력이 표시되고, 권한 없으면 탭이 없다.
-- [ ] Table API `view` 파라미터가 리스트/폼 레이아웃 필드만 반환한다.
-- [ ] html 필드의 `<script>`·이벤트 속성이 실행되지 않는다.
+> 검증: 서버 `UiTests`(Testcontainers), 클라이언트 `platform/form/FormView.test.tsx`·`platform/list/ListView.test.tsx`(MSW). 브라우저 수동 확인은 M5 인수(M5.3)에서.
+- [x] 새 테이블(필드 5종: string·choice·reference·boolean·glide_date_time)을 Table API로 만들고 LIST 모듈을 추가하면, 코드 변경 없이 리스트 → 새로 만들기 → 저장 → 수정 → 삭제가 된다.
+- [x] `sys_ui_form`이 없으면 자동 레이아웃, 부모 테이블 레이아웃이 있으면 그것을 쓴다. `view` 미존재 시 default로 대체.
+- [x] field write ACL 거부 필드는 읽기전용, read 거부 필드는 화면에 없다. delete 권한이 없으면 삭제 버튼이 없다.
+- [x] 다른 탭에서 먼저 수정한 레코드를 저장하면 409 안내와 다시 불러오기가 동작한다.
+- [x] BR abort·필드 검증 오류가 각각 폼 상단·필드 아래에 표시된다.
+- [x] 관련 목록에서 새로 만들기 시 참조 필드가 미리 채워진다.
+- [x] 히스토리 탭에 감사 이력이 표시되고, 권한 없으면 탭이 없다.
+- [x] Table API `view` 파라미터가 리스트/폼 레이아웃 필드만 반환한다.
+- [x] html 필드의 `<script>`·이벤트 속성이 실행되지 않는다.
 ### M5.2
 - [ ] UI Policy로 조건부 표시/필수/읽기전용, `reverse_if_false`, order 우선순위, §7 우선 규칙(ACL 읽기전용·딕셔너리 필수 해제 불가)이 동작한다.
 - [ ] dot-walk 조건 UI Policy 저장 시 400.
@@ -269,3 +270,13 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
 - 2026-12-02: UI Policy 조건은 클라이언트 평가(dot-walk 금지). 서버 왕복 없이 필드 변경마다 재평가하기 위함. 클라이언트 검증은 UX이고 서버가 다시 검증 (ADR-003 공통).
 - 2026-12-02: 승인. 미결 Q1~Q5를 제안대로 결정(§14). Playwright 도입 승인(M5.2).
 - 2026-12-02 (PR #22 리뷰 반영): Table API `view`는 개인 리스트 설정을 보지 않음. UI Policy 조건의 `javascript:`는 `gs.getUserID()`만 허용(클라이언트 치환). 우선 규칙에 "쓸 수 없는 필드는 읽기전용 유지·클라이언트 필수 검사 제외" 추가. Worker에서 `Worker`/`SharedWorker` 제거·`worker-src 'none'`·`import()` PoC 항목 추가. 백그라운드 스크립트 화면은 admin만(P-06 API와 일치). Include 사용처 검색에 `callInclude(`·`sys_ui_script` 포함.
+- 2026-12-02 (M5.1 구현): 폼·리스트 번들 API(`platform/ui`), Table API `view`, 범용 폼/리스트·필터 빌더·필드 위젯, 감사 히스토리 탭. baseline-core 1.7.0 / baseline-security 1.4.0 / baseline-system 1.1.0, `V202612031000__ui_metadata.sql`. 구현 중 결정:
+  - 레이아웃 검증은 JSON Schema 라이브러리 없이 `FormLayoutValidator` 코드로 form-schema.md 규칙을 검사 (새 라이브러리 없음). `form-definition.schema.json` 파일은 만들지 않는다.
+  - Table API `fields`에 dot-walk 경로 허용 (`owner.name`, 3단계) — 리스트 컬럼 dot-walk용. `RecordService.resolvePaths`가 단계마다 `get()`과 같은 ACL로 읽고, 못 읽으면 값을 비운다.
+  - 단건 `view` 응답은 레이아웃 필드 + `sys_id`·`sys_mod_count`·`sys_class_name`(상속 테이블에만 있음).
+  - 쓰기 경로 훅에 `beforeValidate`(insert 전용, BR before 뒤·검증 앞) 추가 — 사용자 소유 데이터의 `user` 강제용. 쓰기 경로 단계 순서는 그대로.
+  - 이탈 확인: 앱이 선언형 `BrowserRouter`라 `useBlocker`를 쓸 수 없어 내부 링크 클릭 capture 확인 + `beforeunload`로 구현. 브라우저 뒤로 가기는 막지 못한다 (data router 전환 시 재검토).
+  - 화면 TZ: `/auth/me` time_zone → `vulnops.sys.default_time_zone` → 브라우저 TZ. 일반 사용자가 읽을 수 있게 sys_properties read ACL(`vulnops.ui.*`·`vulnops.sys.default_time_zone`, `private=false`) 추가. 날짜시간 입력은 `YYYY-MM-DD HH:mm:ss` 텍스트(사용자 TZ).
+  - 자동 폼의 표준 시간·작성자 필드는 별도 1열 섹션 `sys_info`. 폼 번들에 `display_field`, 필드에 `reference_display`·`auto_number` 추가 (표시값 검색·자동번호 자리표시자).
+  - 버전 탭은 M5.3 (M5.1은 번들 `tabs.versions`만 계산). 확인 대화상자는 `window.confirm`.
+  - `dompurify` 3.4.18 설치 (승인된 라이브러리, 공개 2주 경과 버전 고정, `npm audit --omit=dev` 0건).

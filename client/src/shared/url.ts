@@ -4,10 +4,10 @@ export const DEFAULT_HOME = '/app/home';
 
 export type SafeLink = { kind: 'internal'; to: string } | { kind: 'external'; href: string };
 
-/** `/app/`으로 시작하는 셸 내부 경로인지. 역슬래시·공백·제어문자가 있으면 거부한다. */
+/** `/app/`으로 시작하는 셸 내부 경로인지. `//`·역슬래시·공백·제어문자가 있으면 거부한다 (서버 `UserDataWriteHook`과 같은 규칙). */
 export function isAppPath(url: string): boolean {
   // eslint-disable-next-line no-control-regex
-  return url.startsWith(APP_PREFIX) && !/[\\\s\u0000-\u001f]/.test(url);
+  return url.startsWith(APP_PREFIX) && !url.includes('//') && !/[\\\s\u0000-\u001f\u007f]/.test(url);
 }
 
 /**

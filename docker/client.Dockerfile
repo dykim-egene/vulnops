@@ -13,7 +13,8 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 # 베이스 이미지 재빌드 주기 사이에 나온 OS 보안 패치 반영 (Trivy CRITICAL/HIGH 게이트)
 USER root
-RUN apk upgrade --no-cache
+# 저장소 CDN 일시 오류(TLS 등)로 빌드가 깨지지 않게 3회까지 재시도. 끝내 실패하면 빌드 실패 (패치 누락 방지)
+RUN for i in 1 2 3; do apk upgrade --no-cache && exit 0; echo "apk upgrade 재시도 $i/3" >&2; sleep 10; done; exit 1
 USER 101
 # 프록시 대상 server. 템플릿은 기동 시 envsubst로 conf.d에 렌더링된다.
 ENV VULNOPS_SERVER_UPSTREAM=http://server:8080

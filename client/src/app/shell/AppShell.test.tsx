@@ -29,11 +29,45 @@ vi.mock('../../api/updateSet', () => ({
   setCurrentUpdateSet: vi.fn(),
 }));
 
-vi.mock('../../api/navigation', () => ({
+vi.mock('../../api/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/navigation')>()),
   fetchNavigator: vi.fn(),
   fetchCurrentUser: vi.fn(),
   fetchHomePage: vi.fn(),
+  fetchShellUserData: vi.fn(),
+  addBookmark: vi.fn(),
+  removeBookmark: vi.fn(),
+  addHistory: vi.fn(),
+  touchHistory: vi.fn(),
+  savePreference: vi.fn(),
+  fetchTimeZone: vi.fn(),
 }));
+
+// 셸 테스트는 화면 틀만 본다. 범용 리스트·폼은 platform/*.test.tsx (MSW)
+vi.mock('../../platform/list/ListView', async () => {
+  const { usePage } = await import('./usePage');
+  return {
+    ListView: ({ table }: { table: string }) => {
+      const title = usePage(`${table} 리스트`);
+      return <h1>{title}</h1>;
+    },
+  };
+});
+vi.mock('../../platform/form/FormView', async () => {
+  const { usePage } = await import('./usePage');
+  return {
+    FormView: ({ table, sysId, view }: { table: string; sysId: string | null; view: string }) => {
+      const title = usePage(sysId ? `${table} 레코드` : `${table} 새 레코드`);
+      return (
+        <>
+          <h1>{title}</h1>
+          <p>{view}</p>
+          <p>{sysId}</p>
+        </>
+      );
+    },
+  };
+});
 
 const mod = (sys_id: string, title: string, fields: Partial<NavModule>): NavModule => ({
   sys_id,
@@ -105,16 +139,27 @@ const expandApp = (title: string) => fireEvent.click(within(navigator()).getByRo
 beforeEach(() => {
   vi.mocked(api.fetchNavigator).mockResolvedValue(structuredClone(tree));
   vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+    sys_id: 'u-tester',
     user_name: 'tester',
     name: '테스트 사용자',
     roles: ['itil'],
     impersonator: null,
   });
   vi.mocked(api.fetchHomePage).mockResolvedValue({ user_preference: null, system_property: null });
+  vi.mocked(api.fetchShellUserData).mockResolvedValue({ bookmarks: [], history: [], pinned: null });
+  vi.mocked(api.addBookmark).mockResolvedValue('b-new');
+  vi.mocked(api.removeBookmark).mockResolvedValue(undefined);
+  vi.mocked(api.addHistory).mockImplementation((title) => Promise.resolve(`h-${title}`));
+  vi.mocked(api.touchHistory).mockResolvedValue(undefined);
+  vi.mocked(api.savePreference).mockResolvedValue(undefined);
+  vi.mocked(api.fetchTimeZone).mockResolvedValue('UTC');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'UP' }))));
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
 describe('홈 페이지', () => {
   it('/ 접속 시 기본 홈으로 이동해 Main을 표시한다', async () => {
@@ -253,6 +298,9 @@ describe('히스토리·즐겨찾기', () => {
     await visit('시스템 정의', '테이블');
     await visit('시스템 정의', '딕셔너리');
     await visit('시스템 정의', '테이블');
+    // 재방문은 새 행이 아니라 기존 행의 방문 시각 갱신
+    await waitFor(() => expect(api.touchHistory).toHaveBeenCalledWith('h-테이블', '테이블'));
+    expect(vi.mocked(api.addHistory).mock.calls.filter(([title]) => title === '테이블')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: '히스토리' }));
     const panel = screen.getByRole('region', { name: '히스토리' });
@@ -286,6 +334,139 @@ describe('히스토리·즐겨찾기', () => {
     expect(within(navigator()).getByRole('tab', { name: '즐겨찾기' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: '테이블 즐겨찾기 제거' }));
     expect(within(screen.getByRole('tabpanel')).getByText('즐겨찾기가 없습니다.')).toBeInTheDocument();
+  });
+});
+
+describe('서버 저장 (P-09 §7.5)', () => {
+  it('저장된 즐겨찾기·히스토리·고정 상태를 불러온다', async () => {
+    vi.mocked(api.fetchShellUserData).mockResolvedValue({
+      bookmarks: [{ sys_id: 'b1', title: '딕셔너리', url: '/app/t_dict/list' }],
+      history: [{ sys_id: 'h1', title: '사용자', url: '/app/t_user/list' }],
+      pinned: false,
+    });
+    renderShell('/app/home');
+    await screen.findByRole('heading', { name: 'Main' });
+    // 고정 해제 상태로 시작 → 내비게이터는 닫힌 오버레이
+    await waitFor(() => expect(queryNavigator()).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: '즐겨찾기' }));
+    expect(within(screen.getByRole('region', { name: '즐겨찾기' })).getByRole('link', { name: '딕셔너리' })).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    fireEvent.click(screen.getByRole('button', { name: '히스토리' }));
+    const links = within(screen.getByRole('region', { name: '히스토리' })).getAllByRole('link');
+    expect(links.map((a) => a.textContent)).toEqual(['홈', '사용자']);
+    await waitFor(() => expect(api.addHistory).toHaveBeenCalledWith('홈', '/app/home'));
+  });
+
+  it('즐겨찾기 추가·제거, 방문, 고정 전환을 서버에 저장한다', async () => {
+    renderShell('/app/home');
+    await within(navigator()).findByRole('button', { name: '시스템 정의' });
+    await waitFor(() => expect(api.addHistory).toHaveBeenCalledTimes(1));
+
+    expandApp('시스템 정의');
+    fireEvent.click(screen.getByRole('button', { name: '테이블 즐겨찾기 추가' }));
+    await waitFor(() => expect(api.addBookmark).toHaveBeenCalledWith('테이블', '/app/t_table/list'));
+    // 저장 후 받은 sys_id로 제거
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByRole('button', { name: '테이블 즐겨찾기 제거' }));
+    expect(api.removeBookmark).toHaveBeenCalledWith('b-new');
+
+    fireEvent.click(within(navigator()).getByRole('link', { name: '테이블' }));
+    await waitFor(() => expect(api.addHistory).toHaveBeenCalledWith('테이블', '/app/t_table/list'));
+
+    fireEvent.click(screen.getByRole('button', { name: '내비게이터 고정 해제' }));
+    expect(api.savePreference).toHaveBeenCalledWith('u-tester', 'vulnops.ui.navigator.pinned', 'false');
+  });
+});
+
+describe('첫 로드 전 변경', () => {
+  it('서버 값이 늦게 와도 그 전에 바꾼 고정 상태를 되돌리지 않는다', async () => {
+    let load: (v: Awaited<ReturnType<typeof api.fetchShellUserData>>) => void = () => undefined;
+    vi.mocked(api.fetchShellUserData).mockReturnValue(new Promise((r) => (load = r)));
+    renderShell('/app/home');
+    fireEvent.click(await screen.findByRole('button', { name: '내비게이터 고정 해제' }));
+    await act(async () => {
+      load({ bookmarks: [], history: [], pinned: true });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(screen.queryByRole('button', { name: '내비게이터 고정 해제' })).not.toBeInTheDocument();
+    expect(api.savePreference).toHaveBeenCalledWith('u-tester', 'vulnops.ui.navigator.pinned', 'false');
+  });
+
+  it('즐겨찾기 저장이 실패하면 별 표시를 되돌린다', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.mocked(api.addBookmark).mockRejectedValue(new Error('400'));
+    renderShell('/app/home');
+    await within(navigator()).findByRole('button', { name: '시스템 정의' });
+    expandApp('시스템 정의');
+    fireEvent.click(screen.getByRole('button', { name: '테이블 즐겨찾기 추가' }));
+    expect(await screen.findByRole('button', { name: '테이블 즐겨찾기 추가' })).toBeInTheDocument();
+  });
+});
+
+describe('히스토리 서버 행 재사용', () => {
+  it('첫 로드 전에 기록한 방문도 서버 행에 연결돼, 다시 방문하면 새 행 대신 갱신한다', async () => {
+    vi.mocked(api.fetchShellUserData).mockResolvedValue({
+      bookmarks: [],
+      history: [{ sys_id: 'h-home', title: '홈', url: '/app/home' }],
+      pinned: null,
+    });
+    renderShell('/app/home');
+    await within(navigator()).findByRole('button', { name: '시스템 정의' });
+    await waitFor(() => expect(api.touchHistory).toHaveBeenCalledWith('h-home', '홈'));
+    expandApp('시스템 정의');
+    fireEvent.click(within(navigator()).getByRole('link', { name: '테이블' }));
+    await waitFor(() => expect(api.addHistory).toHaveBeenCalledWith('테이블', '/app/t_table/list'));
+    fireEvent.click(screen.getByRole('link', { name: /홈/ }));
+    await waitFor(() => expect(api.touchHistory).toHaveBeenCalledTimes(2));
+    expect(api.addHistory).not.toHaveBeenCalledWith('홈', '/app/home');
+  });
+
+  it('POST 응답 전에 같은 페이지를 다시 방문하면 그 행을 갱신한다', async () => {
+    let finish: (id: string) => void = () => undefined;
+    vi.mocked(api.addHistory).mockImplementation((title) =>
+      title === '테이블' ? new Promise((r) => (finish = r)) : Promise.resolve(`h-${title}`),
+    );
+    renderShell('/app/home');
+    await within(navigator()).findByRole('button', { name: '시스템 정의' });
+    expandApp('시스템 정의');
+    fireEvent.click(within(navigator()).getByRole('link', { name: '테이블' }));
+    await waitFor(() => expect(api.addHistory).toHaveBeenCalledWith('테이블', '/app/t_table/list'));
+    fireEvent.click(within(navigator()).getByRole('link', { name: '딕셔너리' }));
+    fireEvent.click(within(navigator()).getByRole('link', { name: '테이블' }));
+    await act(async () => {
+      finish('h-t');
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(vi.mocked(api.addHistory).mock.calls.filter(([title]) => title === '테이블')).toHaveLength(1);
+    expect(api.touchHistory).toHaveBeenCalledWith('h-t', '테이블');
+  });
+});
+
+describe('즐겨찾기 저장 경합', () => {
+  it('첫 로드가 방금 저장한 즐겨찾기를 같은 sys_id로 읽었으면 지우지 않는다', async () => {
+    let loadUserData: (v: Awaited<ReturnType<typeof api.fetchShellUserData>>) => void = () => undefined;
+    let finishAdd: (id: string) => void = () => undefined;
+    vi.mocked(api.fetchShellUserData).mockReturnValue(new Promise((r) => (loadUserData = r)));
+    vi.mocked(api.addBookmark).mockReturnValue(new Promise((r) => (finishAdd = r)));
+    renderShell('/app/home');
+    await within(navigator()).findByRole('button', { name: '시스템 정의' });
+    expandApp('시스템 정의');
+    fireEvent.click(screen.getByRole('button', { name: '테이블 즐겨찾기 추가' }));
+    await waitFor(() => expect(api.addBookmark).toHaveBeenCalled());
+    // POST가 커밋된 뒤 GET이 읽어 hydrate가 먼저 같은 행(b-1)을 연결
+    await act(async () => {
+      loadUserData({ bookmarks: [{ sys_id: 'b-1', title: '테이블', url: '/app/t_table/list' }], history: [], pinned: null });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await act(async () => {
+      finishAdd('b-1');
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(api.removeBookmark).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '테이블 즐겨찾기 제거' })).toBeInTheDocument();
   });
 });
 
@@ -326,6 +507,7 @@ describe('상단바', () => {
 
   it('admin은 사용자 ID로 가장을 시작할 수 있다', async () => {
     vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+      sys_id: 'u-admin',
       user_name: 'admin',
       name: '관리자',
       roles: ['admin'],
@@ -347,6 +529,7 @@ describe('상단바', () => {
 
   it('가장 중이면 배너와 가장 종료 메뉴를 표시한다', async () => {
     vi.mocked(api.fetchCurrentUser).mockResolvedValue({
+      sys_id: 'u-jdoe',
       user_name: 'jdoe',
       name: '홍길동',
       roles: ['itil'],
@@ -372,18 +555,18 @@ describe('라우트', () => {
     expect(navigator()).toBeInTheDocument();
   });
 
-  it('새 레코드 자리표시자: 모듈과 같은 URL이면 모듈 제목, 아니면 기본 제목', async () => {
+  it('새 레코드 폼: 모듈과 같은 URL이면 모듈 제목, 아니면 기본 제목', async () => {
     renderShell('/app/t_user/new');
     expect(await screen.findByRole('heading', { name: '새 사용자' })).toBeInTheDocument();
   });
 
-  it('새 레코드 자리표시자: 뷰 파라미터를 표시한다', async () => {
+  it('새 레코드 폼: 뷰 파라미터를 넘긴다', async () => {
     renderShell('/app/t_user/new?view=admin');
     expect(await screen.findByRole('heading', { name: 't_user 새 레코드' })).toBeInTheDocument();
     expect(screen.getByText('admin')).toBeInTheDocument();
   });
 
-  it('레코드 폼 자리표시자', async () => {
+  it('레코드 폼', async () => {
     renderShell('/app/t_user/0190a6b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b');
     expect(await screen.findByRole('heading', { name: 't_user 레코드' })).toBeInTheDocument();
     expect(screen.getByText('0190a6b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b')).toBeInTheDocument();

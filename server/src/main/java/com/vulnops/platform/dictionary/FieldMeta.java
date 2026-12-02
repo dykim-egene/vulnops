@@ -1,5 +1,6 @@
 package com.vulnops.platform.dictionary;
 
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -9,6 +10,7 @@ import java.util.Set;
  * @param maxLength string 계열의 최대 길이 (딕셔너리 값 → 없으면 필드 타입 기본 길이), 그 외 null
  * @param choiceTable 이 필드의 활성 sys_choice를 가진 테이블 (자기 → 가까운 조상 순, P-02 §6). 없으면 null. integer 필드도
  *     choice 목록을 가질 수 있다 (task.priority)
+ * @param attributes {@code sys_dictionary.attributes} 파싱 결과 (P-08 §4, {@link FieldAttributes})
  */
 public record FieldMeta(
     String table,
@@ -24,7 +26,46 @@ public record FieldMeta(
     boolean display,
     String defaultValue,
     boolean active,
-    String choiceTable) {
+    String choiceTable,
+    Map<String, String> attributes) {
+
+  public FieldMeta {
+    attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
+  }
+
+  /** attributes 없는 필드 */
+  public FieldMeta(
+      String table,
+      String element,
+      String label,
+      String internalType,
+      FieldType type,
+      Integer maxLength,
+      String reference,
+      boolean mandatory,
+      boolean readOnly,
+      boolean unique,
+      boolean display,
+      String defaultValue,
+      boolean active,
+      String choiceTable) {
+    this(
+        table,
+        element,
+        label,
+        internalType,
+        type,
+        maxLength,
+        reference,
+        mandatory,
+        readOnly,
+        unique,
+        display,
+        defaultValue,
+        active,
+        choiceTable,
+        Map.of());
+  }
 
   /** 시스템이 관리하는 표준 컬럼. 입력은 무시한다 (insert의 sys_id는 예외 — P-03 §5). */
   public static final Set<String> SYSTEM_FIELDS =
@@ -68,7 +109,8 @@ public record FieldMeta(
         display,
         defaultValue,
         active,
-        choiceTable);
+        choiceTable,
+        attributes);
   }
 
   public boolean isReference() {
