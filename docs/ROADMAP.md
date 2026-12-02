@@ -68,6 +68,14 @@
 - [x] 상단바 현재 Update Set 선택기 (2026-12-02)
 - [x] 인수 조건 테스트: 테넌트 demo → us_tgt 이관 (2026-12-02)
 - [x] `docker compose up`으로 로컬 테넌트 A→B 이관 확인 (2026-12-02, demo → us_local_b: 테이블·필드·BR 엔트리 10건 Import·Preview(문제 0)·Commit, B에서 Table API CRUD·BR 동작. 테넌트 생성용 local 운영자 부트스트랩 추가 — P-04 결정 로그)
+- [X] PR 머지
+
+### M5 UI 엔진 (P-08, P-09) — 3단계, 단계마다 PR
+- [x] spec 승인: P-08, P-09 §7 (2026-12-02, Q1~Q5 제안대로: Playwright 도입·UI Action 제외·onSubmit 오류 시 저장 차단·`sys_dictionary.attributes` 추가·UI 메타데이터 편집은 admin). 라이브러리 monaco-editor·dompurify·@dnd-kit/core·@playwright/test 승인
+- [ ] M5.1 범용 렌더러: 폼·리스트 번들 API, Table API `view`, 범용 폼/리스트·필터 빌더·필드 위젯, 감사 히스토리 탭, 메뉴·즐겨찾기·히스토리·홈 설정 서버 연결, `sys_dictionary.attributes`
+- [ ] M5.2 동적 폼: UI Policy, Client Script Worker 샌드박스(ADR-003 클라이언트 PoC), 전역 UI Script, Monaco 스크립트·JSON 필드
+- [ ] M5.3 디자이너·관리: 폼 디자이너, 관리 메뉴·기본 폼/리스트 레코드, Update Set 상세·원격·가져오기, 백그라운드 스크립트, 버전 diff·복원
+- [ ] 인수 조건: UI만으로 테이블→필드→폼→메뉴 생성 후 Update Set으로 다른 테넌트에 이관해 같은 화면 동작
 - [ ] PR 머지
 
 ## 버전 태그

@@ -106,3 +106,4 @@
   - 부모 테이블 경로로 삭제해도 `sys_class_name`의 실제 클래스 계층 전체를 지운다
   - 물리 테이블·컬럼이 이미 있으면 system 컨텍스트는 DDL을 건너뛴다 (코어 자기 기술 패키지 — 5단계 Package Loader 전환 대비), 사용자 요청은 400
 - 2026-12-01: 테이블 삭제 시 부속 메타데이터(sys_dictionary·sys_choice·sys_number)는 레코드 엔진(system 컨텍스트)으로 삭제한다. 직접 SQL로 지우면 Update Set에 INSERT_OR_UPDATE 엔트리가 남아 이관 시 고아 딕셔너리가 생기고 감사도 누락된다 (M2 스모크 테스트에서 발견). 테이블 레코드가 이미 없는 sys_dictionary 삭제는 비활성 처리 대신 실제 삭제. 운영 데이터인 sys_number_counter만 직접 SQL
+- 2026-12-02: M5.1에서 `sys_dictionary.attributes`(string 1000, 허용 키 `dependent`/`widget`/`script_api`, 그 외 400) 추가. 상세는 P-08 §4.
