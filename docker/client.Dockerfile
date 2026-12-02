@@ -10,7 +10,7 @@ COPY client/ ./
 RUN npm run build
 
 # ── runtime (nginx 비특권, 8080) ─────────────────────
-FROM nginxinc/nginx-unprivileged:1.31-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 # 베이스 이미지 재빌드 주기 사이에 나온 OS 보안 패치 반영 (Trivy CRITICAL/HIGH 게이트)
 USER root
 RUN apk upgrade --no-cache
