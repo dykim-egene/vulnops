@@ -62,6 +62,50 @@ export interface FormBundle {
   permissions: { create: boolean; write: boolean; delete: boolean };
   related_lists: RelatedListRef[];
   tabs: { history: boolean; versions: boolean };
+  /** P-08 §7: order 오름차순 (뒤의 정책이 이긴다) */
+  ui_policies: UiPolicy[];
+  /** P-08 §8: order 오름차순 */
+  client_scripts: ClientScriptDef[];
+  /** 전역(`global=true`) UI Script, 이름순 (P-08 §8.4) */
+  ui_scripts: UiScriptDef[];
+}
+
+/** UI Policy 액션 값 (`leave` = 바꾸지 않음) */
+export type PolicyFlag = 'true' | 'false' | 'leave';
+
+export interface UiPolicyAction {
+  field: string;
+  visible: PolicyFlag;
+  mandatory: PolicyFlag;
+  read_only: PolicyFlag;
+}
+
+export interface UiPolicy {
+  sys_id: string;
+  table: string;
+  short_description: string;
+  conditions: string | null;
+  on_load: boolean;
+  reverse_if_false: boolean;
+  order: number;
+  actions: UiPolicyAction[];
+}
+
+export type ClientScriptType = 'onLoad' | 'onChange' | 'onSubmit';
+
+export interface ClientScriptDef {
+  sys_id: string;
+  name: string;
+  type: ClientScriptType;
+  field: string | null;
+  order: number;
+  script: string | null;
+}
+
+export interface UiScriptDef {
+  sys_id: string;
+  name: string;
+  script: string | null;
 }
 
 export interface ListColumn {
@@ -133,4 +177,12 @@ export function fetchAudit(table: string, sysId: string, limit: number, offset: 
   return apiFetch<AuditEntry[]>(
     withQuery(`/api/v1/audit/${encodeURIComponent(table)}/${encodeURIComponent(sysId)}`, { limit, offset }),
   );
+}
+
+/** client_callable Script Include 호출 (P-06 `/ajax`, 사용자 권한·execute ACL). Client Script `form.callInclude`용 */
+export function callAjax(apiName: string, method: string, params: unknown): Promise<unknown> {
+  return apiFetch<unknown>(`/api/v1/ajax/${encodeURIComponent(apiName)}/${encodeURIComponent(method)}`, {
+    method: 'POST',
+    body: JSON.stringify(params ?? {}),
+  });
 }

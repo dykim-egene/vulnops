@@ -16,6 +16,8 @@ export interface FieldWidgetProps {
   invalid: boolean;
   /** 오류 메시지 요소 id (`aria-describedby`) */
   describedBy?: string;
+  /** 필드 오류 메시지 (script 필드는 `line L, column C: …`를 편집기 마커로도 표시) */
+  message?: string;
   /** 폼 전체 값 (`attributes.dependent` 대상 테이블 결정용) */
   values: Record<string, FieldValue>;
   /** 화면 TZ (날짜시간) */

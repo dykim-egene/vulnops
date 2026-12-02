@@ -1,7 +1,7 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { fetchTimeZone } from '../../api/navigation';
+import { fetchCurrentUser, fetchTimeZone } from '../../api/navigation';
 import { ApiError } from '../../api/http';
 import {
   createRecord,
@@ -20,6 +20,7 @@ import { FormSections } from './FormSections';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
+import { useDynamicForm } from './useDynamicForm';
 import { useLeaveGuard } from './useLeaveGuard';
 
 interface FormViewProps {
@@ -158,10 +159,30 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   const modCount = typeof initial.values.sys_mod_count === 'number' ? initial.values.sys_mod_count : undefined;
   const canSave = isNew ? bundle.permissions.create : bundle.permissions.write;
 
-  const setField = (name: string, value: FieldValue, display?: string) => {
+  const applyValue = useCallback((name: string, value: FieldValue, display?: string) => {
     setValues((v) => ({ ...v, [name]: value }));
     if (display !== undefined) setDisplays((d) => ({ ...d, [name]: display }));
     setErrors((e) => (e[name] ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== name)) : e));
+  }, []);
+  // 세션 동안 바뀌지 않는 현재 사용자 (셸과 같은 쿼리 키, P-09 §5)
+  const me = useQuery({ queryKey: ['ui', 'me'], queryFn: fetchCurrentUser, staleTime: Infinity, gcTime: Infinity });
+  const isAdmin = me.data?.roles.includes('admin') ?? false;
+  const dyn = useDynamicForm({
+    bundle,
+    sysId,
+    view,
+    values,
+    displays: shownDisplays,
+    readOnlyForm: !canSave,
+    user: me.data,
+    setValue: applyValue,
+  });
+
+  /** 사용자 입력: 값 반영 → UI Policy 재평가(렌더) → 그 필드 onChange */
+  const setField = (name: string, value: FieldValue, display?: string) => {
+    const old = values[name];
+    applyValue(name, value, display);
+    dyn.onUserChange(name, old, value);
   };
 
   const focusField = (name: string) => {
@@ -175,17 +196,25 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   };
 
   async function save(close: boolean) {
-    const clientErrors = validate(bundle, names, values, timeZone);
+    const clientErrors = validate(bundle, names, values, timeZone, dyn.states);
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       const first = names.find((n) => clientErrors[n]);
       if (first) focusField(first);
       return;
     }
-    const changes = changedValues(bundle, initial.values, values, timeZone, isNew);
     setSaving(true);
     setBanner(null);
     try {
+      // onSubmit 스크립트 (false → 저장 안 함, 예외·시간 초과 → 저장 중단, P-08 §8.1·§14 Q3)
+      const scripted = await dyn.submit(isNew ? 'insert' : 'update');
+      if (scripted === 'cancel') return;
+      if (scripted === 'error') {
+        setBanner({ kind: 'error', text: t('form.scriptSubmitError') });
+        return;
+      }
+      // 스크립트가 바꾼 값까지 반영하려고 onSubmit 뒤의 최신 값을 쓴다
+      const changes = changedValues(bundle, initial.values, dyn.currentValues(), timeZone, isNew);
       if (isNew) {
         const created = await createRecord(bundle.table, changes);
         invalidate();
@@ -291,6 +320,29 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
           )}
         </div>
       )}
+      {dyn.messages.length > 0 && (
+        <div className={styles.messages}>
+          {dyn.messages.map((m, i) => (
+            // 스크립트 메시지는 일반 텍스트로만 렌더링 (P-08 §8.2)
+            <div key={i} role={m.kind === 'error' ? 'alert' : 'status'} className={m.kind === 'error' ? styles.error : styles.info}>
+              {m.text}
+            </div>
+          ))}
+        </div>
+      )}
+      {isAdmin && dyn.scriptErrors.length > 0 && (
+        <div role="alert" className={styles.warning}>
+          <ul>
+            {dyn.scriptErrors.map((e, i) => (
+              <li key={i}>
+                {e.timeout
+                  ? t('form.scriptTimeout', { name: e.name })
+                  : t('form.scriptError', { name: e.name, message: e.line ? `${e.message} (line ${e.line})` : e.message })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <form
         ref={formRef}
         noValidate
@@ -307,6 +359,9 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
           readOnlyForm={!canSave}
           timeZone={timeZone}
           onChange={setField}
+          states={dyn.states}
+          choicesOf={dyn.choicesOf}
+          fieldMessages={dyn.fieldMessages}
         />
       </form>
       {!isNew && sysId && <RecordTabs bundle={bundle} sysId={sysId} />}

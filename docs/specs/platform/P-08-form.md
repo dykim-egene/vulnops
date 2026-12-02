@@ -1,6 +1,6 @@
 # P-08: 폼/뷰/UI Policy/Client Script + 폼 디자이너 + 관리 화면
 
-> 상태: APPROVED (2026-12-02) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
+> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
 
 ## 1. 목적
 테이블을 만들면 **코드 없이 메타데이터만으로** 리스트/폼 화면이 동작하게 한다 (ROADMAP M5 완료 기준).
@@ -167,13 +167,13 @@
 - `global=true`·`active=true` UI Script를 이름순으로 Client Script보다 먼저 Worker 전역 스코프에 로드한다 (공통 함수 정의용). 비전역 UI Script의 선택적 로드는 범위 밖.
 
 ### 8.5 PoC 체크리스트 (ADR-003 갱신)
-- [ ] Worker 안 사용자 코드에서 `document.cookie`, `localStorage` 접근 불가 (정의 안 됨)
-- [ ] `fetch`·`XMLHttpRequest`·`importScripts('https://…')`·`new WebSocket` 시도가 실패 (CSP + 전역 제거 둘 다 확인)
-- [ ] `import('https://…')`(다른 출처)가 실패하고, `import('/api/v1/table/sys_user')`(같은 출처)는 인증 없이 401로 끝난다
-- [ ] `new Worker(…)`·`new SharedWorker(…)` 생성 불가
-- [ ] 무한 루프 onChange가 1초 후 종료되고 폼은 계속 동작
-- [ ] Worker가 보낸 허용 목록 밖 메시지·HTML 문자열이 실행·렌더링되지 않음
-- 검증 도구: **Playwright** E2E (jsdom에는 Worker 없음, §14 Q1). M5.2에서 설치하고 CI job 추가, 결과를 ADR-003에 기록
+- [x] Worker 안 사용자 코드에서 `document.cookie`, `localStorage` 접근 불가 (정의 안 됨)
+- [x] `fetch`·`XMLHttpRequest`·`importScripts('https://…')`·`new WebSocket` 시도가 실패 (CSP + 전역 제거 둘 다 확인)
+- [x] `import('https://…')`(다른 출처)가 실패하고, `import('/api/v1/table/sys_user')`(같은 출처)는 인증 없이 401로 끝난다
+- [x] `new Worker(…)`·`new SharedWorker(…)` 생성 불가
+- [x] 무한 루프 onChange가 1초 후 종료되고 폼은 계속 동작
+- [x] Worker가 보낸 허용 목록 밖 메시지·HTML 문자열이 실행·렌더링되지 않음
+- 검증 도구: **Playwright** E2E (jsdom에는 Worker 없음, §14 Q1). M5.2에서 설치하고 CI job 추가, 결과를 ADR-003에 기록 → `client/e2e/clientScriptSandbox.spec.ts`, CI `e2e` job, ADR-003 "클라이언트 PoC 결과" (2026-12-02)
 
 ## 9. 관리 화면 (M5.3)
 ### 9.1 범용 렌더러로 만드는 것
@@ -240,11 +240,12 @@ client/src/platform/
 - [x] Table API `view` 파라미터가 리스트/폼 레이아웃 필드만 반환한다.
 - [x] html 필드의 `<script>`·이벤트 속성이 실행되지 않는다.
 ### M5.2
-- [ ] UI Policy로 조건부 표시/필수/읽기전용, `reverse_if_false`, order 우선순위, §7 우선 규칙(ACL 읽기전용·딕셔너리 필수 해제 불가)이 동작한다.
-- [ ] dot-walk 조건 UI Policy 저장 시 400.
-- [ ] onLoad/onChange/onSubmit 스크립트가 order순으로 실행되고, onSubmit `false`·Promise `false`면 저장되지 않는다.
-- [ ] `form.callInclude`가 client_callable Include를 사용자 권한으로 호출한다 (execute ACL 거부 시 reject).
-- [ ] §8.5 PoC 체크리스트 통과, 구문 오류 스크립트 저장 시 422와 Monaco 마커.
+> 검증: 서버 `UiDynamicFormTests`(Testcontainers), 클라이언트 `query/evaluate.test.ts`·`form/uiPolicy.test.ts`·`script/workerBridge.test.ts`·`form/FormDynamic.test.tsx`(MSW + in-process Worker 런타임), Playwright `e2e/clientScriptSandbox.spec.ts`(실제 Worker·CSP·Monaco).
+- [x] UI Policy로 조건부 표시/필수/읽기전용, `reverse_if_false`, order 우선순위, §7 우선 규칙(ACL 읽기전용·딕셔너리 필수 해제 불가)이 동작한다.
+- [x] dot-walk 조건 UI Policy 저장 시 400.
+- [x] onLoad/onChange/onSubmit 스크립트가 order순으로 실행되고, onSubmit `false`·Promise `false`면 저장되지 않는다.
+- [x] `form.callInclude`가 client_callable Include를 사용자 권한으로 호출한다 (execute ACL 거부 시 reject).
+- [x] §8.5 PoC 체크리스트 통과, 구문 오류 스크립트 저장 시 422와 Monaco 마커.
 ### M5.3
 - [ ] 관리자가 UI만으로 테이블 생성 → 필드 추가 → 폼 디자인 → 메뉴 모듈 추가 → 해당 Update Set Export, 다른 테넌트에서 가져오기 → Preview → Commit 후 같은 화면이 동작한다.
 - [ ] 폼 디자이너: 드래그와 키보드만으로 각각 필드 배치·섹션 이동이 가능하고, 잘못된 레이아웃(없는 필드·중복 필드)은 저장 거부.
@@ -280,3 +281,16 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
   - 자동 폼의 표준 시간·작성자 필드는 별도 1열 섹션 `sys_info`. 폼 번들에 `display_field`, 필드에 `reference_display`·`auto_number` 추가 (표시값 검색·자동번호 자리표시자).
   - 버전 탭은 M5.3 (M5.1은 번들 `tabs.versions`만 계산). 확인 대화상자는 `window.confirm`.
   - `dompurify` 3.4.18 설치 (승인된 라이브러리, 공개 2주 경과 버전 고정, `npm audit --omit=dev` 0건).
+- 2026-12-02 (M5.2 구현): UI Policy·Client Script·전역 UI Script·Monaco. baseline-core 1.8.0, `V202612041000__ui_policy_client_script.sql`. 구현 중 결정:
+  - 새 테이블 4개의 권한은 기본 `*` ACL(admin 전용)로 충분해 baseline-security는 바꾸지 않았다. 번들 API는 system 컨텍스트로 읽어 모든 사용자에게 정책·스크립트를 전달한다.
+  - UI Policy 조건 저장 검사(`DynamicFormWriteHook`)는 dot-walk·`gs.getUserID()` 밖 `javascript:` 값에 더해 **대상 테이블(상속 포함)에 없는 필드도 400**. Client Script `type=onChange`는 `field` 필수·존재 검사. 액션 `(ui_policy, field)` 중복은 400.
+  - 번들 순서: `order` 오름차순, 같으면 가까운 테이블(자기 → 부모) 먼저. 액션은 사용자가 읽을 수 있는 필드만. 비전역 UI Script는 번들에 넣지 않는다.
+  - 정책은 상태 없이 매번 전체 재평가(값 → 상태 순수 함수). 거짓 + `reverse_if_false=false`면 그 정책은 아무것도 지정하지 않으므로 앞 정책·딕셔너리 상태가 드러난다. 스크립트 `form.setX` 지정은 폼 세션 동안 유지되고 정책보다 우선한다.
+  - Client Script 서버 구문 검사는 `ScriptKind.CLIENT`(`(function () { … })`로 감싸 GraalJS parse) — async·화살표 함수 등 브라우저 문법 허용.
+  - 메시지 프로토콜 보강(`client-script-api.md`): `run`에 `script_sys_id`(스크립트 1건씩 실행해 시간 초과 스크립트 특정), `sync`는 `{fields}` 묶음, Worker → 메인 `ready` 추가. Worker 전역에서 `postMessage`도 지워 메시지 위조 차단.
+  - onLoad·onChange의 반환 Promise는 기다리지 않는다(1초 제한은 동기 실행). 같은 필드 연속 입력의 onChange는 아직 시작하지 않았으면 하나로 합친다. callInclude 한도 초과는 `{status:429, code:'TOO_MANY_CALLS'}`로 reject.
+  - UI Script 로드가 1초 안에 끝나지 않으면 그 폼에서 Client Script를 실행하지 않는다(폼은 동작).
+  - Monaco: `monaco-editor` 0.57.0(0.58.0은 공개 2주 미만). 0.57.0이 의존하는 dompurify 3.4.15(low 취약점)는 npm `overrides`로 승인된 3.4.18에 맞췄다. `@playwright/test` 1.65.1. 서버·클라이언트 `.d.ts`는 `src/platform/script/types/`(앱 tsconfig 제외, `?raw`로 로드), 편집기 초점마다 해당 정의만 활성화. 의미 검사는 끄고(다른 스크립트 전역을 알 수 없음) 구문 검사·자동완성만.
+  - CSP: 페이지 `style-src 'unsafe-inline'` 허용(Monaco, 사용자 승인). 값은 `client/config/csp.ts`(Vite dev·preview 플러그인)와 nginx 템플릿에 같이 둔다. dev 서버는 React Fast Refresh 인라인 스크립트 때문에 페이지 CSP를 붙이지 않고 Worker CSP만.
+  - Playwright는 `vite build && vite preview` + `context.route` API 모킹으로 검증(서버 불필요, 사용자 결정). nginx 헤더 자체는 E2E 대상이 아니다.
+

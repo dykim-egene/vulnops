@@ -27,7 +27,7 @@ paths:
 | `X.Y.Z`, `X.Y` | `vX.Y.Z` 태그 push 시 재태깅 | `X.Y.Z` 불변 / `X.Y` 이동 |
 
 ## 워크플로
-- `ci.yml` (PR): server 테스트·spotless / client lint·typecheck·test·npm audit / 이미지 빌드(push 안 함) / Trivy 스캔(CRITICAL·HIGH 실패)
+- `ci.yml` (PR): server 테스트·spotless / client lint·typecheck·test·npm audit / client E2E(Playwright, P-08 §8.5 샌드박스 PoC) / 이미지 빌드(push 안 함) / Trivy 스캔(CRITICAL·HIGH 실패)
 - `release.yml`: main push → 빌드·GHCR push → DEV 배포 / `v*.*.*` 태그 → 재태깅 → PROD 배포(`production` Environment 승인)
 - 액션은 메이저 버전 이상으로 고정, `dependabot.yml`로 갱신. 서드파티 액션 추가는 사용자 승인 후.
 - 권한은 job 단위 최소 권한 (`contents: read`, 필요한 job만 `packages: write`).

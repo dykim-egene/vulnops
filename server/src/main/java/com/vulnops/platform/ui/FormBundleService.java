@@ -12,6 +12,8 @@ import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.Operation;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -54,6 +56,30 @@ public class FormBundleService {
 
   public record Tabs(boolean history, boolean versions) {}
 
+  /** P-08 §7: 액션 값은 {@code true}/{@code false}/{@code leave} */
+  public record PolicyAction(
+      String field, String visible, String mandatory, @JsonProperty("read_only") String readOnly) {}
+
+  public record UiPolicy(
+      @JsonProperty("sys_id") UUID sysId,
+      String table,
+      @JsonProperty("short_description") String shortDescription,
+      String conditions,
+      @JsonProperty("on_load") boolean onLoad,
+      @JsonProperty("reverse_if_false") boolean reverseIfFalse,
+      int order,
+      List<PolicyAction> actions) {}
+
+  public record ClientScript(
+      @JsonProperty("sys_id") UUID sysId,
+      String name,
+      String type,
+      String field,
+      int order,
+      String script) {}
+
+  public record UiScript(@JsonProperty("sys_id") UUID sysId, String name, String script) {}
+
   public record FormBundle(
       String table,
       String label,
@@ -65,22 +91,25 @@ public class FormBundleService {
       Permissions permissions,
       @JsonProperty("related_lists") List<RelatedList> relatedLists,
       Tabs tabs,
-      @JsonProperty("ui_policies") List<Object> uiPolicies,
-      @JsonProperty("client_scripts") List<Object> clientScripts,
-      @JsonProperty("ui_scripts") List<Object> uiScripts) {}
+      @JsonProperty("ui_policies") List<UiPolicy> uiPolicies,
+      @JsonProperty("client_scripts") List<ClientScript> clientScripts,
+      @JsonProperty("ui_scripts") List<UiScript> uiScripts) {}
 
   private final RecordService records;
   private final DictionaryService dictionary;
   private final AccessEvaluator access;
   private final UiLayoutResolver layouts;
   private final ChoiceLoader choices;
+  private final UiMetadataCache cache;
 
   public FormBundleService(
       RecordService records,
       DictionaryService dictionary,
       AccessEvaluator access,
       UiLayoutResolver layouts,
-      ChoiceLoader choices) {
+      ChoiceLoader choices,
+      UiMetadataCache cache) {
+    this.cache = cache;
     this.records = records;
     this.dictionary = dictionary;
     this.access = access;
@@ -171,9 +200,104 @@ public class FormBundleService {
         permissions,
         relatedLists(layout),
         tabs,
-        List.of(),
-        List.of(),
-        List.of());
+        policies(ctx, table, all, resolved.view(), fields.keySet()),
+        clientScripts(ctx, table, all, resolved.view()),
+        cache.dynamicForm(ctx.tenant()).uiScripts().stream()
+            .map(r -> new UiScript(r.sysId(), (String) r.get("name"), str(r.get("script"))))
+            .toList());
+  }
+
+  /**
+   * P-08 §5.2: 이 테이블 것 + {@code inherit=true}인 조상 테이블 것, view가 비었거나 일치하는 것만, order 오름차순(같으면 가까운 테이블
+   * 먼저). 액션은 사용자가 볼 수 있는 필드만.
+   */
+  private List<UiPolicy> policies(
+      RecordContext ctx,
+      TableMeta table,
+      Map<String, TableMeta> all,
+      String view,
+      Set<String> visible) {
+    UiMetadataCache.DynamicForm dyn = cache.dynamicForm(ctx.tenant());
+    List<UiPolicy> out = new ArrayList<>();
+    for (RecordData r : applicable(dyn.policies(), ctx, table, all, view)) {
+      List<PolicyAction> actions =
+          dyn.policyActions().getOrDefault(r.sysId(), List.of()).stream()
+              .filter(a -> visible.contains((String) a.get("field")))
+              .map(a ->
+                  new PolicyAction(
+                      (String) a.get("field"),
+                      (String) a.get("visible"),
+                      (String) a.get("mandatory"),
+                      (String) a.get("read_only")))
+              .toList();
+      out.add(
+          new UiPolicy(
+              r.sysId(),
+              (String) r.get("table"),
+              (String) r.get("short_description"),
+              str(r.get("conditions")),
+              Boolean.TRUE.equals(r.get("on_load")),
+              Boolean.TRUE.equals(r.get("reverse_if_false")),
+              order(r),
+              actions));
+    }
+    return out;
+  }
+
+  private List<ClientScript> clientScripts(
+      RecordContext ctx, TableMeta table, Map<String, TableMeta> all, String view) {
+    return applicable(cache.dynamicForm(ctx.tenant()).clientScripts(), ctx, table, all, view)
+        .stream()
+        .map(r ->
+            new ClientScript(
+                r.sysId(),
+                (String) r.get("name"),
+                (String) r.get("type"),
+                (String) r.get("field"),
+                order(r),
+                str(r.get("script"))))
+        .toList();
+  }
+
+  private List<RecordData> applicable(
+      Map<String, List<RecordData>> byTable,
+      RecordContext ctx,
+      TableMeta table,
+      Map<String, TableMeta> all,
+      String view) {
+    UUID viewId = cache.viewId(ctx.tenant(), view).orElse(null);
+    List<RecordData> out = new ArrayList<>();
+    int depth = 0;
+    Map<UUID, Integer> depths = new HashMap<>();
+    Set<String> seen = new HashSet<>();
+    for (TableMeta t = table; t != null && seen.add(t.name()); t = parent(t, all), depth++) {
+      for (RecordData r : byTable.getOrDefault(t.name(), List.of())) {
+        boolean inherited = depth > 0;
+        Object v = r.get("view");
+        if ((inherited && !Boolean.TRUE.equals(r.get("inherit")))
+            || (v != null && !v.equals(viewId))) {
+          continue;
+        }
+        out.add(r);
+        depths.put(r.sysId(), depth);
+      }
+    }
+    out.sort(
+        Comparator.comparingInt(FormBundleService::order)
+            .thenComparingInt(r -> depths.get(r.sysId())));
+    return out;
+  }
+
+  private static TableMeta parent(TableMeta t, Map<String, TableMeta> all) {
+    return t.superClass() == null ? null : all.get(t.superClass());
+  }
+
+  private static int order(RecordData r) {
+    return r.get("order") instanceof Integer i ? i : 100;
+  }
+
+  private static String str(Object v) {
+    return v == null ? null : v.toString();
   }
 
   /** 읽을 수 없는·삭제된 필드와 볼 수 없는 관련 목록을 뺀 레이아웃 사본 */

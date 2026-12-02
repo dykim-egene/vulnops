@@ -36,6 +36,16 @@ server {
         return 404;
     }
 
+    # Client Script 전용 Worker (P-08 §8.2, ADR-003): 스크립트 컴파일용 unsafe-eval만, 네트워크·하위 Worker 금지.
+    # 값은 client/config/csp.ts(WORKER_CSP)와 같게 유지한다
+    location ~ ^/assets/clientScriptWorker-[A-Za-z0-9_-]+\.js$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'; worker-src 'none'" always;
+        try_files $uri =404;
+    }
+
     # 해시가 붙은 정적 자원은 장기 캐시
     location /assets/ {
         expires 1y;
@@ -44,11 +54,12 @@ server {
         try_files $uri =404;
     }
 
-    # SPA fallback
+    # SPA fallback. 페이지 CSP: eval 없음, Worker는 같은 출처 파일만 (client/config/csp.ts PAGE_CSP와 같게 유지)
     location / {
         add_header Cache-Control "no-cache" always;
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options DENY always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
         try_files $uri $uri/ /index.html;
     }
 }

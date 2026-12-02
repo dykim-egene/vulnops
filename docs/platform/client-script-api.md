@@ -68,11 +68,15 @@ Worker ↔ 메인 스레드 `postMessage`. 메인 스레드는 `op` 허용 목�
 
 | 방향 | 메시지 | 내용 |
 |---|---|---|
-| 메인 → Worker | `init` | `{ scripts:[{sys_id,name,type,field,order,script}], ui_scripts:[…], state:{values, display, fields}, user, record:{table, sys_id, view, is_new} }` |
-| 메인 → Worker | `run` | `{ id, event: 'load'\|'change'\|'submit', field?, old?, new?, is_loading?, action? }` |
-| 메인 → Worker | `sync` | `{ field, value, display, state? }` (사용자 입력·정책 적용 결과 반영) |
-| 메인 → Worker | `include_result` | `{ call_id, ok, result \| error }` |
+| 메인 → Worker | `init` | `{ scripts:[{sys_id,name,type,field,script}], ui_scripts:[{sys_id,name,script}], state:{필드: FieldSnapshot}, user:{sys_id,user_name,name,roles}, record:{table, sys_id, view, is_new} }` |
+| 메인 → Worker | `run` | `{ id, script_sys_id, event: 'load'\|'change'\|'submit', field?, old?, new?, is_loading?, action? }` — 스크립트 1건씩 (시간 초과 스크립트를 특정하기 위해) |
+| 메인 → Worker | `sync` | `{ fields: {필드: FieldSnapshot} }` — 실행 직전에 바뀐 필드만 (사용자 입력·정책 적용 결과) |
+| 메인 → Worker | `include_result` | `{ call_id, ok, result \| error:{status,code,message} }` |
+| Worker → 메인 | `ready` | init 처리(UI Script 로드·Client Script 컴파일) 완료 |
 | Worker → 메인 | `cmd` | `{ op, args }` — op: setValue, setVisible, setMandatory, setReadOnly, addOption, removeOption, clearOptions, showFieldMsg, hideFieldMsg, addInfoMessage, addErrorMessage, clearMessages, log |
 | Worker → 메인 | `include` | `{ call_id, api_name, method, params }` (JSON 직렬화 가능 값, 64KB 이하) |
 | Worker → 메인 | `done` | `{ id, result? }` (submit은 boolean) |
-| Worker → 메인 | `error` | `{ id, script_sys_id, message, line?, column? }` |
+| Worker → 메인 | `error` | `{ id?, script_sys_id, message, line?, column? }` |
+- `FieldSnapshot`: `{ value, display, label, visible, mandatory, readOnly }` (UI Policy·우선 규칙을 적용한 실제 상태).
+- 메인 스레드는 스크립트를 하나씩 직렬로 실행한다 (`run` → `done`/`error`/시간 초과). onLoad·onChange는 반환 Promise를 기다리지 않는다 (거부는 오류로 기록).
+- 구현: `client/src/platform/script/` — `workerProtocol.ts`(형식), `clientScriptWorker.ts`(전역 제거·진입점), `clientScriptRuntime.ts`(form API), `workerBridge.ts`(검증·시간 제한·호출 한도).

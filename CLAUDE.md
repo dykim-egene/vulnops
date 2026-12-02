@@ -16,7 +16,7 @@
 | Script | 서버: GraalJS(Polyglot, 샌드박스) / 클라이언트: Web Worker 샌드박스 (ADR-003) |
 | Frontend | React 19 + TypeScript + Vite, React Router, TanStack Query, Monaco Editor |
 | Infra | Docker, Docker Compose(로컬), GitHub Actions, GHCR / 배포: AWS EC2 Rocky Linux + RDS + SSM (M10~) |
-| Test | JUnit 5, Testcontainers / Vitest, RTL, MSW, Playwright |
+| Test | JUnit 5, Testcontainers / Vitest, RTL, MSW, Playwright(`npm run e2e`) |
 <!-- JPA는 쓰지 않는다: 사용자 정의 테이블은 컴파일 시점에 Entity가 없음 (ADR-001) -->
 
 ## 3. 디렉터리 구조
@@ -47,6 +47,7 @@ docker compose logs -f server
 ./gradlew packageExport -Pscope=x_vuln   # 앱 패키지 JSON 내보내기 (P-07 구현 후)
 # client/
 npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typecheck
+npm run e2e                              # Playwright (최초 1회 npx playwright install chromium)
 ```
 
 ## 5. 작업 방식 (반드시 지킬 것)
@@ -88,7 +89,7 @@ npm run dev | npm run test -- --run --reporter=dot | npm run lint && npm run typ
 | P-05 | ACL (테이블/필드/조건/스크립트) | `docs/specs/platform/P-05-acl.md` | DONE |
 | P-06 | 스크립트 엔진: Business Rule, Script Include, System Property | `docs/specs/platform/P-06-script-engine.md` | DONE |
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DONE (원격 가져오기 M7) |
-| P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | M5.1 DONE · M5.2~ APPROVED |
+| P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | M5.1·M5.2 DONE · M5.3 APPROVED |
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | DRAFT |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · Journal/첨부 TODO |

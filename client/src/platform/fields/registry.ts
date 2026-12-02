@@ -1,12 +1,12 @@
 import type { ComponentType } from 'react';
 import type { FieldInfo } from '../../api/ui';
+import { CodeEditorField } from './CodeEditorField';
 import { ConditionsField, FieldNameField, TableNameField } from './MetaFields';
 import { ReferenceField } from './ReferenceField';
 import type { FieldWidgetProps } from './types';
 import {
   BooleanField,
   ChoiceField,
-  CodeField,
   DateField,
   DateTimeField,
   HtmlField,
@@ -32,8 +32,8 @@ const BY_TYPE: Record<string, Widget> = {
   glide_date_time: DateTimeField,
   glide_date: DateField,
   conditions: ConditionsField,
-  script: CodeField,
-  json: CodeField,
+  script: CodeEditorField,
+  json: CodeEditorField,
   html: HtmlField,
   url: LinkTextField,
   email: LinkTextField,

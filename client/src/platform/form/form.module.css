@@ -51,6 +51,24 @@
   background: var(--color-accent-weak);
 }
 
+.messages {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* admin 전용 화면 스크립트 오류 안내 (P-08 §8.3) */
+.warning {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  border-radius: var(--radius);
+}
+
+.warning ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
 .sections {
   display: grid;
   gap: var(--space-4);
@@ -107,6 +125,16 @@
   margin: var(--space-1) 0 0;
   color: var(--color-danger);
   font-size: 12px;
+}
+
+.fieldMessage {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.fieldMessage[data-type='warning'] {
+  color: var(--color-warning-text);
 }
 
 .annotation {

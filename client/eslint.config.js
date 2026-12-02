@@ -20,4 +20,13 @@ export default tseslint.config(
       'no-new-func': 'error',
     },
   },
+  {
+    // Client Script 컴파일은 Worker 전용 파일에서만 (P-08 §8.1, Worker 응답 CSP만 unsafe-eval 허용)
+    files: ['src/platform/script/scriptCompiler.ts'],
+    rules: { 'no-new-func': 'off' },
+  },
+  {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
+  },
 );

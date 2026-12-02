@@ -19,6 +19,8 @@ client/node_modules/
 client/dist/
 client/coverage/
 client/.vite/
+client/test-results/
+client/playwright-report/
 
 # IDE / OS
 .idea/
