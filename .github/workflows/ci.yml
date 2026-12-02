@@ -76,6 +76,8 @@ jobs:
             APP_VERSION=pr-${{ github.event.pull_request.number }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          # runtime 단계(apk upgrade)는 캐시를 쓰지 않는다: 캐시된 레이어가 새 OS 보안 패치를 가로막지 않게
+          no-cache-filters: ${{ matrix.app == 'client' && 'runtime' || '' }}
       - name: Trivy scan
         run: |
           docker run --rm \
