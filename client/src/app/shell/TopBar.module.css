@@ -203,3 +203,30 @@
     display: none;
   }
 }
+
+/* 현재 Update Set 선택기 (P-07 §7) */
+.updateSetButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 200px;
+  padding: 2px var(--space-2);
+  line-height: 1.2;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.updateSetButton:hover,
+.updateSetButton[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.updateSetName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

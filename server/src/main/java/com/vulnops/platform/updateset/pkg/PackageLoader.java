@@ -41,7 +41,7 @@ public class PackageLoader {
   private static final List<String> TABLE_ORDER =
       List.of("sys_scope", "sys_glide_object", "sys_db_object", "sys_dictionary", "sys_choice");
 
-  static final Comparator<PackageEntry> APPLY_ORDER =
+  public static final Comparator<PackageEntry> APPLY_ORDER =
       Comparator.<PackageEntry>comparingInt(
               e -> {
                 int i = TABLE_ORDER.indexOf(e.table());
@@ -117,9 +117,9 @@ public class PackageLoader {
     List<Skipped> skipped = new ArrayList<>();
     for (PackageEntry entry : entries) {
       if (!PackageEntry.INSERT_OR_UPDATE.equals(entry.action())) {
-        // 레코드 삭제 이관은 Update Set Commit(P-07, M4)에서 지원한다.
+        // 패키지(baseline·앱)는 현재 상태 스냅샷이라 삭제가 없다. 삭제 이관은 Update Set Commit(P-07)으로 한다.
         throw new PackageIntegrityException(
-            "DELETE entries are not supported until P-07: " + m.name());
+            "DELETE entries are only supported by Update Set commit: " + m.name());
       }
       BootstrapRecordWriter.Outcome outcome;
       if (bootstrap) {
@@ -183,7 +183,7 @@ public class PackageLoader {
    * 레코드 엔진 경로의 적용 순서: 패키지 안에서 참조되는 테이블을 먼저 쓴다 (참조 검증, P-03 §5). 같은 단계에서는 {@link #APPLY_ORDER}. 순환
    * 참조가 있으면 남은 테이블은 {@link #APPLY_ORDER}대로 둔다.
    */
-  static List<PackageEntry> referenceOrder(
+  public static List<PackageEntry> referenceOrder(
       List<PackageEntry> entries, Map<String, TableMeta> tables) {
     List<PackageEntry> sorted = entries.stream().sorted(APPLY_ORDER).toList();
     Map<String, List<PackageEntry>> byTable = new LinkedHashMap<>();

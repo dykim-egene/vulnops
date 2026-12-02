@@ -122,6 +122,7 @@
   - 로그인 기록(실패 횟수·잠금·마지막 로그인)은 임시 직접 SQL이며 표준 컬럼(sys_updated_*, sys_mod_count)을 바꾸지 않는다 → P-03 §9 전환 대상
   - 테넌트 Role은 Spring 권한으로 섞지 않는다: 테넌트 토큰은 `ROLE_TENANT_USER`, 운영자는 `ROLE_PLATFORM_OPERATOR`만. Role은 `AuthenticatedUser.roles()`로 ACL 엔진이 판단
   - 운영자: refresh 없음, 5회 실패 잠금(해제는 DB 운영 작업), 요청마다 활성 여부 확인
+  - (2026-12-02) 운영자 생성 경로: local 프로필 부트스트랩(`vulnops.platform.bootstrap-operator`, `VULNOPS_BOOTSTRAP_OPERATOR_PASSWORD`). 같은 `user_name`이 없을 때만 생성하고 비밀번호는 덮어쓰지 않음, 비어 있으면 건너뜀, 12자 미만이면 기동 중단. 기본(운영) 설정은 비활성 — DEV/PROD 운영자 생성 경로는 M10에서 결정
   - 로그인 속도 제한 초과는 429 `TOO_MANY_REQUESTS`. 클라이언트 IP는 `remoteAddr`(프록시 헤더 신뢰는 M10에서 결정)
   - `.env`의 `VULNOPS_JWT_SECRET`은 `VULNOPS_JWT_PRIVATE_KEY`(RS256 PEM)로 교체. compose는 비어 있으면 local 임시 키
   - 클라이언트: axios 대신 fetch 래퍼(`api/http.ts`) — 새 라이브러리 불필요. 테스트용 MSW 3.0.8 추가 (사용자 승인)

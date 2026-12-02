@@ -23,6 +23,12 @@ vi.mock('../auth/AuthProvider', () => ({
   }),
 }));
 
+vi.mock('../../api/updateSet', () => ({
+  fetchCurrentUpdateSet: vi.fn().mockResolvedValue({ sysId: null, name: null, state: null, application: null }),
+  fetchInProgressUpdateSets: vi.fn().mockResolvedValue([]),
+  setCurrentUpdateSet: vi.fn(),
+}));
+
 vi.mock('../../api/navigation', () => ({
   fetchNavigator: vi.fn(),
   fetchCurrentUser: vi.fn(),

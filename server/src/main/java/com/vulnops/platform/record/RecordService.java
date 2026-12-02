@@ -57,7 +57,16 @@ public class RecordService {
 
   /** 서버가 관리하는 운영 테이블. system 컨텍스트만 쓸 수 있다. */
   static final Set<String> SYSTEM_MANAGED_TABLES =
-      Set.of("sys_user_session", "sys_package_history", "sys_number_counter", "syslog");
+      Set.of(
+          "sys_user_session",
+          "sys_package_history",
+          "sys_number_counter",
+          "syslog",
+          // Update Set 이관 상태 (P-07 §4): 상태 전이는 Update Set API로만
+          "sys_remote_update_set",
+          "sys_remote_update_entry",
+          "sys_update_preview_problem",
+          "sys_update_backout");
 
   private static final String GLOBAL_SCOPE = "global";
   private static final String SQLSTATE_UNIQUE = "23505";

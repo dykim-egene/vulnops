@@ -41,6 +41,9 @@ info:
     version: ${APP_VERSION:dev}
 
 vulnops:
+  instance:
+    # Update Set Export manifest.originEnv (P-07). 환경마다 dev / stg / prod 등
+    name: ${VULNOPS_INSTANCE_NAME:local}
   tenants:
     upgrade-on-startup: true
     default-tenant:

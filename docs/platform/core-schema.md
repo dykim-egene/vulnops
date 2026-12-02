@@ -60,9 +60,11 @@ sys_ui_view, sys_ui_form, sys_ui_policy, sys_client_script, sys_ui_script(클라
 | sys_update_set | name, state(in_progress/complete/ignore), application(scope), parent, description, completed_on |
 | sys_update_entry | update_set, name(sys_update_name), table_name, target_sys_id, action(INSERT_OR_UPDATE/DELETE), payload(jsonb), base_mod_count, sequence |
 | sys_user_preference | user, name, value (`sys_update_set` = 현재 Update Set) |
-| sys_remote_update_set | name, origin_env, state(loaded/previewed/committed/backed_out), manifest(jsonb), checksum |
-| sys_update_preview_problem | remote_update_set, entry, type(error/warning), description, resolution(accept/skip) |
-| sys_update_version | name, payload, source, created_on (레코드별 버전 이력, 비교·복원용) |
+| sys_remote_update_set | name, origin_env, scope, state(loaded/previewed/committed/backed_out), description, manifest(jsonb), document(jsonb), checksum, committed_on, backed_out_on |
+| sys_remote_update_entry | remote_update_set, name, table_name, target_sys_id, action, payload(jsonb), base_mod_count, sequence |
+| sys_update_preview_problem | remote_update_set, entry, type(error/warning), code, description, allowed_resolutions, resolution(accept/skip) |
+| sys_update_backout | remote_update_set, sequence, table_name, target_sys_id, existed, payload(jsonb, Commit 직전), mod_count_after |
+| sys_update_version | name, table_name, target_sys_id, action, payload, source(로컬 세트), remote_update_set(Commit 출처), created_on (레코드별 버전 이력, 비교·복원용) |
 
 ### 감사·Journal·첨부 (M3/M8)
 sys_audit(tablename, documentkey, fieldname, oldvalue, newvalue, user, reason, record_checkpoint, operation — M3 구현, P-11 §A), sys_journal_field(name, element_id, element, value), sys_attachment(table_name, table_sys_id, file_name, content_type, size_bytes, storage_key, hash)
@@ -74,7 +76,7 @@ sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_
 sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger
 
 ## M1 구현 메모
-- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.5.0, P-06 스크립트 테이블 `V202612011500__script_engine.sql`).
+- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.6.0, P-07 이관 테이블 `V202612021000__update_set_transfer.sql`).
 - 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include.
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
