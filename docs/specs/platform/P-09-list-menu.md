@@ -168,15 +168,16 @@ client/src/
 - [x] client test·lint·typecheck 통과.
 
 ### M5
-- [ ] 메뉴·모듈 레코드를 관리 화면(범용 리스트/폼)에서 만들면 새로고침 후 내비게이터에 반영된다.
-- [ ] Role 조건(§3)에 맞지 않는 사용자에게 메뉴가 보이지 않는다 (서버 응답에서 제외).
-- [ ] 메뉴 레코드 변경이 현재 Update Set에 캡처되고 앱 패키지로 Export된다.
-- [ ] 즐겨찾기·히스토리·고정 상태가 새로고침·재로그인 후에도 유지되고, 다른 사용자의 것은 보이지 않는다.
-- [ ] 리스트 컬럼이 §7.2 해석 규칙대로 결정되고, 개인 컬럼 설정·페이지 크기가 새로고침 후 유지된다.
-- [ ] 필터 빌더로 AND/OR/그룹 조건을 만들면 URL `query`에 반영되고 breadcrumb 클릭으로 조건을 줄일 수 있다.
-- [ ] 컬럼 정렬·페이징이 `X-Total-Count`와 맞게 동작한다.
-- [ ] field read ACL 거부 필드는 컬럼·필터 필드 목록에 나오지 않는다.
-- [ ] 선택 삭제에서 일부 실패 시 실패 건과 사유가 표시된다.
+> M5.1 검증: 서버 `UiTests`, 클라이언트 `AppShell.test.tsx`·`ListView.test.tsx`.
+- [x] 메뉴·모듈 레코드를 관리 화면(범용 리스트/폼)에서 만들면 새로고침 후 내비게이터에 반영된다. (범용 폼 `/app/sys_app_module/new` + navigator API. 관리 메뉴 등록은 M5.3)
+- [x] Role 조건(§3)에 맞지 않는 사용자에게 메뉴가 보이지 않는다 (서버 응답에서 제외).
+- [ ] 메뉴 레코드 변경이 현재 Update Set에 캡처되고 앱 패키지로 Export된다. (캡처는 M5.1 테스트 완료, Export는 M5.3 인수 조건에서 확인)
+- [x] 즐겨찾기·히스토리·고정 상태가 새로고침·재로그인 후에도 유지되고, 다른 사용자의 것은 보이지 않는다.
+- [x] 리스트 컬럼이 §7.2 해석 규칙대로 결정되고, 개인 컬럼 설정·페이지 크기가 새로고침 후 유지된다.
+- [x] 필터 빌더로 AND/OR/그룹 조건을 만들면 URL `query`에 반영되고 breadcrumb 클릭으로 조건을 줄일 수 있다.
+- [x] 컬럼 정렬·페이징이 `X-Total-Count`와 맞게 동작한다.
+- [x] field read ACL 거부 필드는 컬럼·필터 필드 목록에 나오지 않는다.
+- [x] 선택 삭제에서 일부 실패 시 실패 건과 사유가 표시된다.
 
 ## 7. 리스트 레이아웃 (M5.1)
 ### 7.1 데이터 모델
@@ -240,3 +241,8 @@ client/src/
 - 2026-12-02: M5 §7 리스트 레이아웃·연결 초안. 리스트/폼 메타데이터는 번들 API(`/api/v1/ui/list|form/{table}`), 데이터는 Table API로 분리 (P-08 결정 로그). 클라이언트 테스트는 M5부터 MSW 사용 (M1.5의 `vi.mock` 결정 재결정). 메뉴 fixture는 baseline 패키지 레코드로 이전.
 - 2026-12-02: M5 범위(§3·§4·§7) 승인 (P-08과 함께).
 - 2026-12-02 (PR #22 리뷰 반영): 사용자 데이터 테이블 3개 `no_audit=true`, `user` 변경 금지(before update 400)와 `sys_ui_list_user`에 같은 ACL 적용, 즐겨찾기·히스토리 `url`은 `/app/` 상대 경로만 허용.
+- 2026-12-02 (M5.1 구현): 사용자 소유 데이터 강제는 BR 레코드가 아닌 플랫폼 Java 훅 `UserDataWriteHook`으로 (사용자 결정 — BR 비활성화로 보호가 풀리지 않게, 히스토리 정리는 system 컨텍스트). 같은 규칙을 `sys_user_preference`에도 적용하고, admin이 아니면 `vulnops.ui.` 설정만 쓸 수 있다 (현재 Update Set 설정 보호). `url`은 `//`·`\`·공백·제어문자 불가 (클라이언트 `isAppPath`도 `//` 거부로 맞춤).
+- 2026-12-02: fixture 메뉴는 baseline-system 1.1.0 레코드(레코드 엔진 경로)로 이전, 시스템 메뉴 roles=`admin`. `default` 뷰·`vulnops.ui.home_page` 속성도 baseline-system. `api/fixtures/navigator.ts` 삭제.
+- 2026-12-02: 리스트 번들에 `view_sys_id`(개인 설정 저장), `display_field`, `available_fields`(컬럼 설정), `filter_fields[].reference_display` 추가. delete 표시는 빈 레코드 기준 판정이라 조건부 delete 규칙만 있는 테이블은 선택 삭제가 숨겨진다 (서버가 건별 판단). 셸은 서버 히스토리를 읽기 전 방문을 보류했다가 1건만 저장(중복 방지).
+- 2026-12-02: 셸 틀 테스트(`AppShell.test.tsx`)는 `api/navigation` `vi.mock`을 유지하고 범용 리스트/폼은 스텁. 범용 렌더러 테스트는 MSW (`test/renderWithShell.tsx`), 기본 셸 핸들러는 `test/msw.ts`.
+- 2026-12-02: `LoginPage.test` 간헐 실패(약 1/10)의 원인은 MSW 처리기가 없는 `GET /api/v1/updateset/current`였다. 이 요청이 실제 네트워크로 나가 로컬에서 떠 있던 서버(localhost:3000)가 401을 돌려줬고, refresh 후에도 401이라 세션 만료 처리 → 로그인 화면으로 바뀌었다. `test/msw.ts`에 기본 처리기를 추가하고, 마지막에 `http.all('*')`로 처리기 없는 요청을 501로 막아 테스트가 외부 서버에 의존하지 않게 함 (단독 30회·전체 5회 통과). 앞서 넣은 `issuedTokens`(발급 토큰 유지)는 실제 JWT 동작과 같아 유지.

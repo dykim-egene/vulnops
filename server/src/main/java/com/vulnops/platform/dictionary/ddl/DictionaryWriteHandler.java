@@ -6,6 +6,7 @@ import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.dictionary.FieldAttributes;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -380,6 +381,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
 
   private void beforeAddField(Event e) {
     RecordData f = e.current();
+    checkAttributes(f);
     String tableName = str(f, "name");
     String element = str(f, "element");
     TableMeta table =
@@ -503,6 +505,9 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
 
   private void beforeChangeField(Event e) {
     rejectChanges(e, FIELD_IMMUTABLE);
+    if (changed(e.previous(), e.current(), "attributes")) {
+      checkAttributes(e.current());
+    }
     RecordData prev = e.previous();
     RecordData cur = e.current();
     String element = str(prev, "element");
@@ -634,6 +639,14 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     } catch (ConversionException ex) {
       throw fieldError("default_value", ex.getMessage());
     }
+  }
+
+  /** P-08 §4: 허용 키·값만 */
+  private static void checkAttributes(RecordData f) {
+    FieldAttributes.validate((String) f.get("attributes"))
+        .ifPresent(message -> {
+          throw fieldError("attributes", message);
+        });
   }
 
   private static FieldMeta fieldMeta(

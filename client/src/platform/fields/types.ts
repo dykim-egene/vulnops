@@ -1,0 +1,50 @@
+import type { FieldValue } from '../../api/table';
+import type { FieldInfo } from '../../api/ui';
+
+/** 모든 필드 위젯이 같은 props를 받는다 (P-08 §6.3). 상태(readOnly·mandatory·message)는 폼이 계산해 넘긴다. */
+export interface FieldWidgetProps {
+  /** 입력 요소 id (라벨 `htmlFor`) */
+  id: string;
+  /** 딕셔너리 element */
+  name: string;
+  info: FieldInfo;
+  value: FieldValue;
+  /** 참조·choice 표시값 */
+  display: string;
+  readOnly: boolean;
+  mandatory: boolean;
+  invalid: boolean;
+  /** 오류 메시지 요소 id (`aria-describedby`) */
+  describedBy?: string;
+  /** 폼 전체 값 (`attributes.dependent` 대상 테이블 결정용) */
+  values: Record<string, FieldValue>;
+  /** 화면 TZ (날짜시간) */
+  timeZone: string;
+  onChange: (value: FieldValue, display?: string) => void;
+}
+
+/** 공통 입력 속성 */
+export function inputProps(p: FieldWidgetProps) {
+  return {
+    id: p.id,
+    name: p.name,
+    'aria-required': p.mandatory || undefined,
+    'aria-invalid': p.invalid || undefined,
+    'aria-describedby': p.describedBy,
+  } as const;
+}
+
+export const asText = (v: FieldValue): string => {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') return JSON.stringify(v, null, 2);
+  return String(v);
+};
+
+/** `attributes.dependent` 필드 값에서 대상 테이블 (값이 `table.field`면 앞부분, P-08 §4) */
+export function dependentTable(p: Pick<FieldWidgetProps, 'info' | 'values'>): string | null {
+  const dep = p.info.attributes.dependent;
+  if (!dep) return null;
+  const raw = asText(p.values[dep] ?? null).trim();
+  const table = raw.split('.')[0] ?? '';
+  return /^[a-z][a-z0-9_]{0,79}$/.test(table) ? table : null;
+}

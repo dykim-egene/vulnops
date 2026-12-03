@@ -57,10 +57,12 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
               .isEqualTo(
-                  32); // +sys_user_session (P-04), +sys_user_preference·sys_update_version (P-07,
+                  40); // +sys_user_session (P-04), +sys_user_preference·sys_update_version (P-07,
           // 캡처), +sys_audit (P-11), +sys_script·sys_script_include·syslog (P-06),
           // +sys_remote_update_set·sys_remote_update_entry·sys_update_preview_problem·
-          // sys_update_backout (P-07 이관)
+          // sys_update_backout (P-07 이관), +sys_ui_view·sys_ui_form·sys_ui_list·sys_ui_list_user·
+          // sys_app_application·sys_app_module·sys_ui_bookmark·sys_ui_navigator_history (P-08·P-09
+          // M5.1)
           assertThat(
                   j.sql("SELECT name FROM sys_user_role ORDER BY name").query(String.class).list())
               .containsExactly(

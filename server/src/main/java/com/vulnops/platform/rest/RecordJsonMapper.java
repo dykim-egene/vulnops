@@ -3,6 +3,7 @@ package com.vulnops.platform.rest;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.FieldPaths;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordJsonValues;
 import java.util.LinkedHashMap;
@@ -31,13 +32,30 @@ final class RecordJsonMapper {
       List<String> fields,
       DisplayMode mode,
       boolean excludeReferenceLink) {
+    return toJson(table, Map.of(), record, fields, mode, excludeReferenceLink);
+  }
+
+  /**
+   * @param tables dot-walk 키({@code a.b})의 마지막 필드 메타를 찾을 전체 테이블. 직접 필드와 같은 모양(JSON 값, 참조 link)으로
+   *     내보낸다.
+   */
+  static Map<String, Object> toJson(
+      TableMeta table,
+      Map<String, TableMeta> tables,
+      RecordData record,
+      List<String> fields,
+      DisplayMode mode,
+      boolean excludeReferenceLink) {
     Map<String, Object> out = new LinkedHashMap<>();
     Iterable<String> elements = fields.isEmpty() ? record.values().keySet() : fields;
     for (String element : elements) {
       if (!record.has(element)) {
         continue;
       }
-      FieldMeta field = table.field(element).orElse(null);
+      FieldMeta field =
+          FieldPaths.isDotWalk(element)
+              ? FieldPaths.resolve(table, element, tables).map(List::getLast).orElse(null)
+              : table.field(element).orElse(null);
       Object value = RecordJsonValues.toJson(field, record.get(element));
       String display = record.displayValue(element).orElse(null);
       switch (mode) {

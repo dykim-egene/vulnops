@@ -1,0 +1,175 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.primary {
+  color: #fff;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.error,
+.info {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+}
+
+.error {
+  color: var(--color-danger);
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+}
+
+.info {
+  color: var(--color-accent);
+  background: var(--color-accent-weak);
+}
+
+.sections {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.section {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.section h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 15px;
+}
+
+.grid1,
+.grid2 {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .full {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.label {
+  padding-top: var(--space-1);
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.required {
+  margin-right: 2px;
+  color: var(--color-danger);
+}
+
+.fieldError {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.annotation {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-muted);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.tabs {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tabList {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab,
+.tabActive {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+}
+
+.tabActive {
+  font-weight: 600;
+  border-bottom-color: var(--color-accent);
+}
+
+.tabPanel {
+  padding: var(--space-4);
+}
+
+.timeline {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.timeline > li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+}
+
+.timeline ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
+.timelineHead {
+  display: flex;
+  gap: var(--space-3);
+}

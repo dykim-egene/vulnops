@@ -24,6 +24,7 @@ import com.vulnops.platform.record.query.RecordMatcher;
 import com.vulnops.tenant.TenantJdbc;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -32,6 +33,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -54,6 +56,11 @@ public class RecordService {
 
   public static final int DEFAULT_LIMIT = 20;
   public static final int MAX_LIMIT = 1000;
+
+  /**
+   * dot-walk 대상 일괄 조회 단위: "sys_idIN" + UUID(36)+쉼표 × n이 Encoded Query 최대 8000자 안에 들어가게 (216개 미만)
+   */
+  private static final int PATH_BATCH = 200;
 
   /** 서버가 관리하는 운영 테이블. system 컨텍스트만 쓸 수 있다. */
   static final Set<String> SYSTEM_MANAGED_TABLES =
@@ -216,6 +223,79 @@ public class RecordService {
         });
   }
 
+  /**
+   * dot-walk 경로 값을 행에 {@code "a.b"} 키로 채운다 (Table API {@code fields}, 리스트 컬럼 — P-09 §7.1). 각 단계 대상
+   * 레코드는 {@link #get}과 같은 ACL로 읽고, 읽을 수 없으면 값을 채우지 않는다.
+   *
+   * @param paths {@link FieldPaths#resolve}로 검증된 경로
+   */
+  public void resolvePaths(
+      RecordContext ctx,
+      TableMeta table,
+      List<RecordData> rows,
+      List<String> paths,
+      DisplayMode display) {
+    Map<String, TableMeta> all = dictionary.tables(ctx.tenant());
+    Map<String, Optional<RecordData>> cache = new HashMap<>();
+    for (String path : paths) {
+      List<FieldMeta> chain = FieldPaths.resolve(table, path, all).orElse(null);
+      if (chain == null || chain.size() < 2) {
+        continue;
+      }
+      // 단계마다 대상 레코드를 sys_idIN으로 모아 읽는다 (행마다 get()이면 요청 하나에 조회 수천 번)
+      List<RecordData> current = new ArrayList<>(rows);
+      for (int i = 0; i < chain.size() - 1; i++) {
+        FieldMeta hop = chain.get(i);
+        String target = hop.reference();
+        Set<UUID> missing = new LinkedHashSet<>();
+        for (RecordData r : current) {
+          if (r != null
+              && r.get(hop.element()) instanceof UUID id
+              && !cache.containsKey(target + "/" + id)) {
+            missing.add(id);
+          }
+        }
+        fetchByIds(ctx, target, missing, display, cache);
+        List<RecordData> next = new ArrayList<>(current.size());
+        for (RecordData r : current) {
+          next.add(
+              r != null && r.get(hop.element()) instanceof UUID id
+                  ? cache.getOrDefault(target + "/" + id, Optional.empty()).orElse(null)
+                  : null);
+        }
+        current = next;
+      }
+      String last = chain.getLast().element();
+      for (int k = 0; k < rows.size(); k++) {
+        RecordData end = current.get(k);
+        RecordData row = rows.get(k);
+        if (end != null && end.has(last)) {
+          row.put(path, end.get(last));
+          end.displayValue(last).ifPresent(d -> row.putDisplayValue(path, d));
+        }
+      }
+    }
+  }
+
+  /** {@link #query}와 같은 ACL로 sys_id 목록을 나눠 읽어 cache에 넣는다. 읽지 못한 id는 빈 값. */
+  private void fetchByIds(
+      RecordContext ctx,
+      String table,
+      Set<UUID> ids,
+      DisplayMode display,
+      Map<String, Optional<RecordData>> cache) {
+    List<UUID> list = List.copyOf(ids);
+    for (int from = 0; from < list.size(); from += PATH_BATCH) {
+      List<UUID> chunk = list.subList(from, Math.min(list.size(), from + PATH_BATCH));
+      String in = chunk.stream().map(UUID::toString).collect(Collectors.joining(","));
+      for (RecordData r :
+          query(ctx, table, EncodedQuery.parse("sys_idIN" + in), chunk.size(), 0, display).rows()) {
+        cache.put(table + "/" + r.sysId(), Optional.of(r));
+      }
+      chunk.forEach(id -> cache.putIfAbsent(table + "/" + id, Optional.empty()));
+    }
+  }
+
   public long count(RecordContext ctx, String tableName, EncodedQuery query) {
     return query(ctx, tableName, query, 1, 0, DisplayMode.FALSE).totalCount();
   }
@@ -257,6 +337,9 @@ public class RecordService {
           businessRules.run(ctx, table, When.BEFORE, Operation.CREATE, null, record);
           // 3. 검증 (자동번호는 검증 전에 채운다 — number가 mandatory일 수 있음)
           assignNumber(jdbc, table, record);
+          hooks(table)
+              .forEach(
+                  h -> h.beforeValidate(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           Map<String, Object> changed = new LinkedHashMap<>(record.values());
           validator.validateRecord(jdbc, table, record, changed, tables(ctx));
           hooks(table)

@@ -1,6 +1,6 @@
 # 폼 정의 JSON 레퍼런스
 
-> `sys_ui_form.layout`(json) 형식. ADR-002 / P-08 §5. 검증: `server/src/main/resources/schema/form-definition.schema.json`(JSON Schema 2020-12, M5.1 구현 시 작성) + 서버 추가 검사.
+> `sys_ui_form.layout`(json) 형식. ADR-002 / P-08 §5. 검증: 서버 `FormLayoutValidator`(아래 표의 스키마 규칙 + 서버 추가 검사를 코드로 검사, JSON Schema 라이브러리 없음 — P-08 결정 로그).
 > 레이아웃은 배치만 담는다. 표시/필수/읽기전용 조건은 UI Policy, 동작은 Client Script(별도 레코드).
 
 ## 예시

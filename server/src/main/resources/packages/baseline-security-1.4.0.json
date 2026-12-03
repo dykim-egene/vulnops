@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.3.0",
+    "version" : "1.4.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:bf0b410b0471fa36dc8543605ead7f39c6c17bbabbc0eebaf6b110c399fd9a4c"
+    "checksum" : "sha256:7cd1687caa63d85aca5ced54feecca9805c00f60fe157b3a8b40ba40f0fa05f2"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -922,6 +922,261 @@
       "admin_overrides" : true,
       "active" : true,
       "description" : "Default: client_callable Script Include는 admin만 호출 (앱이 Include별 execute ACL 추가, P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117b-70a9-924c-31160761e623",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117c-7615-ae56-71eac26b180d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117e-766b-9a55-0931dfb2e38c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117f-7a35-b016-7d97f1940f32",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1180-7804-9642-3bc1f98a764d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1182-70a9-b468-7b7ef2484183",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1183-74b9-b11c-fb805f2ecab4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1184-7de6-9652-5178ea1fd841",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1186-7a41-800e-a61668d35ffb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1187-7026-8e1a-6c3e60acdc6d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1188-77ad-ba11-91ef131183e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118a-7d0b-92e2-8a5e209d1712",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118b-7b31-9565-a0c47b40ed01",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118c-77db-8750-7e4e18bdae87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118d-7da2-b716-894f3e3291cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118f-713d-a15b-666ef15590f7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-11af-75cf-bca4-1ebd8574c11e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_properties",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "nameSTARTSWITHvulnops.ui.^ORname=vulnops.sys.default_time_zone^private=false",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "UI properties (vulnops.ui.*, default time zone; public): any user reads (P-08 §6.3, P-09 §2.4)"
     }
   }, {
     "table" : "sys_security_acl_role",
