@@ -18,5 +18,7 @@
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Monaco 자동완성용 스크립트 API 정의 (앱 전역 타입에 섞이지 않게 제외, ?raw로 불러온다)
+  "exclude": ["src/platform/script/types"]
 }

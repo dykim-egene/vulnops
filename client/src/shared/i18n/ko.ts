@@ -112,6 +112,9 @@ export const ko = {
   'form.tab.history': '히스토리',
   'form.tab.versions': '버전',
   'form.tabs': '관련 정보',
+  'form.scriptSubmitError': '화면 스크립트 오류로 저장하지 못했습니다',
+  'form.scriptError': '화면 스크립트 오류: {name} — {message}',
+  'form.scriptTimeout': '화면 스크립트 시간 초과로 이 화면에서 비활성화했습니다: {name}',
 
   'field.inactiveChoice': '{label} (비활성)',
   'field.openReference': '{label} 열기',
@@ -122,6 +125,8 @@ export const ko = {
   'field.journalPending': 'P-11 Journal 이후 지원',
   'field.conditionsRaw': '조건 (Encoded Query)',
   'field.choose': '선택…',
+  'field.editorLoading': '편집기를 불러오는 중…',
+  'field.clientScriptWarning': '이 스크립트는 폼을 여는 모든 사용자 브라우저로 전달됩니다. 비밀값을 넣지 마세요.',
 
   'audit.empty': '변경 이력이 없습니다.',
   'audit.more': '더 보기',

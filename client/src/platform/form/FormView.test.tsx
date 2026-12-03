@@ -85,6 +85,9 @@ function bundle(overrides: Partial<FormBundle> = {}): FormBundle {
     permissions: { create: true, write: true, delete: false },
     related_lists: [{ table: 'c_child', field: 'parent', label: '자식 작업', view: '' }],
     tabs: { history: true, versions: false },
+    ui_policies: [],
+    client_scripts: [],
+    ui_scripts: [],
     ...overrides,
   };
 }

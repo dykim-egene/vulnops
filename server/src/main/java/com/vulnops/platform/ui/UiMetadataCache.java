@@ -23,7 +23,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * UI 메타데이터 레코드(뷰·폼·리스트·메뉴)의 테넌트별 캐시 (P-08 §5.2). 해당 테이블이 바뀐 트랜잭션이 커밋되면 비운다. ACL 평가 결과는 캐시하지 않는다.
+ * UI 메타데이터 레코드(뷰·폼·리스트·메뉴·UI Policy·Client Script·UI Script)의 테넌트별 캐시 (P-08 §5.2). 해당 테이블이 바뀐 트랜잭션이
+ * 커밋되면 비운다. ACL 평가 결과는 캐시하지 않는다.
  */
 @Component
 public class UiMetadataCache implements RecordCommitListener {
@@ -33,9 +34,15 @@ public class UiMetadataCache implements RecordCommitListener {
   public static final String LIST = "sys_ui_list";
   public static final String APPLICATION = "sys_app_application";
   public static final String MODULE = "sys_app_module";
+  public static final String POLICY = "sys_ui_policy";
+  public static final String POLICY_ACTION = "sys_ui_policy_action";
+  public static final String CLIENT_SCRIPT = "sys_client_script";
+  public static final String UI_SCRIPT = "sys_ui_script";
   public static final String DEFAULT_VIEW = "default";
 
-  static final Set<String> TABLES = Set.of(VIEW, FORM, LIST, APPLICATION, MODULE);
+  static final Set<String> TABLES =
+      Set.of(
+          VIEW, FORM, LIST, APPLICATION, MODULE, POLICY, POLICY_ACTION, CLIENT_SCRIPT, UI_SCRIPT);
   private static final int PAGE = RecordService.MAX_LIMIT;
 
   /** sys_ui_list 한 행 */
@@ -44,11 +51,19 @@ public class UiMetadataCache implements RecordCommitListener {
   /** 메뉴 레코드 (표시 규칙 적용 전, order·title 순) */
   public record Menu(List<RecordData> applications, List<RecordData> modules) {}
 
+  /** 활성 UI Policy·Client Script·전역 UI Script (P-08 §7·§8). 테이블별, order 순 */
+  public record DynamicForm(
+      Map<String, List<RecordData>> policies,
+      Map<UUID, List<RecordData>> policyActions,
+      Map<String, List<RecordData>> clientScripts,
+      List<RecordData> uiScripts) {}
+
   record Snapshot(
       Map<String, UUID> viewIds,
       Map<String, JsonNode> forms,
       Map<String, ListDef> lists,
-      Menu menu) {}
+      Menu menu,
+      DynamicForm dynamic) {}
 
   private final ObjectProvider<RecordService> records;
   private final JsonMapper json;
@@ -88,6 +103,10 @@ public class UiMetadataCache implements RecordCommitListener {
 
   public Menu menu(TenantKey tenant) {
     return snapshot(tenant).menu();
+  }
+
+  public DynamicForm dynamicForm(TenantKey tenant) {
+    return snapshot(tenant).dynamic();
   }
 
   /** 컬럼 JSON → 필드 경로 목록 (형식이 틀린 항목은 건너뜀, 저장 시 검사됨) */
@@ -147,8 +166,19 @@ public class UiMetadataCache implements RecordCommitListener {
         new Menu(
             all(system, APPLICATION, "ORDERBYorder^ORDERBYtitle"),
             all(system, MODULE, "ORDERBYorder^ORDERBYtitle"));
+    Map<UUID, List<RecordData>> actions = new HashMap<>();
+    for (RecordData r : all(system, POLICY_ACTION, "ORDERBYfield")) {
+      actions.computeIfAbsent((UUID) r.get("ui_policy"), k -> new ArrayList<>()).add(r);
+    }
+    actions.replaceAll((k, v) -> List.copyOf(v));
+    DynamicForm dynamic =
+        new DynamicForm(
+            byTable(all(system, POLICY, "active=true^ORDERBYorder^ORDERBYshort_description")),
+            Map.copyOf(actions),
+            byTable(all(system, CLIENT_SCRIPT, "active=true^ORDERBYorder^ORDERBYname")),
+            all(system, UI_SCRIPT, "active=true^global=true^ORDERBYname"));
     Snapshot snapshot =
-        new Snapshot(Map.copyOf(viewIds), Map.copyOf(forms), Map.copyOf(lists), menu);
+        new Snapshot(Map.copyOf(viewIds), Map.copyOf(forms), Map.copyOf(lists), menu, dynamic);
     cache.put(tenant, snapshot);
     // 읽는 동안 무효화가 지나갔으면 옛 값을 넣은 것일 수 있다 (put 뒤에 확인해야 경합이 닫힌다)
     if (generations.getOrDefault(tenant, 0L) != generation) {
@@ -167,6 +197,15 @@ public class UiMetadataCache implements RecordCommitListener {
           });
     }
     return snapshot;
+  }
+
+  private static Map<String, List<RecordData>> byTable(List<RecordData> rows) {
+    Map<String, List<RecordData>> out = new HashMap<>();
+    for (RecordData r : rows) {
+      out.computeIfAbsent((String) r.get("table"), k -> new ArrayList<>()).add(r);
+    }
+    out.replaceAll((k, v) -> List.copyOf(v));
+    return Map.copyOf(out);
   }
 
   private List<RecordData> all(RecordContext ctx, String table, String query) {

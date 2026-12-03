@@ -53,9 +53,34 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high --omit=dev
 
+  # P-08 §8.5 Client Script 샌드박스 PoC (ADR-003): 운영 빌드 + nginx와 같은 CSP를 실제 Chromium으로 검증
+  e2e:
+    name: Client E2E (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: client/test-results/
+          retention-days: 7
+
   image:
     name: Image build & scan (${{ matrix.app }})
-    needs: [server, client]
+    needs: [server, client, e2e]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

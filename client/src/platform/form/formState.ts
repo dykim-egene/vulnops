@@ -59,12 +59,16 @@ export const isWritable = (info: FieldInfo) => info.can_write && !info.read_only
 
 const isEmpty = (v: FieldValue) => v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
 
-/** 저장 전 클라이언트 검사 (UX). 필드 → 메시지. 서버가 다시 검증한다 (P-08 §6.2) */
+/**
+ * 저장 전 클라이언트 검사 (UX). 필드 → 메시지. 서버가 다시 검증한다 (P-08 §6.2).
+ * 필수 여부는 UI Policy·Client Script를 반영한 상태(`mandatory`)를 따른다 (없으면 딕셔너리).
+ */
 export function validate(
   bundle: FormBundle,
   names: string[],
   values: Record<string, FieldValue>,
   timeZone: string,
+  mandatory: Record<string, { mandatory: boolean }> = {},
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const name of names) {
@@ -72,7 +76,7 @@ export function validate(
     if (!info || !isWritable(info)) continue;
     const v = values[name] ?? null;
     if (isEmpty(v)) {
-      if (info.mandatory && !info.auto_number && info.type !== 'boolean' && info.type !== 'password') {
+      if ((mandatory[name]?.mandatory ?? info.mandatory) && !info.auto_number && info.type !== 'boolean' && info.type !== 'password') {
         errors[name] = t('form.error.mandatory');
       }
       continue;

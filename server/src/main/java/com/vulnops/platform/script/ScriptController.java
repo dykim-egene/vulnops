@@ -179,7 +179,8 @@ public class ScriptController {
       return ScriptKind.valueOf(type.toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException e) {
       throw RecordErrors.badRequest(
-          "INVALID_PARAMETER", "type은 business_rule/script_include/acl/background/expression입니다");
+          "INVALID_PARAMETER",
+          "type은 business_rule/script_include/acl/background/expression/client입니다");
     }
   }
 }
