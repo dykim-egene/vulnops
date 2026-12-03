@@ -59,7 +59,7 @@
 - 경로 규칙: 한 단계(`/app/home`, `/app/search`)는 셸 고정 페이지, 두 단계 이상은 `/app/{table}/…`. 따라서 테이블 이름과 고정 페이지가 겹치지 않는다. `list`·`new`는 예약어이고 레코드는 UUID `sysId`로만 연다.
 - 빈 값 파라미터(`query=`, `view=`)는 URL에서 생략한다.
 
-- 페이지 이동 시 브라우저 제목을 `{페이지 제목} | VulnOps`로 바꾸고 히스토리에 기록한다.
+- 페이지 이동 시 브라우저 제목을 `[{테넌트}] {페이지 제목} | VulnOps`로 바꾸고 히스토리에 기록한다. 테넌트는 `/auth/me`를 받기 전이면 생략한다.
 
 ### 2.4 홈 페이지 결정
 우선순위: 사용자 설정 `sys_user_preference(name='vulnops.ui.home_page')` → 시스템 속성 `vulnops.ui.home_page` → 기본값 `/app/home`.
@@ -169,9 +169,9 @@ client/src/
 
 ### M5
 > M5.1 검증: 서버 `UiTests`, 클라이언트 `AppShell.test.tsx`·`ListView.test.tsx`.
-- [x] 메뉴·모듈 레코드를 관리 화면(범용 리스트/폼)에서 만들면 새로고침 후 내비게이터에 반영된다. (범용 폼 `/app/sys_app_module/new` + navigator API. 관리 메뉴 등록은 M5.3)
+- [x] 메뉴·모듈 레코드를 관리 화면(범용 리스트/폼)에서 만들면 새로고침 후 내비게이터에 반영된다. (범용 폼 `/app/sys_app_module/new` + navigator API. 관리 메뉴는 M5.3 baseline-system 1.2.0)
 - [x] Role 조건(§3)에 맞지 않는 사용자에게 메뉴가 보이지 않는다 (서버 응답에서 제외).
-- [ ] 메뉴 레코드 변경이 현재 Update Set에 캡처되고 앱 패키지로 Export된다. (캡처는 M5.1 테스트 완료, Export는 M5.3 인수 조건에서 확인)
+- [ ] 메뉴 레코드 변경이 현재 Update Set에 캡처되고 앱 패키지로 Export된다. (캡처는 M5.1, Update Set Export → 다른 테넌트 Commit은 M5.3 `UiAdminTests`에서 확인. 앱 패키지(`x_` 스코프) Export는 M6 x_vuln 패키지에서 확인)
 - [x] 즐겨찾기·히스토리·고정 상태가 새로고침·재로그인 후에도 유지되고, 다른 사용자의 것은 보이지 않는다.
 - [x] 리스트 컬럼이 §7.2 해석 규칙대로 결정되고, 개인 컬럼 설정·페이지 크기가 새로고침 후 유지된다.
 - [x] 필터 빌더로 AND/OR/그룹 조건을 만들면 URL `query`에 반영되고 breadcrumb 클릭으로 조건을 줄일 수 있다.
@@ -246,3 +246,4 @@ client/src/
 - 2026-12-02: 리스트 번들에 `view_sys_id`(개인 설정 저장), `display_field`, `available_fields`(컬럼 설정), `filter_fields[].reference_display` 추가. delete 표시는 빈 레코드 기준 판정이라 조건부 delete 규칙만 있는 테이블은 선택 삭제가 숨겨진다 (서버가 건별 판단). 셸은 서버 히스토리를 읽기 전 방문을 보류했다가 1건만 저장(중복 방지).
 - 2026-12-02: 셸 틀 테스트(`AppShell.test.tsx`)는 `api/navigation` `vi.mock`을 유지하고 범용 리스트/폼은 스텁. 범용 렌더러 테스트는 MSW (`test/renderWithShell.tsx`), 기본 셸 핸들러는 `test/msw.ts`.
 - 2026-12-02: `LoginPage.test` 간헐 실패(약 1/10)의 원인은 MSW 처리기가 없는 `GET /api/v1/updateset/current`였다. 이 요청이 실제 네트워크로 나가 로컬에서 떠 있던 서버(localhost:3000)가 401을 돌려줬고, refresh 후에도 401이라 세션 만료 처리 → 로그인 화면으로 바뀌었다. `test/msw.ts`에 기본 처리기를 추가하고, 마지막에 `http.all('*')`로 처리기 없는 요청을 501로 막아 테스트가 외부 서버에 의존하지 않게 함 (단독 30회·전체 5회 통과). 앞서 넣은 `issuedTokens`(발급 토큰 유지)는 실제 JWT 동작과 같아 유지.
+- 2026-12-03: 브라우저 탭 제목 앞에 테넌트 키를 붙인다 (M5.3 인수 중 사용자 요청). 지금은 테넌트들이 같은 도메인이라 화면에서 구분이 안 되기 때문. 탭이 좁아도 보이도록 앞에 두고, 테넌트는 기존 `['ui','me']` 쿼리(`/auth/me`의 `tenant`)를 써 요청을 늘리지 않는다.

@@ -349,11 +349,14 @@ public class FormBundleService {
   private static List<RelatedList> relatedLists(JsonNode layout) {
     List<RelatedList> out = new ArrayList<>();
     for (JsonNode rl : layout.withArray("related_lists")) {
+      String table = rl.path("table").asString("");
+      String label = rl.path("label").asString("");
       out.add(
           new RelatedList(
-              rl.path("table").asString(""),
+              table,
               rl.path("field").asString(""),
-              rl.path("label").asString(""),
+              // 라벨은 선택 입력이다. 비어 있으면 탭 이름이 사라지지 않게 테이블 이름을 쓴다 (디자이너 목록 표시와 같음)
+              label.isBlank() ? table : label,
               rl.path("view").asString("")));
     }
     return out;

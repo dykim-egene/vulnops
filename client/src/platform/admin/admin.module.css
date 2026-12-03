@@ -1,0 +1,72 @@
+.panel {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border, #d0d7de);
+  padding-top: 1rem;
+}
+.panel h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.muted {
+  color: var(--muted, #57606a);
+}
+.error {
+  color: var(--danger, #cf222e);
+}
+.table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.table th,
+.table td {
+  border-bottom: 1px solid var(--border, #d0d7de);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+.diff {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.diff th,
+.diff td {
+  border: 1px solid var(--border, #d0d7de);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+  text-align: left;
+}
+.diff pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85rem;
+}
+.added td:last-child {
+  background: #dafbe1;
+}
+.removed td:nth-child(2) {
+  background: #ffebe9;
+}
+.changed td {
+  background: #fff8c5;
+}
+.page {
+  max-width: 72rem;
+}
+.editor {
+  min-height: 18rem;
+}
+.output {
+  background: var(--surface-2, #f6f8fa);
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -1,4 +1,8 @@
 import * as monaco from 'monaco-editor/editor/editor.api';
+// 에디터 기능(contrib)과 그 서비스(registerSingleton)를 첫 에디터 생성 전에 등록한다 (0.57의 editor.all 대체).
+// 빠지면 JSON·TS 언어 모드가 지연 로드(jsonMode → internal/common/workers)하며 contrib를 뒤늦게 끌어와,
+// 서비스 초기화 뒤 등록된 탓에 두 번째 에디터부터 "depends on UNKNOWN service ICodeLensCache" 등이 난다.
+import 'monaco-editor/features/register.all';
 import 'monaco-editor/language/typescript/monaco.contribution';
 import 'monaco-editor/language/json/monaco.contribution';
 import 'monaco-editor/languages/definitions/javascript/register';

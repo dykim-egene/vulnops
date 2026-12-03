@@ -3,15 +3,17 @@ import type { FormBundle } from '../../api/ui';
 import { t } from '../../shared/i18n';
 import { ListView } from '../list/ListView';
 import { HistoryTab } from './HistoryTab';
+import { VersionsTab } from './VersionsTab';
 import styles from './form.module.css';
 
-type TabKey = `related:${number}` | 'history';
+type TabKey = `related:${number}` | 'history' | 'versions';
 
-/** 폼 아래 탭: 관련 목록들 → 히스토리(감사). 선택한 탭만 로드한다 (P-08 §6.1·§6.4). 버전 탭은 M5.3 */
-export function RecordTabs({ bundle, sysId }: { bundle: FormBundle; sysId: string }) {
+/** 폼 아래 탭: 관련 목록들 → 히스토리(감사) → 버전(메타데이터, admin). 선택한 탭만 로드한다 (P-08 §6.1·§6.4) */
+export function RecordTabs({ bundle, sysId, onReload }: { bundle: FormBundle; sysId: string; onReload: () => void }) {
   const tabs: { key: TabKey; label: string }[] = [
-    ...bundle.related_lists.map((rl, i) => ({ key: `related:${i}` as TabKey, label: rl.label })),
+    ...bundle.related_lists.map((rl, i) => ({ key: `related:${i}` as TabKey, label: rl.label || rl.table })),
     ...(bundle.tabs.history ? [{ key: 'history' as TabKey, label: t('form.tab.history') }] : []),
+    ...(bundle.tabs.versions ? [{ key: 'versions' as TabKey, label: t('form.tab.versions') }] : []),
   ];
   const [selected, setSelected] = useState<TabKey | null>(tabs[0]?.key ?? null);
   if (tabs.length === 0 || selected === null) return null;
@@ -46,6 +48,7 @@ export function RecordTabs({ bundle, sysId }: { bundle: FormBundle; sysId: strin
           />
         )}
         {selected === 'history' && <HistoryTab table={bundle.table} sysId={sysId} />}
+        {selected === 'versions' && <VersionsTab table={bundle.table} sysId={sysId} onRestored={onReload} />}
       </div>
     </section>
   );

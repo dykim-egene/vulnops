@@ -1,6 +1,6 @@
 # P-08: 폼/뷰/UI Policy/Client Script + 폼 디자이너 + 관리 화면
 
-> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
+> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · M5.3 DONE (2026-12-03) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
 
 ## 1. 목적
 테이블을 만들면 **코드 없이 메타데이터만으로** 리스트/폼 화면이 동작하게 한다 (ROADMAP M5 완료 기준).
@@ -225,7 +225,7 @@ client/src/platform/
 ```
 - 쿼리 키: `['ui', 'form', table, view, sysId]`, `['record', table, sysId]`, `['audit', table, sysId]`.
 - 테스트: 렌더러는 딕셔너리/폼 JSON 픽스처 + **MSW**(P-09 결정 로그 재결정). 특정 앱 테이블에 의존하지 않는다.
-- 라이브러리(2026-12-02 승인): `monaco-editor`(래퍼 없이 Vite worker 연결, 지연 로드 청크), `dompurify`, `@dnd-kit/core`. 버전은 공개 2주 이상 지난 것으로 고정, `npm audit` 확인.
+- 라이브러리(2026-12-02 승인): `monaco-editor`(래퍼 없이 Vite worker 연결, 지연 로드 청크), `dompurify`, `@dnd-kit/core`, `@dnd-kit/sortable`(2026-12-03 추가 승인). 버전은 공개 2주 이상 지난 것으로 고정, `npm audit` 확인.
 
 ## 12. 인수 조건
 ### M5.1
@@ -247,11 +247,12 @@ client/src/platform/
 - [x] `form.callInclude`가 client_callable Include를 사용자 권한으로 호출한다 (execute ACL 거부 시 reject).
 - [x] §8.5 PoC 체크리스트 통과, 구문 오류 스크립트 저장 시 422와 Monaco 마커.
 ### M5.3
-- [ ] 관리자가 UI만으로 테이블 생성 → 필드 추가 → 폼 디자인 → 메뉴 모듈 추가 → 해당 Update Set Export, 다른 테넌트에서 가져오기 → Preview → Commit 후 같은 화면이 동작한다.
-- [ ] 폼 디자이너: 드래그와 키보드만으로 각각 필드 배치·섹션 이동이 가능하고, 잘못된 레이아웃(없는 필드·중복 필드)은 저장 거부.
-- [ ] 원격 Update Set 화면에서 문제 해결 선택 후 Commit, Back out이 동작한다.
-- [ ] 버전 탭에서 diff와 복원이 동작하고 복원이 현재 Update Set에 캡처된다.
-- [ ] 공통: server test, client test·lint·typecheck·build 통과.
+> 검증: 서버 `UiAdminTests`(관리 메뉴·기본 폼, 테이블→필드→폼→메뉴 → Export → 다른 테넌트 Import·Preview·Commit → 폼 번들·내비게이터, Include 사용처)·`UpdateSetTransferTests`(버전 복원 캡처), 클라이언트 `designer/designerModel.test.ts`·`designer/FormDesigner.test.tsx`(키보드 버튼·저장·409·400·부모 레이아웃)·`admin/AdminPanels.test.tsx`(Update Set 상세·원격·가져오기·Include 사용처·백그라운드·버전 탭)·`admin/jsonDiff.test.ts`, Playwright `e2e/formDesigner.spec.ts`(포인터 드래그).
+- [x] 관리자가 UI만으로 테이블 생성 → 필드 추가 → 폼 디자인 → 메뉴 모듈 추가 → 해당 Update Set Export, 다른 테넌트에서 가져오기 → Preview → Commit 후 같은 화면이 동작한다. (2026-12-03 `docker compose` 전체 컨테이너에서 demo→target 브라우저 시연으로 인수, Back out까지 확인. 절차: `docs/guides/m5.3-browser-check.md`)
+- [x] 폼 디자이너: 드래그와 키보드만으로 각각 필드 배치·섹션 이동이 가능하고, 잘못된 레이아웃(없는 필드·중복 필드)은 저장 거부.
+- [x] 원격 Update Set 화면에서 문제 해결 선택 후 Commit, Back out이 동작한다.
+- [x] 버전 탭에서 diff와 복원이 동작하고 복원이 현재 Update Set에 캡처된다.
+- [x] 공통: server test, client test·lint·typecheck·build 통과. (+ e2e)
 
 ## 13. 범위 밖
 UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 필요 시 부족 기능 목록에 올림(§14 Q2), 리스트 인라인 편집, 리치 텍스트(html) 편집기, 비전역 UI Script 선택 로드, 폼 템플릿, 모바일 전용 뷰, 폼 문구 다국어(P-17), Journal·첨부(P-11 M8), Data Policy 화면, ACL 디버그 화면.
@@ -293,4 +294,20 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
   - Monaco: `monaco-editor` 0.57.0(0.58.0은 공개 2주 미만). 0.57.0이 의존하는 dompurify 3.4.15(low 취약점)는 npm `overrides`로 승인된 3.4.18에 맞췄다. `@playwright/test` 1.65.1. 서버·클라이언트 `.d.ts`는 `src/platform/script/types/`(앱 tsconfig 제외, `?raw`로 로드), 편집기 초점마다 해당 정의만 활성화. 의미 검사는 끄고(다른 스크립트 전역을 알 수 없음) 구문 검사·자동완성만.
   - CSP: 페이지 `style-src 'unsafe-inline'` 허용(Monaco, 사용자 승인). 값은 `client/config/csp.ts`(Vite dev·preview 플러그인)와 nginx 템플릿에 같이 둔다. dev 서버는 React Fast Refresh 인라인 스크립트 때문에 페이지 CSP를 붙이지 않고 Worker CSP만.
   - Playwright는 `vite build && vite preview` + `context.route` API 모킹으로 검증(서버 불필요, 사용자 결정). nginx 헤더 자체는 E2E 대상이 아니다.
-
+- 2026-12-03 (M5.3 구현): 폼 디자이너·관리 메뉴·Update Set 상세/원격/가져오기·백그라운드 스크립트·버전 탭·Include 사용처. baseline-system 1.2.0 (마이그레이션 없음), `@dnd-kit/core` 6.3.1·`@dnd-kit/sortable` 10.0.0·`@dnd-kit/utilities` 3.2.2. 구현 중 결정:
+  - `@dnd-kit/sortable`(+ 의존 `@dnd-kit/utilities`) 추가 승인 (사용자 결정). 섹션 안·섹션 간 정렬에 사용.
+  - "이 Include를 사용하는 스크립트"는 관련 목록이 아니라 `sys_script_include` **폼 확장 패널**로 둔다 (참조 관계가 아닌 문자열 검색 API, 사용자 결정). `GET /api/v1/script/usages`는 `scope.Name`이면 짧은 이름(`include('Name')`)도 찾는다 — 같은 스코프 안 호출을 놓치지 않기 위함. 결과는 실행 사용자 ACL로 읽고 테이블당 200건까지(`truncated`).
+  - 테이블 폼의 필드·Choice 목록도 **폼 확장 패널**(`sys_db_object`, 내장 리스트 + 새로 만들기 시 `name` 미리 채움). `sys_dictionary.name`·`sys_choice.name`이 참조가 아닌 테이블 이름 문자열이라 §9.1의 관련 목록(참조 관계)으로 표현할 수 없다. 패널에 "폼 디자인" 링크.
+  - baseline-system 1.2.0: 새 메뉴 "시스템 UI"(뷰·폼·리스트 레이아웃·UI Policy·Client Script·UI Script·애플리케이션 메뉴·모듈), "스크립트"(roles `admin,script_admin`: BR·Script Include·시스템 로그, 백그라운드 스크립트 모듈은 roles `admin`), Update Set 메뉴에 "업데이트 세트 가져오기"(URL). 기존 시스템 정의·보안·속성 메뉴는 그대로(시스템 속성은 별도 메뉴 유지). 관련 목록이 있는 기본 `sys_ui_form` 7건(사용자·그룹·ACL·UI Policy·애플리케이션 메뉴·Update Set·원격 Update Set) — `password_hash`·원격 세트 `document`는 레이아웃에서 뺐다. `sys_ui_list`는 자동 컬럼으로 충분해 추가하지 않았다.
+  - 디자이너는 저장된 `sys_ui_form`(Table API, admin)을 직접 편집하고, 없으면 번들의 해석된 레이아웃(부모·다른 뷰·자동)에서 시작해 이 테이블·뷰용 레코드를 새로 만든다. 저장 = Table API insert/PATCH(`If-Match`) → 레코드 엔진 경로라 Update Set 캡처. 서버 변경 없음(기존 `FormLayoutValidator`가 없는 필드·중복 필드 400).
+  - 키보드 대안: 요소를 선택하면 위로·아래로·이전/다음 섹션·한 행 전체·제거 버튼, 섹션은 ↑↓ 버튼, 팔레트는 "추가" 버튼(추가할 섹션 선택). 드래그 손잡이는 dnd-kit 키보드 센서도 지원. 이동은 `aria-live`로 알린다.
+  - 미리보기는 `FormSections`만 그린다(UI Policy·Client Script 미실행). 새 필드는 디자이너 안 양식으로 `sys_dictionary`를 만들고 번들을 다시 읽어 팔레트에 나온다(편집 중 레이아웃 유지).
+  - Update Set 엔트리 diff의 "이전 버전" = 같은 레코드의 `sys_update_version` 중 이 세트가 출처가 아닌 최신 버전(없으면 새 레코드). 최상위 키 단위 텍스트 비교.
+  - 원격 세트 문제 목록은 Preview 응답 또는 Table API(`sys_update_preview_problem`)로 읽는다(별도 GET API 없음). Commit은 해결 불가 error·미선택 문제가 있으면 비활성.
+  - Update Set Export는 `result`로 감싸지 않은 JSON이라 `apiFetchRaw`(401 갱신 포함)를 추가했다.
+  - dnd-kit은 드롭 직후 click 하나를 막는다(드롭이 버튼 클릭이 되지 않게) — 라이브러리 기본 동작으로 둔다.
+  - 테이블(`sys_db_object`) 폼에는 디자이너 링크가 두 개다: 폼 상단 "폼 디자인"은 그 폼(=`sys_db_object`)의 레이아웃, 필드 패널 링크는 그 테이블의 레이아웃. 브라우저 시연에서 상단 링크로 들어가 [새 필드]를 만들어 코어 테이블에 필드가 생긴 사례가 있어, 필드 패널 링크 문구를 "이 테이블({table})의 폼 디자인"으로 구분했다.
+- 2026-12-03 (M5.3 브라우저 인수): demo→target 전체 흐름(1.1~1.9)을 브라우저 창 두 개로 시연, 사용자 확인. 인수 중 수정:
+  - Monaco `depends on UNKNOWN service ICodeLensCache` 등 페이지 오류: 0.57의 JSON·TS 언어 모드가 지연 로드(`jsonMode` → `internal/common/workers`)하며 에디터 contrib를 서비스 초기화 뒤에 등록해, 에디터를 다시 만들 때(저장·화면 이동) 발생. `monacoSetup.ts`에서 `monaco-editor/features/register.all`(0.57의 `editor.all` 대체)을 첫 에디터 생성 전에 import.
+  - 브라우저 탭 제목에 테넌트 표시 `[{tenant}] {제목} | VulnOps` (같은 도메인에서 여러 테넌트를 열 때 구분, 사용자 요청). P-09 결정 로그 참고.
+  - Back out은 Commit이 만든 테이블에 데이터가 있으면 409 `BACKOUT_DATA_EXISTS`로 거절하고, 비어 있으면 테이블째 삭제한다(구현 확인, 가이드 문구 수정).

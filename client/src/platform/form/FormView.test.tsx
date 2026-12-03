@@ -387,6 +387,27 @@ describe('범용 폼 — 탭', () => {
     expect(screen.getByText('2026-12-01 09:00:00')).toBeInTheDocument();
   });
 
+  it('편집 중에 버전을 복원하면 입력을 지우지 않고 [다시 불러오기]를 안내한다', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    useForm(bundle({ tabs: { history: false, versions: true }, related_lists: [] }));
+    server.use(
+      http.get('/api/v1/updateset/versions/c_task/:id', () =>
+        HttpResponse.json({
+          result: [{ sysId: 'v1', action: 'INSERT_OR_UPDATE', createdOn: '2026-12-01T00:00:00Z', createdBy: 'dev', updateSet: null, remoteUpdateSet: null }],
+        }),
+      ),
+      http.post('/api/v1/updateset/versions/c_task/:id/restore', () => HttpResponse.json({ result: { sysId: ID, modCount: 3 } })),
+    );
+    renderWithShell(`/app/c_task/${ID}`, formRoutes);
+    const title = await screen.findByLabelText(/제목/);
+    fireEvent.change(title, { target: { value: '저장 안 한 값' } });
+    fireEvent.click(screen.getByRole('tab', { name: '버전' }));
+    fireEvent.click(await screen.findByRole('button', { name: '이 버전으로 복원' }));
+    expect(await screen.findByText(/입력 중인 값이 있어 화면을 그대로 두었습니다/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/제목/)).toHaveValue('저장 안 한 값');
+    expect(screen.getByRole('button', { name: '다시 불러오기' })).toBeInTheDocument();
+  });
+
   it('tabs.history=false면 히스토리 탭이 없다', async () => {
     useForm(bundle({ tabs: { history: false, versions: false }, related_lists: [] }));
     renderWithShell(`/app/c_task/${ID}`, formRoutes);

@@ -89,7 +89,7 @@ sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_
 sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger
 
 ## M1 구현 메모
-- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.7.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`).
+- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.8.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`·`V202612041000__ui_policy_client_script.sql`).
 - 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2).
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 

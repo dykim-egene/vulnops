@@ -50,6 +50,8 @@ export const appPaths = {
   newRecord: (table: string, view = '') => withParams(`/app/${table}/new`, { view }),
   record: (table: string, sysId: string, view = '') => withParams(`/app/${table}/${sysId}`, { view }),
   search: (q: string) => withParams('/app/search', { q }),
+  /** 폼 디자이너 (P-08 §10). default 뷰는 생략 */
+  designer: (table: string, view = '') => withParams('/app/form-designer', { table, view: view === 'default' ? '' : view }),
 };
 
 const TABLE_NAME = /^[a-z][a-z0-9_]{0,79}$/;

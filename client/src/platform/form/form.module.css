@@ -201,3 +201,6 @@
   display: flex;
   gap: var(--space-3);
 }
+.headerLink {
+  align-self: center;
+}

@@ -15,9 +15,11 @@ import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -29,6 +31,8 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>{@code POST /api/v1/script/validate} — 구문 검사 (admin, script_admin)
  *   <li>{@code POST /api/v1/script/background} — 백그라운드 스크립트 (admin). {@code
  *       vulnops.script.background-enabled=false}면 404. 실행 내역(스크립트 본문)은 sys_audit에 남긴다
+ *   <li>{@code GET /api/v1/script/usages?api_name=} — Include 사용처 문자열 검색 (admin, script_admin, P-08
+ *       §9.3)
  *   <li>{@code POST /api/v1/ajax/{apiName}/{method}} — client_callable Script Include 호출.
  *       client_callable 아니면 403, script_include execute ACL 거부면 403
  * </ul>
@@ -62,6 +66,7 @@ public class ScriptController {
   private final AuditWriter audit;
   private final TenantJdbc tenantJdbc;
   private final ScriptProperties properties;
+  private final ScriptUsageService usages;
 
   public ScriptController(
       ScriptRunner runner,
@@ -69,13 +74,15 @@ public class ScriptController {
       AclEngine acl,
       AuditWriter audit,
       TenantJdbc tenantJdbc,
-      ScriptProperties properties) {
+      ScriptProperties properties,
+      ScriptUsageService usages) {
     this.runner = runner;
     this.cache = cache;
     this.acl = acl;
     this.audit = audit;
     this.tenantJdbc = tenantJdbc;
     this.properties = properties;
+    this.usages = usages;
   }
 
   /**
@@ -94,6 +101,15 @@ public class ScriptController {
     String script = requireScript(request.script());
     List<ScriptRunner.SyntaxProblem> problems = runner.validate(kind(request.type()), script);
     return ApiResult.of(new ValidateResponse(problems.isEmpty(), problems));
+  }
+
+  @GetMapping("/api/v1/script/usages")
+  ApiResult<ScriptUsageService.Usages> usages(@RequestParam("api_name") String apiName) {
+    RecordContext ctx = RecordContext.currentUser();
+    if (!ctx.hasRole(AclEngine.ADMIN) && !ctx.hasRole(SCRIPT_ADMIN)) {
+      throw RecordErrors.forbidden();
+    }
+    return ApiResult.of(usages.find(ctx, apiName));
   }
 
   public record BackgroundRequest(String script) {}
