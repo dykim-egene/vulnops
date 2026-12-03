@@ -38,6 +38,8 @@ export interface CurrentUser {
   roles: string[];
   /** 가장 중이면 실제 사용자 user_name */
   impersonator: string | null;
+  /** 로그인한 테넌트 키 (탭 제목 표시용) */
+  tenant: string;
 }
 
 export interface HomePageSetting {
@@ -77,13 +79,14 @@ export function fetchNavigator(): Promise<NavigatorTree> {
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
-  const { user, roles, impersonator } = await fetchMe();
+  const { user, roles, impersonator, tenant } = await fetchMe();
   return {
     sys_id: user.sys_id,
     user_name: user.user_name,
     name: user.name ?? user.user_name,
     roles,
     impersonator: impersonator?.user_name ?? null,
+    tenant,
   };
 }
 

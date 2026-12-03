@@ -16,7 +16,7 @@ vi.mock('../../api/updateSet', () => ({
   setCurrentUpdateSet: vi.fn(),
 }));
 
-const admin = { sys_id: 'u-admin', user_name: 'admin', name: '관리자', roles: ['admin'], impersonator: null };
+const admin = { sys_id: 'u-admin', user_name: 'admin', name: '관리자', roles: ['admin'], impersonator: null, tenant: 'demo' };
 const set = (sysId: string, name: string) => ({ sysId, name, state: 'in_progress', application: 'g' });
 
 function renderPicker() {

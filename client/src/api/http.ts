@@ -147,3 +147,21 @@ export async function publicFetch<T>(path: string, init: RequestInit = {}): Prom
   const body = (await res.json()) as { result: T };
   return body.result;
 }
+
+/**
+ * `result`로 감싸지 않은 본문을 **받은 그대로의 문자열**로 돌려주는 API (Update Set Export 등). 401 처리는 {@link apiRequest}와 같다.
+ * 파싱하지 않는다: JS로 다시 직렬화하면 숫자 표기(`100.0` → `100`, 2^53 초과 정수)가 바뀌어 패키지 체크섬이 깨진다.
+ */
+export async function apiFetchText(path: string, init: RequestInit = {}): Promise<string> {
+  let res = await send(path, init);
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) res = await send(path, init);
+    if (res.status === 401) {
+      accessToken = null;
+      onSessionExpired?.();
+    }
+  }
+  if (!res.ok) throw await toApiError(res);
+  return res.text();
+}

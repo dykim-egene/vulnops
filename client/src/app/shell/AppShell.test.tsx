@@ -144,6 +144,7 @@ beforeEach(() => {
     name: '테스트 사용자',
     roles: ['itil'],
     impersonator: null,
+    tenant: 'demo',
   });
   vi.mocked(api.fetchHomePage).mockResolvedValue({ user_preference: null, system_property: null });
   vi.mocked(api.fetchShellUserData).mockResolvedValue({ bookmarks: [], history: [], pinned: null });
@@ -167,7 +168,14 @@ describe('홈 페이지', () => {
     expect(await screen.findByRole('heading', { name: 'Main' })).toBeInTheDocument();
     expect(location()).toBe('/app/home');
     // 제목은 effect에서 설정되므로 기다린다 (CI에서 간헐 실패)
-    await waitFor(() => expect(document.title).toBe('홈 | VulnOps'));
+    await waitFor(() => expect(document.title).toBe('[demo] 홈 | VulnOps'));
+  });
+
+  it('사용자 정보를 받기 전에는 테넌트 없이 제목을 표시한다', async () => {
+    vi.mocked(api.fetchCurrentUser).mockReturnValue(new Promise(() => {}));
+    renderShell('/app/t_dict/list');
+    const heading = await screen.findByRole('heading', { level: 1 });
+    await waitFor(() => expect(document.title).toBe(`${heading.textContent} | VulnOps`));
   });
 
   it('사용자 설정이 시스템 속성보다 우선한다', async () => {
@@ -512,6 +520,7 @@ describe('상단바', () => {
       name: '관리자',
       roles: ['admin'],
       impersonator: null,
+      tenant: 'demo',
     });
     renderShell('/app/home');
     const button = await screen.findByRole('button', { name: '사용자 메뉴' });
@@ -534,6 +543,7 @@ describe('상단바', () => {
       name: '홍길동',
       roles: ['itil'],
       impersonator: 'admin',
+      tenant: 'demo',
     });
     renderShell('/app/home');
     expect(await screen.findByText('jdoe 사용자로 보는 중 (실제 사용자: admin)')).toBeInTheDocument();

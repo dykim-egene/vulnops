@@ -1,6 +1,6 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { fetchCurrentUser, fetchTimeZone } from '../../api/navigation';
 import { ApiError } from '../../api/http';
 import {
@@ -17,6 +17,7 @@ import { usePage } from '../../app/shell/usePage';
 import { t } from '../../shared/i18n';
 import { appPaths, isSysId } from '../../shared/url';
 import { FormSections } from './FormSections';
+import { formExtensions } from '../admin/formExtensions';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
@@ -120,6 +121,15 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   const formRef = useRef<HTMLFormElement>(null);
   const names = useMemo(() => layoutFields(bundle.layout, bundle.fields), [bundle]);
   const dirty = isDirty(initial.values, values);
+  // 패널 동작·버전 복원처럼 서버 쪽에서 레코드가 바뀐 뒤: 편집 중이면 입력을 지키고 [다시 불러오기]만 안내한다
+  const reloadAfterServerChange = (next: Banner) => {
+    if (!dirty) {
+      onReload(next);
+      return;
+    }
+    const prefix = next?.text ?? t('form.serverChanged');
+    setBanner({ kind: 'info', text: t('form.serverChangedKeepEdits', { message: prefix }), conflict: true });
+  };
   useLeaveGuard(dirty && !saving);
 
   // 넘겨받은 안내는 한 번만 (이후 다른 이유로 다시 불러와도 반복하지 않는다)
@@ -298,6 +308,11 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
               </button>
             </>
           )}
+          {isAdmin && (
+            <Link className={styles.headerLink} to={appPaths.designer(bundle.table, bundle.view)}>
+              {t('designer.open')}
+            </Link>
+          )}
           {!isNew && bundle.permissions.delete && (
             <button type="button" className={styles.danger} disabled={saving} onClick={() => void remove()}>
               {t('form.delete')}
@@ -364,7 +379,22 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
           fieldMessages={dyn.fieldMessages}
         />
       </form>
-      {!isNew && sysId && <RecordTabs bundle={bundle} sysId={sysId} />}
+      {!isNew &&
+        sysId &&
+        record &&
+        formExtensions(bundle.table).map((Panel, i) => (
+          <Panel key={i} table={bundle.table} sysId={sysId} record={record} onChanged={() => reloadAfterServerChange(null)} />
+        ))}
+      {!isNew && sysId && (
+        <RecordTabs
+          bundle={bundle}
+          sysId={sysId}
+          onReload={() => {
+            void queryClient.invalidateQueries({ queryKey: ['versions', bundle.table, sysId] });
+            reloadAfterServerChange({ kind: 'info', text: t('versions.restored') });
+          }}
+        />
+      )}
     </section>
   );
 }

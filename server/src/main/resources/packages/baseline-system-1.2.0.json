@@ -1,0 +1,1244 @@
+{
+  "manifest" : {
+    "name" : "baseline-system",
+    "scope" : "global",
+    "version" : "1.2.0",
+    "type" : "baseline",
+    "dependsOn" : [ "baseline-core" ],
+    "createdOn" : "2026-11-30T00:00:00Z",
+    "checksum" : "sha256:132b9d3e1554657dd74d4056562747ac09ac244f09e1842338dd22ca6ccc53fe"
+  },
+  "entries" : [ {
+    "table" : "sys_app_application",
+    "sysId" : "01a2345f-1193-785b-a1e4-7fbadd004666",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "홈",
+      "order" : 10,
+      "roles" : null,
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a2345f-1195-7778-b43f-db549dac7435",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 정의",
+      "order" : 100,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 보안",
+      "order" : 200,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a2345f-11a7-767d-950b-f379cdb3683c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 속성",
+      "order" : 300,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 업데이트 세트",
+      "order" : 400,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 UI",
+      "order" : 250,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "스크립트",
+      "order" : 350,
+      "roles" : "admin,script_admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-1194-7eb5-b8c4-1fd913bc9346",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "홈",
+      "application" : "01a2345f-1193-785b-a1e4-7fbadd004666",
+      "order" : 10,
+      "link_type" : "HOMEPAGE",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-1196-73ff-94b6-c2d7a4864f9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "테이블",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_db_object",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-1198-79c8-bb85-a5bc38957ee0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "딕셔너리",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_dictionary",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-1199-7196-a7bd-2736d0963799",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "선택 목록",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_choice",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-119a-78b0-bbc4-ee9801185f13",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "필드 타입",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_glide_object",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-119b-79cc-a638-8c1a6947f9ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "번호 규칙",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_number",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-119d-7b69-bcde-d0a9a19b4c16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "애플리케이션 스코프",
+      "application" : "01a2345f-1195-7778-b43f-db549dac7435",
+      "order" : 60,
+      "link_type" : "LIST",
+      "name" : "sys_scope",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-119f-7e03-9678-1fa972a10480",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "사용자 관리",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 10,
+      "link_type" : "SEPARATOR",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a0-7648-ae5a-79deb7f170a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "사용자",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_user",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a2-70d3-98b5-58eae458665a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "잠긴 사용자",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_user",
+      "filter" : "locked_out=true",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a3-76b5-93c4-1a0de6246cfe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "그룹",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_user_group",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a4-72fd-900c-05304701aaad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "역할",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_user_role",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a5-7d52-9eb3-49b6b5449ff8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "접근 제어",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 60,
+      "link_type" : "SEPARATOR",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a6-7a86-8924-8e8e830fce1a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "접근 제어(ACL)",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 70,
+      "link_type" : "LIST",
+      "name" : "sys_security_acl",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11a8-7468-80c6-fffea71d74b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "모든 속성",
+      "application" : "01a2345f-11a7-767d-950b-f379cdb3683c",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_properties",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11aa-7a1e-a037-93c9577a7274",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "새 속성",
+      "application" : "01a2345f-11a7-767d-950b-f379cdb3683c",
+      "order" : 20,
+      "link_type" : "NEW",
+      "name" : "sys_properties",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11ac-7558-b118-25d028cc99f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "로컬 업데이트 세트",
+      "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_update_set",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11ad-7c3a-a85f-80081f21aa5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "가져온 업데이트 세트",
+      "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_remote_update_set",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2345f-11ae-7149-8142-563a96eecaaf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "패키지 적용 이력",
+      "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_package_history",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90c7-7e55-b80a-8da3eb9cb989",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "뷰",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_ui_view",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90c8-7f79-b662-3c0b533be6b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "폼",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_ui_form",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90ca-7973-89b4-b58b33ff78f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "리스트 레이아웃",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_ui_list",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90cb-7312-a72d-be413a601d60",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "UI Policy",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_ui_policy",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90cc-7dc9-956b-ed6ad2c47fbd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Client Script",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_client_script",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90ce-759c-8b6c-3ff7afcdffe8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "UI Script",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 60,
+      "link_type" : "LIST",
+      "name" : "sys_ui_script",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90cf-7f36-8593-26b6a37fffc8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "애플리케이션 메뉴",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 70,
+      "link_type" : "LIST",
+      "name" : "sys_app_application",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d1-7b76-9c67-fc89824dbbe0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "모듈",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 80,
+      "link_type" : "LIST",
+      "name" : "sys_app_module",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d4-7253-bb7f-c4d624ff0f0d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Business Rule",
+      "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_script",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d5-7a97-8185-0e64da734398",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Script Include",
+      "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_script_include",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d6-7a52-829b-38430813470c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "시스템 로그",
+      "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "syslog",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d8-71fc-ba53-62a1a710a6e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "백그라운드 스크립트",
+      "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+      "order" : 40,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/script-background",
+      "roles" : "admin",
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23904-90d9-75ed-bc88-824d40bd3e8f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "업데이트 세트 가져오기",
+      "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
+      "order" : 25,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/updateset-import",
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_number",
+    "sysId" : "01a22bc4-4e1e-7eee-aca6-ee9da8dd19c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "category" : "task",
+      "prefix" : "TSK",
+      "maximum_digits" : 7
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e17-7b1c-9ac4-292438396b3d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.ui.session_timeout",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "UI session idle timeout (minutes)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e18-7974-9156-c676452fae31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.date_format",
+      "value" : "yyyy-MM-dd",
+      "type" : "string",
+      "description" : "Default date format",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e19-7fc9-a194-36cd7ed68bea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.time_format",
+      "value" : "HH:mm:ss",
+      "type" : "string",
+      "description" : "Default time format",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1a-731f-b632-59623050a775",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.default_time_zone",
+      "value" : "Asia/Seoul",
+      "type" : "string",
+      "description" : "Default user time zone (storage is always UTC)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1b-7c83-be4e-5ba3b5c64dac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.default_language",
+      "value" : "ko",
+      "type" : "string",
+      "description" : "Default UI language",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1c-7c94-95d0-cdc9c43d9bbc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.security.login.max_failed_attempts",
+      "value" : "5",
+      "type" : "integer",
+      "description" : "Failed logins before lock-out",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a22bc4-4e1d-7ad5-a4b9-314b7dc9f13e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.security.login.lockout_minutes",
+      "value" : "15",
+      "type" : "integer",
+      "description" : "Lock-out duration (minutes)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a2345f-1190-742c-950e-9e4832711c9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.ui.home_page",
+      "value" : "/app/home",
+      "type" : "string",
+      "description" : "Default home page (/app/ path, P-09 §2.4)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90db-71d2-87f6-3526af9b5bf2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_user",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "user_name"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "email"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "locked_out"
+          }, {
+            "field" : "failed_attempts"
+          }, {
+            "field" : "time_zone"
+          }, {
+            "field" : "language"
+          }, {
+            "field" : "user_type"
+          }, {
+            "field" : "last_login_time"
+          }, {
+            "field" : "locked_on"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_user_has_role",
+          "field" : "user",
+          "label" : "역할",
+          "view" : ""
+        }, {
+          "table" : "sys_user_grmember",
+          "field" : "user",
+          "label" : "그룹",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90dc-7d3d-b29c-9755a5733815",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_user_group",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "manager"
+          }, {
+            "field" : "email"
+          }, {
+            "field" : "parent"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_user_grmember",
+          "field" : "group",
+          "label" : "멤버",
+          "view" : ""
+        }, {
+          "table" : "sys_group_has_role",
+          "field" : "group",
+          "label" : "역할",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90dd-7689-b43b-69f6b84ab4c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_security_acl",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "type"
+          }, {
+            "field" : "operation"
+          }, {
+            "field" : "condition"
+          }, {
+            "field" : "script"
+          }, {
+            "field" : "admin_overrides"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_security_acl_role",
+          "field" : "acl",
+          "label" : "필요 역할",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90df-7b74-bce8-32d28e052188",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_ui_policy",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "table"
+          }, {
+            "field" : "short_description"
+          }, {
+            "field" : "conditions"
+          }, {
+            "field" : "view"
+          }, {
+            "field" : "on_load"
+          }, {
+            "field" : "reverse_if_false"
+          }, {
+            "field" : "inherit"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_ui_policy_action",
+          "field" : "ui_policy",
+          "label" : "액션",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90e0-7722-82eb-9438ff6ad8f1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_app_application",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "title"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "roles"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "hint"
+          }, {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_app_module",
+          "field" : "application",
+          "label" : "모듈",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90e1-7cda-bb5d-f70a41bbc3c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_update_set",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "application"
+          }, {
+            "field" : "parent"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "completed_on"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_update_entry",
+          "field" : "update_set",
+          "label" : "엔트리",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23904-90e3-7f44-ac39-f8b183ac388a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_remote_update_set",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "origin_env"
+          }, {
+            "field" : "scope"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "manifest"
+          }, {
+            "field" : "checksum"
+          }, {
+            "field" : "committed_on"
+          }, {
+            "field" : "backed_out_on"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_remote_update_entry",
+          "field" : "remote_update_set",
+          "label" : "엔트리",
+          "view" : ""
+        } ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_view",
+    "sysId" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "default",
+      "title" : "Default"
+    }
+  } ]
+}
