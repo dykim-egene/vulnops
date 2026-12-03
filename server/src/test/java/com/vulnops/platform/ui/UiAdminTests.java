@@ -107,7 +107,7 @@ class UiAdminTests extends AbstractIntegrationTest {
   }
 
   @Test
-  void blankRelatedListLabelFallsBackToTableName() {
+  void blankRelatedListLabelFallsBackToTargetTableLabel() {
     String table = "c_rl_" + suffix();
     create(admin, "sys_db_object", Map.of("name", table, "label", "Related label"));
     Map<String, Object> parent = field(table, "c_parent");
@@ -137,8 +137,9 @@ class UiAdminTests extends AbstractIntegrationTest {
             Map.of("version", 1, "sections", List.of(section), "related_lists", List.of(rl))));
 
     String bundle = body(get("/api/v1/ui/form/" + table, admin));
+    // 라벨은 선택 입력이다. 비어 있으면 대상 테이블 라벨로 채워 탭 이름이 비지 않는다 (visibleLayout)
     List<String> labels = JsonPath.read(bundle, "$.result.related_lists[*].label");
-    assertThat(labels).containsExactly(table);
+    assertThat(labels).as(bundle).containsExactly("Related label");
   }
 
   // ---------------------------------------------------------------- 관리자 흐름 → 다른 테넌트
