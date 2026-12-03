@@ -2,7 +2,7 @@
 # 빌드 컨텍스트: 저장소 루트 (docker build -f docker/client.Dockerfile .)
 
 # ── build ─────────────────────────────────────────────
-FROM node:24.22-alpine AS build
+FROM node:26.13-alpine AS build
 WORKDIR /workspace
 COPY client/package.json client/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
