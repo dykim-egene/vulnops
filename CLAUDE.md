@@ -6,6 +6,8 @@
 - ServiceNow와 같은 **메타데이터 기반 플랫폼**을 만들고, 그 위에 첫 번째 앱으로 **취약점 관리(A-01)**를 올린다.
 - 플랫폼 계층: 테이블/딕셔너리, ACL, Role/Group, 스크립트 엔진, 폼/리스트/메뉴, Update Set, REST, 워크플로우, 포털
 - 앱 계층: 테이블·폼·스크립트·ACL을 **메타데이터 레코드로 정의**하고 앱 패키지(JSON)로 배포한다. 앱 전용 Java 코드는 원칙적으로 만들지 않는다.
+- 기본 서비스 앱은 **ITSM**(Service Request·Incident·Change·Problem)이고 **CMDB**가 기준 정보다 (M12~M15). 앱은 플러그인처럼 설치한다(M12).
+- **서비스나우를 벤치마킹하되 서비스나우 고유 명칭(Glide 계열, `gs`·`g_*`, `glide_*` 타입, 같은 테이블·컬럼 이름 등)은 쓰지 않는다.** 대체는 M12에서 일괄(ADR-007) — 그 전(M7~M11)에는 지금 규칙대로 이름을 짓는다.
 - 로드맵과 개발 순서: `docs/ROADMAP.md` / 아키텍처 결정: `docs/adr/`
 
 ## 2. 기술 스택 (변경 시 반드시 사용자 확인)
@@ -100,8 +102,14 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-15 | 포털 + 요청 카탈로그(Record Producer) | `docs/specs/platform/P-15-portal.md` | TODO |
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
 | P-17 | 시스템 로그, 다국어(메시지), 시스템 진단 | `docs/specs/platform/P-17-log-i18n.md` | TODO |
+| P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
 ### 앱 (A)
 | A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) |
+| A-02 | CMDB (구성 항목·관계·식별/조정) — ITSM 기준 정보 | `docs/specs/apps/A-02-cmdb.md` | TODO (M13) |
+| A-03 | 장애 관리 (Incident) | `docs/specs/apps/A-03-incident.md` | TODO (M14) |
+| A-04 | 문제 관리 (Problem) | `docs/specs/apps/A-04-problem.md` | TODO (M14) |
+| A-05 | 변경 관리 (Change) | `docs/specs/apps/A-05-change.md` | TODO (M15) |
+| A-06 | 서비스 요청 (Service Request, 카탈로그 이행) | `docs/specs/apps/A-06-service-request.md` | TODO (M15) |
 <!-- 새 spec은 docs/specs/_TEMPLATE.md 복사 -->
 
 ## 10. 컨텍스트·토큰 효율 (반드시 지킬 것)
