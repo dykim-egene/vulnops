@@ -37,6 +37,8 @@ dependencies {
     // P-06 / ADR-003: 서버 스크립트 샌드박스 (GraalJS Community, SandboxPolicy.CONSTRAINED, 사용자 승인 2026-12-01)
     implementation("org.graalvm.polyglot:polyglot:25.0.5")
     implementation("org.graalvm.polyglot:js-community:25.0.5")
+    // html 필드 저장 시 sanitize (P-08 §6.6)
+    implementation("org.jsoup:jsoup:1.24.1")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")

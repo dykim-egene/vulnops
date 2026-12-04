@@ -1,6 +1,6 @@
 # P-08: 폼/뷰/UI Policy/Client Script + 폼 디자이너 + 관리 화면
 
-> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · M5.3 DONE (2026-12-03) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
+> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · M5.3 DONE (2026-12-03) · M7.1a 리치 텍스트 편집기 DONE (2026-12-04) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) / M7.1a(html 리치 텍스트 편집기, §6.5) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
 
 ## 1. 목적
 테이블을 만들면 **코드 없이 메타데이터만으로** 리스트/폼 화면이 동작하게 한다 (ROADMAP M5 완료 기준).
@@ -117,7 +117,7 @@
 | conditions | 조건 빌더 (P-09 §7.4와 같은 컴포넌트) | 대상 테이블은 `attributes.dependent` 필드 값. 미지정이면 원문 입력 |
 | script | Monaco (M5.2, 그 전엔 고정폭 textarea) | `attributes.script_api`로 `.d.ts` 선택. 지연 로드 |
 | json | Monaco JSON 모드 (M5.2) | 저장 전 파싱 검사 |
-| html | 읽기: DOMPurify sanitize 후 표시 / 편집: textarea | 리치 텍스트 편집기는 범위 밖 |
+| html | 읽기: DOMPurify sanitize 후 표시 / 편집: Tiptap 리치 텍스트 편집기 (M7.1a, §6.5. 그 전엔 textarea) | 지연 로드. 서버는 저장 시 sanitize |
 | url / email | 입력 + 형식 검사 | url 링크는 http/https만 |
 | password | 쓰기 전용 입력 (값 표시 안 함, "변경" 버튼) | 읽기 응답에 값 없음 (P-03) |
 | GUID / sys_class_name | 읽기전용 텍스트 | |
@@ -125,6 +125,22 @@
 | password2 / collection | 렌더링 안 함 | |
 - 모르는 타입은 읽기전용 텍스트로 렌더링하고 콘솔 경고 (오류로 폼을 깨뜨리지 않는다).
 - 라벨은 딕셔너리 `column_label`. 필수 표시 `*` + `aria-required`, 오류 메시지는 `aria-describedby`로 연결.
+
+### 6.5 html 리치 텍스트 편집기 (M7.1a)
+- 라이브러리: **Tiptap 3** (MIT 오픈소스 코어, ProseMirror 기반) — `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-link`, `@tiptap/extension-table`(표). 유료 Pro 확장·Tiptap Platform(협업·AI)은 쓰지 않는다
+- 값 형식은 그대로 HTML 문자열 (`setContent`/`getHTML`). 저장 형식·딕셔너리 변경 없음
+- 허용 요소(편집기 스키마 = 서버 허용 목록): 문단, 제목(h2~h4), 굵게·기울임·밑줄·취소선, 인라인 코드·코드 블록, 글머리·번호 목록, 인용, 구분선, 링크(http/https/mailto만, `rel="noopener noreferrer nofollow"`, 새 탭), 표. **이미지는 첨부(P-11, M8) 전까지 넣지 않는다** — 붙여넣은 이미지·base64 데이터 URL 제거
+- 툴바는 직접 만든 React 컴포넌트(플랫폼 디자인·i18n `t()`), 붙여넣기는 스키마로 정리(Word·웹 서식 제거)
+- Monaco처럼 지연 로드 청크(`loadRichText`)로 분리, 로드 전에는 sanitize된 읽기 표시
+- 읽기 전용(ACL·UI Policy·딕셔너리)이면 편집기 대신 §6.3의 sanitize 표시. UI Policy read_only 변경 시 즉시 전환
+- Client Script `form.getValue/setValue`는 HTML 문자열로 동작하고 편집기 내용과 동기화. onChange는 편집 중 매 입력이 아니라 디바운스(300ms) 후·포커스 아웃 시
+- 서버 저장 시 sanitize (보안, §6.6)
+
+### 6.6 html 필드 서버 sanitize (M7.1a)
+- 레코드 엔진 3단계(딕셔너리 검증)에서 `internal_type=html` 필드 값을 허용 목록(§6.5와 같은 요소·속성)으로 정리해 저장한다. Table API·Scripted REST·스크립트(Record API)·패키지 Commit 모두 같은 경로 (단일 데이터 경로)
+- 거부가 아니라 정리(제거)한다. 정리로 값이 바뀌면 감사에는 정리된 값이 남는다
+- 화면 표시는 지금처럼 DOMPurify sanitize를 유지한다(이중 방어)
+- 서버 라이브러리: **jsoup 1.24.x `Safelist`** (`platform/record/HtmlSanitizer`, 사용자 승인 2026-12-04). `RecordValidator.sanitizeHtml`을 insert·update의 3단계(검증) 직전에 호출 — BR before가 넣은 값도 정리된다
 
 ### 6.4 관련 목록·히스토리·버전 탭
 - 관련 목록: 레이아웃 `related_lists` 항목마다 범용 리스트(P-09 §7)를 `{field}={현재 sys_id}` 고정 조건으로 임베드. "새로 만들기"는 `/app/{table}/new?query={field}={sys_id}`. 새 레코드 폼에서는 표시 안 함.
@@ -254,8 +270,15 @@ client/src/platform/
 - [x] 버전 탭에서 diff와 복원이 동작하고 복원이 현재 Update Set에 캡처된다.
 - [x] 공통: server test, client test·lint·typecheck·build 통과. (+ e2e)
 
+### M7.1a (리치 텍스트 편집기)
+> 검증: 서버 `HtmlSanitizerTest`·`HtmlFieldSanitizeTests`(Testcontainers), 클라이언트 `fields/richtext/RichTextEditor.test.tsx`, Playwright `e2e/richText.spec.ts`(실제 Chromium·페이지 CSP).
+- [x] html 필드가 Tiptap 편집기로 편집되고, 저장 값은 HTML 문자열이다. (한글 입력은 Playwright `keyboard.type`으로 확인 — 실제 IME 조합 입력은 브라우저 수동 확인 대상)
+- [x] 허용 목록 밖 요소·속성(`<script>`, `on*`, `javascript:` 링크, `<img>`·base64)이 편집기 붙여넣기와 서버 저장(Table API·Record API) 모두에서 제거된다.
+- [x] 읽기 전용(ACL·UI Policy)이면 sanitize된 표시로 바뀌고, Client Script `setValue`가 편집기에 반영된다.
+- [x] 편집기 코드는 html 필드가 있는 폼을 열 때만 로드된다.
+
 ## 13. 범위 밖
-UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 필요 시 부족 기능 목록에 올림(§14 Q2), 리스트 인라인 편집, 리치 텍스트(html) 편집기, 비전역 UI Script 선택 로드, 폼 템플릿, 모바일 전용 뷰, 폼 문구 다국어(P-17), Journal·첨부(P-11 M8), Data Policy 화면, ACL 디버그 화면.
+UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 필요 시 부족 기능 목록에 올림(§14 Q2), 리스트 인라인 편집, 리치 텍스트 편집기의 이미지 삽입(P-11 첨부 이후), 비전역 UI Script 선택 로드, 폼 템플릿, 모바일 전용 뷰, 폼 문구 다국어(P-17), Journal·첨부(P-11 M8), Data Policy 화면, ACL 디버그 화면.
 
 ## 14. 결정된 질문 (2026-12-02, 모두 제안대로)
 - **Q1** Client Script 샌드박스 PoC는 Playwright로 검증한다. M5.2에서 `@playwright/test` 설치(기술 스택 포함, 사용자 승인)·CI job 추가.
@@ -311,3 +334,17 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
   - Monaco `depends on UNKNOWN service ICodeLensCache` 등 페이지 오류: 0.57의 JSON·TS 언어 모드가 지연 로드(`jsonMode` → `internal/common/workers`)하며 에디터 contrib를 서비스 초기화 뒤에 등록해, 에디터를 다시 만들 때(저장·화면 이동) 발생. `monacoSetup.ts`에서 `monaco-editor/features/register.all`(0.57의 `editor.all` 대체)을 첫 에디터 생성 전에 import.
   - 브라우저 탭 제목에 테넌트 표시 `[{tenant}] {제목} | VulnOps` (같은 도메인에서 여러 테넌트를 열 때 구분, 사용자 요청). P-09 결정 로그 참고.
   - Back out은 Commit이 만든 테이블에 데이터가 있으면 409 `BACKOUT_DATA_EXISTS`로 거절하고, 비어 있으면 테이블째 삭제한다(구현 확인, 가이드 문구 수정).
+- 2026-12-04: **html 리치 텍스트 편집기 도입 (§6.5·§6.6, 범위 밖 → M7.1a)**. 계기: 취약점 앱(A-01)의 조치 방법(remediation) 같은 html 필드를 textarea로 HTML 원문 편집하는 것은 실사용이 어렵다(데모 테넌트 설치 후 확인). 후보 비교(Tiptap·Lexical·Slate·Quill·CKEditor 5·TinyMCE) 후 사용자 결정:
+  - **Tiptap 3 (MIT) 채택**. TinyMCE는 서비스나우가 쓰는 편집기라 유사성은 가장 높지만 7부터 GPLv2+ 또는 상용이고 자체 호스팅에도 라이선스 키가 필요해, 상용 SaaS에는 사실상 구매가 필요하다. CKEditor 5도 같은 이유로 제외. Lexical은 1.0 전이라 API 변경이 잦고 HTML 연동 작업이 많으며, Slate는 저수준·한글 IME 이슈 이력, Quill은 2024-11 이후 배포 없음으로 제외
+  - 라이브러리 승인: `@tiptap/react`·`@tiptap/pm`·`@tiptap/starter-kit`·`@tiptap/extension-link`·`@tiptap/extension-table` (3.x, MIT). 툴바 UI는 직접 구현
+  - **저장 시 서버 sanitize** (§6.6): 편집기 스키마·표시 시점 DOMPurify만으로는 Table API·스크립트의 직접 저장을 막지 못하므로, 레코드 엔진에서 같은 허용 목록으로 정리한다. 서버 라이브러리는 구현 계획 때 확정(승인 대상)
+  - 이미지는 첨부(P-11, M8) 이후. 그 전에는 붙여넣은 이미지·base64 제거
+  - 일정: **M7.1a** — PR #29(M7.1)·#30(로드맵) 머지 후 별도 PR, 그다음 M7.2. ROADMAP M7 섹션에는 그때 추가한다(#29와 충돌 방지)
+- 2026-12-04 (M7.1a 구현):
+  - 서버 sanitize 라이브러리는 **jsoup `Safelist`** (사용자 결정). OWASP Java HTML Sanitizer는 마지막 배포 2024-03·Guava 의존으로 제외. 허용 밖 태그는 내용만 남기고 제거, `a`에는 `rel="noopener noreferrer nofollow"`·`target="_blank"`를 강제한다
+  - Tiptap 3 StarterKit에는 Link·Underline이 포함되어 있어 `StarterKit.configure({ link })`로 설정한다(`@tiptap/extension-link`는 승인 목록대로 직접 의존성 유지). StarterKit의 **TrailingNode는 끈다** — 문서 끝에 빈 `<p></p>`를 붙여 저장 값이 바뀐다
+  - 편집 중 값 반영은 300ms 디바운스, 포커스 아웃·언마운트 시 즉시 반영(저장 버튼 클릭 전 blur로 반영됨). 외부 값 변경(Client Script `setValue`, 다시 불러오기)은 onChange 없이 편집기에 반영
+  - 링크 입력은 `window.prompt`(http·https·mailto만). 전용 링크 대화상자는 필요해지면 개선
+  - Tiptap 추가로 늘어난 npm audit 항목 없음
+  - 접근성 속성(aria-invalid·required·describedby)은 `editorProps.attributes` 함수로 준다. effect에서 `editor.view.dom`에 접근하면 Tiptap 3은 마운트 전 예외를 던진다(jsdom에서는 드러나지 않고 실제 브라우저 e2e에서 발견)
+  - jsoup는 **1.24.1**로 올렸다: 1.21.1에 CVE-2026-75140(HIGH, 깊은 중첩 HTML DoS, 1.23.2에서 수정)이 있어 PR #31 Trivy 스캔이 실패했다. 버전 확인은 Maven 검색 API가 아니라 `repo1.maven.org/.../maven-metadata.xml`로 한다(검색 인덱스가 오래됨)

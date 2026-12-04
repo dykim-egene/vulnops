@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { formatDateTime, isServerDateTime } from '../../shared/datetime';
 import { t } from '../../shared/i18n';
 import { SafeHtml } from '../../shared/SafeHtml';
@@ -156,23 +156,28 @@ export function CodeField(p: FieldWidgetProps) {
   );
 }
 
-/** html: 읽기는 DOMPurify sanitize 후 표시, 편집은 textarea (리치 편집기는 범위 밖) */
+/** 편집기 코드는 편집 가능한 html 필드가 있을 때만 로드한다 (P-08 §6.5) */
+const RichTextEditor = lazy(() => import('./richtext/RichTextEditor'));
+
+/** html: 읽기는 DOMPurify sanitize 후 표시, 편집은 Tiptap 리치 텍스트 편집기 (지연 로드, 로드 중엔 읽기 표시) */
 export function HtmlField(p: FieldWidgetProps) {
-  if (p.readOnly) {
-    return (
-      <div id={p.id} aria-describedby={p.describedBy}>
-        <SafeHtml html={asText(p.value)} className={styles.html} />
-      </div>
-    );
-  }
+  const view = (
+    <div id={p.readOnly ? p.id : undefined} aria-describedby={p.describedBy}>
+      <SafeHtml html={asText(p.value)} className={styles.html} />
+    </div>
+  );
+  if (p.readOnly) return view;
   return (
-    <textarea
-      {...inputProps(p)}
-      className={styles.input}
-      rows={6}
-      value={asText(p.value)}
-      onChange={(e) => p.onChange(e.target.value)}
-    />
+    <Suspense fallback={view}>
+      <RichTextEditor
+        id={p.id}
+        value={asText(p.value)}
+        invalid={p.invalid}
+        mandatory={p.mandatory}
+        describedBy={p.describedBy}
+        onChange={(html) => p.onChange(html)}
+      />
+    </Suspense>
   );
 }
 
