@@ -124,7 +124,7 @@ public class ScriptedRestController {
     return toResponse(response);
   }
 
-  static boolean allowedByRoles(RecordContext ctx, Set<String> roles) {
+  public static boolean allowedByRoles(RecordContext ctx, Set<String> roles) {
     return roles.isEmpty()
         || ctx.system()
         || ctx.hasRole("admin")

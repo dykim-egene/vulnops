@@ -85,7 +85,7 @@
 sys_audit(tablename, documentkey, fieldname, oldvalue, newvalue, user, reason, record_checkpoint, operation — M3 구현, P-11 §A), sys_journal_field(name, element_id, element, value), sys_attachment(table_name, table_sys_id, file_name, content_type, size_bytes, storage_key, hash)
 
 ### REST·연계 (M7)
-sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_credential(운영, password2 암호화, M7.3), sys_remote_instance(운영, M7.3), sys_oauth_client(운영), sys_api_log(운영, M7.2), sys_rest_test(Explorer 저장 케이스)
+sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_credential(운영, password2 암호화, M7.3), sys_remote_instance(운영, M7.3), sys_oauth_client(운영), sys_api_log(운영, M7.2), sys_rest_test_collection·sys_rest_test(Explorer 테스트 컬렉션·케이스, 메타데이터·이관, M7.4), sys_rest_test_result(운영, 응답 본문 없음, M7.4). `sys_db_object.ws_access`(기본 true, false면 연계 토큰 Table API·OpenAPI 403, M7.4)
 
 ### 이벤트·작업 (M8)
 sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger

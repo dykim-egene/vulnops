@@ -1,6 +1,6 @@
 # P-10: REST — Table API, Scripted REST, REST API Explorer, Outbound, 연계 인증
 
-> 상태: APPROVED (M7, 2026-12-04) · 마일스톤: M2(Table API) / M7.1 Scripted REST · M7.2 OAuth(§5, DONE) · M7.3 Outbound·자격증명·원격 Update Set(DONE) · M7.4 Explorer·OpenAPI · 참조: `.claude/rules/api-contract.md`, P-05(ACL), P-06(스크립트), `docs/platform/server-script-api.md`
+> 상태: APPROVED (M7, 2026-12-04) · 마일스톤: M2(Table API) / M7.1 Scripted REST · M7.2 OAuth(§5, DONE) · M7.3 Outbound·자격증명·원격 Update Set(DONE) · M7.4 Explorer·OpenAPI·ws_access(DONE) · 참조: `.claude/rules/api-contract.md`, P-05(ACL), P-06(스크립트), `docs/platform/server-script-api.md`
 
 ## 1. 목적
 - 모든 테이블 데이터(코어·앱·사용자 정의)를 REST로 C/R/U/D 할 수 있게 한다.
@@ -30,7 +30,7 @@
 
 - 응답: `{ "result": [...] }`, 헤더 `X-Total-Count`, `Link`(next/prev)
 - 모든 요청은 레코드 엔진 경로 통과 → ACL(테이블/필드), Business Rule, 감사, Update Set 캡처 동일 적용
-- 테이블 접근 제어: `sys_db_object.ws_access=false`면 Table API 비활성
+- 테이블 접근 제어: `sys_db_object.ws_access=false`면 연계(OAuth) 토큰의 Table API 403 (§4.1)
 - 일괄: `POST /api/v1/batch` (요청 최대 100건, 개별 결과 반환, 트랜잭션은 요청별)
 
 ## 3. Scripted REST (M7.1)
@@ -259,10 +259,10 @@ res.getStatusCode(); res.getBody(); res.getHeader('Content-Type'); res.haveError
 - [ ] `If-Match` 불일치 PATCH 시 409
 - [ ] Encoded Query `ORDERBYDESC` 정렬과 `IN`, `LIKE`, `ISEMPTY` 연산자 동작
 - [x] Scripted REST에서 include 사용, 정의된 roles 없는 사용자 호출 시 403 (M7.1 `ScriptedRestTests`)
-- [ ] Explorer에서 저장한 테스트 컬렉션 재실행 시 결과 이력 기록 (변수 추출로 생성→조회→삭제 체인 포함)
-- [ ] `ws_access=false` 테이블은 OAuth 토큰으로 Table API·OpenAPI 403, UI 세션은 정상
-- [ ] OpenAPI 스키마에 read ACL 없는 필드가 나오지 않음
-- [ ] Explorer runAs OAuth client는 security_admin(elevated) 없으면 403, 실행 결과는 그 연계 사용자 권한으로 판정
+- [x] Explorer에서 저장한 테스트 컬렉션 재실행 시 결과 이력 기록 (변수 추출로 생성→조회→삭제 체인 포함)
+- [x] `ws_access=false` 테이블은 OAuth 토큰으로 Table API·OpenAPI 403, UI 세션은 정상
+- [x] OpenAPI 스키마에 read ACL 없는 필드가 나오지 않음
+- [x] Explorer runAs OAuth client는 security_admin(elevated) 없으면 403, 실행 결과는 그 연계 사용자 권한으로 판정
 - [x] OAuth 토큰으로 연계 사용자 권한 범위 내 Table API CRUD·x_vuln 전이 API 호출, 범위 밖 403, UI 로그인 시도 거부
 - [x] client 비활성화 시 기존 토큰 즉시 401, allowed_ips 밖 요청·잘못된 secret은 401 `invalid_client`
 - [x] `secret_hash`는 admin도 Table API로 조회·수정 불가, secret 평문은 발급 응답에만 존재
@@ -287,3 +287,5 @@ res.getStatusCode(); res.getBody(); res.getHeader('Content-Type'); res.haveError
 - 2026-12-04: M7.3 상세(§6) 승인 (사용자 결정). 원격 가져오기는 원본 Export API를 연계 토큰에 개방(`/api/v1/updateset/source/**`, Role `update_set_source`, 원본 checksum 유지). HTTP 클라이언트는 Apache HttpClient 5(DnsResolver로 검사한 IP에만 연결). REST 메시지는 credential을 alias로 참조(환경별 credential, 캡처 안 함). 빈 allowlist = 모두 차단, 사설 IP는 애플리케이션 설정으로만 해제. 기본값: 호출 상한 10회/실행, 응답 5MB, 타임아웃 30초
 - 2026-12-04: M7.3 구현 (baseline-core 1.11.0 / baseline-security 1.7.0 / baseline-system 1.5.0, `V202612071000__outbound_credential.sql`). 구현 중 변경: ① 마스터 키 환경변수는 이미 compose·`.env.example`에 있던 `VULNOPS_CREDENTIAL_MASTER_KEY`를 쓴다(기존 로컬 `.env`를 깨지 않도록). base64 32바이트 대신 32자 이상 값에서 HMAC-SHA256으로 키를 유도, 이전 키는 `VULNOPS_CREDENTIAL_PREVIOUS_KEYS`. ② 시스템 속성 이름은 기존 규칙대로 `vulnops.rest.outbound.*`. ③ `{field}_set` 표시와 credential type별 UI Policy는 넣지 않았다(폼은 password와 같은 쓰기 전용 입력, type별 필수 값은 저장 시 서버 검증). ④ 스크립트 안 호출 timeout은 남은 스크립트 실행 시간으로도 제한된다(동기 BR 기본 5초) — 긴 호출은 P-12 비동기에서. 호출은 DB 트랜잭션 안에서 동기로 실행되어 커넥션을 잡는다. ⑤ 원격 Export 응답은 Import와 같은 10MB까지 허용(일반 Outbound는 5MB). 원본 목록은 완료된 최상위 세트 최근 500개. ⑥ 차단·오류는 `sys_api_log`(status 0) + syslog(`outbound:{api}`)에 남긴다
 - 2026-12-04: M7.3 코드 리뷰 반영 (사용자 결정). ① `sys_credential.allowed_hosts`(필수) 추가 — credential은 요청 호스트·OAuth token_url 호스트가 이 목록에 있을 때만 붙는다(REST 메시지 작성자가 다른 호스트로 secret을 빼내는 경로 차단). ② Outbound 호출은 DNS 확인·토큰 발급·본 요청이 한 기한을 나눠 쓴다. ③ rekey는 레코드별 실패를 건너뛰고 failed로 센다(다시 실행하면 남은 값만). ④ 폼 번들·자동 폼이 password2를 숨기지 않는다(쓰기 전용 입력). ⑤ (M7.2 보완) `/oauth/token`에 IP 단위 제한(`vulnops.auth.oauth-token-ip-rate-limit-per-minute`, 기본 120)을 먼저 적용 — client_id를 바꿔 가며 해시 검증을 반복시키는 요청 차단. `sys_api_log` method·client_ip는 컬럼 길이로 잘라 한 요청이 배치 기록 전체를 실패시키지 않게 한다
+- 2026-12-04: M7.4 상세(§4) 승인 (사용자 결정). Explorer는 서버 실행기(자기 자신으로 HTTP, runAs OAuth client는 security_admin elevated), ws_access는 테이블 플래그만(OAuth 토큰에만 적용, client별 API 목록 없음 — M7.2 미결 항목 종료), OpenAPI는 라이브러리 없이 딕셔너리·Scripted REST에서 생성(호출자 read ACL 필드만), 테스트 컬렉션·케이스는 메타데이터(이관), 결과는 운영 데이터(본문 저장 안 함)
+- 2026-12-04: M7.4 구현 중 결정. (1) OpenAPI 필드 노출 기준은 "조건 없이 통과하는 field read 규칙"(`canQueryField`와 같음) — 조건부 read 필드는 행마다 달라 스키마에서 뺀다. Scripted 문서도 호출자가 실행할 수 없는 operation(roles)은 넣지 않고, rest_endpoint ACL이 없으면 404. (2) runAs 토큰 TTL은 min(5분, client token_ttl), 발급마다 syslog INFO. 대상 client가 비활성·사용자 잠금이면 400 `INVALID_RUN_AS`. (3) 실행기 금지 헤더에 hop-by-hop·`Forwarded`·`X-Forwarded-*` 추가(client IP 위조 방지), 경로는 `.`·`..` 세그먼트·`%2e`·`%2f`·`%5c`·`{}` 거부. (4) 컬렉션 실행 전체 한도 5분(넘으면 남은 테스트는 실패로 기록), 실행 권한 오류(401·403)는 컬렉션 전체 실패. (5) 결과 저장은 system 컨텍스트(sys_created_by=실행자) — 결과 테이블에 create ACL을 두지 않는다. (6) 단언 값 비교는 값 노드끼리 문자열 비교(Table API 숫자·불리언 표기 차이 흡수). (7) Explorer 통합 테스트만 `RANDOM_PORT`(실제 포트로 자기 호출)

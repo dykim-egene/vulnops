@@ -57,7 +57,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
               .isEqualTo(
-                  52); // +sys_credential·sys_rest_message·sys_rest_message_fn·sys_remote_instance
+                  55); // +sys_rest_test_collection·sys_rest_test·sys_rest_test_result (P-10 M7.4)
+          // +sys_credential·sys_rest_message·sys_rest_message_fn·sys_remote_instance
           // (P-10 M7.3), +sys_user_session (P-04),
           // +sys_user_preference·sys_update_version (P-07,
           // 캡처), +sys_audit (P-11), +sys_script·sys_script_include·syslog (P-06),

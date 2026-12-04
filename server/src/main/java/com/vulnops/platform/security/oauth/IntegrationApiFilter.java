@@ -1,5 +1,6 @@
 package com.vulnops.platform.security.oauth;
 
+import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
 import com.vulnops.platform.security.auth.ClientInfo;
@@ -29,7 +30,11 @@ import tools.jackson.databind.json.JsonMapper;
 public class IntegrationApiFilter extends OncePerRequestFilter {
 
   static final List<String> ALLOWED_PREFIXES =
-      List.of("/api/v1/table/", "/api/v1/x/", "/api/v1/updateset/source/");
+      List.of("/api/v1/table/", "/api/v1/x/", "/api/v1/updateset/source/", "/api/v1/openapi/");
+
+  /** ws_access 검사 대상: 경로의 다음 세그먼트가 테이블 이름 (P-10 §4.1) */
+  static final List<String> TABLE_PREFIXES = List.of("/api/v1/table/", "/api/v1/openapi/table/");
+
   static final String PROP_DEFAULT_RATE = "vulnops.rest.rate_limit.default_per_minute";
   static final int FALLBACK_RATE = 600;
   public static final String REQUEST_ID = "X-Request-Id";
@@ -39,12 +44,17 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
   private final ApiRateLimiter limiter;
   private final ApiLogWriter apiLog;
   private final SystemPropertyService properties;
+  private final WsAccessService wsAccess;
 
   public IntegrationApiFilter(
-      ApiRateLimiter limiter, ApiLogWriter apiLog, SystemPropertyService properties) {
+      ApiRateLimiter limiter,
+      ApiLogWriter apiLog,
+      SystemPropertyService properties,
+      WsAccessService wsAccess) {
     this.limiter = limiter;
     this.apiLog = apiLog;
     this.properties = properties;
+    this.wsAccess = wsAccess;
   }
 
   @Override
@@ -70,6 +80,15 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
             HttpStatus.FORBIDDEN,
             "FORBIDDEN",
             "This API is not available to OAuth clients");
+        return;
+      }
+      String table = tableOf(path);
+      if (table != null && !wsAccess.allowed(user.tenant(), table)) {
+        problem(
+            response,
+            HttpStatus.FORBIDDEN,
+            "WS_ACCESS_DENIED",
+            "Web service access is disabled for this table");
         return;
       }
       if (!client.allowedIps().allows(ip)) {
@@ -108,6 +127,19 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
 
   static boolean allowedPath(String path) {
     return path != null && ALLOWED_PREFIXES.stream().anyMatch(path::startsWith);
+  }
+
+  /** Table API·OpenAPI 경로의 테이블 이름 (그 밖은 null) */
+  static String tableOf(String path) {
+    for (String prefix : TABLE_PREFIXES) {
+      if (path.startsWith(prefix)) {
+        String rest = path.substring(prefix.length());
+        int slash = rest.indexOf('/');
+        String name = slash < 0 ? rest : rest.substring(0, slash);
+        return name.isEmpty() ? null : name.toLowerCase(java.util.Locale.ROOT);
+      }
+    }
+    return null;
   }
 
   static String apiType(String path) {

@@ -814,6 +814,20 @@ public class RecordService {
         .optional();
   }
 
+  /**
+   * OpenAPI 스키마용 필드 (P-10 §4.2): 테이블 read 권한이 있으면 조건 없이 읽을 수 있는 필드만 돌려준다(스키마로 필드 존재를 알리지 않도록 조건부
+   * read 필드도 뺀다). 테이블을 읽을 수 없으면 빈 값.
+   */
+  public Optional<List<FieldMeta>> describe(RecordContext ctx, TableMeta table) {
+    if (!ctx.system() && access.readFilter(ctx, table).kind() == ReadFilter.Kind.NONE) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        readableFields(table).stream()
+            .filter(f -> ctx.system() || access.canQueryField(ctx, table, f.element()))
+            .toList());
+  }
+
   /** 읽기 대상 컬럼: 활성, 물리 컬럼 있음, 비밀 아님 */
   private static List<FieldMeta> readableFields(TableMeta table) {
     return table.allFields().stream()
