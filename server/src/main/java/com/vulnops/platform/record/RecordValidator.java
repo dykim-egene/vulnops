@@ -51,10 +51,6 @@ public class RecordValidator {
         }
         continue;
       }
-      if (field.type() == FieldType.ENCRYPTED) {
-        errors.add(new FieldError(element, "암호화 필드는 아직 지원하지 않습니다"));
-        continue;
-      }
       if (field.readOnly() && !ctx.system()) {
         errors.add(new FieldError(element, "읽기 전용 필드입니다"));
         continue;
@@ -118,7 +114,7 @@ public class RecordValidator {
       boolean emptyAllowed = "".equals(f.defaultValue());
       if (f.mandatory() && !emptyAllowed && (value == null || "".equals(value))) {
         // 비밀번호는 응답·이전 값에 없으므로 이번 입력만 본다 (기존 해시는 DB에 있음)
-        if (f.type() != FieldType.PASSWORD || changed.containsKey(f.element())) {
+        if (!f.type().isSecret() || changed.containsKey(f.element())) {
           errors.add(new FieldError(f.element(), "필수 항목입니다"));
         }
         continue;

@@ -37,6 +37,8 @@ public final class ScriptExecution {
   private Value api;
   private ScheduledFuture<?> watchdog;
   private volatile boolean timedOut;
+  private long deadlineNanos = Long.MAX_VALUE;
+  private int outboundCalls;
   private boolean logsTruncated;
   private boolean timeoutLogged;
   private final Set<Throwable> logged = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -148,6 +150,20 @@ public final class ScriptExecution {
 
   ScheduledFuture<?> watchdog() {
     return watchdog;
+  }
+
+  void deadline(long deadlineNanos) {
+    this.deadlineNanos = deadlineNanos;
+  }
+
+  /** 실행 시간 제한까지 남은 시간 (Outbound 호출 timeout 상한, P-10 §6.6) */
+  public long remainingMillis() {
+    return Math.max(0, (deadlineNanos - System.nanoTime()) / 1_000_000);
+  }
+
+  /** 이번 실행의 Outbound 호출 수를 하나 올리고 그 값을 돌려준다 */
+  public int nextOutboundCall() {
+    return ++outboundCalls;
   }
 
   void markTimedOut() {

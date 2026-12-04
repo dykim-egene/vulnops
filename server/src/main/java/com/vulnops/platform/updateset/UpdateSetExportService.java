@@ -8,6 +8,7 @@ import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.security.acl.AclEngine;
 import com.vulnops.platform.updateset.CurrentUpdateSetResolver.UpdateSetRef;
 import com.vulnops.platform.updateset.pkg.PackageChecksum;
 import com.vulnops.platform.updateset.pkg.PackageEntry;
@@ -116,6 +117,53 @@ public class UpdateSetExportService {
   /** 완료된 세트(+자식 세트)를 패키지 JSON으로. 파일 이름에 쓸 세트 이름도 manifest.name에 있다. */
   public ObjectNode export(RecordContext ctx, UUID id) {
     UpdateSetPayloads.requireAdmin(ctx);
+    return exportComplete(ctx, id);
+  }
+
+  /** 원격 가져오기 원본 (P-10 §6.7): admin 또는 {@code update_set_source} */
+  public ObjectNode exportForSource(RecordContext ctx, UUID id) {
+    requireSource(ctx);
+    return exportComplete(ctx, id);
+  }
+
+  /** 원격 가져오기 원본 목록: 완료된 최상위 세트(배치 자식은 부모 Export에 포함) */
+  public List<Map<String, Object>> completeSets(RecordContext ctx) {
+    requireSource(ctx);
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc ->
+            jdbc.sql(
+                    "SELECT s.sys_id, s.name, s.description, s.completed_on, sc.scope,"
+                        + " (SELECT count(*) FROM sys_update_entry x WHERE x.update_set = s.sys_id)"
+                        + " AS entries"
+                        + " FROM sys_update_set s LEFT JOIN sys_scope sc ON sc.sys_id = s.application"
+                        + " WHERE s.state = ? AND s.parent IS NULL"
+                        + " ORDER BY s.completed_on DESC NULLS LAST, s.sys_id LIMIT 500")
+                .param(COMPLETE)
+                .query((rs, n) -> {
+                  Map<String, Object> m = new LinkedHashMap<>();
+                  m.put("sys_id", rs.getObject("sys_id", UUID.class).toString());
+                  m.put("name", rs.getString("name"));
+                  m.put("scope", rs.getString("scope"));
+                  m.put("description", rs.getString("description"));
+                  var completed = rs.getObject("completed_on", OffsetDateTime.class);
+                  m.put("completed_on", completed == null ? null : completed.toString());
+                  m.put("entries", rs.getLong("entries"));
+                  return m;
+                })
+                .list());
+  }
+
+  public static final String UPDATE_SET_SOURCE = "update_set_source";
+
+  private static void requireSource(RecordContext ctx) {
+    if (!ctx.hasRole(AclEngine.ADMIN) && !ctx.hasRole(UPDATE_SET_SOURCE)) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "ACCESS_DENIED", "update_set_source 또는 admin 권한이 필요합니다");
+    }
+  }
+
+  private ObjectNode exportComplete(RecordContext ctx, UUID id) {
     return tenantJdbc.inTenant(
         ctx.tenant(),
         jdbc -> {

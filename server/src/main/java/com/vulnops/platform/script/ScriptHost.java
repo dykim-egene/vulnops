@@ -1,6 +1,7 @@
 package com.vulnops.platform.script;
 
 import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.rest.outbound.RestMessageService;
 import java.util.Optional;
 import org.graalvm.polyglot.Value;
 
@@ -11,6 +12,9 @@ public interface ScriptHost {
 
   /** include() — 스코프·접근·순환 검사 후 내보낸 값 */
   Value include(String name);
+
+  /** Outbound REST 메시지 실행 (P-10 §6.6). 실패는 예외가 아니라 결과의 errorCode */
+  RestMessageService.Result restMessage(RestMessageService.Call call);
 
   /** System Property 값 (없으면 empty) */
   Optional<String> property(String name);

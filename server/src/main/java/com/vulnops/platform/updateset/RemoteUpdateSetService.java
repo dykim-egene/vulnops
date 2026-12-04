@@ -85,6 +85,13 @@ public class RemoteUpdateSetService {
    * 들었는지 확인할 수 있게, Commit은 불가).
    */
   public Map<String, Object> importPackage(RecordContext ctx, byte[] body) {
+    return importPackage(ctx, body, null);
+  }
+
+  /**
+   * @param origin 원격 가져오기의 출처 표시 (원격 인스턴스 이름, P-10 §6.7). null이면 manifest.originEnv
+   */
+  public Map<String, Object> importPackage(RecordContext ctx, byte[] body, String origin) {
     UpdateSetPayloads.requireAdmin(ctx);
     JsonNode tree;
     PackageDocument doc;
@@ -128,7 +135,7 @@ public class RemoteUpdateSetService {
               .param(ctx.actor())
               .param(ctx.actor())
               .param(truncate(m.name(), 100))
-              .param(truncate(m.originEnv(), 100))
+              .param(truncate(origin != null ? origin : m.originEnv(), 100))
               .param(truncate(m.scope(), 100))
               .param(LOADED)
               .param(truncate(m.description(), 4000))

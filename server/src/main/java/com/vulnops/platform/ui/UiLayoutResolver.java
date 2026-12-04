@@ -33,7 +33,7 @@ public class UiLayoutResolver {
   static final List<String> AUTO_FORM_TRAILER =
       List.of("sys_created_on", "sys_created_by", "sys_updated_on", "sys_updated_by");
 
-  private static final Set<String> AUTO_FORM_EXCLUDED = Set.of("collection", "password2");
+  private static final Set<String> AUTO_FORM_EXCLUDED = Set.of("collection");
   private static final Set<String> AUTO_LIST_EXCLUDED_TYPES =
       Set.of("script", "json", "html", "journal", "password", "password2", "collection");
 

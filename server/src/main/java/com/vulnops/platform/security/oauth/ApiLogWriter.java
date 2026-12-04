@@ -78,6 +78,9 @@ public class ApiLogWriter {
       }
       path = truncate(path == null ? "" : path, MAX_PATH);
       clientIdText = truncate(clientIdText, MAX_CLIENT_ID);
+      // 컬럼 길이를 넘는 값 하나가 배치 INSERT 전체를 실패시키지 않도록 (method varchar(10), client_ip varchar(45))
+      method = truncate(method == null ? "" : method, 10);
+      clientIp = truncate(clientIp, 45);
     }
   }
 

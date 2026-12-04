@@ -28,7 +28,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public class IntegrationApiFilter extends OncePerRequestFilter {
 
-  static final List<String> ALLOWED_PREFIXES = List.of("/api/v1/table/", "/api/v1/x/");
+  static final List<String> ALLOWED_PREFIXES =
+      List.of("/api/v1/table/", "/api/v1/x/", "/api/v1/updateset/source/");
   static final String PROP_DEFAULT_RATE = "vulnops.rest.rate_limit.default_per_minute";
   static final int FALLBACK_RATE = 600;
   public static final String REQUEST_ID = "X-Request-Id";

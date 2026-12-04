@@ -39,6 +39,8 @@ services:
       # 비워 두면 local 프로필이 임시 키를 생성한다 (재기동 시 재로그인)
       VULNOPS_JWT_PRIVATE_KEY: ${VULNOPS_JWT_PRIVATE_KEY:-}
       VULNOPS_CREDENTIAL_MASTER_KEY: ${VULNOPS_CREDENTIAL_MASTER_KEY:?set VULNOPS_CREDENTIAL_MASTER_KEY in .env}
+      VULNOPS_CREDENTIAL_KEY_VERSION: ${VULNOPS_CREDENTIAL_KEY_VERSION:-1}
+      VULNOPS_CREDENTIAL_PREVIOUS_KEYS: ${VULNOPS_CREDENTIAL_PREVIOUS_KEYS:-}
       # demo 테넌트가 아직 없을 때만 필요. 없으면 server가 기동 시 명확한 오류로 중단한다.
       VULNOPS_BOOTSTRAP_ADMIN_PASSWORD: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:-}
       # 플랫폼 운영자(operator) 계정이 없을 때만 생성. 비워 두면 건너뜀 (12자 이상)

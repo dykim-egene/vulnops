@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { DisplayRecord } from '../../api/table';
 import { OAuthClientPanel } from './OAuthClientPanel';
+import { RemoteInstancePanel } from './RemoteInstancePanel';
 import { RemoteUpdateSetPanel } from './RemoteUpdateSetPanel';
 import { ScriptUsagesPanel } from './ScriptUsagesPanel';
 import { TableFieldsPanel } from './TableFieldsPanel';
@@ -25,6 +26,7 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sys_remote_update_set: [RemoteUpdateSetPanel],
   sys_script_include: [ScriptUsagesPanel],
   sys_oauth_client: [OAuthClientPanel],
+  sys_remote_instance: [RemoteInstancePanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<FormExtensionProps>[] {

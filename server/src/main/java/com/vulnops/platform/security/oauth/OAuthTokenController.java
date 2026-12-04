@@ -29,6 +29,7 @@ public class OAuthTokenController {
   private final ApiRateLimiter limiter;
   private final ApiLogWriter apiLog;
   private final int rateLimit;
+  private final int ipRateLimit;
 
   public OAuthTokenController(
       OAuthTokenService tokens, ApiRateLimiter limiter, ApiLogWriter apiLog, AuthProperties props) {
@@ -36,6 +37,7 @@ public class OAuthTokenController {
     this.limiter = limiter;
     this.apiLog = apiLog;
     this.rateLimit = props.oauthTokenRateLimitPerMinute();
+    this.ipRateLimit = props.oauthTokenIpRateLimitPerMinute();
   }
 
   private record Credentials(String clientId, String secret) {}
@@ -73,8 +75,12 @@ public class OAuthTokenController {
       return invalidClient();
     }
 
+    // IP 단위 제한을 먼저 — client_id를 바꿔 가며 (IP, client_id) 창을 새로 여는 요청도 막는다
+    ApiRateLimiter.Decision byIp = limiter.acquire("oauth-token-ip:" + ip, ipRateLimit);
     ApiRateLimiter.Decision d =
-        limiter.acquire("oauth-token:" + ip + ":" + c.clientId(), rateLimit);
+        byIp.allowed()
+            ? limiter.acquire("oauth-token:" + ip + ":" + truncate(c.clientId()), rateLimit)
+            : byIp;
     if (!d.allowed()) {
       return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
           .header(HttpHeaders.RETRY_AFTER, Long.toString(d.retryAfterSeconds()))
@@ -142,5 +148,10 @@ public class OAuthTokenController {
 
   private static boolean isBlank(String s) {
     return s == null || s.isBlank();
+  }
+
+  /** 제한 키 길이 상한 (client_id는 최대 128자) */
+  private static String truncate(String clientId) {
+    return clientId.length() > 128 ? clientId.substring(0, 128) : clientId;
   }
 }

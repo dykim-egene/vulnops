@@ -38,6 +38,8 @@ const BY_TYPE: Record<string, Widget> = {
   url: LinkTextField,
   email: LinkTextField,
   password: PasswordField,
+  // password2: 서버가 AES-GCM으로 저장하고 조회에서 뺀다 (P-10 §6.1) — 화면은 password와 같은 쓰기 전용 입력
+  password2: PasswordField,
   GUID: ReadOnlyText,
   sys_class_name: ReadOnlyText,
   journal: JournalPlaceholder,
@@ -49,7 +51,7 @@ const BY_WIDGET: Record<string, Widget> = {
 };
 
 /** 렌더링하지 않는 타입 */
-export const HIDDEN_TYPES: ReadonlySet<string> = new Set(['password2', 'collection']);
+export const HIDDEN_TYPES: ReadonlySet<string> = new Set(['collection']);
 
 const warned = new Set<string>();
 
