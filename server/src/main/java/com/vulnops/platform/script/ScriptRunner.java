@@ -10,6 +10,7 @@ import com.vulnops.platform.script.ScriptCache.Include;
 import com.vulnops.platform.script.ScriptExecution.Frame;
 import com.vulnops.platform.script.api.HostBridge;
 import com.vulnops.platform.script.api.RecordHandle;
+import com.vulnops.platform.script.api.RestResponseHandle;
 import com.vulnops.platform.script.api.ScriptApiException;
 import com.vulnops.tenant.TenantKey;
 import java.util.ArrayList;
@@ -369,6 +370,40 @@ public class ScriptRunner implements ScriptHost {
           Value r = exported.invokeMember(method, params);
           Value json = ex.api().getMember("stringify").execute(r);
           return json.isNull() ? "null" : json.asString();
+        });
+  }
+
+  // ---------------------------------------------------------------- Scripted REST (P-10 §3.3)
+
+  /**
+   * Scripted REST operation 실행. 실행 사용자 = 호출자(ACL 적용), 스코프 = API 스코프.
+   *
+   * @param requestJson 스크립트의 {@code request} (JSON 객체 문자열)
+   */
+  public void runRest(
+      RecordContext ctx,
+      String scope,
+      String apiId,
+      UUID operationSysId,
+      int operationModCount,
+      String script,
+      String requestJson,
+      RestResponseHandle response) {
+    run(
+        ctx,
+        new FrameSpec("rest:" + scope + "/" + apiId, "sys_ws_operation", operationSysId, scope),
+        false,
+        null,
+        ex -> {
+          Value fn =
+              eval(
+                  ex,
+                  ScriptKind.REST_OPERATION,
+                  script,
+                  sourceName("sys_ws_operation", operationSysId, operationModCount));
+          Value args = ex.api().getMember("restArgs").execute(requestJson, response);
+          fn.execute(args.getMember("request"), args.getMember("response"));
+          return null;
         });
   }
 

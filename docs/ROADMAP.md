@@ -83,7 +83,15 @@
 - [x] `x_vuln` 1.0.0 패키지(`apps/x_vuln/x_vuln-1.0.0.json`): 테이블 3·Role 3·ACL·Script Include 2·BR 4·폼 2뷰·리스트·UI Policy 2·메뉴 6, 플랫폼 추가: Table API 쿼리 동적 값(`gs.getUserID()`·`gs.nowDateTime()`) (2026-12-04)
 - [x] 인수 조건: 새 테넌트에 패키지 Import → Commit만으로 메뉴·리스트·폼·REST·업무 규칙 동작 (`XVulnPackageTests`)
 - [x] 부족한 플랫폼 기능 목록화: A-01 §11
-- [ ] PR 머지
+- [x] PR 머지 (#28, 2026-12-04)
+
+### M7 연계 (P-10) — 4단계, 단계마다 PR
+- [x] spec 승인: P-10 (2026-12-04, OAuth 테넌트=client_id 접두어, 자격증명 AES-GCM+`VULNOPS_MASTER_KEY`, API Key 미지원, stats·batch 이월)
+- [x] M7.1 Scripted REST: `sys_ws_definition`·`sys_ws_operation`, 디스패처·rest_endpoint ACL, 관리 화면, x_vuln 1.1.0 전이 API (baseline-core 1.9.0 / baseline-security 1.5.0 / baseline-system 1.3.0, `V202612051000__scripted_rest.sql`) (2026-12-04)
+- [ ] M7.2 OAuth Client Credentials, 호출 로그(`sys_api_log`), Rate limit
+- [ ] M7.3 Outbound REST, `sys_credential` 암호화, SSRF 차단, 원격 Update Set 가져오기(P-07)
+- [ ] M7.4 REST API Explorer·테스트 케이스, OpenAPI 자동 생성, `ws_access`
+- [ ] 인수 조건: 외부 시스템이 OAuth로 취약점 CRUD, Explorer에서 테스트 케이스 저장·재실행
 
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)

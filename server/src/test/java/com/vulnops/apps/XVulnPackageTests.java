@@ -26,12 +26,12 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.0.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.1.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.0.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.1.0.json");
   private static final String TENANT = "xvuln_app";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
   private static final String USER_PW = "xvuln-user-pw-1";
@@ -265,6 +265,54 @@ class XVulnPackageTests extends AbstractIntegrationTest {
         get("/api/v1/table/" + F + "?query=short_description=javascript:gs.getUserName()", admin);
     assertThat(r).hasStatus(HttpStatus.BAD_REQUEST);
     assertThat((String) JsonPath.read(body(r), "$.code")).isEqualTo("INVALID_QUERY");
+  }
+
+  // ---------------------------------------------------------------- Scripted REST 전이 API (1.1.0,
+  // A-01 §7)
+
+  @Test
+  void transitionApiAppliesSameRulesAsTableApi() {
+    String analystId = newUser("x_vuln.analyst");
+    String analyst = login(analystId);
+    String id = finding(admin, asset(), Map.of("severity", "LOW", "assigned_to", analystId));
+    String url = "/api/v1/x/x_vuln/findings/" + id + "/transition";
+
+    MvcTestResult ok = call(analyst, "POST", url, Map.of("state", 2));
+    assertThat(ok).as(body(ok)).hasStatusOk();
+    assertThat((Integer) JsonPath.read(body(ok), "$.result.state")).isEqualTo(2);
+    assertThat((String) JsonPath.read(body(ok), "$.result.number")).startsWith("VUL");
+
+    // 전이 규칙 위반: BR abort가 그대로 409
+    assertAborted(
+        call(analyst, "POST", url, Map.of("state", 5)), "허용되지 않는 상태 전이입니다: In Progress → Closed");
+    // accepted는 x_vuln.admin만
+    assertAborted(
+        call(analyst, "POST", url, Map.of("state", 6, "accept_reason", "x")),
+        "위험 수용(Accepted)은 x_vuln.admin 역할만 할 수 있습니다");
+    // 본문 검사
+    MvcTestResult missing = call(analyst, "POST", url, Map.of());
+    assertThat(missing).hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat((String) JsonPath.read(body(missing), "$.code")).isEqualTo("SCRIPTED_REST_ERROR");
+    assertThat(
+            call(
+                analyst,
+                "POST",
+                "/api/v1/x/x_vuln/findings/" + UUID.randomUUID() + "/transition",
+                Map.of("state", 2)))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void transitionApiRequiresAnalystRoleAndOwnAssignment() {
+    String id = finding(admin, asset(), Map.of("severity", "LOW"));
+    String url = "/api/v1/x/x_vuln/findings/" + id + "/transition";
+    // operation roles = x_vuln.analyst
+    assertThat(call(userWithRoles("x_vuln.viewer"), "POST", url, Map.of("state", 2)))
+        .hasStatus(HttpStatus.FORBIDDEN);
+    // 본인 할당이 아니면 state field ACL로 거부
+    assertThat(call(userWithRoles("x_vuln.analyst"), "POST", url, Map.of("state", 2)))
+        .hasStatus(HttpStatus.FORBIDDEN);
+    assertThat(value(admin, F, id, "state")).isEqualTo("1");
   }
 
   // ---------------------------------------------------------------- helpers

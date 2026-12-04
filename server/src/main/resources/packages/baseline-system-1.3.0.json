@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.2.0",
+    "version" : "1.3.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:132b9d3e1554657dd74d4056562747ac09ac244f09e1842338dd22ca6ccc53fe"
+    "checksum" : "sha256:005c693aab398b79d43f9d232019b0e46f2a7c6494e39a5c00788a8cb39b2627"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -740,6 +740,26 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23f22-0262-7ce7-a2a4-aef595036411",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Scripted REST API",
+      "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
+      "order" : 25,
+      "link_type" : "LIST",
+      "name" : "sys_ws_definition",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
     "table" : "sys_number",
     "sysId" : "01a22bc4-4e1e-7eee-aca6-ee9da8dd19c7",
     "action" : "INSERT_OR_UPDATE",
@@ -1230,6 +1250,117 @@
         } ]
       },
       "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23f22-0264-7f43-937b-8faac420e8e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_ws_definition",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "api_id"
+          }, {
+            "field" : "sys_scope"
+          }, {
+            "field" : "default_version"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_ws_operation",
+          "field" : "web_service_definition",
+          "label" : "리소스",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23f22-0266-7afc-bba4-dcdcdfb362b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_ws_operation",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "web_service_definition"
+          }, {
+            "field" : "http_method"
+          }, {
+            "field" : "relative_path"
+          }, {
+            "field" : "version"
+          }, {
+            "field" : "roles"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "script",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "script"
+          }, {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
     }
   }, {
     "table" : "sys_ui_view",
