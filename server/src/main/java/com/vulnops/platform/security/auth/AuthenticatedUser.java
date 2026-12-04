@@ -1,5 +1,6 @@
 package com.vulnops.platform.security.auth;
 
+import com.vulnops.platform.security.oauth.IpAllowList;
 import com.vulnops.tenant.TenantKey;
 import java.util.Optional;
 import java.util.Set;
@@ -14,6 +15,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * @param roles 유효 Role 이름 (P-04 §8.1). 토큰이 아니라 DB에서 로드한 값 (권한 회수 즉시 반영)
  * @param elevatedRoles 이 세션에서 활성화한 elevated Role
  * @param impersonator Impersonate 중이면 실제 로그인 사용자, 아니면 null
+ * @param sessionId 로그인 세션. OAuth 연계 주체는 null (P-10 §5.4)
+ * @param oauthClient OAuth Client Credentials 토큰 주체면 그 클라이언트, 아니면 null (P-10 §5.4)
  */
 public record AuthenticatedUser(
     TenantKey tenant,
@@ -22,10 +25,24 @@ public record AuthenticatedUser(
     UUID sessionId,
     Set<String> roles,
     Set<String> elevatedRoles,
-    Impersonator impersonator) {
+    Impersonator impersonator,
+    OAuthClientRef oauthClient) {
 
   /** Impersonate를 시작한 실제 사용자 */
   public record Impersonator(UUID userSysId, String userName) {}
+
+  /**
+   * 토큰을 발급받은 OAuth 클라이언트 (P-10 §5.4).
+   *
+   * @param rateLimitPerMinute 클라이언트 값. null이면 시스템 속성 기본값
+   */
+  public record OAuthClientRef(
+      UUID sysId, String clientId, IpAllowList allowedIps, Integer rateLimitPerMinute) {}
+
+  /** OAuth 연계 토큰 주체 여부 */
+  public boolean integration() {
+    return oauthClient != null;
+  }
 
   public boolean impersonating() {
     return impersonator != null;

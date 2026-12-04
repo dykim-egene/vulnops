@@ -29,6 +29,9 @@ public class TokenService {
   public static final String CLAIM_USER_NAME = "user_name";
   public static final String CLAIM_SESSION = "sid";
 
+  /** OAuth Client Credentials 토큰의 클라이언트 sys_id (P-10 §5.4). {@code sid} 대신 쓴다 */
+  public static final String CLAIM_CLIENT = "cid";
+
   /** RFC 8693 actor: Impersonate 중 실제 사용자 (P-04 §8.3) */
   public static final String CLAIM_ACTOR = "act";
 
@@ -68,6 +71,18 @@ public class TokenService {
           Map.of("sub", actor.userSysId().toString(), CLAIM_USER_NAME, actor.userName()));
     }
     return encode(claims.build());
+  }
+
+  /** OAuth Client Credentials access token (P-10 §5.4): 세션 없이 클라이언트에 묶인다. refresh token은 없다. */
+  public String clientAccessToken(
+      TenantKey tenant, UUID userId, String userName, UUID clientSysId, Duration ttl) {
+    JwtClaimsSet claims =
+        base(Instant.now(), ttl, AUD_TENANT, userId)
+            .claim(CLAIM_TENANT, tenant.value())
+            .claim(CLAIM_USER_NAME, userName)
+            .claim(CLAIM_CLIENT, clientSysId.toString())
+            .build();
+    return encode(claims);
   }
 
   public String operatorAccessToken(UUID operatorId, String userName) {

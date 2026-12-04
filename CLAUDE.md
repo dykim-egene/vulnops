@@ -94,15 +94,16 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DONE (원격 가져오기 M7) |
 | P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | M5.1·M5.2·M5.3 DONE · M7.1a 리치 텍스트 DONE |
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
-| P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE |
+| P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE · M7.2 OAuth DONE |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · Journal/첨부 TODO |
 | P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO |
 | P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO |
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | TODO |
 | P-15 | 포털 + 요청 카탈로그(Record Producer) | `docs/specs/platform/P-15-portal.md` | TODO |
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
-| P-17 | 시스템 로그, 다국어(메시지), 시스템 진단 | `docs/specs/platform/P-17-log-i18n.md` | TODO |
+| P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | TODO |
 | P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
+| P-19 | 다국어(i18n)·언어팩 (기본 en, ServiceNow 방식) | `docs/specs/platform/P-19-i18n.md` | DRAFT (M7.5) |
 ### 앱 (A)
 | A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) |
 | A-02 | CMDB (구성 항목·관계·식별/조정) — ITSM 기준 정보 | `docs/specs/apps/A-02-cmdb.md` | TODO (M13) |

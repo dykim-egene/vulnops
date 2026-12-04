@@ -3,6 +3,8 @@ package com.vulnops.platform.security.auth;
 import com.vulnops.platform.record.pipeline.RecordCommitListener;
 import com.vulnops.platform.security.auth.AuthUserRepository.Impersonated;
 import com.vulnops.platform.security.auth.AuthUserRepository.PrincipalState;
+import com.vulnops.platform.security.oauth.IpAllowList;
+import com.vulnops.platform.security.oauth.OAuthClientStore;
 import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
@@ -35,7 +37,9 @@ public class PrincipalService implements RecordCommitListener {
           "sys_user_has_role",
           "sys_user_group",
           "sys_user_grmember",
-          "sys_group_has_role");
+          "sys_group_has_role",
+          // OAuth 클라이언트 비활성화·사용자 변경 시 기존 토큰 즉시 거부 (P-10 §5.4)
+          OAuthClientStore.TABLE);
 
   /** Impersonate 중에도 실제 사용자가 계속 보유해야 하는 Role */
   static final String ADMIN = "admin";
@@ -46,6 +50,7 @@ public class PrincipalService implements RecordCommitListener {
   private final PlatformTenantRepository tenants;
   private final AuthUserRepository users;
   private final RoleResolver roles;
+  private final OAuthClientStore clients;
   private final long ttlMillis;
   private final Map<String, Cached> cache = new ConcurrentHashMap<>();
 
@@ -54,11 +59,13 @@ public class PrincipalService implements RecordCommitListener {
       PlatformTenantRepository tenants,
       AuthUserRepository users,
       RoleResolver roles,
+      OAuthClientStore clients,
       AuthProperties props) {
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.users = users;
     this.roles = roles;
+    this.clients = clients;
     this.ttlMillis = props.principalCacheTtl().toMillis();
   }
 
@@ -91,6 +98,52 @@ public class PrincipalService implements RecordCommitListener {
       cache.put(key, cached);
     }
     return cached.user.filter(u -> u.userSysId().equals(userId));
+  }
+
+  /**
+   * OAuth 클라이언트 토큰 주체 (P-10 §5.4). 테넌트 ACTIVE, client active, client.user = 토큰 sub, 사용자
+   * 활성·미잠금·integration이어야 한다. 세션과 같은 방식으로 짧게 캐시하고 커밋 후 무효화한다.
+   */
+  public Optional<AuthenticatedUser> resolveClient(TenantKey tenant, UUID userId, UUID clientId) {
+    long now = System.currentTimeMillis();
+    String key = tenant.value() + ":client:" + clientId;
+    Cached cached = cache.get(key);
+    if (cached == null || cached.loadedAt + ttlMillis < now) {
+      if (cache.size() > PRUNE_THRESHOLD) {
+        cache.values().removeIf(c -> c.loadedAt + ttlMillis < now);
+      }
+      cached = new Cached(loadClient(tenant, clientId), now);
+      cache.put(key, cached);
+    }
+    return cached.user.filter(u -> u.userSysId().equals(userId));
+  }
+
+  private Optional<AuthenticatedUser> loadClient(TenantKey tenant, UUID clientId) {
+    boolean active =
+        tenants.find(tenant).map(TenantRecord::status).orElse(null) == TenantStatus.ACTIVE;
+    if (!active) {
+      return Optional.empty();
+    }
+    return tenantJdbc.inTenant(
+        tenant,
+        jdbc ->
+            clients
+                .findBySysId(jdbc, clientId)
+                .filter(OAuthClientStore.ClientState::usable)
+                .map(c ->
+                    new AuthenticatedUser(
+                        tenant,
+                        c.userId(),
+                        c.userName(),
+                        null,
+                        Set.copyOf(roles.effectiveRoles(jdbc, c.userId(), Set.of())),
+                        Set.of(),
+                        null,
+                        new AuthenticatedUser.OAuthClientRef(
+                            c.sysId(),
+                            c.clientId(),
+                            IpAllowList.parseStored(c.allowedIps()),
+                            c.rateLimitPerMinute()))));
   }
 
   public void evict(TenantKey tenant, UUID sessionId) {
@@ -127,6 +180,7 @@ public class PrincipalService implements RecordCommitListener {
               sessionId,
               Set.copyOf(effective),
               Set.copyOf(elevated),
+              null,
               null));
     }
     // 가장 중: 대상이 사용 가능하고 실제 사용자가 여전히 admin이어야 한다. elevated는 적용하지 않는다 (P-04 §8.3)
@@ -141,7 +195,8 @@ public class PrincipalService implements RecordCommitListener {
             sessionId,
             Set.copyOf(roles.effectiveRoles(jdbc, imp.userId(), Set.of())),
             Set.of(),
-            new AuthenticatedUser.Impersonator(s.userId(), s.userName())));
+            new AuthenticatedUser.Impersonator(s.userId(), s.userName()),
+            null));
   }
 
   private static String key(TenantKey tenant, UUID sessionId) {

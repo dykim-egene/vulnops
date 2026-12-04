@@ -14,8 +14,9 @@
 | **M5 UI 엔진** | 범용 List/Form 렌더러, 메뉴/모듈 관리(셸을 Table API에 연결), 즐겨찾기·히스토리 저장, 폼 디자이너, UI Policy, Client Script, 관리 화면(딕셔너리·ACL·스크립트 편집) | P-08, P-09 | 코드 없이 메타데이터만으로 새 테이블의 리스트/폼 화면 동작 |
 | **M6 취약점 앱 v1** | A-01을 `x_vuln` 패키지로 구현 (플랫폼 검증) | A-01 | 패키지 설치만으로 취약점 관리 동작, 부족한 플랫폼 기능 목록화 |
 | **M7 연계** | Scripted REST, REST API Explorer(테스트 도구), 연계 사용자/OAuth, Outbound REST, OpenAPI 자동 생성 | P-10 | 외부 시스템이 OAuth로 취약점 CRUD, Explorer에서 테스트 케이스 저장·재실행 |
+| **M7.5 다국어** | 기본 언어 영어(`en`) 전환, ServiceNow 방식 번역 테이블(sys_language·sys_ui_message·sys_documentation·sys_choice language·sys_translated·sys_translated_text), `gs.getMessage`·`getMessage`, 언어팩 `lang-ko`, 사용자 언어 선택(로그인·프로필, 즉시 적용), 날짜·시간 형식 기본 설정(모든 화면 공통 포맷터), 기존 한국어 문구·baseline·x_vuln 라벨을 en 원문 + ko 팩으로 이전 | P-19 | 새 테넌트는 영어 UI. 로그인·프로필에서 한국어 선택 시 즉시 한국어 UI·라벨·Choice, 날짜 형식 설정이 모든 화면에 반영 |
 | **M8 업무 자동화** | Journal/첨부, 이벤트·알림·예약 작업, 워크플로우·승인, SLA | P-11, P-12, P-13, P-16 | 위험 수용 승인 워크플로우, 기한 초과 알림 |
-| **M9 수집·셀프서비스** | Import Set/Transform(스캐너 Import), 포털·요청 카탈로그, 로그·다국어 | P-14, P-15, P-17 | 스캐너 CSV/XML Import → 취약점 생성·중복 병합 |
+| **M9 수집·셀프서비스** | Import Set/Transform(스캐너 Import), 포털·요청 카탈로그, 시스템 로그·진단 | P-14, P-15, P-17 | 스캐너 CSV/XML Import → 취약점 생성·중복 병합 |
 | **M10 AWS DEV 환경** | VPC·보안 그룹, EC2 Rocky Linux(Docker, SSM Agent), RDS for PostgreSQL, IAM Role + GitHub OIDC, Secrets Manager, HTTPS(ALB+ACM 등), `release.yml`에 SSM 기반 DEV 자동 배포 job, 배포 가이드 8장 작성 | ADR-005 | main 머지 시 DEV에 `sha-…` 자동 배포, 헬스체크 실패 시 자동 롤백, 22번 포트 미개방 |
 | **M11 PROD 릴리스** | PROD 환경(DEV와 동일 구성: EC2+RDS+SSM), `vX.Y.Z` 태그 → 재태깅 → 승인 → PROD 배포, 배포 전 RDS 스냅샷·복원 연습, DEV→PROD Update Set 이관 | ADR-005, P-07 | DEV에서 만든 테이블·스크립트를 PROD로 이관 성공, 태그로 PROD 배포·롤백 성공 |
 | **M12 명명 정리 + 앱 설치 관리** | 서비스나우 고유 명칭 대체(ADR-007 범위대로, expand/contract), 앱 카탈로그·설치·업그레이드·제거(플러그인 방식: 테넌트별 활성화, 의존 앱 자동 설치, 버전 이력), `type=application` 패키지 Import, `packageExport` | ADR-007, P-18 | 관리 화면에서 앱 목록 → 설치 클릭만으로 x_vuln 설치·업그레이드·제거, Import 화면에 JSON을 올리지 않음 |
@@ -93,11 +94,19 @@
 - [x] spec 승인: P-10 (2026-12-04, OAuth 테넌트=client_id 접두어, 자격증명 AES-GCM+`VULNOPS_MASTER_KEY`, API Key 미지원, stats·batch 이월)
 - [x] M7.1 Scripted REST: `sys_ws_definition`·`sys_ws_operation`, 디스패처·rest_endpoint ACL, 관리 화면, x_vuln 1.1.0 전이 API (baseline-core 1.9.0 / baseline-security 1.5.0 / baseline-system 1.3.0, `V202612051000__scripted_rest.sql`) (2026-12-04)
 - [x] M7.1a html 리치 텍스트 편집기(Tiptap 3) + 저장 시 서버 sanitize(jsoup) — P-08 §6.5·§6.6 (2026-12-04)
-- [ ] M7.2 OAuth Client Credentials, 호출 로그(`sys_api_log`), Rate limit
+- [x] spec 승인: M7.2 상세 P-10 §5 (2026-12-04, scopes 미도입, 로그=OAuth 요청·토큰 발급만, sys_oauth_client 캡처 안 함, 로그 보존 삭제는 P-12)
+- [x] M7.2 OAuth Client Credentials, 호출 로그(`sys_api_log`), Rate limit (baseline-core 1.10.0 / baseline-security 1.6.0 / baseline-system 1.4.0, `V202612061000__oauth_api_log.sql`) (2026-12-04)
 - [ ] M7.3 Outbound REST, `sys_credential` 암호화, SSRF 차단, 원격 Update Set 가져오기(P-07)
 - [ ] M7.4 REST API Explorer·테스트 케이스, OpenAPI 자동 생성, `ws_access`
 - [ ] 인수 조건: 외부 시스템이 OAuth로 취약점 CRUD, Explorer에서 테스트 케이스 저장·재실행
 
+
+### M7.5 다국어 (P-19)
+- [ ] spec 승인: P-19 (초안 2026-12-04, 미결 질문 해소 — 언어팩 ko만, 사용자 언어 즉시 적용, 날짜 형식은 테넌트 기본 설정)
+- [ ] 번역 메타데이터 테이블·라벨/메시지 해석·`gs.getMessage`·클라이언트 메시지 로드
+- [ ] en 원문 전환(client `en.ts`, baseline, x_vuln) + `lang-ko` 언어팩
+- [ ] 사용자 언어 선택(로그인·프로필, 세션 즉시 적용), 날짜·시간 형식 기본 설정 + 공통 포맷터, 관리 화면
+- [ ] 인수 조건: P-19 §8
 ## 버전 태그
 - 마일스톤 하나를 끝낼 때마다 MINOR 태그: M1 완료 → `v0.1.0`, M2 → `v0.2.0` … (M10부터 DEV 배포, M11부터 PROD 배포. 그 전 태그는 GHCR 이미지 재태깅까지만)
 - 절차: `docs/guides/docker-release-guide.md`
@@ -111,4 +120,5 @@
 - 결정(2026-12-04): 앱은 JSON을 Import하는 방식에서 **서비스나우 플러그인처럼 설치하는 방식**으로 바꾼다(M12). 서버 이미지에 포함된 앱 카탈로그에서 테넌트별로 설치·업그레이드·제거하고, 의존 앱을 함께 설치한다. 설치 엔진은 지금의 패키지 Commit(ADR-004)을 그대로 쓴다. A-01 §11의 부족 기능(`type=application` Import, `packageExport`)을 여기서 해결한다
 - 결정(2026-12-04): 모든 기능은 **서비스나우를 벤치마킹**하되, 서비스나우 고유 명칭(GlideRecord·GlideSystem 같은 Glide 계열, `gs`·`g_*` 전역, `glide_*` 필드 타입, 서비스나우와 같은 테이블·컬럼 이름 등)은 **플랫폼 고유 명칭으로 대체**한다. 적용 시점은 **M12 일괄 대체**: M7~M11은 지금 규칙대로 진행하고(새 이름 포함), M12 전에 ADR-007에서 이름 규칙·대체 범위·이관 방법을 정해 기존 명칭과 함께 한 번에 바꾼다(머지된 Flyway 수정 금지 → expand/contract, 기존 테넌트·앱 패키지 이관 포함)
 - 순서(2026-12-04): 기존 계획(M7~M11)을 먼저 진행한다. M12~M15는 그 뒤. 순서를 바꾸려면(예: AWS 배포 전에 ITSM) 다시 결정한다
+- 결정(2026-12-04): 다국어를 M9(P-17)에서 분리해 M7.5(P-19)로 앞당긴다. 기본 언어는 영어, 다른 언어는 언어팩으로 설치하며 ServiceNow 방식을 따른다. M8 알림·M9 포털이 수신자 언어를 써야 하고, 한국어 하드코딩 문구가 더 쌓이기 전에 전환한다.
 

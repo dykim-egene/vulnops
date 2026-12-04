@@ -1,6 +1,6 @@
 # P-10: REST — Table API, Scripted REST, REST API Explorer, Outbound, 연계 인증
 
-> 상태: APPROVED (M7, 2026-12-04) · 마일스톤: M2(Table API) / M7.1 Scripted REST · M7.2 OAuth · M7.3 Outbound·자격증명·원격 Update Set · M7.4 Explorer·OpenAPI · 참조: `.claude/rules/api-contract.md`, P-05(ACL), P-06(스크립트), `docs/platform/server-script-api.md`
+> 상태: APPROVED (M7, 2026-12-04) · 마일스톤: M2(Table API) / M7.1 Scripted REST · M7.2 OAuth(§5, DONE) · M7.3 Outbound·자격증명·원격 Update Set · M7.4 Explorer·OpenAPI · 참조: `.claude/rules/api-contract.md`, P-05(ACL), P-06(스크립트), `docs/platform/server-script-api.md`
 
 ## 1. 목적
 - 모든 테이블 데이터(코어·앱·사용자 정의)를 REST로 C/R/U/D 할 수 있게 한다.
@@ -92,12 +92,65 @@
 - 테스트 케이스 저장(`sys_rest_test`): 요청 + 기대 결과(상태 코드, JSONPath 단언) → 컬렉션 단위 일괄 실행, 결과 이력
 - 운영 환경에서는 쓰기 메서드 실행 시 확인 모달
 
-## 5. 연계 인증 (M7)
-- 연계 사용자: `sys_user.user_type=integration` (UI 로그인 불가)
-- OAuth 2.0 Client Credentials: `sys_oauth_client`(client_id, secret_hash, user, scopes, token_ttl, allowed_ips) → Access Token(JWT) 발급 `POST /oauth/token`
+## 5. 연계 인증 (M7.2)
+### 5.1 연계 사용자
+- `sys_user.user_type=integration` (UI 로그인 불가 — P-04). OAuth 클라이언트가 지정하는 실행 사용자이며, 권한은 이 사용자의 유효 Role + ACL로만 판단한다
+- `scopes`는 두지 않는다 (2026-12-04 결정). 경로 단위 노출 제한은 M7.4 `ws_access`에서 다시 정한다
 - 정적 API Key는 지원하지 않는다 (2026-12-04 결정)
-- 토큰 요청의 테넌트: client_id를 `{tenant}.{난수}` 형식으로 발급해 client_id에서 결정 (2026-12-04 결정)
-- 클라이언트별 Rate limit, 호출 로그(`sys_api_log`: client, path, status, duration — 본문 저장 금지)
+
+### 5.2 `sys_oauth_client` (운영 데이터: update_synch=false — 환경마다 따로 발급, Update Set 캡처 안 함)
+| 컬럼 | 설명 |
+|---|---|
+| name, description, active | |
+| client_id | 서버가 insert 시 생성 `{tenant}.{base64url 128bit}`, 읽기 전용·unique. 토큰 요청의 테넌트는 client_id 앞부분으로 결정 (refresh token과 같은 방식) |
+| secret_hash | 딕셔너리 `password` 타입(read_only): secret(base64url 256bit)의 Argon2id 해시. 레코드 엔진이 조회·쿼리 응답에서 빼고 감사에는 `********`로 남긴다 → admin도 Table API로 읽거나 쓸 수 없다 |
+| user | reference sys_user. `user_type=integration` 사용자만 (아니면 400 `errors[].field=user`) |
+| token_ttl | 초, 기본 1800, 범위 60~3600 (범위 밖 400) |
+| allowed_ips | IPv4/IPv6 CIDR 쉼표 구분, 빈 값 = 제한 없음. 형식 오류 400 |
+| rate_limit_per_minute | 빈 값 = `vulnops.rest.rate_limit.default_per_minute`(기본 600), 1~100000 |
+| secret_issued_on, last_used_on | 읽기 전용. last_used_on은 토큰 발급 시 갱신하되 5분 단위 (발급마다 감사·캐시 무효화가 일어나지 않도록) |
+- Secret 발급: `POST /api/v1/oauth/clients/{sys_id}/secret` → `{ result: { client_id, client_secret } }`. 평문은 이 응답에서 **한 번만** 반환하고 저장하지 않는다. 권한: `admin` + `security_admin`(elevated). 재발급하면 이전 secret은 즉시 무효, 이미 발급된 access token은 만료까지 유효(즉시 차단은 active=false)
+- 해시는 기존 `password` 타입(Argon2id)을 재사용한다 (구현 시 변경 — 결정 로그). 없는 client·secret 미발급일 때도 더미 해시를 검증해 응답 시간 차이를 없앤다. 토큰 요청의 CPU 비용은 (IP, client_id) 속도 제한으로 제한한다
+- 관리 화면: 시스템 보안 > 연계 > OAuth 클라이언트 (범용 리스트·폼 + `formExtensions`의 `OAuthClientPanel`: Secret 발급/재발급 버튼, 패널 안에 1회 표시·복사·숨기기). 테이블 ACL: admin(read/create/write/delete)
+
+### 5.3 토큰 발급 `POST /oauth/token` (SecurityConfig permitAll)
+- `Content-Type: application/x-www-form-urlencoded`, `grant_type=client_credentials`. 쿼리스트링에 client_id·client_secret이 있으면 400 `invalid_request`, `scope`가 있으면 400 `invalid_scope`(scopes 미도입). 클라이언트 인증: `client_secret_basic`(Authorization: Basic) 또는 `client_secret_post`(본문 client_id·client_secret). 둘 다 오면 400 `invalid_request`
+- 검사 순서: client_id 형식·테넌트 → 테넌트 ACTIVE → client active → secret → allowed_ips(요청 IP, 프록시 헤더 신뢰는 M10 결정 — P-04 ClientInfo와 같음) → user 활성·비잠금·integration
+- 실패는 원인과 관계없이 401 `{"error":"invalid_client"}` (+ `WWW-Authenticate: Basic`), 상세 원인은 syslog(`oauth:{client_id}`). grant_type 오류는 400 `unsupported_grant_type`, 그 밖 형식 오류 400 `invalid_request`
+- 성공: `200 {"access_token","token_type":"Bearer","expires_in"}` + `Cache-Control: no-store`. RFC 6749 형식이라 api-contract의 `{result}` 래퍼·RFC 9457 예외 (결정 로그). refresh token 없음
+- 속도 제한: (IP, client_id) 키로 1분 고정 창 (애플리케이션 설정 `vulnops.auth.oauth-token-rate-limit-per-minute`, 기본 30 — 로그인 제한과 같은 위치) → 429 `{"error":"too_many_requests"}` + `Retry-After`. 실패 횟수 잠금은 두지 않는다 (잘못된 시도로 정상 연계를 끊는 DoS 방지)
+
+### 5.4 토큰 검증
+- Access token: JWT RS256, `aud=tenant`, `sub`=연계 사용자, `tenant`, `user_name`, `sid` 대신 `cid`(client sys_id). `sid`·`cid` 둘 다 있거나 둘 다 없으면 401
+- `PrincipalService`가 세션과 같은 방식으로 client 상태를 짧게 캐시해 요청마다 확인: 테넌트 ACTIVE, client active, client.user = sub, user 활성·비잠금·integration. `sys_oauth_client`·Role 테이블이 바뀌면 커밋 후 무효화 → **비활성화·사용자 변경 시 기존 토큰 즉시 401**
+- `AuthenticatedUser`에 `oauthClient`(sys_id, client_id) 추가, `sessionId`는 OAuth 주체에서 null
+- 연계 토큰 허용 경로: `/api/v1/table/**`, `/api/v1/x/**` 만. 그 밖의 `/api/v1/**`(auth·elevate·impersonate·ajax·메타데이터 UI API 등)는 403 `FORBIDDEN`
+- allowed_ips는 토큰 발급 때뿐 아니라 **API 요청마다** 다시 확인한다 (유출된 토큰을 다른 곳에서 쓰지 못하게, 바꾸면 커밋 후 바로 적용) → 403 `FORBIDDEN`
+- 처리: `IntegrationApiFilter`(Bearer 인증 직후) — 경로 → IP → rate limit → 호출 로그. 응답에 `X-Request-Id`(호출 로그 request_id와 같음)
+
+### 5.5 Rate limit
+- OAuth 주체에만 적용 (UI 사용자는 M7.2 범위 밖). client별 1분 고정 창, 메모리(단일 인스턴스). 다중 인스턴스 공유(Redis/DB)는 M10에서 결정
+- 초과: 429 RFC 9457 `code=RATE_LIMITED` + `Retry-After`(초). 모든 OAuth 응답에 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`(epoch 초) — CORS expose 헤더에 추가
+- 적용 시점: 인증 직후, 디스패치 전 (거부된 요청도 호출 로그에 남김)
+
+### 5.6 호출 로그 `sys_api_log` (운영 데이터: update_synch=false, no_audit=true)
+| 컬럼 | 설명 |
+|---|---|
+| client | reference sys_oauth_client (토큰 발급 실패로 client를 못 찾으면 빈 값) |
+| client_id_text | 요청에 온 client_id 문자열(최대 128자) — 실패 추적용 |
+| user | reference sys_user |
+| api_type | `token` / `table` / `scripted` / `other` |
+| method, path | path는 **쿼리스트링 제외**, 최대 1024자 |
+| status, duration_ms, client_ip, request_id | |
+- 기록 대상: OAuth 토큰으로 인증된 요청 + `/oauth/token` 요청(성공·실패). UI 사용자 요청은 기록하지 않는다
+- 본문·헤더·쿼리스트링 저장 금지 (security.md)
+- 쓰기: `ApiLogWriter`가 비동기 배치·별도 트랜잭션으로만 (SyslogWriter와 같은 예외 경로, 엔진 쓰기는 system 전용). 읽기는 레코드 엔진 + ACL(admin read 전용). 인덱스 `sys_created_on`, `client`
+- 보존 기간 삭제는 P-12 예약 작업에서 (`vulnops.rest.api_log.retention_days`, 기본 30 — 속성만 M7.2에 둔다)
+- 관리 화면: 시스템 보안 > API 호출 로그 (리스트, 읽기 전용)
+
+### 5.7 baseline
+- 테넌트 Flyway `V202612061000__oauth_api_log.sql` (sys_oauth_client, sys_api_log)
+- baseline-core 1.10.0 (딕셔너리·속성), baseline-security 1.6.0 (테이블·필드 ACL), baseline-system 1.4.0 (메뉴·리스트·폼)
 
 ## 6. Outbound REST (M7)
 - `sys_rest_message`(endpoint, auth: none/basic/oauth/credential) + `sys_rest_message_fn`(method, path, headers, body template `${param}`)
@@ -112,7 +165,11 @@
 - [ ] Encoded Query `ORDERBYDESC` 정렬과 `IN`, `LIKE`, `ISEMPTY` 연산자 동작
 - [x] Scripted REST에서 include 사용, 정의된 roles 없는 사용자 호출 시 403 (M7.1 `ScriptedRestTests`)
 - [ ] Explorer에서 저장한 테스트 컬렉션 재실행 시 결과 이력 기록
-- [ ] OAuth 토큰으로 연계 사용자 권한 범위 내 CRUD, UI 로그인 시도 거부
+- [x] OAuth 토큰으로 연계 사용자 권한 범위 내 Table API CRUD·x_vuln 전이 API 호출, 범위 밖 403, UI 로그인 시도 거부
+- [x] client 비활성화 시 기존 토큰 즉시 401, allowed_ips 밖 요청·잘못된 secret은 401 `invalid_client`
+- [x] `secret_hash`는 admin도 Table API로 조회·수정 불가, secret 평문은 발급 응답에만 존재
+- [x] client rate limit 초과 시 429 + `Retry-After`, 연계 토큰으로 `/api/v1/auth/**` 호출 시 403
+- [x] `sys_api_log`에 성공·실패 호출이 본문·쿼리스트링 없이 기록 (M7.2 `OAuthTests`)
 - [ ] Outbound REST가 allowlist 밖 호스트·사설 IP 호출 시 차단
 
 ## 8. 범위 밖
@@ -124,3 +181,5 @@
 - 2026-12-04: M7 승인 (사용자 결정). 4단계·단계마다 PR: M7.1 Scripted REST(+x_vuln 전이 API) → M7.2 OAuth Client Credentials·호출 로그·Rate limit → M7.3 Outbound REST·sys_credential(AES-GCM, `VULNOPS_MASTER_KEY`)·SSRF·원격 Update Set 가져오기(P-07) → M7.4 REST API Explorer·테스트 케이스·OpenAPI 자동 생성·`ws_access`. OAuth 테넌트는 client_id(`{tenant}.{난수}`)로 결정. 정적 API Key 미지원. stats·batch는 필요해지는 시점(대시보드·P-15)으로 이월
 - 2026-12-04: M7.1 Scripted REST 상세(§3). 공개(인증 없는) API는 지원하지 않는다. 트랜잭션은 레코드 엔진 호출 단위(요청 단위 원자성은 필요 시 별도 결정). 응답은 api-contract대로 `{result}` 래퍼
 - 2026-12-04: M7.1 구현. 레코드 엔진 오류는 스크립트가 잡지 않으면 상태 코드 유지(전이 API가 BR을 복사하지 않고 그대로 409를 돌려주도록). 매칭은 가장 구체적인 경로 → 메서드 없으면 덜 구체적인 경로. baseline-core 1.9.0 / baseline-security 1.5.0(`*` rest_endpoint, 정의 테이블 admin·script_admin) / baseline-system 1.3.0(스크립트 > Scripted REST API 메뉴·폼)
+- 2026-12-04: M7.2 상세(§5) 승인 (사용자 결정). scopes 미도입(권한 = 연계 사용자 Role+ACL, 경로 제한은 M7.4 `ws_access`), 호출 로그는 OAuth 요청·토큰 발급만, `sys_oauth_client`는 Update Set 캡처 안 함, 로그 보존 삭제는 P-12. 토큰 엔드포인트는 RFC 6749 응답 형식(api-contract 예외). client secret 해시는 SHA-256(고엔트로피 난수, Argon2 DoS 회피). 실패 잠금 없이 속도 제한만. Rate limit은 메모리 단일 인스턴스(M10 재결정)
+- 2026-12-04: M7.2 구현 중 변경. ① `secret_hash`는 SHA-256 + 필드 ACL 대신 기존 딕셔너리 `password` 타입(Argon2id, 조회·쿼리 제외, 감사 마스킹)을 재사용한다. 비밀 필드 처리를 한 경로로 모으고 로그인 비밀번호와 같은 보호를 받기 위해서다. CPU 비용은 토큰 요청 속도 제한으로 막는다. ② allowed_ips는 API 요청마다 다시 확인한다. ③ 토큰 요청 속도 제한은 테넌트별 시스템 속성이 아니라 애플리케이션 설정(`vulnops.auth.oauth-token-rate-limit-per-minute`)으로 둔다. 요청 시점에는 테넌트가 아직 확인되지 않기 때문이다. ④ last_used_on은 5분 단위로 갱신한다
