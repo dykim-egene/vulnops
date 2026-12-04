@@ -81,6 +81,26 @@ public class RecordValidator {
     return changes;
   }
 
+  /**
+   * html 필드 정리 (P-08 §6.6). BR before 뒤·검증 전에 호출한다 — 이번에 바뀐 html 필드를 허용 목록으로 정리해 레코드와 변경 값 모두에
+   * 반영한다. 거부하지 않고 제거한다.
+   */
+  public void sanitizeHtml(TableMeta table, RecordData record, Map<String, Object> changed) {
+    for (String element : List.copyOf(changed.keySet())) {
+      FieldMeta f = table.field(element).orElse(null);
+      if (f == null || !"html".equals(f.internalType())) {
+        continue;
+      }
+      if (changed.get(element) instanceof String s) {
+        String clean = HtmlSanitizer.sanitize(s);
+        if (!clean.equals(s)) {
+          changed.put(element, clean);
+          record.put(element, clean);
+        }
+      }
+    }
+  }
+
   /** 저장 직전 레코드 전체 검사: mandatory, choice, reference, unique. {@code changed}는 이번에 바뀐 필드. */
   public void validateRecord(
       JdbcClient jdbc,

@@ -88,6 +88,7 @@
 ### M7 연계 (P-10) — 4단계, 단계마다 PR
 - [x] spec 승인: P-10 (2026-12-04, OAuth 테넌트=client_id 접두어, 자격증명 AES-GCM+`VULNOPS_MASTER_KEY`, API Key 미지원, stats·batch 이월)
 - [x] M7.1 Scripted REST: `sys_ws_definition`·`sys_ws_operation`, 디스패처·rest_endpoint ACL, 관리 화면, x_vuln 1.1.0 전이 API (baseline-core 1.9.0 / baseline-security 1.5.0 / baseline-system 1.3.0, `V202612051000__scripted_rest.sql`) (2026-12-04)
+- [x] M7.1a html 리치 텍스트 편집기(Tiptap 3) + 저장 시 서버 sanitize(jsoup) — P-08 §6.5·§6.6 (2026-12-04)
 - [ ] M7.2 OAuth Client Credentials, 호출 로그(`sys_api_log`), Rate limit
 - [ ] M7.3 Outbound REST, `sys_credential` 암호화, SSRF 차단, 원격 Update Set 가져오기(P-07)
 - [ ] M7.4 REST API Explorer·테스트 케이스, OpenAPI 자동 생성, `ws_access`

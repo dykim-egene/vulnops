@@ -1,0 +1,93 @@
+/* html 리치 텍스트 편집기 (P-08 §6.5) */
+.wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.wrap:focus-within {
+  border-color: var(--color-accent);
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 4px var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.group {
+  display: flex;
+  gap: 2px;
+}
+
+.tool {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: var(--color-hover);
+}
+
+.tool[aria-pressed='true'] {
+  border-color: var(--color-border);
+  background: var(--color-hover);
+  font-weight: 600;
+}
+
+.content {
+  min-height: 160px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3);
+  outline: none;
+  line-height: 1.5;
+}
+
+.content :global(table) {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+
+.content :global(th),
+.content :global(td) {
+  border: 1px solid var(--color-border);
+  padding: 4px 8px;
+  min-width: 48px;
+  vertical-align: top;
+}
+
+.content :global(th) {
+  background: var(--color-hover);
+}
+
+.content :global(pre) {
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--color-hover);
+  overflow-x: auto;
+}
+
+.content :global(blockquote) {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border);
+}
+
+.content :global(.selectedCell) {
+  background: var(--color-hover);
+}

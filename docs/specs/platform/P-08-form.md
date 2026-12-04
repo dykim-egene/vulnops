@@ -1,6 +1,6 @@
 # P-08: 폼/뷰/UI Policy/Client Script + 폼 디자이너 + 관리 화면
 
-> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · M5.3 DONE (2026-12-03) · M7.1a 리치 텍스트 편집기 APPROVED (2026-12-04) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) / M7.1a(html 리치 텍스트 편집기, §6.5) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
+> 상태: APPROVED (2026-12-02) · M5.1 DONE · M5.2 DONE · M5.3 DONE (2026-12-03) · M7.1a 리치 텍스트 편집기 DONE (2026-12-04) · 마일스톤: M5.1(범용 폼) / M5.2(UI Policy·Client Script) / M5.3(폼 디자이너·관리 화면) / M7.1a(html 리치 텍스트 편집기, §6.5) · 참조: ADR-002, ADR-003, P-09(리스트·메뉴), `docs/platform/form-schema.md`, `docs/platform/client-script-api.md`
 
 ## 1. 목적
 테이블을 만들면 **코드 없이 메타데이터만으로** 리스트/폼 화면이 동작하게 한다 (ROADMAP M5 완료 기준).
@@ -140,7 +140,7 @@
 - 레코드 엔진 3단계(딕셔너리 검증)에서 `internal_type=html` 필드 값을 허용 목록(§6.5와 같은 요소·속성)으로 정리해 저장한다. Table API·Scripted REST·스크립트(Record API)·패키지 Commit 모두 같은 경로 (단일 데이터 경로)
 - 거부가 아니라 정리(제거)한다. 정리로 값이 바뀌면 감사에는 정리된 값이 남는다
 - 화면 표시는 지금처럼 DOMPurify sanitize를 유지한다(이중 방어)
-- 서버 라이브러리는 구현 계획 승인 때 확정 (후보: OWASP Java HTML Sanitizer, jsoup `Safelist`) — CLAUDE.md §5.6
+- 서버 라이브러리: **jsoup 1.21.x `Safelist`** (`platform/record/HtmlSanitizer`, 사용자 승인 2026-12-04). `RecordValidator.sanitizeHtml`을 insert·update의 3단계(검증) 직전에 호출 — BR before가 넣은 값도 정리된다
 
 ### 6.4 관련 목록·히스토리·버전 탭
 - 관련 목록: 레이아웃 `related_lists` 항목마다 범용 리스트(P-09 §7)를 `{field}={현재 sys_id}` 고정 조건으로 임베드. "새로 만들기"는 `/app/{table}/new?query={field}={sys_id}`. 새 레코드 폼에서는 표시 안 함.
@@ -271,10 +271,11 @@ client/src/platform/
 - [x] 공통: server test, client test·lint·typecheck·build 통과. (+ e2e)
 
 ### M7.1a (리치 텍스트 편집기)
-- [ ] html 필드가 Tiptap 편집기로 편집되고, 저장 값은 HTML 문자열이다 (한글 IME 조합 입력 포함).
-- [ ] 허용 목록 밖 요소·속성(`<script>`, `on*`, `javascript:` 링크, `<img>`·base64)이 편집기 붙여넣기와 서버 저장(Table API·Record API) 모두에서 제거된다.
-- [ ] 읽기 전용(ACL·UI Policy)이면 sanitize된 표시로 바뀌고, Client Script `setValue`가 편집기에 반영된다.
-- [ ] 편집기 코드는 html 필드가 있는 폼을 열 때만 로드된다.
+> 검증: 서버 `HtmlSanitizerTest`·`HtmlFieldSanitizeTests`(Testcontainers), 클라이언트 `fields/richtext/RichTextEditor.test.tsx`, Playwright `e2e/richText.spec.ts`(실제 Chromium·페이지 CSP).
+- [x] html 필드가 Tiptap 편집기로 편집되고, 저장 값은 HTML 문자열이다. (한글 입력은 Playwright `keyboard.type`으로 확인 — 실제 IME 조합 입력은 브라우저 수동 확인 대상)
+- [x] 허용 목록 밖 요소·속성(`<script>`, `on*`, `javascript:` 링크, `<img>`·base64)이 편집기 붙여넣기와 서버 저장(Table API·Record API) 모두에서 제거된다.
+- [x] 읽기 전용(ACL·UI Policy)이면 sanitize된 표시로 바뀌고, Client Script `setValue`가 편집기에 반영된다.
+- [x] 편집기 코드는 html 필드가 있는 폼을 열 때만 로드된다.
 
 ## 13. 범위 밖
 UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 필요 시 부족 기능 목록에 올림(§14 Q2), 리스트 인라인 편집, 리치 텍스트 편집기의 이미지 삽입(P-11 첨부 이후), 비전역 UI Script 선택 로드, 폼 템플릿, 모바일 전용 뷰, 폼 문구 다국어(P-17), Journal·첨부(P-11 M8), Data Policy 화면, ACL 디버그 화면.
@@ -339,4 +340,10 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
   - **저장 시 서버 sanitize** (§6.6): 편집기 스키마·표시 시점 DOMPurify만으로는 Table API·스크립트의 직접 저장을 막지 못하므로, 레코드 엔진에서 같은 허용 목록으로 정리한다. 서버 라이브러리는 구현 계획 때 확정(승인 대상)
   - 이미지는 첨부(P-11, M8) 이후. 그 전에는 붙여넣은 이미지·base64 제거
   - 일정: **M7.1a** — PR #29(M7.1)·#30(로드맵) 머지 후 별도 PR, 그다음 M7.2. ROADMAP M7 섹션에는 그때 추가한다(#29와 충돌 방지)
-
+- 2026-12-04 (M7.1a 구현):
+  - 서버 sanitize 라이브러리는 **jsoup `Safelist`** (사용자 결정). OWASP Java HTML Sanitizer는 마지막 배포 2024-03·Guava 의존으로 제외. 허용 밖 태그는 내용만 남기고 제거, `a`에는 `rel="noopener noreferrer nofollow"`·`target="_blank"`를 강제한다
+  - Tiptap 3 StarterKit에는 Link·Underline이 포함되어 있어 `StarterKit.configure({ link })`로 설정한다(`@tiptap/extension-link`는 승인 목록대로 직접 의존성 유지). StarterKit의 **TrailingNode는 끈다** — 문서 끝에 빈 `<p></p>`를 붙여 저장 값이 바뀐다
+  - 편집 중 값 반영은 300ms 디바운스, 포커스 아웃·언마운트 시 즉시 반영(저장 버튼 클릭 전 blur로 반영됨). 외부 값 변경(Client Script `setValue`, 다시 불러오기)은 onChange 없이 편집기에 반영
+  - 링크 입력은 `window.prompt`(http·https·mailto만). 전용 링크 대화상자는 필요해지면 개선
+  - Tiptap 추가로 늘어난 npm audit 항목 없음
+  - 접근성 속성(aria-invalid·required·describedby)은 `editorProps.attributes` 함수로 준다. effect에서 `editor.view.dom`에 접근하면 Tiptap 3은 마운트 전 예외를 던진다(jsdom에서는 드러나지 않고 실제 브라우저 e2e에서 발견)
