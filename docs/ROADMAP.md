@@ -76,6 +76,13 @@
 - [x] M5.2 동적 폼: UI Policy, Client Script Worker 샌드박스(ADR-003 클라이언트 PoC), 전역 UI Script, Monaco 스크립트·JSON 필드 (baseline-core 1.8.0, `V202612041000__ui_policy_client_script.sql`, monaco-editor 0.57.0·@playwright/test 1.65.1, CI e2e job) (2026-12-02)
 - [x] M5.3 디자이너·관리: 폼 디자이너, 관리 메뉴·기본 폼 레코드, Update Set 상세·원격·가져오기, 백그라운드 스크립트, 버전 diff·복원, Include 사용처 (baseline-system 1.2.0, @dnd-kit/core 6.3.1·sortable 10.0.0) (2026-12-03)
 - [x] 인수 조건: UI만으로 테이블→필드→폼→메뉴 생성 후 Update Set으로 다른 테넌트에 이관해 같은 화면 동작 (2026-12-03 브라우저 시연 확인)
+- [x] PR 머지 (#25, #26, #27 — 2026-12-03)
+
+### M6 취약점 앱 v1 (A-01)
+- [x] spec 승인: A-01 (2026-12-04, 설치=Update Set Import, 상태=task.state 정수+전용 choice, Dedupe는 중복 차단만, Scripted REST 전이는 M7, application 패키지 Import·`packageExport`는 보류)
+- [x] `x_vuln` 1.0.0 패키지(`apps/x_vuln/x_vuln-1.0.0.json`): 테이블 3·Role 3·ACL·Script Include 2·BR 4·폼 2뷰·리스트·UI Policy 2·메뉴 6, 플랫폼 추가: Table API 쿼리 동적 값(`gs.getUserID()`·`gs.nowDateTime()`) (2026-12-04)
+- [x] 인수 조건: 새 테넌트에 패키지 Import → Commit만으로 메뉴·리스트·폼·REST·업무 규칙 동작 (`XVulnPackageTests`)
+- [x] 부족한 플랫폼 기능 목록화: A-01 §11
 - [ ] PR 머지
 
 ## 버전 태그

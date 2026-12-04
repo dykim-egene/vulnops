@@ -10,9 +10,11 @@ import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.record.query.QueryDynamicValues;
 import com.vulnops.platform.ui.ListBundleService;
 import com.vulnops.platform.ui.UiLayoutResolver;
 import java.net.URI;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -87,7 +89,8 @@ public class TableApiController {
     DisplayMode mode = DisplayMode.parse(displayValue);
     int l = limit == null ? RecordService.DEFAULT_LIMIT : Math.min(limit, RecordService.MAX_LIMIT);
     int o = offset == null ? 0 : offset;
-    QueryResult result = records.query(ctx, table, EncodedQuery.parse(query), l, o, mode);
+    String resolved = QueryDynamicValues.resolve(query, ctx.userSysId(), Instant.now());
+    QueryResult result = records.query(ctx, table, EncodedQuery.parse(resolved), l, o, mode);
     resolveDotWalk(ctx, meta, result.rows(), fieldList, mode);
 
     Map<String, TableMeta> all = tablesFor(ctx, fieldList);

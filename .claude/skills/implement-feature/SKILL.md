@@ -20,7 +20,7 @@ description: docs/specs/platform/P-XX 또는 docs/specs/apps/A-XX 명세를 구�
 ## 앱 (A-XX)
 1. Java/React 코드를 만들지 않는다. 메타데이터 레코드로만 구성.
 2. 순서: 스코프 → 테이블·필드·choice → Role·ACL → Script Include → BR → 폼/리스트/UI Policy/Client Script → 메뉴 → Scripted REST
-3. 결과물: `server/src/main/resources/packages/{scope}-{version}.json`
+3. 결과물: `apps/{scope}/{scope}-{version}.json` (type=update_set + sys_scope 레코드, Update Set Import로 설치 — A-01 §10)
 4. 패키지 설치 통합 테스트로 인수 조건 검증
 5. 플랫폼 기능이 부족하면 구현하지 말고 부족한 기능 목록으로 보고
 
