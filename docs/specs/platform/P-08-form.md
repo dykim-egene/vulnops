@@ -140,7 +140,7 @@
 - 레코드 엔진 3단계(딕셔너리 검증)에서 `internal_type=html` 필드 값을 허용 목록(§6.5와 같은 요소·속성)으로 정리해 저장한다. Table API·Scripted REST·스크립트(Record API)·패키지 Commit 모두 같은 경로 (단일 데이터 경로)
 - 거부가 아니라 정리(제거)한다. 정리로 값이 바뀌면 감사에는 정리된 값이 남는다
 - 화면 표시는 지금처럼 DOMPurify sanitize를 유지한다(이중 방어)
-- 서버 라이브러리: **jsoup 1.21.x `Safelist`** (`platform/record/HtmlSanitizer`, 사용자 승인 2026-12-04). `RecordValidator.sanitizeHtml`을 insert·update의 3단계(검증) 직전에 호출 — BR before가 넣은 값도 정리된다
+- 서버 라이브러리: **jsoup 1.24.x `Safelist`** (`platform/record/HtmlSanitizer`, 사용자 승인 2026-12-04). `RecordValidator.sanitizeHtml`을 insert·update의 3단계(검증) 직전에 호출 — BR before가 넣은 값도 정리된다
 
 ### 6.4 관련 목록·히스토리·버전 탭
 - 관련 목록: 레이아웃 `related_lists` 항목마다 범용 리스트(P-09 §7)를 `{field}={현재 sys_id}` 고정 조건으로 임베드. "새로 만들기"는 `/app/{table}/new?query={field}={sys_id}`. 새 레코드 폼에서는 표시 안 함.
@@ -347,3 +347,4 @@ UI Action(폼·리스트 사용자 정의 버튼 `sys_ui_action`) — M6에서 �
   - 링크 입력은 `window.prompt`(http·https·mailto만). 전용 링크 대화상자는 필요해지면 개선
   - Tiptap 추가로 늘어난 npm audit 항목 없음
   - 접근성 속성(aria-invalid·required·describedby)은 `editorProps.attributes` 함수로 준다. effect에서 `editor.view.dom`에 접근하면 Tiptap 3은 마운트 전 예외를 던진다(jsdom에서는 드러나지 않고 실제 브라우저 e2e에서 발견)
+  - jsoup는 **1.24.1**로 올렸다: 1.21.1에 CVE-2026-75140(HIGH, 깊은 중첩 HTML DoS, 1.23.2에서 수정)이 있어 PR #31 Trivy 스캔이 실패했다. 버전 확인은 Maven 검색 API가 아니라 `repo1.maven.org/.../maven-metadata.xml`로 한다(검색 인덱스가 오래됨)

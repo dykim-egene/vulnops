@@ -38,7 +38,7 @@ dependencies {
     implementation("org.graalvm.polyglot:polyglot:25.0.5")
     implementation("org.graalvm.polyglot:js-community:25.0.5")
     // html 필드 저장 시 sanitize (P-08 §6.6)
-    implementation("org.jsoup:jsoup:1.21.1")
+    implementation("org.jsoup:jsoup:1.24.1")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
