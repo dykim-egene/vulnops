@@ -37,11 +37,17 @@ public class JwtPrincipalConverter implements Converter<Jwt, AbstractAuthenticat
       if (aud.equals(List.of(TokenService.AUD_TENANT))) {
         TenantKey tenant = TenantKey.of(jwt.getClaimAsString(TokenService.CLAIM_TENANT));
         UUID userId = UUID.fromString(jwt.getSubject());
-        UUID sessionId = UUID.fromString(jwt.getClaimAsString(TokenService.CLAIM_SESSION));
+        String sid = jwt.getClaimAsString(TokenService.CLAIM_SESSION);
+        String cid = jwt.getClaimAsString(TokenService.CLAIM_CLIENT);
+        // 세션 토큰(sid)과 OAuth 클라이언트 토큰(cid)은 정확히 하나만 (P-10 §5.4)
+        if ((sid == null) == (cid == null)) {
+          throw new BadCredentialsException("invalid token claims");
+        }
         AuthenticatedUser user =
-            principals
-                .resolve(tenant, userId, sessionId)
-                .orElseThrow(() -> new BadCredentialsException("session unusable"));
+            (sid != null
+                    ? principals.resolve(tenant, userId, UUID.fromString(sid))
+                    : principals.resolveClient(tenant, userId, UUID.fromString(cid)))
+                .orElseThrow(() -> new BadCredentialsException("principal unusable"));
         return new PrincipalAuthentication(
             user, jwt, List.of(new SimpleGrantedAuthority(ROLE_TENANT_USER)));
       }

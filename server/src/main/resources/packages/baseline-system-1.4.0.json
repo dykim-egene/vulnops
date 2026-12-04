@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.3.0",
+    "version" : "1.4.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:005c693aab398b79d43f9d232019b0e46f2a7c6494e39a5c00788a8cb39b2627"
+    "checksum" : "sha256:93f9d9e81f8f8d9ad2f903af61f98e96b21172bdf675ef7a2a8fe02d8ad1d417"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -760,6 +760,66 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23fb2-6903-7cf9-ace5-62b051597d43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "연계",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 80,
+      "link_type" : "SEPARATOR",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23fb2-6904-756f-9773-5d40a8fba2c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "OAuth 클라이언트",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 90,
+      "link_type" : "LIST",
+      "name" : "sys_oauth_client",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a23fb2-6905-7a5f-bef5-0b0b5213f5d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "API 호출 로그",
+      "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
+      "order" : 100,
+      "link_type" : "LIST",
+      "name" : "sys_api_log",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
     "table" : "sys_number",
     "sysId" : "01a22bc4-4e1e-7eee-aca6-ee9da8dd19c7",
     "action" : "INSERT_OR_UPDATE",
@@ -863,6 +923,30 @@
       "value" : "/app/home",
       "type" : "string",
       "description" : "Default home page (/app/ path, P-09 §2.4)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a23fb2-6909-7919-8da4-402f5fd654af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.rest.rate_limit.default_per_minute",
+      "value" : "600",
+      "type" : "integer",
+      "description" : "Default OAuth client API calls per minute (P-10 §5.5)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a23fb2-690b-75af-bc0f-ef43e5a3a0bb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.rest.api_log.retention_days",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "API log retention days — purged by scheduled job (P-12)",
       "private" : false
     }
   }, {
@@ -1360,6 +1444,109 @@
           } ]
         } ],
         "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23fb2-6907-7813-a9bb-589de92cd758",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_oauth_client",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "client_id"
+          }, {
+            "field" : "user"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "token_ttl"
+          }, {
+            "field" : "rate_limit_per_minute"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "allowed_ips"
+          }, {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "status",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "secret_issued_on"
+          }, {
+            "field" : "last_used_on"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a23fb2-6908-7f78-ac28-988e36613dca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_api_log",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "api_type"
+          }, {
+            "field" : "client"
+          }, {
+            "field" : "client_id_text"
+          }, {
+            "field" : "user"
+          }, {
+            "field" : "client_ip"
+          }, {
+            "field" : "method"
+          }, {
+            "field" : "status"
+          }, {
+            "field" : "path"
+          }, {
+            "field" : "duration_ms"
+          }, {
+            "field" : "request_id"
+          } ]
+        } ]
       }
     }
   }, {

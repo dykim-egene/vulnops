@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.5.0",
+    "version" : "1.6.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:bdca8844c9ddd0de0565d89157a8b05f55235fbeaa5fbf638a07629a340f0ab6"
+    "checksum" : "sha256:c9ca275f1e72bc62b2c9c5ec613301e5ef0a753f0fd510f39a5ce93af255c547"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -1374,6 +1374,126 @@
       "description" : "Default: 인증 사용자 모두 (operation roles·API별 ACL로 제한, P-10 §3.2)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68ee-7cef-9479-8d2755ec6bca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f0-7c74-a545-28a6b653fa74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f2-7263-a196-907f09128d43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f5-7cb1-9d84-3dad997e4aa9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f7-7224-9227-f3580c92b3c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68fa-7b50-a1eb-858c254244e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68fd-7dda-9486-80f7e575f4b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_api_log",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "API log: admin read only (P-10 §5.6)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-6900-7d67-9aef-ebb3a6384d8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_api_log.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "API log: admin read only (P-10 §5.6)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -2236,6 +2356,78 @@
     "payload" : {
       "acl" : "01a23f22-0257-70d7-a6dc-0b7dbc18000d",
       "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68ef-7c2e-8da0-824a36f62a62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68ee-7cef-9479-8d2755ec6bca",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f1-7ffe-8d18-357e0010c1fc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f0-7c74-a545-28a6b653fa74",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f4-78a2-ba32-f5b271fa0da5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f2-7263-a196-907f09128d43",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f6-7b0d-88e5-a850fcf6d14c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f5-7cb1-9d84-3dad997e4aa9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f9-7685-8fc2-4f5e97ae624d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f7-7224-9227-f3580c92b3c3",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68fc-7ac0-9b19-ad190f396609",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68fa-7b50-a1eb-858c254244e0",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68ff-7f20-8eca-d3007ad7551b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68fd-7dda-9486-80f7e575f4b1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-6901-734a-be5e-a06bd13e763c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-6900-7d67-9aef-ebb3a6384d8d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {
     "table" : "sys_user_role",

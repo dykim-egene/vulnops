@@ -1,6 +1,10 @@
 package com.vulnops.config;
 
+import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.JwtPrincipalConverter;
+import com.vulnops.platform.security.oauth.ApiLogWriter;
+import com.vulnops.platform.security.oauth.ApiRateLimiter;
+import com.vulnops.platform.security.oauth.IntegrationApiFilter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
@@ -36,12 +41,19 @@ public class SecurityConfig {
     "/api/v1/auth/login",
     "/api/v1/auth/refresh",
     "/api/v1/auth/logout",
-    "/api/platform/auth/login"
+    "/api/platform/auth/login",
+    // P-10 §5.3: OAuth Client Credentials 토큰 발급 (클라이언트 자격증명으로 인증)
+    "/oauth/token"
   };
 
   @Bean
   SecurityFilterChain securityFilterChain(
-      HttpSecurity http, JwtPrincipalConverter jwtPrincipalConverter) throws Exception {
+      HttpSecurity http,
+      JwtPrincipalConverter jwtPrincipalConverter,
+      ApiRateLimiter apiRateLimiter,
+      ApiLogWriter apiLogWriter,
+      SystemPropertyService systemProperties)
+      throws Exception {
     http.authorizeHttpRequests(auth ->
             auth.requestMatchers(PUBLIC_PATHS)
                 .permitAll()
@@ -63,7 +75,11 @@ public class SecurityConfig {
         .httpBasic(b -> b.disable())
         .formLogin(f -> f.disable())
         .exceptionHandling(
-            e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+            e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        // P-10 §5.4~§5.6: OAuth 연계 토큰의 허용 경로·IP·rate limit·호출 로그 (인증 직후)
+        .addFilterAfter(
+            new IntegrationApiFilter(apiRateLimiter, apiLogWriter, systemProperties),
+            BearerTokenAuthenticationFilter.class);
     return http.build();
   }
 
@@ -87,7 +103,17 @@ public class SecurityConfig {
     config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "If-Match"));
     // refresh 쿠키 (P-04 §3). 허용 Origin 목록이 있으므로 credentials 허용이 안전하다
     config.setAllowCredentials(true);
-    config.setExposedHeaders(List.of("X-Total-Count", "Link", "ETag", "Location"));
+    config.setExposedHeaders(
+        List.of(
+            "X-Total-Count",
+            "Link",
+            "ETag",
+            "Location",
+            "Retry-After",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+            IntegrationApiFilter.REQUEST_ID));
     config.setMaxAge(3600L);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);
