@@ -63,7 +63,7 @@ void delete(String table, UUID sysId, Integer expectedModCount);
 `=`, `!=`, `<`, `<=`, `>`, `>=`, `IN`, `NOT IN`, `STARTSWITH`, `ENDSWITH`, `LIKE`(포함), `NOT LIKE`, `ISEMPTY`, `ISNOTEMPTY`, `BETWEEN`(`a@b`), `SAMEAS`/`NSAMEAS`(필드 비교), `ANYTHING`
 - 파서는 연산자를 긴 것부터 매칭 (`NOT IN` > `IN`, `<=` > `<`)
 - 값은 필드 타입으로 변환해서 바인딩. LIKE 계열은 `%`/`_` 이스케이프
-- 날짜 상대값(`javascript:` 등)은 M2 범위 밖 → 400
+- 날짜 상대값(`javascript:` 등)은 M2 범위 밖 → 400. M6(2026-12-04)부터 Table API `query`는 `javascript:gs.getUserID()`·`javascript:gs.nowDateTime()` 토큰만 값으로 치환 (결정 로그)
 - 파싱 결과는 AST(`EncodedQuery`) → 다시 문자열로 직렬화 가능 (리스트 필터 UI·저장용)
 - 기본 정렬 없음 → `sys_id`로 안정 정렬 보조
 
@@ -160,3 +160,4 @@ M2 5단계 중 2단계(코어 테이블 대상). 1단계 P-04 인증 완료, 3�
   - Table API 값은 타입 그대로의 JSON (숫자·불리언), 시간은 ISO-8601 UTC(`Z`)
   - choice 표시값 언어: 시스템 속성 `vulnops.sys.default_language` → `en` → 값 (사용자별 언어는 P-17)
   - 경로에 `;` 등이 들어간 요청은 Spring Security HttpFirewall이 400으로 먼저 거부
+- 2026-12-04 (M6, A-01): Table API 목록 `query`의 동적 값. 메뉴 필터(내 할당·기한 초과)에 필요해 추가한다. 사용자가 보낸 쿼리를 스크립트로 평가하면 인증 사용자 누구나 서버 스크립트를 실행할 수 있게 되므로(스크립트 실행은 admin·script_admin 한정) **허용 토큰 치환**만 한다: `javascript:gs.getUserID()` → 실행 사용자 sys_id(없으면 nil UUID), `javascript:gs.nowDateTime()` → 현재 UTC(초 단위 ISO-8601). 그 밖의 `javascript:` → 400 `INVALID_QUERY`. 구현 `record/query/QueryDynamicValues` (TableApiController 목록). ACL·BR condition은 기존대로 스크립트 평가(P-06)

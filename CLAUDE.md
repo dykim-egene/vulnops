@@ -26,6 +26,7 @@
 │   └── src/main/resources/
 │       ├── db/migration/   # Flyway: 코어 sys_ 물리 스키마
 │       └── packages/       # 기본 레코드·앱 패키지(JSON) — Update Set과 같은 형식
+├── apps/{scope}/           # 앱 패키지(JSON, A-XX) — 자동 설치 안 됨, Update Set Import로 설치
 ├── client/                 # Vite + React (규칙: client/CLAUDE.md)
 ├── docker/  compose.yaml(로컬)  .github/workflows/
 └── docs/
@@ -100,7 +101,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
 | P-17 | 시스템 로그, 다국어(메시지), 시스템 진단 | `docs/specs/platform/P-17-log-i18n.md` | TODO |
 ### 앱 (A)
-| A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | DRAFT |
+| A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 전이 REST M7 |
 <!-- 새 spec은 docs/specs/_TEMPLATE.md 복사 -->
 
 ## 10. 컨텍스트·토큰 효율 (반드시 지킬 것)
