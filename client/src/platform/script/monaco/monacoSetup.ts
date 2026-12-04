@@ -10,6 +10,7 @@ import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
 import TsWorker from 'monaco-editor/language/typescript/ts.worker?worker';
 import clientLib from '../types/client.d.ts?raw';
+import restLib from '../types/rest.d.ts?raw';
 import serverLib from '../types/server.d.ts?raw';
 
 /**
@@ -17,7 +18,8 @@ import serverLib from '../types/server.d.ts?raw';
  * Monaco Worker는 같은 출처 파일이라 페이지 CSP `worker-src 'self'`로 동작한다.
  */
 
-export type ScriptApi = 'server' | 'client';
+/** rest = Scripted REST operation (서버 API + request/response) */
+export type ScriptApi = 'server' | 'client' | 'rest';
 export type Monaco = typeof monaco;
 
 interface JsDefaults {
@@ -26,7 +28,11 @@ interface JsDefaults {
   setDiagnosticsOptions(options: Record<string, unknown>): void;
 }
 
-const LIBS: Record<ScriptApi, string> = { server: serverLib, client: clientLib };
+const LIBS: Record<ScriptApi, string> = {
+  server: serverLib,
+  client: clientLib,
+  rest: `${serverLib}\n${restLib}`,
+};
 
 /** 버전에 따라 `monaco.typescript` 또는 `monaco.languages.typescript`에 있다 */
 function javascriptDefaults(): JsDefaults | null {

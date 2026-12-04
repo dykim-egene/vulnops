@@ -92,7 +92,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DONE (원격 가져오기 M7) |
 | P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | M5.1·M5.2·M5.3 DONE |
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
-| P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | DRAFT |
+| P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · Journal/첨부 TODO |
 | P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO |
 | P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO |
@@ -101,7 +101,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
 | P-17 | 시스템 로그, 다국어(메시지), 시스템 진단 | `docs/specs/platform/P-17-log-i18n.md` | TODO |
 ### 앱 (A)
-| A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 전이 REST M7 |
+| A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) |
 <!-- 새 spec은 docs/specs/_TEMPLATE.md 복사 -->
 
 ## 10. 컨텍스트·토큰 효율 (반드시 지킬 것)

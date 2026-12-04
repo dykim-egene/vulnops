@@ -48,6 +48,8 @@
 |---|---|
 | sys_script (Business Rule) | name, collection(table), when(before/after/async/display/query), order, action_insert/update/delete/query, condition, script, active, description |
 | sys_script_include | name, api_name(`{scope}.{name}`, unique, 저장 시 자동), script, client_callable, access(public/package_private), active, description |
+| sys_ws_definition (Scripted REST API) | name, api_id(스코프 안 unique), default_version, active, description — P-10 §3 |
+| sys_ws_operation (Scripted REST 리소스) | web_service_definition, name, http_method, relative_path, version, script(`script_api=rest`), roles, active, description. (definition, method, path, version) unique |
 | syslog | level(debug/info/warn/error), source, source_table, source_sys_id, message — 운영 로그(update_synch=false, no_audit=true). 쓰기는 SyslogWriter(별도 트랜잭션)만, 엔진 경로는 system 전용. P-17에서 확장 |
 | sys_data_policy | model_table, conditions, apply_import_set, apply_ws, rules[] |
 
@@ -89,7 +91,7 @@ sys_ws_definition, sys_ws_operation, sys_rest_message, sys_rest_message_fn, sys_
 sysevent_register, sysevent(queue), sysevent_email_action, sysauto_script(Scheduled Job), sys_trigger
 
 ## M1 구현 메모
-- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.8.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`·`V202612041000__ui_policy_client_script.sql`).
+- 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.9.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`·`V202612041000__ui_policy_client_script.sql`, P-10 Scripted REST `V202612051000__scripted_rest.sql`).
 - 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2).
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 

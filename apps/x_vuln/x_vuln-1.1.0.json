@@ -2,13 +2,13 @@
   "manifest": {
     "name": "x_vuln",
     "scope": "x_vuln",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "type": "update_set",
     "dependsOn": [],
-    "createdOn": "2026-12-04T00:00:00Z",
+    "createdOn": "2026-12-05T00:00:00Z",
     "originEnv": null,
-    "description": "취약점 관리 앱 x_vuln 1.0.0 (A-01). Update Set Import → Preview → Commit으로 설치",
-    "checksum": "sha256:8a69bedcca8a59b03249cdca92850f2efea646761caa5aef0b259c7633b8bc3a"
+    "description": "취약점 관리 앱 x_vuln 1.1.0 (A-01). Update Set Import → Preview → Commit으로 설치",
+    "checksum": "sha256:6da460712bb149bf2cbe8917fd09a71dbe05e8d1484c3ecb3496b9526e296445"
   },
   "entries": [
     {
@@ -982,7 +982,7 @@
       "payload": {
         "scope": "x_vuln",
         "name": "취약점 관리",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "vendor": "VulnOps",
         "short_description": "취약점 등록·평가·할당·조치·검증 (A-01)",
         "active": true
@@ -2222,6 +2222,36 @@
       "payload": {
         "role": "019ae6a8-9800-7703-87f5-623cd34bde10",
         "contains": "019ae6a8-9800-790f-b152-e9daf392b968"
+      }
+    },
+    {
+      "table": "sys_ws_definition",
+      "sysId": "019ae6a8-9800-7162-b4ec-2b7021f107c8",
+      "action": "INSERT_OR_UPDATE",
+      "baseModCount": null,
+      "payload": {
+        "name": "Findings API",
+        "api_id": "findings",
+        "default_version": "v1",
+        "active": true,
+        "description": "취약점 연계 API (외부 티켓 시스템)"
+      }
+    },
+    {
+      "table": "sys_ws_operation",
+      "sysId": "019ae6a8-9800-7657-b6ef-cc1c8495dfe9",
+      "action": "INSERT_OR_UPDATE",
+      "baseModCount": null,
+      "payload": {
+        "web_service_definition": "019ae6a8-9800-7162-b4ec-2b7021f107c8",
+        "name": "Transition",
+        "http_method": "POST",
+        "relative_path": "/{id}/transition",
+        "version": "v1",
+        "script": "const body = request.body || {};\nconst target = Number(body.state);\nif (body.state === undefined || body.state === null || !Number.isInteger(target)) {\n  response.setError(400, 'state(정수)가 필요합니다');\n  return;\n}\nconst r = Record.get('x_vuln_finding', request.pathParams.id);\nif (!r) {\n  response.setError(404, '취약점을 찾을 수 없습니다');\n  return;\n}\nr.setValue('state', target);\nif (body.accept_reason !== undefined) {\n  r.setValue('accept_reason', body.accept_reason === null ? null : String(body.accept_reason));\n}\n// 전이 규칙·권한은 폼·Table API와 같은 BR·ACL이 검사한다 (위반 시 409 RECORD_ABORTED / 403)\nr.update();\nresponse.setBody({\n  sys_id: r.getUniqueValue(),\n  number: r.getValue('number'),\n  state: r.getValue('state'),\n  active: r.getValue('active'),\n});\n",
+        "roles": "x_vuln.analyst",
+        "active": true,
+        "description": "상태 전이 전용: body {state, accept_reason?}"
       }
     }
   ]

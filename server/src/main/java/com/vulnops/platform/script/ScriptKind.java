@@ -17,7 +17,9 @@ public enum ScriptKind {
   /**
    * Client Script·UI Script (P-08 §8): 브라우저 Worker에서 실행되므로 서버는 구문 검사만 한다. 함수 선언(async 포함)을 담는 함수 본문
    */
-  CLIENT("(function () {", "\n})");
+  CLIENT("(function () {", "\n})"),
+  /** Scripted REST operation (P-10 §3.3): 함수 본문, 인자 request·response */
+  REST_OPERATION("(function (request, response) {", "\n})");
 
   private final String prefix;
   private final String suffix;
@@ -41,6 +43,7 @@ public enum ScriptKind {
       case "sys_script_include" -> SCRIPT_INCLUDE;
       case "sys_security_acl" -> ACL;
       case "sys_client_script", "sys_ui_script" -> CLIENT;
+      case "sys_ws_operation" -> REST_OPERATION;
       default -> BUSINESS_RULE;
     };
   }

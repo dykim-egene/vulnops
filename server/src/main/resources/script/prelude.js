@@ -187,8 +187,41 @@
   Object.defineProperty(globalThis, 'gs', { value: gs, writable: false, configurable: false });
   Object.defineProperty(globalThis, 'include', { value: include, writable: false, configurable: false });
 
+  function deepFreeze(v) {
+    if (v !== null && typeof v === 'object') {
+      Object.values(v).forEach(deepFreeze);
+      Object.freeze(v);
+    }
+    return v;
+  }
+
+  // Scripted REST (P-10 §3.3): request는 JSON에서 만든 순수 JS 값(동결), response는 호스트 핸들의 Export 메서드만 감싼다
+  function restArgs(requestJson, h) {
+    const request = deepFreeze(JSON.parse(requestJson));
+    const response = Object.freeze({
+      setStatus: (code) => h.setStatus(Number(code)),
+      setHeader: (name, value) => h.setHeader(String(name), String(value)),
+      setBody: (value) => h.setBodyJson(value === undefined ? null : JSON.stringify(plainDeep(value))),
+      setError: (status, detail) => h.setError(Number(status), detail === undefined || detail === null ? '' : String(detail)),
+    });
+    return Object.freeze({ request: request, response: response });
+  }
+
+  // 응답 본문 안의 Record 객체는 sys_id로
+  function plainDeep(value) {
+    if (handleOf(value)) return plain(value);
+    if (Array.isArray(value)) return value.map(plainDeep);
+    if (value !== null && typeof value === 'object') {
+      const out = {};
+      Object.keys(value).forEach((k) => { out[k] = plainDeep(value[k]); });
+      return out;
+    }
+    return value;
+  }
+
   return Object.freeze({
     wrap: wrap,
+    restArgs: restArgs,
     newObject: () => ({}),
     stringify: (v) => (v === undefined ? null : JSON.stringify(v)),
     parse: (s) => JSON.parse(s),

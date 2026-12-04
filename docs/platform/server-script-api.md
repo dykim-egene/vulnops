@@ -1,6 +1,6 @@
 # 서버 스크립트 API 레퍼런스
 
-> Business Rule, Script Include, ACL script, 백그라운드 스크립트(P-06)와 Scripted REST·Scheduled Job(이후)에서 공통으로 사용하는 API.
+> Business Rule, Script Include, ACL script, 백그라운드 스크립트(P-06), Scripted REST(P-10 M7.1)와 Scheduled Job(이후)에서 공통으로 사용하는 API.
 > ServiceNow GlideRecord/GlideSystem 개념을 따르되 이름은 플랫폼 고유로 쓴다. 모든 호출은 실행 사용자의 ACL을 적용받는다.
 > 구현: `server/.../platform/script/` (prelude `resources/script/prelude.js`, 호스트 객체 `script/api/`). 샌드박스: ADR-003.
 
@@ -96,6 +96,36 @@ current.setValue('severity', VulnUtils.severityFromCvss(current.getValue('cvss_s
 - `POST /api/v1/script/validate` `{script, type?}` (admin·script_admin) — type: business_rule(기본)/script_include/acl/background/expression
 - `POST /api/v1/script/background` `{script}` (admin) → `{result, error, line, logs[], durationMs}`. 본문은 sys_audit(`sys_script_background`)에 기록. `vulnops.script.background-enabled=false`면 404. RecordService 호출마다 커밋된다 (오류 전 변경은 남음)
 - `POST /api/v1/ajax/{apiName}/{method}` 본문 = 인자 JSON → `{result}`. client_callable 아니면 403 `NOT_CLIENT_CALLABLE`, execute ACL(`type=script_include`, name = apiName → `*`) 거부면 403. baseline은 `*` execute = admin
+
+## Scripted REST operation (P-10 §3, M7.1)
+- `sys_ws_operation.script`는 BR처럼 **함수 본문**으로 실행된다: 인자 `request`, `response`. `return`으로 조기 종료.
+- 실행 사용자 = 호출자 (Record API에 ACL 적용), 스코프 = API(definition) 스코프 → `include('Name')`은 그 스코프 → global 순.
+```js
+// POST /api/v1/x/x_vuln/findings/{id}/transition  body {"state": 2}
+const r = Record.get('x_vuln_finding', request.pathParams.id);
+if (!r) { response.setError(404, '취약점을 찾을 수 없습니다'); return; }
+r.setValue('state', request.body.state);
+r.update();                       // BR abort → 409 RECORD_ABORTED, ACL 거부 → 403 (잡지 않으면 그대로 응답)
+response.setBody({ number: r.getValue('number'), state: r.getValue('state') });   // → {"result": {...}}
+```
+| request (동결된 JS 값) | 설명 |
+|---|---|
+| method / path | HTTP 메서드 / `/api/v1/x/{scope}/{api_id}[/v{n}]` 이후 경로 |
+| pathParams | `{param}` 값 (URL 디코딩) |
+| queryParams | 이름 → 문자열 배열 |
+| headers | 소문자 이름 → 값 (`authorization`·`cookie`·`proxy-authorization` 제외) |
+| body | JSON 본문 (없으면 null) |
+| user | `{ sysId, userName }` |
+
+| response | 설명 |
+|---|---|
+| setStatus(code) | 200~599. 기본: 본문 있으면 200, 없으면 204 |
+| setHeader(name, value) | `X-*`, `Location`, `Cache-Control`만 (그 밖은 스크립트 오류 → 500) |
+| setBody(value) | JSON 직렬화 값 (Record 객체는 sys_id), 1 MiB 이하 |
+| setError(status, detail) | 400~599, RFC 9457 오류 (`code`=`SCRIPTED_REST_ERROR`, `detail`) |
+- 스크립트 오류·시간 초과는 500 일반 메시지(상세는 syslog `rest:{scope}/{api_id}`). 레코드 엔진 오류(403·404·409 등)는 상태 코드를 유지한다.
+- 트랜잭션은 레코드 엔진 호출마다 커밋 (요청 단위 원자성 없음).
+- 구문 검사 type: `rest_operation` (`POST /api/v1/script/validate`).
 
 ## RestMessage (Outbound, M7)
 ```js

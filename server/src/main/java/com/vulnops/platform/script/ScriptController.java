@@ -86,7 +86,8 @@ public class ScriptController {
   }
 
   /**
-   * @param type business_rule(기본) / script_include / acl / background / expression
+   * @param type business_rule(기본) / script_include / acl / background / expression / client /
+   *     rest_operation
    */
   public record ValidateRequest(String script, String type) {}
 
@@ -196,7 +197,7 @@ public class ScriptController {
     } catch (IllegalArgumentException e) {
       throw RecordErrors.badRequest(
           "INVALID_PARAMETER",
-          "type은 business_rule/script_include/acl/background/expression/client입니다");
+          "type은 business_rule/script_include/acl/background/expression/client/rest_operation입니다");
     }
   }
 }

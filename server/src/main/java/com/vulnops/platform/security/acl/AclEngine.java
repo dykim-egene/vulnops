@@ -67,11 +67,23 @@ public class AclEngine implements AccessEvaluator {
    * 거부.
    */
   public boolean checkExecute(RecordContext ctx, String apiName) {
+    return checkExecute(ctx, AclRule.SCRIPT_INCLUDE, apiName);
+  }
+
+  /**
+   * rest_endpoint execute ACL (P-10 §3.2 Scripted REST): {@code {scope}.{api_id}} → {@code *}. 규칙이
+   * 없으면 거부.
+   */
+  public boolean checkRestEndpoint(RecordContext ctx, String endpoint) {
+    return checkExecute(ctx, AclRule.REST_ENDPOINT, endpoint);
+  }
+
+  private boolean checkExecute(RecordContext ctx, String type, String target) {
     if (ctx.system()) {
       return true;
     }
-    for (String name : List.of(apiName, WILDCARD)) {
-      List<AclRule> rules = cache.rules(ctx.tenant(), AclRule.SCRIPT_INCLUDE, "execute", name);
+    for (String name : List.of(target, WILDCARD)) {
+      List<AclRule> rules = cache.rules(ctx.tenant(), type, "execute", name);
       if (!rules.isEmpty()) {
         Evaluation ev = new Evaluation(ctx);
         return rules.stream().anyMatch(r -> ev.passes(r, null, null));
