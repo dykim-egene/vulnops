@@ -117,6 +117,31 @@ public class OAuthTokenService {
     return new Outcome(tenant, c.sysId(), c.userId(), token, ttl.toSeconds());
   }
 
+  /**
+   * Explorer runAs용 토큰 (P-10 §4.3): secret 없이 client로 발급한 것과 같은 access token. 호출자 권한 검사는 호출 쪽 책임
+   */
+  public record RunAs(String accessToken, String clientId, String userName) {}
+
+  static final Duration RUN_AS_TTL = Duration.ofMinutes(5);
+
+  public Optional<RunAs> runAsToken(TenantKey tenant, UUID clientSysId) {
+    return tenantJdbc
+        .inTenant(tenant, jdbc -> clients.findBySysId(jdbc, clientSysId))
+        .filter(OAuthClientStore.ClientState::usable)
+        .map(c ->
+            new RunAs(
+                tokens.clientAccessToken(
+                    tenant,
+                    c.userId(),
+                    c.userName(),
+                    c.sysId(),
+                    RUN_AS_TTL.compareTo(Duration.ofSeconds(c.tokenTtl())) < 0
+                        ? RUN_AS_TTL
+                        : Duration.ofSeconds(c.tokenTtl())),
+                c.clientId(),
+                c.userName()));
+  }
+
   /** 성공 응답 본문 (RFC 6749 §5.1) */
   public static Map<String, Object> tokenResponse(Outcome o) {
     Map<String, Object> body = new LinkedHashMap<>();

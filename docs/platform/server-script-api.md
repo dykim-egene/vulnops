@@ -127,8 +127,17 @@ response.setBody({ number: r.getValue('number'), state: r.getValue('state') }); 
 - 트랜잭션은 레코드 엔진 호출마다 커밋 (요청 단위 원자성 없음).
 - 구문 검사 type: `rest_operation` (`POST /api/v1/script/validate`).
 
-## RestMessage (Outbound, M7)
+## RestMessage (Outbound, M7.3 — P-10 §6)
 ```js
-const res = new RestMessage('x_vuln.NvdApi', 'getCve').setParam('cve', 'CVE-2026-1234').execute();
-res.getStatusCode(); res.getBody();
+const res = new RestMessage('x_vuln.NvdApi', 'getCve')   // sys_rest_message scope.name + 함수 이름
+  .setParam('cve', 'CVE-2026-1234')                      // 템플릿 ${cve} (path·query는 URL 인코딩)
+  .setQueryParameter('resultsPerPage', 1)
+  .setRequestHeader('Accept', 'application/json')        // Authorization·Cookie·Host·Proxy-* 금지
+  .execute();                                            // 동기. 한 실행에서 vulnops.rest.outbound.max_calls_per_execution회까지
+if (res.haveError()) gs.warn(res.getErrorCode() + ' ' + res.getErrorMessage());
+res.getStatusCode(); res.getBody(); res.getHeader('Content-Type');
 ```
+- 인증은 메시지의 `credential_alias`로 플랫폼이 붙인다. 스크립트는 자격증명 값을 읽을 수 없다
+- 호스트는 시스템 속성 `vulnops.rest.outbound.allowlist`에 있어야 하고, 사설·루프백·메타데이터 IP는 항상 차단된다
+- 차단·시간 초과·연결 오류는 예외가 아니라 `haveError()=true`, `getStatusCode()=0`. 오류 코드: `BLOCKED_HOST`, `BLOCKED_ADDRESS`, `TIMEOUT`, `CONNECTION`, `RESPONSE_TOO_LARGE`(5MB), `CREDENTIAL`, `INVALID_REQUEST`, `CALL_LIMIT`
+- timeout은 함수의 `timeout_ms` → `vulnops.rest.outbound.timeout_ms` 순이며 남은 스크립트 실행 시간을 넘지 않는다

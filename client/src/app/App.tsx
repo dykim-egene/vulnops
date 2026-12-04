@@ -5,6 +5,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { FormPage, HomePage, HomeRedirect, ListPage, NotFoundPage, SearchPage } from './pages/pages';
 import { BackgroundScriptPage } from '../platform/admin/BackgroundScriptPage';
 import { ImportPage } from '../platform/admin/ImportPage';
+import { RestExplorerPage } from '../platform/admin/RestExplorerPage';
 import { FormDesignerPage } from '../platform/designer/FormDesigner';
 import { AppShell } from './shell/AppShell';
 
@@ -25,6 +26,7 @@ export function App() {
           <Route path="search" element={<SearchPage />} />
           <Route path="updateset-import" element={<ImportPage />} />
           <Route path="script-background" element={<BackgroundScriptPage />} />
+          <Route path="rest-explorer" element={<RestExplorerPage />} />
           <Route path="form-designer" element={<FormDesignerPage />} />
           <Route path=":table/list" element={<ListPage />} />
           <Route path=":table/new" element={<FormPage isNew />} />

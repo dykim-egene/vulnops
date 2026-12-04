@@ -36,8 +36,8 @@
 - 한 트랜잭션 + DDL 처리: 엔트리를 타입 순서(스코프 → 테이블 → 필드 → choice → 그 외)로 적용, `sys_dictionary` 적용 시 DDL 실행
 - 적용 직전 대상 레코드 상태를 저장 → Back out 시 복원 (DDL로 생성된 컬럼은 비활성 처리만, 데이터 보존)
 - 커밋된 엔트리는 대상 환경의 현재 Update Set에 다시 캡처하지 않음
-### 원격 가져오기 (M7로 연기 — P-10 자격증명·Outbound REST 이후)
-- `sys_remote_instance`(대상 URL, 자격증명 → `sys_credential`)를 등록하고, 원격 환경의 complete 세트를 Table API로 받아옴
+### 원격 가져오기 (M7.3 DONE — 상세는 P-10 §6.7)
+- `sys_remote_instance`(원본 URL, OAuth client credentials 자격증명 alias)를 등록하고, 원본의 `/api/v1/updateset/source/**`(연계 토큰 + Role `update_set_source`)에서 complete 세트 Export를 받아 Loaded로 만든다. 이후 Preview(checksum 검증)·Commit은 파일 Import와 같다
 ### 배치(Batch)
 - 부모 Update Set 아래 자식 세트를 묶어 한 번에 Preview/Commit (순서 보장)
 

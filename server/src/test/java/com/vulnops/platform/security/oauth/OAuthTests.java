@@ -373,7 +373,7 @@ class OAuthTests extends AbstractIntegrationTest {
             TenantKey.of(DEMO),
             j ->
                 j.sql(
-                        "SELECT count(*) FROM sys_api_log WHERE client IS NULL AND api_type <> 'token'")
+                        "SELECT count(*) FROM sys_api_log WHERE client IS NULL AND api_type NOT IN ('token', 'outbound')")
                     .query(Long.class)
                     .single());
     assertThat(uiLogs).isZero();

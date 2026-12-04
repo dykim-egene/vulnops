@@ -57,7 +57,10 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
               .isEqualTo(
-                  48); // +sys_user_session (P-04), +sys_user_preference·sys_update_version (P-07,
+                  55); // +sys_rest_test_collection·sys_rest_test·sys_rest_test_result (P-10 M7.4)
+          // +sys_credential·sys_rest_message·sys_rest_message_fn·sys_remote_instance
+          // (P-10 M7.3), +sys_user_session (P-04),
+          // +sys_user_preference·sys_update_version (P-07,
           // 캡처), +sys_audit (P-11), +sys_script·sys_script_include·syslog (P-06),
           // +sys_remote_update_set·sys_remote_update_entry·sys_update_preview_problem·
           // sys_update_backout (P-07 이관), +sys_ui_view·sys_ui_form·sys_ui_list·sys_ui_list_user·
@@ -73,7 +76,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
                   "itil",
                   "rest_api_explorer",
                   "script_admin",
-                  "security_admin");
+                  "security_admin",
+                  "update_set_source");
           assertThat(
                   j.sql("SELECT package FROM sys_package_history ORDER BY package")
                       .query(String.class)

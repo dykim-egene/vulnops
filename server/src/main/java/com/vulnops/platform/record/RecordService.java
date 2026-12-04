@@ -21,6 +21,7 @@ import com.vulnops.platform.record.pipeline.UpdateSetCapture;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
 import com.vulnops.platform.record.query.RecordMatcher;
+import com.vulnops.platform.security.crypto.FieldCipher;
 import com.vulnops.tenant.TenantJdbc;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -91,6 +92,7 @@ public class RecordService {
   private final RecordNumbering numbering;
   private final DisplayValueResolver displayValues;
   private final PasswordEncoder passwordEncoder;
+  private final FieldCipher fieldCipher;
   private final List<SchemaWriteHook> schemaHooks;
   private final CommitNotifier commitNotifier;
 
@@ -105,6 +107,7 @@ public class RecordService {
       RecordNumbering numbering,
       DisplayValueResolver displayValues,
       PasswordEncoder passwordEncoder,
+      FieldCipher fieldCipher,
       List<SchemaWriteHook> schemaHooks,
       CommitNotifier commitNotifier) {
     this.tenantJdbc = tenantJdbc;
@@ -117,6 +120,7 @@ public class RecordService {
     this.numbering = numbering;
     this.displayValues = displayValues;
     this.passwordEncoder = passwordEncoder;
+    this.fieldCipher = fieldCipher;
     this.schemaHooks = List.copyOf(schemaHooks);
     this.commitNotifier = commitNotifier;
   }
@@ -294,6 +298,42 @@ public class RecordService {
       }
       chunk.forEach(id -> cache.putIfAbsent(table + "/" + id, Optional.empty()));
     }
+  }
+
+  /** 저장된 암호문 한 건 ({@link #encryptedValues}) */
+  public record EncryptedValue(UUID sysId, String stored) {}
+
+  /**
+   * {@code password2} 필드의 저장된 암호문 (P-10 §6.2 rekey 전용). 조회 경로는 비밀 컬럼을 돌려주지 않으므로 이 내부 API만 원문을 읽는다.
+   * system 컨텍스트만, 딕셔너리에 있는 활성 password2 필드만 허용한다 (식별자는 메타로 확인 후 인용).
+   */
+  public List<EncryptedValue> encryptedValues(RecordContext ctx, String tableName, String column) {
+    if (!ctx.system()) {
+      throw new IllegalStateException("encryptedValues requires a system context");
+    }
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          TableMeta table = table(ctx, tableName);
+          FieldMeta f =
+              table
+                  .activeField(column)
+                  .filter(m -> m.type() == FieldType.ENCRYPTED)
+                  .orElseThrow(() ->
+                      RecordErrors.badRequest(
+                          "INVALID_PARAMETER", "password2 필드가 아닙니다: " + column));
+          return jdbc.sql(
+                  "SELECT \"sys_id\", "
+                      + quote(f.element())
+                      + " AS v FROM "
+                      + quote(f.table())
+                      + " WHERE "
+                      + quote(f.element())
+                      + " IS NOT NULL ORDER BY \"sys_id\"")
+              .query((rs, i) ->
+                  new EncryptedValue(rs.getObject("sys_id", UUID.class), rs.getString("v")))
+              .list();
+        });
   }
 
   public long count(RecordContext ctx, String tableName, EncodedQuery query) {
@@ -670,7 +710,7 @@ public class RecordService {
         }
         columns.add(f.element());
         marks.add(f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?");
-        params.add(storedValue(f, e.getValue()));
+        params.add(storedValue(ctx, f, record.sysId(), e.getValue()));
       }
       String sql =
           "INSERT INTO "
@@ -707,7 +747,7 @@ public class RecordService {
         }
         sets.add(
             quote(f.element()) + " = " + (f.type() == FieldType.JSON ? "CAST(? AS jsonb)" : "?"));
-        params.add(e.getValue() == null ? null : storedValue(f, e.getValue()));
+        params.add(e.getValue() == null ? null : storedValue(ctx, f, sysId, e.getValue()));
       }
       if (root) {
         sets.add("\"sys_updated_on\" = now()");
@@ -738,10 +778,19 @@ public class RecordService {
     }
   }
 
-  /** 비밀번호는 해시로 저장한다 (security.md: Argon2id). */
-  private Object storedValue(FieldMeta f, Object value) {
+  /**
+   * 비밀번호는 해시(security.md: Argon2id), {@code password2}는 AES-GCM 암호문으로 저장한다 (P-10 §6.1). AAD는 값이 실제로
+   * 놓이는 물리 테이블·컬럼 — 값을 다른 레코드로 옮기면 복호화되지 않는다. 빈 문자열은 "값 없음"이라 NULL로 저장한다.
+   */
+  private Object storedValue(RecordContext ctx, FieldMeta f, UUID sysId, Object value) {
     if (f.type() == FieldType.PASSWORD && value instanceof String raw) {
       return passwordEncoder.encode(raw);
+    }
+    if (f.type() == FieldType.ENCRYPTED && value instanceof String raw) {
+      return raw.isEmpty()
+          ? null
+          : fieldCipher.encrypt(
+              new FieldCipher.Location(ctx.tenant(), f.table(), sysId, f.element()), raw);
     }
     return value;
   }
@@ -763,6 +812,20 @@ public class RecordService {
         .param(sysId)
         .query((rs, i) -> mapRow(rs, table))
         .optional();
+  }
+
+  /**
+   * OpenAPI 스키마용 필드 (P-10 §4.2): 테이블 read 권한이 있으면 조건 없이 읽을 수 있는 필드만 돌려준다(스키마로 필드 존재를 알리지 않도록 조건부
+   * read 필드도 뺀다). 테이블을 읽을 수 없으면 빈 값.
+   */
+  public Optional<List<FieldMeta>> describe(RecordContext ctx, TableMeta table) {
+    if (!ctx.system() && access.readFilter(ctx, table).kind() == ReadFilter.Kind.NONE) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        readableFields(table).stream()
+            .filter(f -> ctx.system() || access.canQueryField(ctx, table, f.element()))
+            .toList());
   }
 
   /** 읽기 대상 컬럼: 활성, 물리 컬럼 있음, 비밀 아님 */

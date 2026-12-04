@@ -5,6 +5,7 @@ import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.rest.outbound.RestMessageService;
 import com.vulnops.platform.script.ScriptCache.BusinessRule;
 import com.vulnops.platform.script.ScriptCache.Include;
 import com.vulnops.platform.script.ScriptExecution.Frame;
@@ -56,6 +57,7 @@ public class ScriptRunner implements ScriptHost {
   private final SyslogWriter syslog;
   private final ScriptProperties config;
   private final ObjectProvider<RecordService> records;
+  private final ObjectProvider<RestMessageService> restMessages;
 
   public ScriptRunner(
       ScriptEngineHolder holder,
@@ -63,13 +65,27 @@ public class ScriptRunner implements ScriptHost {
       SystemPropertyService properties,
       SyslogWriter syslog,
       ScriptProperties config,
-      ObjectProvider<RecordService> records) {
+      ObjectProvider<RecordService> records,
+      ObjectProvider<RestMessageService> restMessages) {
     this.holder = holder;
     this.cache = cache;
     this.properties = properties;
     this.syslog = syslog;
     this.config = config;
     this.records = records;
+    this.restMessages = restMessages;
+  }
+
+  @Override
+  public RestMessageService.Result restMessage(RestMessageService.Call call) {
+    ScriptExecution ex = ScriptExecution.active();
+    RestMessageService service = restMessages.getObject();
+    int max = service.maxCalls(ex.tenant());
+    if (ex.nextOutboundCall() > max) {
+      return RestMessageService.Result.error(
+          "CALL_LIMIT", "한 번의 스크립트 실행에서 Outbound 호출은 " + max + "회까지입니다");
+    }
+    return service.execute(ex.ctx(), call, ex.remainingMillis());
   }
 
   // ---------------------------------------------------------------- ScriptHost
@@ -527,6 +543,7 @@ public class ScriptRunner implements ScriptHost {
       context.close(true);
       throw e;
     }
+    ex.deadline(System.nanoTime() + config.syncTimeout().toNanos());
     ex.watchdog(
         holder
             .watchdog()

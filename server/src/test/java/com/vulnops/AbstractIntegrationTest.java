@@ -21,8 +21,13 @@ import org.springframework.test.context.TestPropertySource;
       "vulnops.tenants.default-tenant.name=Demo",
       "vulnops.tenants.default-tenant.admin-password=" + AbstractIntegrationTest.ADMIN_PASSWORD,
       "vulnops.auth.allow-ephemeral-key=true",
+      "vulnops.crypto.master-key=test-master-key-0123456789abcdefghijklmnop",
+      // 테스트용 로컬 HTTP 서버(127.0.0.1) 호출 허용. SSRF 차단 자체는 OutboundAddressPolicyTest·사설 IP 차단 테스트에서
+      "vulnops.outbound.allow-private-networks=true",
+      "vulnops.outbound.allow-http=true",
       // 테스트 클래스들이 같은 IP로 로그인하므로 속도 제한을 넉넉히 (제한 자체는 단위 테스트)
-      "vulnops.auth.login-rate-limit-per-minute=10000"
+      "vulnops.auth.login-rate-limit-per-minute=10000",
+      "vulnops.auth.oauth-token-ip-rate-limit-per-minute=10000"
     })
 public abstract class AbstractIntegrationTest {
 

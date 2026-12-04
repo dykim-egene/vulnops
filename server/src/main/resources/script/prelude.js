@@ -183,9 +183,51 @@
     return vo.include(String(name));
   }
 
+  // Outbound REST (P-10 §6.6). 요청 값은 문자열로 모아 execute()에서 한 번에 넘긴다. 자격증명은 플랫폼이 붙인다
+  class RestResponse {
+    constructor(h) {
+      Object.defineProperty(this, HANDLE, { value: h });
+      Object.freeze(this);
+    }
+    getStatusCode() { return this[HANDLE].status(); }
+    getBody() { return this[HANDLE].body(); }
+    getHeader(name) { return this[HANDLE].header(String(name)); }
+    haveError() { return this[HANDLE].haveError(); }
+    getErrorCode() { return this[HANDLE].errorCode(); }
+    getErrorMessage() { return this[HANDLE].errorMessage(); }
+  }
+
+  const REST_STATE = Symbol('rest');
+
+  function str(v) {
+    return v === undefined || v === null ? '' : String(plain(v));
+  }
+
+  class RestMessage {
+    constructor(api, fn) {
+      Object.defineProperty(this, REST_STATE, {
+        value: { api: String(api), fn: String(fn), params: {}, query: {}, headers: {}, body: null },
+      });
+    }
+    setParam(name, value) { this[REST_STATE].params[String(name)] = str(value); return this; }
+    setStringParameter(name, value) { return this.setParam(name, value); }
+    setQueryParameter(name, value) { this[REST_STATE].query[String(name)] = str(value); return this; }
+    setRequestHeader(name, value) { this[REST_STATE].headers[String(name)] = str(value); return this; }
+    setRequestBody(body) {
+      this[REST_STATE].body = typeof body === 'string' ? body : JSON.stringify(plainDeep(body));
+      return this;
+    }
+    execute() {
+      const s = this[REST_STATE];
+      const req = JSON.stringify({ params: s.params, query: s.query, headers: s.headers, body: s.body });
+      return new RestResponse(vo.executeRest(s.api, s.fn, req));
+    }
+  }
+
   Object.defineProperty(globalThis, 'Record', { value: Record, writable: false, configurable: false });
   Object.defineProperty(globalThis, 'gs', { value: gs, writable: false, configurable: false });
   Object.defineProperty(globalThis, 'include', { value: include, writable: false, configurable: false });
+  Object.defineProperty(globalThis, 'RestMessage', { value: RestMessage, writable: false, configurable: false });
 
   function deepFreeze(v) {
     if (v !== null && typeof v === 'object') {

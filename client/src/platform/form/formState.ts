@@ -76,7 +76,7 @@ export function validate(
     if (!info || !isWritable(info)) continue;
     const v = values[name] ?? null;
     if (isEmpty(v)) {
-      if ((mandatory[name]?.mandatory ?? info.mandatory) && !info.auto_number && info.type !== 'boolean' && info.type !== 'password') {
+      if ((mandatory[name]?.mandatory ?? info.mandatory) && !info.auto_number && info.type !== 'boolean' && info.type !== 'password' && info.type !== 'password2') {
         errors[name] = t('form.error.mandatory');
       }
       continue;

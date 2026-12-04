@@ -1,21 +1,28 @@
 package com.vulnops.platform.script.api;
 
 import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.rest.outbound.RestMessageService;
 import com.vulnops.platform.script.ScriptExecution;
 import com.vulnops.platform.script.ScriptHost;
 import com.vulnops.platform.script.SyslogWriter;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import org.graalvm.polyglot.HostAccess;
 import org.graalvm.polyglot.Value;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * prelude.js가 받는 호스트 객체 ({@code Record} 생성, {@code gs}, {@code include}). 스크립트 전역에는 노출되지 않고 prelude
  * 클로저 안에만 있다. 사용자·Role은 실행 컨텍스트에서 읽기만 하며 바꾸는 API는 없다 (권한 상승 금지, ADR-003).
  */
 public final class HostBridge {
+
+  private static final JsonMapper REQUEST_JSON = JsonMapper.builder().build();
 
   private final ScriptHost host;
 
@@ -30,6 +37,40 @@ public final class HostBridge {
   @HostAccess.Export
   public RecordHandle newRecord(String table) {
     return RecordHandle.create(host, table);
+  }
+
+  /**
+   * RestMessage.execute() (P-10 §6.4·6.6). 요청 값은 prelude가 만든 JSON {@code {params, query, headers,
+   * body}} — 문자열 값만 받는다. credential은 플랫폼이 붙이고 스크립트에는 돌려주지 않는다.
+   */
+  @HostAccess.Export
+  public OutboundResponseHandle executeRest(String api, String function, String requestJson) {
+    JsonNode req;
+    try {
+      req = REQUEST_JSON.readTree(requestJson == null ? "{}" : requestJson);
+    } catch (RuntimeException e) {
+      throw new ScriptApiException("RestMessage: 요청 값이 올바르지 않습니다");
+    }
+    String body = req.path("body").isString() ? req.path("body").asString() : null;
+    return new OutboundResponseHandle(
+        host.restMessage(
+            new RestMessageService.Call(
+                api,
+                function,
+                strings(req.path("params")),
+                strings(req.path("query")),
+                strings(req.path("headers")),
+                body)));
+  }
+
+  private static Map<String, String> strings(JsonNode node) {
+    Map<String, String> out = new LinkedHashMap<>();
+    if (node != null && node.isObject()) {
+      for (Map.Entry<String, JsonNode> e : node.properties()) {
+        out.put(e.getKey(), e.getValue().isNull() ? "" : e.getValue().asString(""));
+      }
+    }
+    return out;
   }
 
   @HostAccess.Export

@@ -62,6 +62,33 @@ declare const gs: {
   addErrorMessage(message: string): void;
 };
 
+/** Outbound REST 응답 (P-10 §6.6). 차단·시간 초과·연결 오류는 예외 대신 haveError() */
+declare class RestResponse {
+  /** HTTP 상태. 오류면 0 */
+  getStatusCode(): number;
+  getBody(): string;
+  getHeader(name: string): string | null;
+  haveError(): boolean;
+  /** BLOCKED_HOST, BLOCKED_ADDRESS, TIMEOUT, CONNECTION, RESPONSE_TOO_LARGE, CREDENTIAL, INVALID_REQUEST, CALL_LIMIT */
+  getErrorCode(): string | null;
+  getErrorMessage(): string | null;
+}
+
+/** Outbound REST 메시지 (`sys_rest_message` `scope.Name` + 함수 이름). 인증은 메시지의 credential alias로 플랫폼이 붙인다 */
+declare class RestMessage {
+  constructor(api: string, fn: string);
+  /** 템플릿 `${name}` 값 (path·query는 URL 인코딩) */
+  setParam(name: string, value: unknown): RestMessage;
+  setStringParameter(name: string, value: unknown): RestMessage;
+  setQueryParameter(name: string, value: unknown): RestMessage;
+  /** Authorization·Cookie·Host·Proxy-* 금지 */
+  setRequestHeader(name: string, value: unknown): RestMessage;
+  /** 문자열이 아니면 JSON.stringify */
+  setRequestBody(body: unknown): RestMessage;
+  /** 동기 호출. 한 실행에서 vulnops.rest.outbound.max_calls_per_execution회까지 */
+  execute(): RestResponse;
+}
+
 /** Script Include 사용: 같은 스코프는 이름, 다른 스코프는 `scope.Name` */
 declare function include<T = unknown>(name: string): T;
 

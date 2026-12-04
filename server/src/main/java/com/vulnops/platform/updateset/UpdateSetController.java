@@ -43,16 +43,19 @@ public class UpdateSetController {
   private final UpdateSetExportService exports;
   private final RemoteUpdateSetService remotes;
   private final UpdateSetVersionService versions;
+  private final RemoteInstanceService instances;
 
   public UpdateSetController(
       UpdateSetService updateSets,
       UpdateSetExportService exports,
       RemoteUpdateSetService remotes,
-      UpdateSetVersionService versions) {
+      UpdateSetVersionService versions,
+      RemoteInstanceService instances) {
     this.updateSets = updateSets;
     this.exports = exports;
     this.remotes = remotes;
     this.versions = versions;
+    this.instances = instances;
   }
 
   record ResolveRequest(String resolution) {}
@@ -121,6 +124,44 @@ public class UpdateSetController {
   @PostMapping("/remote/{id}/backout")
   Map<String, Object> backout(@PathVariable String id) {
     return Map.of("result", remotes.backout(RecordContext.currentUser(), uuid("id", id)));
+  }
+
+  // ------------------------------------------------ 원격 가져오기 (P-10 §6.7)
+
+  /** 원본 측: 연계 토큰 허용 경로. admin 또는 update_set_source */
+  @GetMapping("/source/sets")
+  Map<String, Object> sourceSets() {
+    return Map.of("result", exports.completeSets(RecordContext.currentUser()));
+  }
+
+  @GetMapping("/source/sets/{id}/export")
+  ResponseEntity<String> sourceExport(@PathVariable String id) {
+    ObjectNode doc = exports.exportForSource(RecordContext.currentUser(), uuid("id", id));
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(UpdateSetPayloads.JSON.writeValueAsString(doc));
+  }
+
+  @PostMapping("/remote-instances/{id}/test")
+  Map<String, Object> remoteTest(@PathVariable String id) {
+    return Map.of("result", instances.test(RecordContext.currentUser(), uuid("id", id)));
+  }
+
+  @GetMapping("/remote-instances/{id}/sets")
+  Map<String, Object> remoteSets(@PathVariable String id) {
+    return Map.of("result", instances.sets(RecordContext.currentUser(), uuid("id", id)));
+  }
+
+  record RetrieveRequest(String setId) {}
+
+  @PostMapping("/remote-instances/{id}/retrieve")
+  ResponseEntity<Map<String, Object>> remoteRetrieve(
+      @PathVariable String id, @RequestBody RetrieveRequest body) {
+    UUID setId = uuid("setId", body == null ? null : body.setId());
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(
+            Map.of(
+                "result", instances.retrieve(RecordContext.currentUser(), uuid("id", id), setId)));
   }
 
   @GetMapping("/versions/{table}/{sysId}")

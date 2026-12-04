@@ -33,7 +33,7 @@ import tools.jackson.databind.node.ObjectNode;
 public class FormBundleService {
 
   /** 폼에 렌더링하지 않는 타입 */
-  static final Set<String> HIDDEN_TYPES = Set.of("collection", "password2");
+  static final Set<String> HIDDEN_TYPES = Set.of("collection");
 
   public record FieldInfo(
       String label,

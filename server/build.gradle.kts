@@ -39,6 +39,8 @@ dependencies {
     implementation("org.graalvm.polyglot:js-community:25.0.5")
     // html 필드 저장 시 sanitize (P-08 §6.6)
     implementation("org.jsoup:jsoup:1.24.1")
+    // P-10 §6.5 Outbound REST: DnsResolver로 검사한 IP에만 연결 (SSRF·DNS rebinding, 사용자 승인 2026-12-04, 버전은 Spring Boot 관리)
+    implementation("org.apache.httpcomponents.client5:httpclient5")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")

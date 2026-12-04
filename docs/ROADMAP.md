@@ -96,9 +96,11 @@
 - [x] M7.1a html 리치 텍스트 편집기(Tiptap 3) + 저장 시 서버 sanitize(jsoup) — P-08 §6.5·§6.6 (2026-12-04)
 - [x] spec 승인: M7.2 상세 P-10 §5 (2026-12-04, scopes 미도입, 로그=OAuth 요청·토큰 발급만, sys_oauth_client 캡처 안 함, 로그 보존 삭제는 P-12)
 - [x] M7.2 OAuth Client Credentials, 호출 로그(`sys_api_log`), Rate limit (baseline-core 1.10.0 / baseline-security 1.6.0 / baseline-system 1.4.0, `V202612061000__oauth_api_log.sql`) (2026-12-04)
-- [ ] M7.3 Outbound REST, `sys_credential` 암호화, SSRF 차단, 원격 Update Set 가져오기(P-07)
-- [ ] M7.4 REST API Explorer·테스트 케이스, OpenAPI 자동 생성, `ws_access`
-- [ ] 인수 조건: 외부 시스템이 OAuth로 취약점 CRUD, Explorer에서 테스트 케이스 저장·재실행
+- [x] spec 승인: M7.3 상세 P-10 §6 (2026-12-04, 원본 Export API 연계 개방+`update_set_source`, Apache HttpClient 5, credential alias, 빈 allowlist=모두 차단)
+- [x] M7.3 Outbound REST, `sys_credential` 암호화(password2), SSRF 차단, 원격 Update Set 가져오기(P-07) (baseline-core 1.11.0 / baseline-security 1.7.0 / baseline-system 1.5.0, `V202612071000__outbound_credential.sql`) (2026-12-04)
+- [x] spec 승인: M7.4 상세 P-10 §4 (2026-12-04, 서버 실행기, ws_access는 테이블 플래그만, OpenAPI 자체 생성, 테스트 케이스는 메타데이터·이관)
+- [x] M7.4 REST API Explorer·테스트 케이스, OpenAPI 자동 생성, `ws_access`
+- [x] 인수 조건: 외부 시스템이 OAuth로 취약점 CRUD(M7.2 OAuthTests), Explorer에서 테스트 케이스 저장·재실행(M7.4 RestExplorerTests)
 
 
 ### M7.5 다국어 (P-19)
