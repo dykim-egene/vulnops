@@ -112,7 +112,7 @@ export function useDynamicForm({ bundle, sysId, view, values, displays, readOnly
     (cmd: Command): { old: ScriptValue } | null => {
       const field = 'field' in cmd ? cmd.field : null;
       if (field !== null && !bundle.fields[field]) {
-        console.warn(`[client-script] 폼에 없는 필드입니다: ${field}`);
+        console.warn(`[client-script] field is not on the form: ${field}`);
         return null;
       }
       switch (cmd.op) {
@@ -120,7 +120,7 @@ export function useDynamicForm({ bundle, sysId, view, values, displays, readOnly
           const info = bundle.fields[cmd.field];
           // ACL·딕셔너리 읽기전용(규칙 1)만 막는다. 정책·스크립트 읽기전용은 화면 입력만 막는다
           if (!info || readOnlyForm || !info.can_write || info.read_only) {
-            console.warn(`[client-script] 읽기전용 필드는 바꿀 수 없습니다: ${cmd.field}`);
+            console.warn(`[client-script] read-only field cannot be changed: ${cmd.field}`);
             return null;
           }
           const old = asScriptValue(live.current.values[cmd.field]);
@@ -194,6 +194,7 @@ export function useDynamicForm({ bundle, sysId, view, values, displays, readOnly
         type: s.type,
         field: s.field,
         script: s.script ?? '',
+        messages: s.messages ?? {},
       })),
       uiScripts: bundle.ui_scripts.map((u) => ({ sys_id: u.sys_id, name: u.name, script: u.script ?? '' })),
       user: { sys_id: user.sys_id, user_name: user.user_name, name: user.name, roles: user.roles },

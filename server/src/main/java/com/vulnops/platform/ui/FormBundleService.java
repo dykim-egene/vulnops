@@ -17,10 +17,12 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -71,13 +73,17 @@ public class FormBundleService {
       int order,
       List<PolicyAction> actions) {}
 
+  /**
+   * @param messages 스크립트의 Messages 필드에 적힌 키 → 사용자 언어 문구 (P-19 §4)
+   */
   public record ClientScript(
       @JsonProperty("sys_id") UUID sysId,
       String name,
       String type,
       String field,
       int order,
-      String script) {}
+      String script,
+      Map<String, String> messages) {}
 
   public record UiScript(@JsonProperty("sys_id") UUID sysId, String name, String script) {}
 
@@ -263,8 +269,21 @@ public class FormBundleService {
                 (String) r.get("type"),
                 (String) r.get("field"),
                 order(r),
-                str(r.get("script"))))
+                str(r.get("script")),
+                translations.messages(
+                    ctx, (UUID) r.get("sys_scope"), messageKeys(str(r.get("messages"))))))
         .toList();
+  }
+
+  /** 한 줄에 키 하나. 빈 줄과 앞뒤 공백은 무시한다 */
+  private static Set<String> messageKeys(String value) {
+    return value == null
+        ? Set.of()
+        : value
+            .lines()
+            .map(String::strip)
+            .filter(k -> !k.isEmpty())
+            .collect(Collectors.toCollection(LinkedHashSet::new));
   }
 
   private List<RecordData> applicable(

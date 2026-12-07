@@ -12,10 +12,11 @@ export interface Me {
   impersonator?: { sys_id: string; user_name: string } | null;
 }
 
-export async function login(tenant: string, userName: string, password: string): Promise<AuthUser> {
+/** @param language 로그인 화면에서 직접 고른 언어. 고르지 않았으면 보내지 않아 저장된 언어를 유지한다 (P-19 §2.1) */
+export async function login(tenant: string, userName: string, password: string, language?: string): Promise<AuthUser> {
   const result = await publicFetch<TokenResult>('/api/v1/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ tenant, user_name: userName, password }),
+    body: JSON.stringify({ tenant, user_name: userName, password, language }),
   });
   setAccessToken(result.access_token);
   return result.user;
@@ -37,6 +38,11 @@ export async function logout(): Promise<void> {
 
 export function fetchMe(): Promise<Me> {
   return apiFetch<Me>('/api/v1/auth/me');
+}
+
+/** 본인 언어 변경. null이면 테넌트 기본 언어. 가장 중에는 이 세션에만 적용된다 (P-19 §2.1) */
+export function updateLanguage(language: string | null): Promise<AuthUser> {
+  return apiFetch<AuthUser>('/api/v1/auth/me', { method: 'PATCH', body: JSON.stringify({ language }) });
 }
 
 /** admin이 다른 사용자로 가장한다 (P-04 §8.3). 같은 세션에 대상 사용자 토큰이 발급된다. */

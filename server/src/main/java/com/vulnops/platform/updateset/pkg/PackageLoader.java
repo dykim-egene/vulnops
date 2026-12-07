@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>쓰기 경로: {@value #BOOTSTRAP_PACKAGE}는 부트스트랩({@link BootstrapRecordWriter}), 나머지는 레코드
  *       엔진({@link RecordPackageWriter}, Update Set 캡처 없음) (P-03 §9).
  *   <li>테넌트가 수정한 baseline(protected) 레코드는 덮어쓰지 않고 skipped로 기록한다.
+ *   <li>언어팩보다 먼저 테넌트가 직접 만든 번역(같은 언어·키)도 유지하고 skipped로 기록한다. 그대로 쓰면 UNIQUE 위반으로 업그레이드 전체가 실패한다.
  * </ul>
  */
 @Service
@@ -52,6 +53,14 @@ public class PackageLoader {
 
   /** 딕셔너리 자신을 정의하는 패키지. 레코드 엔진이 딕셔너리 없이는 동작하지 않으므로 부트스트랩 경로로 쓴다. */
   public static final String BOOTSTRAP_PACKAGE = "baseline-core";
+
+  /** 번역 테이블의 자연 키 (UNIQUE 제약과 같음). 관리자가 직접 만든 레코드와 언어팩이 겹칠 수 있다 (P-19 §5) */
+  private static final Map<String, List<String>> TRANSLATION_KEYS =
+      Map.of(
+          "sys_language", List.of("id"),
+          "sys_ui_message", List.of("key", "language"),
+          "sys_documentation", List.of("name", "element", "language"),
+          "sys_translated", List.of("name", "element", "value", "language"));
 
   private final TenantJdbc tenantJdbc;
   private final PackageCatalog catalog;
@@ -131,6 +140,10 @@ public class PackageLoader {
         // 앞선 엔트리가 딕셔너리를 바꿨을 수 있으므로 매번 조회한다 (이 트랜잭션의 미커밋 상태)
         TableMeta table =
             dictionary.table(key, entry.table()).orElseThrow(() -> unknownTable(m, entry));
+        if (definedByTenant(jdbc, entry, scopeId)) {
+          skipped.add(new Skipped(entry.table(), entry.sysId(), "already defined by tenant"));
+          continue;
+        }
         outcome = RecordPackageWriter.write(records, ctx, table, entry, scopeId, m.isBaseline());
       }
       switch (outcome) {
@@ -172,6 +185,29 @@ public class PackageLoader {
         updated,
         unchanged,
         skipped);
+  }
+
+  /** 같은 자연 키를 가진 다른 레코드가 이미 있는지. 식별자는 {@link #TRANSLATION_KEYS} 상수만 쓴다 */
+  private static boolean definedByTenant(JdbcClient jdbc, PackageEntry entry, UUID scopeId) {
+    List<String> keys = TRANSLATION_KEYS.get(entry.table());
+    if (keys == null) {
+      return false;
+    }
+    boolean scoped = "sys_ui_message".equals(entry.table());
+    StringBuilder sql =
+        new StringBuilder("SELECT count(*) FROM \"" + entry.table() + "\" WHERE sys_id <> ?");
+    keys.forEach(k -> sql.append(" AND \"").append(k).append("\" = ?"));
+    if (scoped) {
+      sql.append(" AND sys_scope = ?");
+    }
+    JdbcClient.StatementSpec query = jdbc.sql(sql.toString()).param(entry.sysId());
+    for (String k : keys) {
+      query = query.param(entry.payload().path(k).asString(""));
+    }
+    if (scoped) {
+      query = query.param(scopeId);
+    }
+    return query.query(Long.class).single() > 0;
   }
 
   private static PackageIntegrityException unknownTable(PackageManifest m, PackageEntry entry) {

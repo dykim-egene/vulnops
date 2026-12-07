@@ -12,23 +12,24 @@ export interface Handlers {
   onSubmit?: Handler;
 }
 
-/** `new Function` 머리줄이 원본 앞에 붙이는 줄 수 (`function anonymous(form,console\n) {\n`) */
+/** `new Function` 머리줄이 원본 앞에 붙이는 줄 수 (`function anonymous(form,console,getMessage\n) {\n`) */
 export const HEADER_LINES = 2;
 
 /**
- * 스크립트마다 별도 함수 스코프. `form`·`console`은 인자로 넘긴다 (전역 `form`도 있지만 console은 스크립트별 접두어).
+ * 스크립트마다 별도 함수 스코프. `form`·`console`·`getMessage`는 인자로 넘긴다 (전역 `form`도 있지만 console은 스크립트별 접두어).
  * 컴파일(구문) 오류는 예외로 던진다.
  */
-export function compileClientScript(source: string): (form: unknown, console: unknown) => Handlers {
+export function compileClientScript(source: string): (form: unknown, console: unknown, getMessage: unknown) => Handlers {
   const fn = new Function(
     'form',
     'console',
+    'getMessage',
     `${source}\n;return {` +
       ` onLoad: typeof onLoad === 'function' ? onLoad : undefined,` +
       ` onChange: typeof onChange === 'function' ? onChange : undefined,` +
       ` onSubmit: typeof onSubmit === 'function' ? onSubmit : undefined };`,
-  ) as (form: unknown, console: unknown) => Handlers;
-  return (form, console) => fn(form, console);
+  ) as (form: unknown, console: unknown, getMessage: unknown) => Handlers;
+  return (form, console, getMessage) => fn(form, console, getMessage);
 }
 
 /** 전역 UI Script: 함수 선언이 Worker 전역에 남도록 간접 eval (P-08 §8.4) */

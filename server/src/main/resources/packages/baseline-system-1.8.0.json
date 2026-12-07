@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.7.0",
+    "version" : "1.8.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:b592ae572a755fcd9c96cf15d4959300ef23a343b2e9537151b24794a4bcb0f3"
+    "checksum" : "sha256:75a3db9705f508b504e1b9bd6f6aef09fdcb6bf09df595cb0db3a50437ce8d38"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -995,7 +995,7 @@
     "baseModCount" : null,
     "payload" : {
       "name" : "vulnops.sys.default_language",
-      "value" : "ko",
+      "value" : "en",
       "type" : "string",
       "description" : "Default UI language",
       "private" : false

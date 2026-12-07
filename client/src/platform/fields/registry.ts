@@ -68,7 +68,7 @@ export function widgetFor(info: FieldInfo): Widget {
   if (widget) return widget;
   if (!warned.has(info.type)) {
     warned.add(info.type);
-    console.warn(`알 수 없는 필드 타입 '${info.type}' — 읽기전용으로 표시합니다`);
+    console.warn(`Unknown field type '${info.type}' — shown as read-only`);
   }
   return ReadOnlyText;
 }

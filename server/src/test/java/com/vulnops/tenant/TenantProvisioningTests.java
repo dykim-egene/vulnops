@@ -83,7 +83,7 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
                   j.sql("SELECT package FROM sys_package_history ORDER BY package")
                       .query(String.class)
                       .list())
-              .containsExactly("baseline-core", "baseline-security", "baseline-system");
+              .containsExactly("baseline-core", "baseline-security", "baseline-system", "lang-ko");
           assertThat(
                   j.sql("SELECT prefix FROM sys_number WHERE category = 'task'")
                       .query(String.class)

@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n';
 import {
   COMMAND_OPS,
   MAX_MESSAGE,
@@ -224,7 +225,7 @@ export class ClientScriptBridge {
   /** 필드 값 변경 (사용자 입력). 그 필드의 onChange를 order순으로 */
   change(field: string, old: ScriptValue, value: ScriptValue, depth = 0): void {
     if (depth > this.limits.maxDepth) {
-      console.warn(`[client-script] onChange 연쇄가 ${this.limits.maxDepth}단계를 넘어 중단했습니다 (${field})`);
+      console.warn(`[client-script] onChange chain stopped after ${this.limits.maxDepth} levels (${field})`);
       return;
     }
     if (this.active('onChange').every((s) => s.field !== field)) return;
@@ -303,14 +304,14 @@ export class ClientScriptBridge {
         if (generation !== this.generation) return;
         const m = validateWorkerMessage(e.data);
         if (!m) {
-          console.warn('[client-script] 허용되지 않는 Worker 메시지를 버렸습니다');
+          console.warn('[client-script] dropped a Worker message that is not allowed');
           return;
         }
         if (m.type === 'ready') resolve();
         else this.receive(m);
       };
     });
-    worker.onerror = (e) => console.error('[client-script] Worker 오류', e);
+    worker.onerror = (e) => console.error('[client-script] Worker error', e);
     this.synced = this.opts.host.snapshot();
     worker.postMessage({
       type: 'init',
@@ -323,7 +324,7 @@ export class ClientScriptBridge {
     // UI Script의 무한 루프 등으로 준비되지 않으면 스크립트 없이 계속한다
     const timeout = new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), this.limits.loadChangeMs));
     if ((await Promise.race([ready, timeout])) === 'timeout' && generation === this.generation) {
-      console.error('[client-script] UI Script 로드 시간 초과 — 이 폼에서 Client Script를 실행하지 않습니다');
+      console.error('[client-script] UI Script loading timed out — Client Scripts will not run on this form');
       for (const s of this.opts.scripts) this.disabled.add(s.sys_id);
       worker.terminate();
       this.worker = null;
@@ -408,7 +409,7 @@ export class ClientScriptBridge {
       case 'cmd': {
         const cmd = validateCommand(m.op, m.args);
         if (!cmd) {
-          console.warn(`[client-script] 허용되지 않는 명령을 버렸습니다 (${String(m.op)})`);
+          console.warn(`[client-script] dropped a command that is not allowed (${String(m.op)})`);
           return;
         }
         if (cmd.op === 'log') {
@@ -435,9 +436,9 @@ export class ClientScriptBridge {
       if (generation === this.generation && !this.disposed) this.worker?.postMessage(msg);
     };
     const now = Date.now();
-    this.includeTimes = this.includeTimes.filter((t) => now - t < 60_000);
+    this.includeTimes = this.includeTimes.filter((at) => now - at < 60_000);
     if (this.includesInFlight >= this.limits.includeConcurrent || this.includeTimes.length >= this.limits.includePerMinute) {
-      reply({ type: 'include_result', call_id: callId, ok: false, error: { status: 429, code: 'TOO_MANY_CALLS', message: 'callInclude 호출 한도를 넘었습니다' } });
+      reply({ type: 'include_result', call_id: callId, ok: false, error: { status: 429, code: 'TOO_MANY_CALLS', message: t('form.scriptTooManyCalls') } });
       return;
     }
     this.includesInFlight++;

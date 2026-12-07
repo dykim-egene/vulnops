@@ -122,10 +122,14 @@ public class AuthController {
             : null;
     return ApiResult.of(
         new MeResponse(
-            info, user.tenant().value(), new TreeSet<>(user.roles()), elevated, impersonator));
+            user.impersonating() ? info.withLanguage(user.language()) : info,
+            user.tenant().value(),
+            new TreeSet<>(user.roles()),
+            elevated,
+            impersonator));
   }
 
-  /** 본인 프로필 변경. 지금은 언어만 (P-19 §2.1) */
+  /** 본인 프로필 변경. 지금은 언어만. 가장 중에는 이 세션에만 적용한다 (P-19 §2.1) */
   @PatchMapping("/me")
   ApiResult<UserInfo> updateMe(@Valid @RequestBody UpdateMeRequest body) {
     return ApiResult.of(loginService.changeLanguage(currentUser(), body.language()));
@@ -206,7 +210,7 @@ public class AuthController {
       @Size(max = 10) String language) {}
 
   /**
-   * @param language null이면 테넌트 기본 언어
+   * @param language null이면 테넌트 기본 언어, 가장 중이면 가장한 사용자의 언어
    */
   record UpdateMeRequest(@Size(max = 10) String language) {}
 

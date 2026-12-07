@@ -57,6 +57,7 @@ async function mockApi(context: BrowserContext) {
     if (url.pathname === '/api/v1/auth/refresh') return json({ result: { access_token: TOKEN, token_type: 'Bearer', expires_in: 900, user: USER } });
     if (req.headers()['authorization'] !== `Bearer ${TOKEN}`) return json({ status: 401, code: 'INVALID_CREDENTIALS' }, 401);
     if (url.pathname === '/api/v1/auth/me') return json({ result: { user: USER, tenant: 'demo', roles: ['admin'] } });
+    if (url.pathname === '/api/v1/i18n/messages') return json({ result: { language: 'en', languages: [], messages: {} } });
     if (url.pathname === '/api/v1/ui/navigator') return json({ result: { applications: [] } });
     if (url.pathname === '/api/v1/ui/form/c_dnd') return json({ result: bundle });
     if (url.pathname === '/api/v1/updateset/current') return json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null } });
@@ -97,18 +98,18 @@ test('드래그로 팔레트 필드 배치·섹션 간 이동·섹션 순서 변
   await expect(more).toBeVisible();
 
   // 팔레트 → 두 번째 섹션
-  await drag(page, page.getByRole('button', { name: '델타 끌기' }), more.getByRole('list'));
+  await drag(page, page.getByRole('button', { name: 'Drag 델타' }), more.getByRole('list'));
   await expect(more.getByRole('button', { name: '델타 d' })).toBeVisible();
 
   // 첫 섹션의 알파 → 두 번째 섹션 찰리 위치
-  await drag(page, main.getByRole('button', { name: '알파 끌기' }), more.getByRole('button', { name: '찰리 c' }));
+  await drag(page, main.getByRole('button', { name: 'Drag 알파' }), more.getByRole('button', { name: '찰리 c' }));
   await expect(more.getByRole('button', { name: '알파 a' })).toBeVisible();
 
   // 섹션 순서: 추가 정보 → 맨 위
-  await drag(page, page.getByRole('button', { name: '추가 정보 섹션 끌기' }), main, 'top');
+  await drag(page, page.getByRole('button', { name: 'Drag section 추가 정보' }), main, 'top');
   await expect(page.getByRole('region', { name: /^(기본|추가 정보)$/ }).first()).toHaveAccessibleName('추가 정보');
 
-  await page.getByRole('button', { name: '저장' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
   await expect.poll(() => posted.length).toBe(1);
   const body = posted[0];
   expect((body as { layout: { sections: { id: string }[] } }).layout.sections.map((s) => s.id)).toEqual(['more', 'main']);

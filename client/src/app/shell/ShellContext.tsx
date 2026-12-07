@@ -156,7 +156,7 @@ const ShellContext = createContext<ShellApi | null>(null);
 
 /** 서버 저장 실패는 화면 상태를 되돌리지 않는다 (다음 로드 때 서버 값으로 맞춰짐) */
 function warn(error: unknown) {
-  console.warn('셸 사용자 데이터 저장 실패', error);
+  console.warn('Could not save shell user data', error);
 }
 
 /**

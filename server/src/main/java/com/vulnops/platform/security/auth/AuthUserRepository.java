@@ -151,7 +151,7 @@ public class AuthUserRepository {
                    s.revoked_on, s.expires_on, s.elevated_roles,
                    i.sys_id AS imp_id, i.user_name AS imp_name, i.active AS imp_active,
                    i.locked_out AS imp_locked_out, i.user_type AS imp_user_type,
-                   i.language AS imp_language
+                   coalesce(s.impersonation_language, i.language) AS imp_language
               FROM sys_user_session s
               JOIN sys_user u ON u.sys_id = s."user"
               LEFT JOIN sys_user i ON i.sys_id = s.impersonated_user
@@ -242,6 +242,7 @@ public class AuthUserRepository {
 
   /**
    * @param usable 대상 사용자 활성·미잠금·human
+   * @param language 가장 중에 고른 언어, 없으면 대상 사용자의 언어 (P-19 §2.1)
    */
   public record Impersonated(UUID userId, String userName, boolean usable, String language) {}
 }

@@ -89,6 +89,7 @@
 - `POST /api/v1/auth/impersonate {user}`: 요청자 실제 Role에 `admin` 필요(이미 impersonate 중이면 400 `ALREADY_IMPERSONATING`). 대상은 활성·비잠금·`user_type=human`이어야 함, 대상이 자기 자신이면 400
 - 세션에 `impersonated_user`(uuid, Flyway 추가) 저장 → 새 access token 발급: `sub`=대상, `act={"sub": 원래 사용자}`(RFC 8693), 같은 `sid`. refresh 시에도 세션의 impersonate 상태를 유지
 - impersonate 중: 대상 사용자의 유효 Role로 동작, **elevated 활성화 불가**(403), 다시 impersonate 불가, 감사·`sys_updated_by`는 대상 사용자 이름 + 감사 `reason`에 `impersonated by {원래 user_name}`
+- 언어: 대상 사용자의 언어로 시작하고, 가장 중에 바꾸면 그 가장에만 적용한다 (P-19 §2.1)
 - `POST /api/v1/auth/impersonate/end`: 원래 사용자 토큰 재발급. 시작·종료는 `sys_audit`에 기록
 - 클라이언트: 사용자 메뉴에 "사용자 가장"(admin만 표시) + impersonate 중 상단바 배너와 "가장 종료"
 

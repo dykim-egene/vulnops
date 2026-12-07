@@ -33,7 +33,7 @@
 | 테이블 | 핵심 컬럼 |
 |---|---|
 | sys_user | user_name(unique), name, email, password_hash, active, locked_out, locked_on, failed_attempts, time_zone, language, user_type(human/integration), last_login_time |
-| sys_user_session | user, refresh_hash(unique), previous_hash, issued_on, expires_on, last_used_on, revoked_on, revoked_reason, client_ip, user_agent — 운영 데이터 (P-04, M2) |
+| sys_user_session | user, refresh_hash(unique), previous_hash, issued_on, expires_on, last_used_on, revoked_on, revoked_reason, client_ip, user_agent, elevated_roles, impersonated_user, impersonation_language(가장 중에 고른 언어, P-19) — 운영 데이터 (P-04, M2) |
 | sys_user_role | name(unique), description, elevated_privilege, assignable_by |
 | sys_user_role_contains | role, contains (역할 포함 관계) |
 | sys_user_has_role | user, role, inherited, granted_by |
@@ -65,7 +65,7 @@
 | sys_ui_bookmark | M5.1 | user, title, url(`/app/` 경로만), module, order — 사용자 데이터(no_audit) |
 | sys_ui_navigator_history | M5.1 | user, title, url(`/app/` 경로만), table_name, document_key, visited_on — 사용자 데이터(no_audit), 사용자당 100개 |
 | sys_ui_policy / sys_ui_policy_action | M5.2 | table, short_description, conditions, view, on_load, reverse_if_false, inherit, order, active / ui_policy, field, visible, mandatory, read_only |
-| sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, inherit, active |
+| sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, messages(`getMessage` 키, 한 줄에 하나), inherit, active |
 | sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
 - M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키) 추가 — P-08 §4.
 

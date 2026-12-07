@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.13.0",
+    "version" : "1.14.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:f1a0c371dd27f53d2ce9d7a7a589b1b9f25b30d2bb6a575d4d5ac33888d3a159"
+    "checksum" : "sha256:fc82da2e652a77af86b0d9bba66d849df17bbcfbef9cc510c13c77900bfa5322"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -21236,6 +21236,44 @@
       "reference" : null,
       "mandatory" : true,
       "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25060-07c7-7fd6-a061-63530c550c72",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_client_script",
+      "element" : "messages",
+      "column_label" : "Messages",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25060-07c8-7d9d-8b03-26f134e1e3c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_session",
+      "element" : "impersonation_language",
+      "column_label" : "Impersonation language",
+      "internal_type" : "string",
+      "max_length" : 10,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
       "unique" : false,
       "display" : false,
       "default_value" : null,

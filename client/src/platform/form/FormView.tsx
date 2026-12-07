@@ -18,6 +18,7 @@ import { t } from '../../shared/i18n';
 import { appPaths, isSysId } from '../../shared/url';
 import { FormSections } from './FormSections';
 import { formExtensions } from '../admin/formExtensions';
+import { isTranslated } from '../fields/types';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
@@ -172,8 +173,10 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   const applyValue = useCallback((name: string, value: FieldValue, display?: string) => {
     setValues((v) => ({ ...v, [name]: value }));
     if (display !== undefined) setDisplays((d) => ({ ...d, [name]: display }));
+    // 원문을 고치면 이전 값의 번역은 더 이상 맞지 않는다 (P-19)
+    else if (isTranslated(bundle.fields[name])) setDisplays((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== name)));
     setErrors((e) => (e[name] ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== name)) : e));
-  }, []);
+  }, [bundle.fields]);
   // 세션 동안 바뀌지 않는 현재 사용자 (셸과 같은 쿼리 키, P-09 §5)
   const me = useQuery({ queryKey: ['ui', 'me'], queryFn: fetchCurrentUser, staleTime: Infinity, gcTime: Infinity });
   const isAdmin = me.data?.roles.includes('admin') ?? false;

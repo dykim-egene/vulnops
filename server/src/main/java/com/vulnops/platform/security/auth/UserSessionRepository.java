@@ -109,11 +109,19 @@ public class UserSessionRepository {
     records.update(ctx(key), TABLE, sessionId, v, null, false);
   }
 
-  /** 가장 시작(대상)·종료(null). 시작·종료 모두 elevated Role을 해제한다 — P-04 §8.3 */
+  /** 가장 시작(대상)·종료(null). 시작·종료 모두 elevated Role과 가장 중 언어를 해제한다 — P-04 §8.3 */
   public void setImpersonatedUser(TenantKey key, UUID sessionId, UUID target) {
     Map<String, Object> v = new LinkedHashMap<>();
     v.put("impersonated_user", target);
     v.put("elevated_roles", null);
+    v.put("impersonation_language", null);
+    records.update(ctx(key), TABLE, sessionId, v, null, false);
+  }
+
+  /** 가장 중에 고른 언어 (null이면 가장한 사용자의 언어). 사용자 레코드는 바꾸지 않는다 — P-19 §2.1 */
+  public void setImpersonationLanguage(TenantKey key, UUID sessionId, String language) {
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("impersonation_language", language);
     records.update(ctx(key), TABLE, sessionId, v, null, false);
   }
 

@@ -5,7 +5,7 @@ type Setup = typeof import('./monacoSetup');
 let loading: Promise<Setup> | null = null;
 
 export function loadMonaco(): Promise<Setup> {
-  if (typeof Worker === 'undefined') return Promise.reject(new Error('Web Worker를 쓸 수 없습니다'));
+  if (typeof Worker === 'undefined') return Promise.reject(new Error('Web Workers are not available'));
   loading ??= import('./monacoSetup').then((m) => {
     m.setup();
     return m;

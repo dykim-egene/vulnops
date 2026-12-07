@@ -37,7 +37,7 @@ export function applyPolicies(policies: UiPolicy[], ctx: EvalContext, loadOnly: 
     const query = tryParseQuery(p.conditions ?? '');
     // 서버가 저장 시 검사하므로 해석 불가는 예외 상황: 정책을 건너뛴다
     if (!query) {
-      console.warn(`UI Policy '${p.short_description}' 조건을 해석할 수 없습니다`);
+      console.warn(`Cannot interpret the conditions of UI Policy '${p.short_description}'`);
       continue;
     }
     const matched = evaluateQuery(query, ctx);

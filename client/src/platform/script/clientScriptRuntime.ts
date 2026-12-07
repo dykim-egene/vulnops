@@ -17,7 +17,7 @@ import {
  */
 
 export interface Compiler {
-  compile(source: string): (form: unknown, console: unknown) => Handlers;
+  compile(source: string): (form: unknown, console: unknown, getMessage: unknown) => Handlers;
   runGlobal(source: string): void;
   position(error: unknown): { line?: number; column?: number };
 }
@@ -43,6 +43,17 @@ function stringify(v: unknown): string {
     return String(v);
   }
 }
+
+/** 스크립트의 Messages 필드에 적은 키만 찾는다. 없는 키는 그대로, `{0}` 자리는 인자로 바꾼다 (gs.getMessage와 같은 규칙) */
+const messagesFor =
+  (messages: Record<string, string>) =>
+  (key: unknown, args?: unknown): string => {
+    const k = String(key);
+    const text = (Object.hasOwn(messages, k) ? messages[k] : undefined) ?? k;
+    if (args === undefined || args === null) return text;
+    const list: unknown[] = Array.isArray(args) ? args : [args];
+    return text.replace(/\{(\d+)\}/g, (match, i: string) => (Number(i) < list.length ? String(list[Number(i)]) : match));
+  };
 
 const isThenable = (v: unknown): v is PromiseLike<unknown> =>
   typeof v === 'object' && v !== null && typeof (v as { then?: unknown }).then === 'function';
@@ -177,7 +188,7 @@ export function createRuntime(post: (m: WorkerToMain) => void, compiler: Compile
     }
     for (const s of m.scripts) {
       try {
-        const handlers = compiler.compile(s.script)(form, consoleFor(s.name));
+        const handlers = compiler.compile(s.script)(form, consoleFor(s.name), messagesFor(s.messages));
         scripts.set(s.sys_id, { sys_id: s.sys_id, name: s.name, handlers });
       } catch (e) {
         fail(s.sys_id, e);

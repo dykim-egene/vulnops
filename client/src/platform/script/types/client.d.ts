@@ -48,6 +48,12 @@ interface ClientForm {
 
 declare const form: ClientForm;
 
+/**
+ * 사용자 언어 문구 (Client Script 전용, 전역 UI Script에는 없음). 키를 이 스크립트의 Messages 필드에 한 줄에 하나씩 적어야 한다.
+ * 없으면 key를 그대로 돌려준다. args는 배열 또는 값 하나이며 {0}, {1} 자리에 들어간다
+ */
+declare function getMessage(key: string, args?: FormValue | FormValue[]): string;
+
 /** type=onLoad */
 declare function onLoad(): void;
 /** type=onChange */

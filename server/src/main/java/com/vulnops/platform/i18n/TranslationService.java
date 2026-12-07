@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -156,6 +157,14 @@ public class TranslationService implements RecordCommitListener {
     String found =
         resolve(chain(ctx), lang -> scoped(s, lang, scope, key), catalog.english(key).orElse(key));
     return MessageCatalog.format(found, args);
+  }
+
+  /** Client Script가 쓰는 메시지: 키 → 문구. 자리표시자는 그대로 두고 스크립트가 치환한다 (P-19 §4) */
+  public Map<String, String> messages(RecordContext ctx, UUID scope, Collection<String> keys) {
+    String name = scope == null ? null : snapshot(ctx.tenant()).scopes().get(scope);
+    Map<String, String> out = new LinkedHashMap<>();
+    keys.forEach(k -> out.put(k, message(ctx, name, k, List.of())));
+    return out;
   }
 
   /** 플랫폼 메시지 */
