@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.DisplayValueResolver;
 import com.vulnops.platform.record.RecordContext;
@@ -39,13 +40,16 @@ public class AuditHistoryService {
   private final AccessEvaluator access;
   private final DictionaryService dictionary;
   private final DisplayValueResolver displayValues;
+  private final TranslationService translations;
 
   public AuditHistoryService(
       TenantJdbc tenantJdbc,
       RecordService records,
       AccessEvaluator access,
       DictionaryService dictionary,
-      DisplayValueResolver displayValues) {
+      DisplayValueResolver displayValues,
+      TranslationService translations) {
+    this.translations = translations;
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.access = access;
@@ -192,9 +196,9 @@ public class AuditHistoryService {
       news.add(displayRow(table, r.field(), r.newValue()));
     }
     displayValues.resolve(
-        jdbc, table, olds, name -> dictionary.table(ctx.tenant(), name).orElse(null));
+        ctx, jdbc, table, olds, name -> dictionary.table(ctx.tenant(), name).orElse(null));
     displayValues.resolve(
-        jdbc, table, news, name -> dictionary.table(ctx.tenant(), name).orElse(null));
+        ctx, jdbc, table, news, name -> dictionary.table(ctx.tenant(), name).orElse(null));
     List<Change> out = new ArrayList<>(rows.size());
     for (int i = 0; i < rows.size(); i++) {
       Row r = rows.get(i);
@@ -202,7 +206,7 @@ public class AuditHistoryService {
       out.add(
           new Change(
               r.field(),
-              f.map(FieldMeta::label).orElse(r.field()),
+              f.map(m -> translations.fieldLabel(ctx, table, m)).orElse(r.field()),
               r.oldValue(),
               r.newValue(),
               olds.get(i).displayValue(r.field()).orElse(r.oldValue()),

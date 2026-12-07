@@ -18,7 +18,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/http';
 import { createRecord, queryValues, updateRecord, type FieldValue, type RecordValues } from '../../api/table';
-import { fetchFormBundle, type FormBundle, type FormLayout } from '../../api/ui';
+import { fetchDesignerBundle, type FormBundle, type FormLayout } from '../../api/ui';
 import { NotFoundPage } from '../../app/pages/pages';
 import { usePage } from '../../app/shell/usePage';
 import { t } from '../../shared/i18n';
@@ -75,7 +75,7 @@ interface OwnForm {
 
 function FormDesigner({ table, view }: { table: string; view: string }) {
   usePage(t('designer.title', { table }));
-  const bundle = useQuery({ queryKey: ['ui', 'form', table, view, null], queryFn: () => fetchFormBundle(table, view) });
+  const bundle = useQuery({ queryKey: ['ui', 'form', table, view, 'designer'], queryFn: () => fetchDesignerBundle(table, view) });
   const resolvedView = bundle.data?.view;
   const viewRow = useQuery({
     queryKey: ['table', 'sys_ui_view', `name=${resolvedView}`, ['sys_id']],

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.FieldPaths;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -26,7 +27,8 @@ import org.springframework.stereotype.Service;
 public class ListBundleService {
 
   /** 정렬·필터에 쓰지 않는 타입 */
-  static final Set<String> UNSORTABLE = Set.of("json", "script", "html", "journal", "conditions");
+  static final Set<String> UNSORTABLE =
+      Set.of("json", "script", "html", "translated_html", "journal", "conditions");
 
   public record Column(
       String field, String label, String type, String reference, boolean sortable) {}
@@ -60,13 +62,16 @@ public class ListBundleService {
   private final AccessEvaluator access;
   private final UiLayoutResolver layouts;
   private final ChoiceLoader choices;
+  private final TranslationService translations;
 
   public ListBundleService(
       RecordService records,
       DictionaryService dictionary,
       AccessEvaluator access,
       UiLayoutResolver layouts,
-      ChoiceLoader choices) {
+      ChoiceLoader choices,
+      TranslationService translations) {
+    this.translations = translations;
     this.records = records;
     this.dictionary = dictionary;
     this.access = access;
@@ -84,7 +89,7 @@ public class ListBundleService {
         layouts.list(ctx.tenant(), table, viewName, ctx.userSysId());
     List<Column> columns = new ArrayList<>();
     for (String path : visibleColumns(ctx, table, layout.columns(), all)) {
-      column(table, path, all).ifPresent(columns::add);
+      column(ctx, table, path, all).ifPresent(columns::add);
     }
     List<Column> available = new ArrayList<>();
     List<FilterField> filters = new ArrayList<>();
@@ -96,14 +101,14 @@ public class ListBundleService {
           || !access.canQueryField(ctx, table, f.element())) {
         continue;
       }
-      column(table, f.element(), all).ifPresent(available::add);
+      column(ctx, table, f.element(), all).ifPresent(available::add);
       if (!UNSORTABLE.contains(f.internalType())) {
         filters.add(
             new FilterField(
                 f.element(),
-                f.label(),
+                translations.fieldLabel(ctx, table, f),
                 f.internalType(),
-                f.isChoice() ? choices.choices(ctx.tenant(), f) : null,
+                f.isChoice() ? choices.choices(ctx, f) : null,
                 f.isReference() ? f.reference() : null,
                 f.isReference()
                     ? Optional.ofNullable(all.get(f.reference()))
@@ -120,7 +125,7 @@ public class ListBundleService {
             canDeleteSome(ctx, table));
     return new ListBundle(
         table.name(),
-        table.label(),
+        translations.tableLabel(ctx, table),
         layout.view().name(),
         layout.view().sysId() == null ? null : layout.view().sysId().toString(),
         table.displayField().map(FieldMeta::element).orElse(null),
@@ -185,14 +190,18 @@ public class ListBundleService {
         .toList();
   }
 
-  private static Optional<Column> column(TableMeta table, String path, Map<String, TableMeta> all) {
+  private Optional<Column> column(
+      RecordContext ctx, TableMeta table, String path, Map<String, TableMeta> all) {
     return FieldPaths.resolve(table, path, all)
         .map(chain -> {
           FieldMeta last = chain.getLast();
-          String label =
-              chain.size() == 1
-                  ? last.label()
-                  : String.join(" > ", chain.stream().map(FieldMeta::label).toList());
+          List<String> labels = new ArrayList<>();
+          TableMeta owner = table;
+          for (FieldMeta f : chain) {
+            labels.add(translations.fieldLabel(ctx, owner, f));
+            owner = f.isReference() ? all.get(f.reference()) : null;
+          }
+          String label = String.join(" > ", labels);
           return new Column(
               path,
               label,

@@ -143,7 +143,8 @@ public class PrincipalService implements RecordCommitListener {
                             c.sysId(),
                             c.clientId(),
                             IpAllowList.parseStored(c.allowedIps()),
-                            c.rateLimitPerMinute()))));
+                            c.rateLimitPerMinute()),
+                        c.language())));
   }
 
   public void evict(TenantKey tenant, UUID sessionId) {
@@ -181,7 +182,8 @@ public class PrincipalService implements RecordCommitListener {
               Set.copyOf(effective),
               Set.copyOf(elevated),
               null,
-              null));
+              null,
+              s.language()));
     }
     // 가장 중: 대상이 사용 가능하고 실제 사용자가 여전히 admin이어야 한다. elevated는 적용하지 않는다 (P-04 §8.3)
     if (!imp.usable() || !roles.effectiveRoles(jdbc, s.userId(), Set.of()).contains(ADMIN)) {
@@ -196,7 +198,8 @@ public class PrincipalService implements RecordCommitListener {
             Set.copyOf(roles.effectiveRoles(jdbc, imp.userId(), Set.of())),
             Set.of(),
             new AuthenticatedUser.Impersonator(s.userId(), s.userName()),
-            null));
+            null,
+            imp.language()));
   }
 
   private static String key(TenantKey tenant, UUID sessionId) {

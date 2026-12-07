@@ -2,6 +2,9 @@ package com.vulnops.platform.security.auth;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.SysIds;
+import com.vulnops.platform.i18n.TranslationService;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.security.auth.AuthUserRepository.LoginUser;
 import com.vulnops.platform.security.auth.UserSessionRepository.SessionRow;
 import com.vulnops.tenant.PlatformTenantRepository;
@@ -10,6 +13,7 @@ import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantRecord;
 import com.vulnops.tenant.TenantStatus;
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -40,6 +44,8 @@ public class LoginService {
   private final PrincipalService principals;
   private final PasswordEncoder passwordEncoder;
   private final LoginRateLimiter rateLimiter;
+  private final TranslationService translations;
+  private final RecordService records;
 
   /** 사용자가 없을 때도 같은 비용의 검증을 해서 응답 시간으로 존재 여부가 드러나지 않게 한다. */
   private final String dummyHash;
@@ -52,7 +58,9 @@ public class LoginService {
       TokenService tokens,
       PrincipalService principals,
       PasswordEncoder passwordEncoder,
-      LoginRateLimiter rateLimiter) {
+      LoginRateLimiter rateLimiter,
+      TranslationService translations,
+      RecordService records) {
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.users = users;
@@ -61,10 +69,16 @@ public class LoginService {
     this.principals = principals;
     this.passwordEncoder = passwordEncoder;
     this.rateLimiter = rateLimiter;
+    this.translations = translations;
+    this.records = records;
     this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
   }
 
-  public AuthTokens login(String tenant, String userName, String password, ClientInfo client) {
+  /**
+   * @param language 로그인 화면에서 고른 언어 (없으면 null). 이 테넌트의 활성 언어일 때만 저장한다 (P-19 §2.1)
+   */
+  public AuthTokens login(
+      String tenant, String userName, String password, String language, ClientInfo client) {
     rateLimiter.check("tenant|" + client.ip() + "|" + tenant);
     TenantKey key = activeTenant(tenant).orElse(null);
     if (key == null) {
@@ -73,7 +87,8 @@ public class LoginService {
       throw invalidCredentials();
     }
     Optional<AuthTokens> result =
-        tenantJdbc.inTenant(key, jdbc -> attemptLogin(jdbc, key, userName, password, client));
+        tenantJdbc.inTenant(
+            key, jdbc -> attemptLogin(jdbc, key, userName, password, language, client));
     if (result.isEmpty()) {
       throw invalidCredentials();
     }
@@ -82,7 +97,12 @@ public class LoginService {
   }
 
   private Optional<AuthTokens> attemptLogin(
-      JdbcClient jdbc, TenantKey key, String userName, String password, ClientInfo client) {
+      JdbcClient jdbc,
+      TenantKey key,
+      String userName,
+      String password,
+      String language,
+      ClientInfo client) {
     LoginUser user = users.findForLogin(jdbc, userName).orElse(null);
     if (user == null || user.passwordHash() == null) {
       dummyVerify(password);
@@ -116,7 +136,11 @@ public class LoginService {
           client.ip());
       return Optional.empty();
     }
-    users.recordSuccess(key, user.sysId());
+    boolean changeLanguage =
+        language != null
+            && !language.equals(user.language())
+            && translations.isActive(key, language);
+    users.recordSuccess(key, user.sysId(), changeLanguage ? language : null);
     UUID sessionId = SysIds.newId();
     String refresh = tokens.newRefreshToken(key);
     sessions.insert(
@@ -126,7 +150,9 @@ public class LoginService {
         TokenService.hash(refresh),
         OffsetDateTime.now().plus(tokens.refreshTtl()),
         client);
-    return Optional.of(issue(key, user.info(), sessionId, refresh, null));
+    return Optional.of(
+        issue(
+            key, user.info(changeLanguage ? language : user.language()), sessionId, refresh, null));
   }
 
   /** refresh token 회전. 직전 토큰 재사용이 감지되면 그 세션을 폐기한다. */
@@ -196,6 +222,36 @@ public class LoginService {
               return s.map(SessionRow::sysId);
             });
     revoked.ifPresent(id -> principals.evict(key, id));
+  }
+
+  /**
+   * 본인 언어 변경 (P-19 §2.1). 일반 사용자에게 sys_user 쓰기 ACL을 열지 않고 이 필드만 저장한다. 커밋되면 principal 캐시가 비워져 다음
+   * 요청부터 적용된다.
+   *
+   * @param language null이면 테넌트 기본 언어를 따른다
+   */
+  public UserInfo changeLanguage(AuthenticatedUser user, String language) {
+    RecordContext ctx = RecordContext.currentUser();
+    if (user.impersonating()) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN,
+          "IMPERSONATING",
+          translations.message(ctx, "i18n.language.impersonating"));
+    }
+    if (language != null && !translations.isActive(user.tenant(), language)) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "INVALID_LANGUAGE",
+          translations.message(ctx, "i18n.language.notActive", language));
+    }
+    records.update(
+        ctx.elevated(),
+        "sys_user",
+        user.userSysId(),
+        Collections.singletonMap("language", language),
+        null,
+        false);
+    return userInfo(user.tenant(), user.userSysId()).orElseThrow(LoginService::invalidCredentials);
   }
 
   public Optional<UserInfo> userInfo(TenantKey tenant, UUID userId) {

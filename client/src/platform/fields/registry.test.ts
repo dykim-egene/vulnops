@@ -26,6 +26,8 @@ const info = (type: string, extra: Partial<FieldInfo> = {}): FieldInfo => ({
 describe('필드 위젯 레지스트리', () => {
   it('딕셔너리 type과 attributes.widget으로만 고른다', () => {
     expect(widgetFor(info('string'))).toBe(TextField);
+    expect(widgetFor(info('translated_field'))).toBe(TextField);
+    expect(widgetFor(info('translated_text'))).toBe(TextField);
     expect(widgetFor(info('reference'))).toBe(ReferenceField);
     expect(widgetFor(info('conditions'))).toBe(ConditionsField);
     expect(widgetFor(info('string', { attributes: { widget: 'table_name' } }))).toBe(TableNameField);

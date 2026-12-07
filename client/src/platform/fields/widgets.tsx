@@ -17,7 +17,7 @@ export function ReadOnlyText(p: FieldWidgetProps) {
 
 /** string: 한 줄, max_length > 255면 여러 줄 */
 export function TextField(p: FieldWidgetProps) {
-  const multiline = (p.info.max_length ?? 0) > 255;
+  const multiline = p.info.type === 'translated_text' || (p.info.max_length ?? 0) > 255;
   const common = {
     ...inputProps(p),
     className: styles.input,

@@ -145,7 +145,7 @@ public class RecordService {
                   .filter(r -> matchesQueryRules(ctx, jdbc, table, r));
           row.ifPresent(r -> access.removeUnreadableFields(ctx, table, List.of(r)));
           if (row.isPresent() && display != DisplayMode.FALSE) {
-            displayValues.resolve(jdbc, table, List.of(row.get()), tables(ctx));
+            displayValues.resolve(ctx, jdbc, table, List.of(row.get()), tables(ctx));
           }
           return row;
         });
@@ -221,7 +221,7 @@ public class RecordService {
           }
           access.removeUnreadableFields(ctx, table, rows);
           if (display != DisplayMode.FALSE) {
-            displayValues.resolve(jdbc, table, rows, tables(ctx));
+            displayValues.resolve(ctx, jdbc, table, rows, tables(ctx));
           }
           return new QueryResult(rows, total, fetched.size() - rows.size());
         });
@@ -381,7 +381,7 @@ public class RecordService {
               .forEach(
                   h -> h.beforeValidate(event(ctx, jdbc, table, Operation.CREATE, null, record)));
           Map<String, Object> changed = new LinkedHashMap<>(record.values());
-          validator.sanitizeHtml(table, record, changed);
+          validator.sanitizeHtml(table, record, changed, tables(ctx));
           validator.validateRecord(jdbc, table, record, changed, tables(ctx));
           hooks(table)
               .forEach(h -> h.beforeSave(event(ctx, jdbc, table, Operation.CREATE, null, record)));
@@ -460,7 +460,7 @@ public class RecordService {
             return readable(ctx, table, previous);
           }
           // 3. 검증
-          validator.sanitizeHtml(table, current, changed);
+          validator.sanitizeHtml(table, current, changed, tables(ctx));
           validator.validateRecord(jdbc, table, current, changed, tables(ctx));
           hooks(table)
               .forEach(

@@ -8,7 +8,9 @@ import com.vulnops.platform.script.SyslogWriter;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.graalvm.polyglot.HostAccess;
@@ -110,6 +112,22 @@ public final class HostBridge {
   @HostAccess.Export
   public String getProperty(String name) {
     return host.property(name).orElse(null);
+  }
+
+  /**
+   * @param args 문자열 배열의 JSON (스크립트 객체를 호스트로 넘기지 않는다)
+   */
+  @HostAccess.Export
+  public String getMessage(String key, String args) {
+    List<String> values = new ArrayList<>();
+    try {
+      for (JsonNode n : REQUEST_JSON.readTree(args)) {
+        values.add(n.asString(""));
+      }
+    } catch (RuntimeException e) {
+      throw new ScriptApiException("getMessage: invalid arguments");
+    }
+    return host.message(key, values);
   }
 
   /** 현재 시각 UTC ISO-8601 (초 단위) — encoded query 날짜 값으로 그대로 쓸 수 있다 */
