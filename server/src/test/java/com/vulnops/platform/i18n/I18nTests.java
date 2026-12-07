@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.vulnops.AbstractIntegrationTest;
+import com.vulnops.platform.updateset.pkg.PackageApplyResult;
 import com.vulnops.support.TestLogin;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantProvisioner;
+import jakarta.servlet.http.Cookie;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +45,16 @@ class I18nTests extends AbstractIntegrationTest {
     if (tenant == null) {
       String key = newTenant();
       admin = TestLogin.bearer(mvc, key, "admin", PW);
-      create("sys_language", Map.of("id", "ko", "name", "Korean", "native_name", "한국어"));
+      // 기본 언어가 영어가 아닌 테넌트의 대체 순서까지 확인한다
+      String property =
+          JsonPath.read(
+              ok(
+                  get(
+                      "/api/v1/table/sys_properties?query=name=vulnops.sys.default_language",
+                      admin)),
+              "$.result[0].sys_id");
+      assertThat(patch("/api/v1/table/sys_properties/" + property, admin, Map.of("value", "ko")))
+          .hasStatusOk();
       tenant = key;
     }
     admin = TestLogin.bearer(mvc, tenant, "admin", PW);
@@ -320,23 +332,128 @@ class I18nTests extends AbstractIntegrationTest {
     assertThat(login(name, null)).isEqualTo("en");
   }
 
+  /** 가장 중에 고른 언어는 그 가장 세션에만 적용되고 두 사용자의 저장된 언어는 바뀌지 않는다 */
   @Test
-  void impersonationUsesTargetLanguageAndCannotChangeIt() {
+  void impersonationLanguageIsLimitedToTheImpersonation() {
     String name = createUser("en");
-    String id =
-        JsonPath.read(
-            ok(get("/api/v1/table/sys_user?query=user_name=" + name, admin)), "$.result[0].sys_id");
-    language(admin, "ko");
-    String token =
+    String id = userId(name);
+    MvcTestResult login = loginRequest("admin", PW, "ko");
+    String real = "Bearer " + JsonPath.read(ok(login), "$.result.access_token");
+    Cookie refresh = login.getResponse().getCookie("vulnops_refresh");
+
+    String token = impersonate(real, id);
+    assertThat(appliedLanguage(token)).isEqualTo("en");
+    assertThat(language(token, "ko")).isEqualTo("ko");
+    assertThat(appliedLanguage(token)).isEqualTo("ko");
+    assertThat((String) JsonPath.read(ok(get("/api/v1/auth/me", token)), "$.result.user.language"))
+        .isEqualTo("ko");
+    assertThat(storedLanguage(id)).isEqualTo("en");
+    assertThat(patch("/api/v1/auth/me", token, Map.of("language", "xx")))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+
+    // 새로고침(refresh) 후에도 가장과 고른 언어가 유지된다
+    MvcTestResult refreshed = mvc.post().uri("/api/v1/auth/refresh").cookie(refresh).exchange();
+    assertThat((String) JsonPath.read(ok(refreshed), "$.result.user.language")).isEqualTo("ko");
+
+    // null이면 가장한 사용자의 언어로 돌아간다
+    assertThat(patch("/api/v1/auth/me", token, Collections.singletonMap("language", null)))
+        .hasStatusOk();
+    assertThat(appliedLanguage(token)).isEqualTo("en");
+
+    // 끝내면 실제 사용자의 언어, 다시 가장하면 대상의 언어에서 시작한다
+    language(token, "ko");
+    String back =
         "Bearer "
             + JsonPath.read(
-                ok(post("/api/v1/auth/impersonate", admin, Map.of("user", id))),
-                "$.result.access_token");
-    assertThat((String) JsonPath.read(ok(get("/api/v1/i18n/messages", token)), "$.result.language"))
-        .isEqualTo("en");
-    MvcTestResult denied = patch("/api/v1/auth/me", token, Map.of("language", "ko"));
-    assertThat(denied).hasStatus(HttpStatus.FORBIDDEN);
-    assertThat(body(denied)).contains("IMPERSONATING");
+                ok(post("/api/v1/auth/impersonate/end", token, Map.of())), "$.result.access_token");
+    assertThat(appliedLanguage(back)).isEqualTo("ko");
+    assertThat(storedLanguage(userId("admin"))).isEqualTo("ko");
+    assertThat(appliedLanguage(impersonate(back, id))).isEqualTo("en");
+  }
+
+  // ---------------------------------------------------------------- 기본 언어·언어팩·Client Script
+
+  @Test
+  void newTenantIsEnglishWithKoreanPackInstalled() {
+    String fresh = TestLogin.bearer(mvc, newTenant(), "admin", PW);
+    String en = ok(get("/api/v1/i18n/messages", fresh));
+    assertThat((String) JsonPath.read(en, "$.result.language")).isEqualTo("en");
+    assertThat((Map<?, ?>) JsonPath.read(en, "$.result.messages")).isEmpty();
+    assertThat(language(fresh, "ko")).isEqualTo("ko");
+    String ko = ok(get("/api/v1/i18n/messages", fresh));
+    assertThat((String) JsonPath.read(ko, "$.result.messages['form.save']")).isEqualTo("저장");
+  }
+
+  /** 관리자가 먼저 만든 언어·문구가 있어도 업그레이드가 실패하지 않고 그 값을 유지한다 */
+  @Test
+  void languagePackKeepsTranslationsTheTenantAlreadyMade() {
+    TenantKey key = TenantKey.of(newTenant());
+    // 언어팩이 설치되기 전 상태로 되돌린 뒤 관리자가 직접 만든 레코드를 넣는다
+    tenantJdbc.inTenant(
+        key,
+        j -> {
+          j.sql("UPDATE sys_language SET sys_policy = '' WHERE id = 'ko'").update();
+          j.sql(
+                  "UPDATE sys_ui_message SET sys_policy = ''"
+                      + " WHERE key IN ('form.save', 'form.delete')")
+              .update();
+          j.sql("DELETE FROM sys_package_history WHERE package = 'lang-ko'").update();
+          j.sql("UPDATE sys_language SET sys_id = gen_random_uuid(), name = 'Mine' WHERE id = 'ko'")
+              .update();
+          j.sql(
+                  "UPDATE sys_ui_message SET sys_id = gen_random_uuid(), message = '저장하기'"
+                      + " WHERE key = 'form.save'")
+              .update();
+          j.sql("DELETE FROM sys_ui_message WHERE key = 'form.delete'").update();
+          return null;
+        });
+    PackageApplyResult pack =
+        provisioner.upgrade(key).stream()
+            .filter(r -> r.packageName().equals("lang-ko"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(pack.inserted()).isEqualTo(1);
+    assertThat(pack.skipped())
+        .extracting(PackageApplyResult.Skipped::table)
+        .containsExactlyInAnyOrder("sys_language", "sys_ui_message");
+    assertThat(
+            tenantJdbc.<String>inTenant(
+                key,
+                j ->
+                    j.sql("SELECT message FROM sys_ui_message WHERE key = 'form.save'")
+                        .query(String.class)
+                        .single()))
+        .isEqualTo("저장하기");
+  }
+
+  @Test
+  void clientScriptGetsOnlyListedMessagesInUserLanguage() {
+    String listed = unique("client.");
+    String hidden = unique("client.");
+    create("sys_ui_message", message(listed, "ko", "{0}건 남음"));
+    create("sys_ui_message", message(listed, "en", "{0} left"));
+    create("sys_ui_message", message(hidden, "ko", "보내지 않는 문구"));
+    create(
+        "sys_client_script",
+        Map.of(
+            "name",
+            unique("s"),
+            "table",
+            table,
+            "type",
+            "onLoad",
+            "script",
+            "function onLoad() {}",
+            "messages",
+            "  " + listed + "  \r\n\nno.such.key\n" + listed));
+    allowRead();
+    String path = "$.result.client_scripts[0].messages";
+    String form = "/api/v1/ui/form/" + table;
+    assertThat((Map<String, String>) JsonPath.read(ok(get(form, user("ko"))), path))
+        .containsExactlyInAnyOrderEntriesOf(
+            Map.of(listed, "{0}건 남음", "no.such.key", "no.such.key"));
+    assertThat((Map<String, String>) JsonPath.read(ok(get(form, user("en"))), path))
+        .containsEntry(listed, "{0} left");
   }
 
   // ---------------------------------------------------------------- 저장 검사
@@ -403,7 +520,7 @@ class I18nTests extends AbstractIntegrationTest {
     String body = ok(get("/api/v1/i18n/messages", otherAdmin));
     assertThat(body).doesNotContain(key);
     assertThat((List<String>) JsonPath.read(body, "$.result.languages[*].id"))
-        .containsExactly("en");
+        .containsExactly("en", "ko");
   }
 
   // ---------------------------------------------------------------- 도우미
@@ -412,6 +529,26 @@ class I18nTests extends AbstractIntegrationTest {
     String key = "i18n" + UUID.randomUUID().toString().substring(0, 6);
     provisioner.provision(TenantKey.of(key), "I18n", PW);
     return key;
+  }
+
+  private String userId(String name) {
+    return JsonPath.read(
+        ok(get("/api/v1/table/sys_user?query=user_name=" + name, admin)), "$.result[0].sys_id");
+  }
+
+  private String impersonate(String token, String id) {
+    return "Bearer "
+        + JsonPath.read(
+            ok(post("/api/v1/auth/impersonate", token, Map.of("user", id))),
+            "$.result.access_token");
+  }
+
+  private String appliedLanguage(String token) {
+    return JsonPath.read(ok(get("/api/v1/i18n/messages", token)), "$.result.language");
+  }
+
+  private String storedLanguage(String id) {
+    return JsonPath.read(ok(get("/api/v1/table/sys_user/" + id, admin)), "$.result.language");
   }
 
   private static String unique(String prefix) {

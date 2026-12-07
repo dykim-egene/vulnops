@@ -64,6 +64,7 @@ async function mockApi(context: BrowserContext, withHtml: boolean) {
       route.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
     if (url.pathname === '/api/v1/auth/refresh') return json({ result: { access_token: TOKEN, token_type: 'Bearer', expires_in: 900, user: USER } });
     if (url.pathname === '/api/v1/auth/me') return json({ result: { user: USER, tenant: 'demo', roles: ['admin'] } });
+    if (url.pathname === '/api/v1/i18n/messages') return json({ result: { language: 'en', languages: [], messages: {} } });
     if (url.pathname === '/api/v1/ui/navigator') return json({ result: { applications: [] } });
     if (url.pathname === '/api/v1/ui/form/c_rt') return json({ result: bundle(withHtml) });
     if (url.pathname === '/api/v1/updateset/current') {
@@ -95,11 +96,11 @@ test('html 필드를 서식 편집해 저장하면 HTML 문자열이 전송되�
   await expect(editor).toHaveAttribute('contenteditable', 'true');
   await editor.click();
   await page.keyboard.type('조치 방법 ');
-  await page.getByRole('button', { name: '굵게' }).click();
+  await page.getByRole('button', { name: 'Bold' }).click();
   await page.keyboard.type('업그레이드');
-  await page.getByRole('button', { name: '굵게' }).click();
+  await page.getByRole('button', { name: 'Bold' }).click();
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: '글머리 기호 목록' }).click();
+  await page.getByRole('button', { name: 'Bulleted list' }).click();
   await page.keyboard.type('재시작');
 
   // 붙여넣은 스크립트·이미지는 스키마로 제거된다
@@ -113,7 +114,7 @@ test('html 필드를 서식 편집해 저장하면 HTML 문자열이 전송되�
   // onChange Client Script는 디바운스 후 값으로 실행된다
   await expect(page.getByLabel('결과', { exact: true })).toHaveValue(/^len=\d+$/);
 
-  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => posted.length).toBe(1);
   const body = String(posted[0]?.body);
   expect(body).toContain('<strong>업그레이드</strong>');

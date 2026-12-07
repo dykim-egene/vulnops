@@ -203,7 +203,14 @@ public class LoginService {
         imp == null ? null : new AuthenticatedUser.Impersonator(state.userId(), state.userName());
     String refresh = tokens.newRefreshToken(key);
     sessions.rotate(key, session.sysId(), TokenService.hash(refresh));
-    return new RefreshOutcome(issue(key, info, session.sysId(), refresh, actor), null);
+    return new RefreshOutcome(
+        issue(
+            key,
+            imp == null ? info : info.withLanguage(imp.language()),
+            session.sysId(),
+            refresh,
+            actor),
+        null);
   }
 
   /** 세션 폐기. 토큰이 없거나 이미 폐기됐어도 조용히 끝낸다. */
@@ -228,21 +235,24 @@ public class LoginService {
    * 본인 언어 변경 (P-19 §2.1). 일반 사용자에게 sys_user 쓰기 ACL을 열지 않고 이 필드만 저장한다. 커밋되면 principal 캐시가 비워져 다음
    * 요청부터 적용된다.
    *
-   * @param language null이면 테넌트 기본 언어를 따른다
+   * <p>가장 중에는 이 세션에만 적용하고 가장한 사용자의 설정은 바꾸지 않는다. 가장을 끝내면 사라진다.
+   *
+   * @param language null이면 테넌트 기본 언어(가장 중이면 가장한 사용자의 언어)를 따른다
    */
   public UserInfo changeLanguage(AuthenticatedUser user, String language) {
     RecordContext ctx = RecordContext.currentUser();
-    if (user.impersonating()) {
-      throw new ApiException(
-          HttpStatus.FORBIDDEN,
-          "IMPERSONATING",
-          translations.message(ctx, "i18n.language.impersonating"));
-    }
     if (language != null && !translations.isActive(user.tenant(), language)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "INVALID_LANGUAGE",
           translations.message(ctx, "i18n.language.notActive", language));
+    }
+    if (user.impersonating()) {
+      sessions.setImpersonationLanguage(user.tenant(), user.sessionId(), language);
+      principals.evict(user.tenant(), user.sessionId());
+      UserInfo target =
+          userInfo(user.tenant(), user.userSysId()).orElseThrow(LoginService::invalidCredentials);
+      return language == null ? target : target.withLanguage(language);
     }
     records.update(
         ctx.elevated(),

@@ -100,6 +100,8 @@ export interface ClientScriptDef {
   field: string | null;
   order: number;
   script: string | null;
+  /** Messages 필드에 적힌 키 → 사용자 언어 문구 (P-19 §4) */
+  messages?: Record<string, string>;
 }
 
 export interface UiScriptDef {

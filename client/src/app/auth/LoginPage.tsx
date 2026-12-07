@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/http';
-import { t, type MessageKey } from '../../shared/i18n';
+import { applyBuiltinLanguage, t, useI18n, type MessageKey } from '../../shared/i18n';
+import { BUILTIN_LANGUAGES } from '../../shared/i18n/builtin';
 import { useAuth } from './AuthProvider';
 import styles from './LoginPage.module.css';
 
@@ -36,6 +37,9 @@ export function LoginPage() {
   const [tenant, setTenant] = useState(DEFAULT_TENANT);
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
+  const { language } = useI18n();
+  /** 직접 골랐을 때만 서버로 보낸다. 브라우저 언어가 저장된 언어를 덮어쓰지 않게 한다 (P-19 §2.1) */
+  const [chosen, setChosen] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -48,7 +52,7 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login(tenant.trim(), userName.trim(), password);
+      await login(tenant.trim(), userName.trim(), password, chosen);
       navigate(next, { replace: true });
     } catch (err) {
       setError(errorKey(err));
@@ -102,6 +106,23 @@ export function LoginPage() {
             required
             maxLength={256}
           />
+        </label>
+        <label className={styles.field}>
+          <span>{t('login.language')}</span>
+          <select
+            name="language"
+            value={language}
+            onChange={(e) => {
+              setChosen(e.target.value);
+              applyBuiltinLanguage(e.target.value);
+            }}
+          >
+            {BUILTIN_LANGUAGES.map((l) => (
+              <option key={l.id} value={l.id} lang={l.id}>
+                {l.native_name}
+              </option>
+            ))}
+          </select>
         </label>
         <button type="submit" className={styles.submit} disabled={submitting}>
           {submitting ? t('login.submitting') : t('login.submit')}

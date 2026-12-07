@@ -58,6 +58,12 @@ async function onSubmit(action) {            // action: 'insert' | 'update'
 | getUser() | `{ sys_id, user_name, name }` |
 | hasRole(role) | 유효 Role 포함 여부 (admin은 항상 true). 화면 UX용 — 권한 판단은 서버 ACL |
 | callInclude(apiName, method, [params]) | `Promise<unknown>`. `POST /api/v1/ajax/{apiName}/{method}`(P-06)를 사용자 권한으로 호출. `client_callable=false`·execute ACL 거부·오류는 reject(`{status, code, message}`). 폼당 동시 4건·분당 60건 |
+
+### 다국어 (P-19)
+| 함수 | 설명 |
+|---|---|
+| getMessage(key, [args]) | 사용자 언어 문구(`sys_ui_message`). 키를 그 Client Script의 **Messages** 필드에 한 줄에 하나씩 적어 두면 폼과 함께 전달된다. 적지 않았거나 없는 키는 key를 그대로 돌려준다. `args`는 배열 또는 값 하나이며 `{0}`, `{1}` 자리에 들어간다 |
+- Client Script에서만 쓸 수 있다. 전역 UI Script의 공통 함수에는 문구를 인자로 넘긴다.
 - `console.log/info/warn/error`는 브라우저 콘솔에 `[client-script {name}]` 접두어로 출력된다.
 
 ## 쓸 수 없는 것

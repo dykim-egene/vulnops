@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { LoginPage } from './auth/LoginPage';
 import { RequireAuth } from './auth/RequireAuth';
 import { FormPage, HomePage, HomeRedirect, ListPage, NotFoundPage, SearchPage } from './pages/pages';
+import { ProfilePage } from './pages/ProfilePage';
 import { BackgroundScriptPage } from '../platform/admin/BackgroundScriptPage';
 import { ImportPage } from '../platform/admin/ImportPage';
 import { RestExplorerPage } from '../platform/admin/RestExplorerPage';
@@ -23,6 +24,7 @@ export function App() {
         <Route index element={<HomeRedirect />} />
         <Route path="app">
           <Route path="home" element={<HomePage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="updateset-import" element={<ImportPage />} />
           <Route path="script-background" element={<BackgroundScriptPage />} />

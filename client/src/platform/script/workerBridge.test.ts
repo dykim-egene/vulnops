@@ -13,7 +13,7 @@ import type { Command, FieldSnapshot, ScriptSource, ScriptValue } from './worker
 let seq = 0;
 const script = (type: ScriptSource['type'], source: string, field: string | null = null): ScriptSource => {
   seq += 1;
-  return { sys_id: `s${seq}`, name: `script ${seq}`, type, field, script: source };
+  return { sys_id: `s${seq}`, name: `script ${seq}`, type, field, script: source, messages: {} };
 };
 
 function setup(scripts: ScriptSource[], opts: { include?: BridgeHost['callInclude']; createWorker?: () => WorkerLike; limits?: object } = {}) {
@@ -55,6 +55,18 @@ function setup(scripts: ScriptSource[], opts: { include?: BridgeHost['callInclud
 }
 
 describe('ClientScriptBridge (P-08 §8)', () => {
+  it('getMessage는 그 스크립트의 문구만 찾고 {0}을 치환하며, 없는 키는 그대로 돌려준다 (P-19 §4)', async () => {
+    const show = (expr: string) => `function onLoad() { form.addInfoMessage(${expr}); }`;
+    const { bridge, messages } = setup([
+      { ...script('onLoad', show("getMessage('close.blocked', [2, '{0}'])")), messages: { 'close.blocked': '작업 {0}건: {1} {2}' } },
+      { ...script('onLoad', show("getMessage('close.blocked', 3)")), messages: { 'close.blocked': '다른 스코프 {0}' } },
+      script('onLoad', show("getMessage('close.blocked') + '/' + getMessage('toString')")),
+    ]);
+    await bridge.start();
+    expect(messages()).toEqual(['작업 2건: {0} {2}', '다른 스코프 3', 'close.blocked/toString']);
+    bridge.dispose();
+  });
+
   it('onLoad를 order(배열) 순으로 실행하고 form getter는 폼 상태를 본다', async () => {
     const { bridge, messages } = setup([
       script('onLoad', "function onLoad() { form.addInfoMessage('first ' + form.isNewRecord() + ' ' + form.getLabel('a')); }"),

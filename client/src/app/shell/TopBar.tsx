@@ -95,8 +95,11 @@ function UserMenu() {
             <span className={styles.menuMeta}>{user?.user_name}</span>
           </div>
           <ul className={styles.menuList}>
-            {/* 프로필·설정은 M5 */}
-            <li><button type="button" className={styles.menuItem} disabled>{t('user.profile')}</button></li>
+            <li>
+              <Link to="/app/profile" className={styles.menuItem} onClick={close}>
+                {t('user.profile')}
+              </Link>
+            </li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.preferences')}</button></li>
             {canImpersonate && (
               <li>

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FieldInfo } from '../../api/ui';
-import { ChoiceField } from './widgets';
+import type { FieldWidgetProps } from './types';
+import { ChoiceField, HtmlField, TextField } from './widgets';
 
 const info: FieldInfo = {
   label: '우선순위',
@@ -42,5 +43,40 @@ describe('ChoiceField', () => {
     );
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
     expect(onChange).toHaveBeenCalledWith(2);
+  });
+});
+
+describe('번역 필드 (P-19)', () => {
+  const props = (type: string, readOnly: boolean, over: Partial<FieldWidgetProps> = {}): FieldWidgetProps => ({
+    id: 'f',
+    name: 'note',
+    info: { ...info, type, choices: null },
+    value: 'Hello',
+    display: '안녕하세요',
+    readOnly,
+    mandatory: false,
+    invalid: false,
+    values: {},
+    timeZone: 'UTC',
+    onChange: vi.fn(),
+    ...over,
+  });
+
+  it('읽기전용이면 번역을, 편집할 때는 원문을 보여 준다', () => {
+    const { rerender } = render(<TextField {...props('translated_text', true)} />);
+    expect(screen.getByRole('textbox')).toHaveValue('안녕하세요');
+    rerender(<TextField {...props('translated_text', false)} />);
+    expect(screen.getByRole('textbox')).toHaveValue('Hello');
+    // 번역이 없으면 원문
+    rerender(<TextField {...props('translated_field', true, { display: '' })} />);
+    expect(screen.getByRole('textbox')).toHaveValue('Hello');
+  });
+
+  it('읽기전용 HTML 번역도 정제해서 표시한다', () => {
+    const { container } = render(
+      <HtmlField {...props('translated_html', true, { display: '<p>번역<img src=x onerror=alert(1)></p>' })} />,
+    );
+    expect(container).toHaveTextContent('번역');
+    expect(container.querySelector('[onerror]')).toBeNull();
   });
 });

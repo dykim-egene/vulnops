@@ -21,6 +21,8 @@ export interface ScriptSource {
   type: 'onLoad' | 'onChange' | 'onSubmit';
   field: string | null;
   script: string;
+  /** `getMessage()` 문구. 스크립트마다 스코프가 달라 따로 둔다 */
+  messages: Record<string, string>;
 }
 
 export interface UiScriptSource {

@@ -115,7 +115,9 @@ export default function RichTextEditor(p: RichTextEditorProps) {
 
 interface Tool {
   key: string;
-  label: string;
+  /** 기호 (언어와 무관) 또는 번역할 짧은 이름 */
+  label?: string;
+  labelKey?: MessageKey;
   title: MessageKey;
   run: (e: Editor) => void;
   active?: (e: Editor) => boolean;
@@ -148,11 +150,11 @@ const TOOLS: Tool[][] = [
 ];
 
 const TABLE_TOOLS: Tool[] = [
-  { key: 'rowAfter', label: '+행', title: 'richText.addRow', run: (e) => e.chain().focus().addRowAfter().run() },
-  { key: 'colAfter', label: '+열', title: 'richText.addColumn', run: (e) => e.chain().focus().addColumnAfter().run() },
-  { key: 'rowDel', label: '−행', title: 'richText.deleteRow', run: (e) => e.chain().focus().deleteRow().run() },
-  { key: 'colDel', label: '−열', title: 'richText.deleteColumn', run: (e) => e.chain().focus().deleteColumn().run() },
-  { key: 'tableDel', label: '✕표', title: 'richText.deleteTable', run: (e) => e.chain().focus().deleteTable().run() },
+  { key: 'rowAfter', labelKey: 'richText.addRowShort', title: 'richText.addRow', run: (e) => e.chain().focus().addRowAfter().run() },
+  { key: 'colAfter', labelKey: 'richText.addColumnShort', title: 'richText.addColumn', run: (e) => e.chain().focus().addColumnAfter().run() },
+  { key: 'rowDel', labelKey: 'richText.deleteRowShort', title: 'richText.deleteRow', run: (e) => e.chain().focus().deleteRow().run() },
+  { key: 'colDel', labelKey: 'richText.deleteColumnShort', title: 'richText.deleteColumn', run: (e) => e.chain().focus().deleteColumn().run() },
+  { key: 'tableDel', labelKey: 'richText.deleteTableShort', title: 'richText.deleteTable', run: (e) => e.chain().focus().deleteTable().run() },
 ];
 
 /** 링크 추가·수정·제거. 빈 값이면 제거, 허용 밖 스킴은 거절 */
@@ -191,7 +193,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       onMouseDown={(ev) => ev.preventDefault()}
       onClick={() => tool.run(editor)}
     >
-      {tool.label}
+      {tool.labelKey ? t(tool.labelKey) : tool.label}
     </button>
   );
   return (

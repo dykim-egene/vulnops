@@ -4,7 +4,10 @@ import { t } from '../../shared/i18n';
 import { SafeHtml } from '../../shared/SafeHtml';
 import { toSafeLink } from '../../shared/url';
 import styles from './fields.module.css';
-import { asText, inputProps, type FieldWidgetProps } from './types';
+import { asText, inputProps, isTranslated, type FieldWidgetProps } from './types';
+
+/** 번역 필드는 읽기전용일 때만 번역된 표시값을 보여 준다. 편집은 항상 원문 (P-19) */
+const shownText = (p: FieldWidgetProps) => (p.readOnly && isTranslated(p.info) && p.display ? p.display : asText(p.value));
 
 /** 읽기전용 텍스트 (GUID·sys_class_name·모르는 타입) */
 export function ReadOnlyText(p: FieldWidgetProps) {
@@ -21,7 +24,7 @@ export function TextField(p: FieldWidgetProps) {
   const common = {
     ...inputProps(p),
     className: styles.input,
-    value: asText(p.value),
+    value: shownText(p),
     readOnly: p.readOnly,
     maxLength: p.info.max_length ?? undefined,
   };
@@ -163,7 +166,7 @@ const RichTextEditor = lazy(() => import('./richtext/RichTextEditor'));
 export function HtmlField(p: FieldWidgetProps) {
   const view = (
     <div id={p.readOnly ? p.id : undefined} aria-describedby={p.describedBy}>
-      <SafeHtml html={asText(p.value)} className={styles.html} />
+      <SafeHtml html={shownText(p)} className={styles.html} />
     </div>
   );
   if (p.readOnly) return view;

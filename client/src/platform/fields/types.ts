@@ -42,6 +42,9 @@ export const asText = (v: FieldValue): string => {
   return String(v);
 };
 
+/** 원본 값과 표시값(번역)이 다를 수 있는 타입 (P-19) */
+export const isTranslated = (info: FieldInfo | undefined) => info?.type.startsWith('translated_') ?? false;
+
 /** `attributes.dependent` 필드 값에서 대상 테이블 (값이 `table.field`면 앞부분, P-08 §4) */
 export function dependentTable(p: Pick<FieldWidgetProps, 'info' | 'values'>): string | null {
   const dep = p.info.attributes.dependent;

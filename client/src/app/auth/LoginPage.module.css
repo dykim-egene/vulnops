@@ -31,7 +31,8 @@
   color: var(--color-muted);
 }
 
-.field input {
+.field input,
+.field select {
   padding: var(--space-2) var(--space-3);
   font: inherit;
   color: var(--color-text);
@@ -39,7 +40,8 @@
   border-radius: var(--radius);
 }
 
-.field input:focus-visible {
+.field input:focus-visible,
+.field select:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }

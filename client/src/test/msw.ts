@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { koResult } from './langKo';
 
 /** 테스트용 인증 서버 상태. 각 테스트가 beforeEach에서 초기화한다. */
 export const authState = {
@@ -61,6 +62,8 @@ export const handlers = [
   http.get('/api/v1/updateset/current', () =>
     HttpResponse.json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null } }),
   ),
+  // 화면 테스트는 한국어 사용자로 검증한다 (P-19)
+  http.get('/api/v1/i18n/messages', () => HttpResponse.json({ result: koResult })),
   /**
    * 맨 마지막: 처리기가 없는 요청을 실제 네트워크로 내보내지 않는다. 내보내면 로컬에서 떠 있는 서버(localhost:3000)가
    * 401을 돌려줘 → refresh 후에도 401 → 세션 만료로 테스트가 간헐 실패했다. 501로 막고 어떤 요청인지 경고한다.

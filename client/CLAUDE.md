@@ -25,7 +25,7 @@ src/
 - Client Script는 반드시 `platform/script`의 Worker에서만 실행. 메인 스레드에서 `eval`/`new Function` 금지.
 - Access Token은 메모리에만 저장. localStorage/sessionStorage 금지.
 - html 필드·사용자 입력 렌더링은 DOMPurify로 sanitize. `dangerouslySetInnerHTML`은 sanitize 유틸 내부에서만.
-- 문구는 i18n 키 (`ko` 기본).
+- 문구는 i18n 키. 영어 원문은 `shared/i18n/en.ts`, 한국어는 서버 패키지 `lang-ko`에 함께 추가한다 (누락은 `langKo.test.ts`가 검사). `t()`는 렌더링·이벤트 시점에 부르고 모듈 상수로 두지 않는다. 개발자용 콘솔 문구는 영어.
 
 ## 테스트
 - 렌더러는 딕셔너리/폼 JSON 픽스처로 테스트 (특정 앱 테이블에 의존하지 않게).

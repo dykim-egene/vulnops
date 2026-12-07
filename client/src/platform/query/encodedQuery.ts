@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n';
+
 /**
  * Encoded Query 파서·직렬화 (P-03 §6 문법, 서버 `EncodedQueryParser`와 같은 규칙).
  * 리스트 필터 빌더·breadcrumb·조건 위젯이 함께 쓴다 (P-08 §11, P-09 §7.4).
@@ -86,13 +88,13 @@ function split(query: string): string[] {
 
 function parseCondition(token: string, or: boolean): Condition {
   const match = FIELD.exec(token);
-  if (!match) throw new QuerySyntaxError(`조건 형식이 아닙니다: ${token}`);
+  if (!match) throw new QuerySyntaxError(t('query.notCondition', { token }));
   const field = match[0];
   const rest = token.slice(field.length);
   const operator = BY_LENGTH.find((op) => rest.startsWith(op));
-  if (!operator) throw new QuerySyntaxError(`허용되지 않는 연산자: ${token}`);
+  if (!operator) throw new QuerySyntaxError(t('query.badOperator', { token }));
   const value = rest.slice(operator.length);
-  if (isUnary(operator) && value !== '') throw new QuerySyntaxError(`${operator}는 값이 없습니다: ${token}`);
+  if (isUnary(operator) && value !== '') throw new QuerySyntaxError(t('query.noValueAllowed', { operator, token }));
   return { field, operator, value, or };
 }
 
@@ -119,7 +121,7 @@ export function parseQuery(query: string | null | undefined): ParsedQuery {
     }
     let or = false;
     if (token.startsWith('OR')) {
-      if (group.length === 0) throw new QuerySyntaxError('^OR 앞에 조건이 없습니다');
+      if (group.length === 0) throw new QuerySyntaxError(t('query.orWithoutCondition'));
       or = true;
       token = token.slice(2);
     }

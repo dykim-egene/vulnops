@@ -9,4 +9,9 @@ public record UserInfo(
     @JsonProperty("user_name") String userName,
     String name,
     @JsonProperty("time_zone") String timeZone,
-    String language) {}
+    String language) {
+
+  UserInfo withLanguage(String value) {
+    return new UserInfo(sysId, userName, name, timeZone, value);
+  }
+}

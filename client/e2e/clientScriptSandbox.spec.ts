@@ -68,6 +68,7 @@ async function mockApi(context: BrowserContext, formBundle: unknown) {
       return json({ title: 'Unauthorized', status: 401, code: 'INVALID_CREDENTIALS' }, 401);
     }
     if (url.pathname === '/api/v1/auth/me') return json({ result: { user: USER, tenant: 'demo', roles: ['admin'] } });
+    if (url.pathname === '/api/v1/i18n/messages') return json({ result: { language: 'en', languages: [], messages: {} } });
     if (url.pathname === '/api/v1/ui/navigator') return json({ result: { applications: [] } });
     if (url.pathname === '/api/v1/ui/form/c_poc') return json({ result: formBundle });
     if (url.pathname === '/api/v1/updateset/current') {
@@ -168,7 +169,7 @@ test('무한 루프 onChange는 1초 후 종료되고 폼과 다른 스크립트
   );
   await openForm(page);
   await page.getByLabel('루프').fill('x');
-  await expect(page.getByText(/화면 스크립트 시간 초과로 이 화면에서 비활성화했습니다: poc-onChange-/)).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText(/Client script timed out and was disabled on this screen: poc-onChange-/)).toBeVisible({ timeout: 5000 });
   await page.getByLabel('다른 필드').fill('y');
   await expect(page.getByLabel('결과')).toHaveValue('echo y');
   // 비활성화된 스크립트는 다시 실행되지 않아 폼이 멈추지 않는다
@@ -229,7 +230,7 @@ test('script 필드는 페이지 CSP 아래에서 Monaco로 열리고, 저장 �
   await editor.click();
   await page.keyboard.type('function onLoad() {\n');
   await page.getByLabel('제목').fill('t');
-  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('line 2, column 3: Expected ; but found x')).toBeVisible();
   // 마커(오류 물결선)
   await expect(page.locator('.monaco-editor .squiggly-error')).toHaveCount(1, { timeout: 5000 });
