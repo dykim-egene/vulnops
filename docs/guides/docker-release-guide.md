@@ -1,7 +1,7 @@
 # Docker 이미지 버전 관리 · 릴리스 가이드 (GHCR)
 
 > 대상: Docker 이미지 배포를 처음 하는 개발자 · 결정 근거: `docs/adr/ADR-005-versioning-and-release.md`
-> 현재 단계: **LOCAL → GHCR까지.** AWS DEV/PROD 배포(SSM, RDS) 절차는 M1.5에서 이 문서 8장에 추가한다.
+> 현재 단계: **LOCAL → GHCR까지.** AWS INT/DEV/PROD 배포(SSM, RDS) 절차는 M10에서 이 문서 8장에 추가한다.
 > 로컬 환경 준비: `docs/guides/local-dev-setup.md`
 
 ---
@@ -9,21 +9,21 @@
 ## 1. 전체 흐름
 
 ```
-LOCAL (Windows + WSL2)      GitHub                      GHCR                      AWS (M1.5~)
+LOCAL (Windows + WSL2)      GitHub                      GHCR                      AWS (M10~)
 ──────────────────────      ──────                      ────                      ───────────
 개발·테스트 ── push ──▶ PR → CI (테스트·이미지 빌드·스캔)
                          │ merge
                          ▼
-                       main ── 빌드 1회 ──▶ vulnops-server:sha-a1b2c3d ──▶ DEV (자동)
+                       main ── 빌드 1회 ──▶ vulnops-server:sha-a1b2c3d ──▶ INT (자동)
                          │                  vulnops-client:sha-a1b2c3d
                          │ git tag v1.2.0
                          ▼
-                      재태깅(재빌드 X) ──▶ :1.2.0, :1.2  (같은 이미지) ──▶ PROD (승인 후)
+                      재태깅(재빌드 X) ──▶ :1.2.0, :1.2  (같은 이미지) ──▶ DEV ──▶ PROD (승인 후)
 ```
 핵심 원칙
-1. **이미지는 한 번만 빌드한다.** DEV에서 검증한 그 이미지가 PROD로 간다.
+1. **이미지는 한 번만 빌드한다.** INT와 DEV에서 검증한 그 이미지가 PROD로 간다.
 2. **배포에는 바뀌지 않는 태그만 쓴다.** (`sha-…`, `1.2.0`) `latest`·`main`으로 배포하지 않는다.
-3. **DEV/PROD는 서버(인스턴스)다.** Git 저장소·브랜치는 하나(`main`)뿐이다.
+3. **INT/DEV/PROD는 서버(인스턴스)다.** Git 저장소·브랜치는 하나(`main`)뿐이다.
 
 ---
 
@@ -135,9 +135,10 @@ docker run --rm --network vulnops-local_default -p 127.0.0.1:8080:8080 \
 
 ---
 
-## 8. AWS DEV/PROD 배포 (M1.5에서 작성 예정)
-결정된 사항 (ADR-005 §5):
-- EC2 Rocky Linux + RDS for PostgreSQL, DEV/PROD 동일 구성
+## 8. AWS INT/DEV/PROD 배포 (M10에서 작성 예정)
+결정된 사항 (ADR-005 §5, ADR-008):
+- main 머지 → INT(내부 검증) / `vX.Y.Z` 태그 → 고객 DEV → 관찰 기간·승인 → PROD 묶음을 차례로
+- EC2 Rocky Linux + RDS for PostgreSQL, INT/DEV/PROD 동일 구성
 - 배포 접속은 SSM Run Command (GitHub OIDC → IAM Role), SSH 포트 미개방
 - 비밀값은 Secrets Manager/Parameter Store, PROD 배포는 GitHub Environment 승인
 작성할 내용: VPC·보안 그룹, IAM Role/OIDC 설정, SSM Agent 설치, Docker 설치(Rocky), 배포 스크립트, RDS 스냅샷 백업, 롤백, HTTPS
