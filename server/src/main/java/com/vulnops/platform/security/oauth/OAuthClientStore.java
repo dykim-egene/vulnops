@@ -27,7 +27,8 @@ public class OAuthClientStore {
       String userName,
       int tokenTtl,
       String allowedIps,
-      Integer rateLimitPerMinute) {}
+      Integer rateLimitPerMinute,
+      String language) {}
 
   public Optional<ClientState> findByClientId(JdbcClient jdbc, String clientId) {
     return find(jdbc, "c.client_id = ?", clientId);
@@ -43,7 +44,7 @@ public class OAuthClientStore {
             SELECT c.sys_id, c.client_id, c.secret_hash, c.active, c.token_ttl, c.allowed_ips,
                    c.rate_limit_per_minute,
                    u.sys_id AS user_id, u.user_name, u.active AS user_active, u.locked_out,
-                   u.user_type
+                   u.user_type, u.language
               FROM sys_oauth_client c
               JOIN sys_user u ON u.sys_id = c."user"
              WHERE\s\
@@ -63,7 +64,8 @@ public class OAuthClientStore {
                 rs.getString("user_name"),
                 rs.getInt("token_ttl"),
                 rs.getString("allowed_ips"),
-                rs.getObject("rate_limit_per_minute", Integer.class)))
+                rs.getObject("rate_limit_per_minute", Integer.class),
+                rs.getString("language")))
         .optional();
   }
 }

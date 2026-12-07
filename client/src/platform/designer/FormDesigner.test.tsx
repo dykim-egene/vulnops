@@ -64,7 +64,11 @@ interface Calls {
 function setup({ b = bundle(), own = null as null | { layout: FormLayout; mod: number }, patchStatus = 200 } = {}): Calls {
   const calls: Calls = { posted: [], patched: [] };
   server.use(
-    http.get('/api/v1/ui/form/c_task', () => HttpResponse.json({ result: b })),
+    http.get('/api/v1/ui/form/c_task', ({ request }) => {
+      // 번역문이 원문으로 저장되지 않도록 항상 원문 레이아웃을 요청한다 (P-19)
+      expect(new URL(request.url).searchParams.get('source_layout')).toBe('true');
+      return HttpResponse.json({ result: b });
+    }),
     http.get('/api/v1/table/sys_ui_view', ({ request }) => {
       expect(new URL(request.url).searchParams.get('query')).toBe('name=default');
       return HttpResponse.json({ result: [{ sys_id: 'view-1' }] }, { headers: { 'X-Total-Count': '1' } });

@@ -165,7 +165,7 @@ public class OpenApiService {
     }
     if (f.isChoice()) {
       List<String> values =
-          choices.choices(ctx.tenant(), f).stream()
+          choices.choices(ctx, f).stream()
               .filter(c -> !c.inactive())
               .map(ChoiceLoader.Choice::value)
               .toList();

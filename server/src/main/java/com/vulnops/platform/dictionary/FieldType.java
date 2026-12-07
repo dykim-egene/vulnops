@@ -25,7 +25,17 @@ public enum FieldType {
   public static FieldType of(String internalType, String sqlType) {
     String it = internalType == null ? "" : internalType;
     return switch (it) {
-      case "string", "choice", "sys_class_name", "script", "conditions", "html", "url", "email" ->
+      case "string",
+          "choice",
+          "sys_class_name",
+          "script",
+          "conditions",
+          "html",
+          "url",
+          "email",
+          "translated_field",
+          "translated_text",
+          "translated_html" ->
           STRING;
       case "integer" -> INTEGER;
       case "long" -> LONG;

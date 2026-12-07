@@ -45,6 +45,9 @@ public class UiMetadataCache implements RecordCommitListener {
           VIEW, FORM, LIST, APPLICATION, MODULE, POLICY, POLICY_ACTION, CLIENT_SCRIPT, UI_SCRIPT);
   private static final int PAGE = RecordService.MAX_LIMIT;
 
+  /** 활성 sys_ui_form 한 행 */
+  public record FormDef(JsonNode layout, UUID scope) {}
+
   /** sys_ui_list 한 행 */
   public record ListDef(UUID sysId, List<String> columns, String defaultOrder, Integer pageSize) {}
 
@@ -60,7 +63,7 @@ public class UiMetadataCache implements RecordCommitListener {
 
   record Snapshot(
       Map<String, UUID> viewIds,
-      Map<String, JsonNode> forms,
+      Map<String, FormDef> forms,
       Map<String, ListDef> lists,
       Menu menu,
       DynamicForm dynamic) {}
@@ -93,7 +96,7 @@ public class UiMetadataCache implements RecordCommitListener {
   }
 
   /** 활성 폼 레이아웃 */
-  public Optional<JsonNode> form(TenantKey tenant, String table, UUID view) {
+  public Optional<FormDef> form(TenantKey tenant, String table, UUID view) {
     return Optional.ofNullable(snapshot(tenant).forms().get(key(table, view)));
   }
 
@@ -148,9 +151,11 @@ public class UiMetadataCache implements RecordCommitListener {
     for (RecordData r : all(system, VIEW, "ORDERBYname")) {
       viewIds.put((String) r.get("name"), r.sysId());
     }
-    Map<String, JsonNode> forms = new HashMap<>();
+    Map<String, FormDef> forms = new HashMap<>();
     for (RecordData r : all(system, FORM, "active=true^ORDERBYtable")) {
-      forms.put(key((String) r.get("table"), (UUID) r.get("view")), toJson(r.get("layout")));
+      forms.put(
+          key((String) r.get("table"), (UUID) r.get("view")),
+          new FormDef(toJson(r.get("layout")), (UUID) r.get("sys_scope")));
     }
     Map<String, ListDef> lists = new HashMap<>();
     for (RecordData r : all(system, LIST, "ORDERBYtable")) {

@@ -2,6 +2,7 @@ package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
@@ -58,6 +59,7 @@ public class ScriptRunner implements ScriptHost {
   private final ScriptProperties config;
   private final ObjectProvider<RecordService> records;
   private final ObjectProvider<RestMessageService> restMessages;
+  private final TranslationService translations;
 
   public ScriptRunner(
       ScriptEngineHolder holder,
@@ -66,7 +68,9 @@ public class ScriptRunner implements ScriptHost {
       SyslogWriter syslog,
       ScriptProperties config,
       ObjectProvider<RecordService> records,
-      ObjectProvider<RestMessageService> restMessages) {
+      ObjectProvider<RestMessageService> restMessages,
+      TranslationService translations) {
+    this.translations = translations;
     this.holder = holder;
     this.cache = cache;
     this.properties = properties;
@@ -100,6 +104,12 @@ public class ScriptRunner implements ScriptHost {
     return properties
         .get(ScriptExecution.active().tenant(), name)
         .map(SystemPropertyService.Property::value);
+  }
+
+  @Override
+  public String message(String key, List<String> args) {
+    ScriptExecution ex = ScriptExecution.active();
+    return translations.message(ex.ctx(), ex.scope(), key, args);
   }
 
   /**

@@ -115,10 +115,16 @@ public class AuthUserRepository {
     records.update(RecordContext.system(key, AUTH_USER), USER_TABLE, userId, changes, null, false);
   }
 
-  public void recordSuccess(TenantKey key, UUID userId) {
+  /**
+   * @param language 새로 저장할 사용자 언어, 바꾸지 않으면 null (P-19 §2.1)
+   */
+  public void recordSuccess(TenantKey key, UUID userId, String language) {
     Map<String, Object> changes = new LinkedHashMap<>();
     changes.put("failed_attempts", 0);
     changes.put("last_login_time", OffsetDateTime.now(ZoneOffset.UTC));
+    if (language != null) {
+      changes.put("language", language);
+    }
     records.update(RecordContext.system(key, AUTH_USER), USER_TABLE, userId, changes, null, false);
   }
 
@@ -141,10 +147,11 @@ public class AuthUserRepository {
   public Optional<PrincipalState> principalState(JdbcClient jdbc, UUID sessionId) {
     return jdbc.sql(
             """
-            SELECT u.sys_id, u.user_name, u.active, u.locked_out, u.user_type,
+            SELECT u.sys_id, u.user_name, u.active, u.locked_out, u.user_type, u.language,
                    s.revoked_on, s.expires_on, s.elevated_roles,
                    i.sys_id AS imp_id, i.user_name AS imp_name, i.active AS imp_active,
-                   i.locked_out AS imp_locked_out, i.user_type AS imp_user_type
+                   i.locked_out AS imp_locked_out, i.user_type AS imp_user_type,
+                   i.language AS imp_language
               FROM sys_user_session s
               JOIN sys_user u ON u.sys_id = s."user"
               LEFT JOIN sys_user i ON i.sys_id = s.impersonated_user
@@ -162,7 +169,8 @@ public class AuthUserRepository {
                       usableUser(
                           rs.getBoolean("imp_active"),
                           rs.getBoolean("imp_locked_out"),
-                          rs.getString("imp_user_type")));
+                          rs.getString("imp_user_type")),
+                      rs.getString("imp_language"));
           return new PrincipalState(
               rs.getObject("sys_id", UUID.class),
               rs.getString("user_name"),
@@ -173,7 +181,8 @@ public class AuthUserRepository {
                   && rs.getObject("revoked_on", OffsetDateTime.class) == null,
               rs.getObject("expires_on", OffsetDateTime.class),
               splitRoles(rs.getString("elevated_roles")),
-              imp);
+              imp,
+              rs.getString("language"));
         })
         .optional();
   }
@@ -211,7 +220,7 @@ public class AuthUserRepository {
 
     static final String HUMAN = "human";
 
-    UserInfo info() {
+    UserInfo info(String language) {
       return new UserInfo(sysId, userName, name, timeZone, language);
     }
   }
@@ -228,10 +237,11 @@ public class AuthUserRepository {
       boolean usable,
       OffsetDateTime expiresOn,
       Set<String> elevatedRoles,
-      Impersonated impersonated) {}
+      Impersonated impersonated,
+      String language) {}
 
   /**
    * @param usable 대상 사용자 활성·미잠금·human
    */
-  public record Impersonated(UUID userId, String userName, boolean usable) {}
+  public record Impersonated(UUID userId, String userName, boolean usable, String language) {}
 }

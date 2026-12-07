@@ -42,7 +42,8 @@ one.update();                                       // sys_mod_count 충돌 시 
 | gs.getProperty(name, [default]) | `sys_properties` 값(문자열). 서버 스크립트는 private 속성도 읽는다 |
 | gs.nowDateTime() | 현재 UTC ISO-8601(초 단위, 예 `2026-12-01T09:00:00Z`) — Encoded Query 값으로 그대로 사용 가능 |
 | gs.addErrorMessage(msg) | abort 시 응답 메시지 (폼 표시는 P-08) |
-| gs.eventQueue / gs.getMessage | 아직 없음 (P-12 / P-17) |
+| gs.getMessage(key, [args]) | `sys_ui_message` 문구를 실행 사용자 언어로 (P-19). 호출한 스크립트의 스코프 → global, 사용자 언어 → 테넌트 기본 언어 → en 순으로 찾고 없으면 key. `args`는 배열 또는 값 하나이며 `{0}`, `{1}` 자리에 들어간다 |
+| gs.eventQueue | 아직 없음 (P-12) |
 
 ## include() — Script Include 사용
 ```js

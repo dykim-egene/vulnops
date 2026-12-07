@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.6.0",
+    "version" : "1.7.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:8d8b1ce6fcc5e324e6823212d4179931d18700e9816716d445a5d7be00da898f"
+    "checksum" : "sha256:b592ae572a755fcd9c96cf15d4959300ef23a343b2e9537151b24794a4bcb0f3"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -918,6 +918,17 @@
       "window_name" : null,
       "active" : true,
       "hint" : null
+    }
+  }, {
+    "table" : "sys_language",
+    "sysId" : "01a24f4e-53ef-719b-9ded-74d09c01312d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "id" : "en",
+      "name" : "English",
+      "native_name" : "English",
+      "active" : true
     }
   }, {
     "table" : "sys_number",

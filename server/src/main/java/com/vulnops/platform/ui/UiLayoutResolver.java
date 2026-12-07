@@ -35,14 +35,23 @@ public class UiLayoutResolver {
 
   private static final Set<String> AUTO_FORM_EXCLUDED = Set.of("collection");
   private static final Set<String> AUTO_LIST_EXCLUDED_TYPES =
-      Set.of("script", "json", "html", "journal", "password", "password2", "collection");
+      Set.of(
+          "script",
+          "json",
+          "html",
+          "translated_html",
+          "journal",
+          "password",
+          "password2",
+          "collection");
 
   public record ViewRef(String name, UUID sysId) {}
 
   /**
    * @param resolvedFrom {@code table/view} 또는 {@code auto}
+   * @param scope 레이아웃 레코드의 스코프 (섹션 제목 번역용, P-19 §12.2). auto면 null
    */
-  public record FormLayout(String view, String resolvedFrom, JsonNode layout) {}
+  public record FormLayout(String view, String resolvedFrom, JsonNode layout, UUID scope) {}
 
   /**
    * @param source {@code user} / {@code table/view} / {@code auto}
@@ -84,14 +93,15 @@ public class UiLayoutResolver {
     UUID defaultView = cache.viewId(tenant, UiMetadataCache.DEFAULT_VIEW).orElse(null);
     for (String t : table.hierarchy().reversed()) {
       for (UUID v : candidates(view.sysId(), defaultView)) {
-        Optional<JsonNode> layout = cache.form(tenant, t, v);
-        if (layout.isPresent()) {
+        Optional<UiMetadataCache.FormDef> form = cache.form(tenant, t, v);
+        if (form.isPresent()) {
           String used = v.equals(view.sysId()) ? view.name() : UiMetadataCache.DEFAULT_VIEW;
-          return new FormLayout(view.name(), t + "/" + used, layout.get());
+          return new FormLayout(
+              view.name(), t + "/" + used, form.get().layout(), form.get().scope());
         }
       }
     }
-    return new FormLayout(view.name(), AUTO, autoForm(table));
+    return new FormLayout(view.name(), AUTO, autoForm(table), null);
   }
 
   /** 자동 레이아웃 (P-08 §5.1-3): 섹션 1개·2열 + 표준 시간·작성자 1열 */

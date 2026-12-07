@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -101,6 +102,7 @@ public class FormBundleService {
   private final UiLayoutResolver layouts;
   private final ChoiceLoader choices;
   private final UiMetadataCache cache;
+  private final TranslationService translations;
 
   public FormBundleService(
       RecordService records,
@@ -108,7 +110,9 @@ public class FormBundleService {
       AccessEvaluator access,
       UiLayoutResolver layouts,
       ChoiceLoader choices,
-      UiMetadataCache cache) {
+      UiMetadataCache cache,
+      TranslationService translations) {
+    this.translations = translations;
     this.cache = cache;
     this.records = records;
     this.dictionary = dictionary;
@@ -117,7 +121,11 @@ public class FormBundleService {
     this.choices = choices;
   }
 
-  public FormBundle bundle(RecordContext ctx, String tableName, String viewName, UUID sysId) {
+  /**
+   * @param sourceLayout true면 레이아웃 안의 문구를 번역하지 않는다. 폼 디자이너가 번역문을 원문으로 저장하지 않도록 쓴다 (P-19 §12.3)
+   */
+  public FormBundle bundle(
+      RecordContext ctx, String tableName, String viewName, UUID sysId, boolean sourceLayout) {
     TableMeta table = records.table(ctx, tableName);
     Map<String, TableMeta> all = dictionary.tables(ctx.tenant());
     if (access.readFilter(ctx, table).kind() == AccessEvaluator.ReadFilter.Kind.NONE) {
@@ -161,12 +169,12 @@ public class FormBundleService {
       fields.put(
           f.element(),
           new FieldInfo(
-              f.label(),
+              translations.fieldLabel(ctx, table, f),
               f.internalType(),
               f.mandatory(),
               f.readOnly() || !canWrite,
               f.maxLength(),
-              f.isChoice() ? choices.choices(ctx.tenant(), f) : null,
+              f.isChoice() ? choices.choices(ctx, f) : null,
               f.isReference() ? f.reference() : null,
               target == null ? null : target.displayField().map(FieldMeta::element).orElse(null),
               f.attributes(),
@@ -177,7 +185,7 @@ public class FormBundleService {
     }
 
     UiLayoutResolver.FormLayout resolved = layouts.form(ctx.tenant(), table, viewName);
-    JsonNode layout = visibleLayout(ctx, resolved.layout(), fields.keySet(), table, all);
+    JsonNode layout = visibleLayout(ctx, resolved, fields.keySet(), all, sourceLayout);
     boolean create =
         access.checkRecord(ctx, table, Operation.CREATE, existing ? defaults(table) : subject);
     Permissions permissions =
@@ -191,7 +199,7 @@ public class FormBundleService {
             existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")));
     return new FormBundle(
         table.name(),
-        table.label(),
+        translations.tableLabel(ctx, table),
         resolved.view(),
         resolved.resolvedFrom(),
         table.displayField().map(FieldMeta::element).orElse(null),
@@ -300,23 +308,30 @@ public class FormBundleService {
     return v == null ? null : v.toString();
   }
 
-  /** 읽을 수 없는·삭제된 필드와 볼 수 없는 관련 목록을 뺀 레이아웃 사본 */
+  /** 읽을 수 없는·삭제된 필드와 볼 수 없는 관련 목록을 빼고 문구를 번역한 레이아웃 사본 */
   private JsonNode visibleLayout(
       RecordContext ctx,
-      JsonNode source,
+      UiLayoutResolver.FormLayout source,
       Set<String> visible,
-      TableMeta table,
-      Map<String, TableMeta> all) {
-    ObjectNode copy = (ObjectNode) source.deepCopy();
+      Map<String, TableMeta> all,
+      boolean sourceLayout) {
+    ObjectNode copy = (ObjectNode) source.layout().deepCopy();
     JsonNode sections = copy.get("sections");
     if (sections != null && sections.isArray()) {
       for (JsonNode s : sections) {
+        if (!sourceLayout && s instanceof ObjectNode o && o.path("title").isString()) {
+          o.put("title", translations.text(ctx, source.scope(), o.get("title").asString()));
+        }
         JsonNode elements = s.get("elements");
         if (elements instanceof ArrayNode arr) {
           for (int i = arr.size() - 1; i >= 0; i--) {
             JsonNode f = arr.get(i).get("field");
             if (f != null && (!f.isString() || !visible.contains(f.asString()))) {
               arr.remove(i);
+            } else if (!sourceLayout
+                && arr.get(i) instanceof ObjectNode el
+                && el.path("text").isString()) {
+              el.put("text", translations.text(ctx, source.scope(), el.get("text").asString()));
             }
           }
         }
@@ -336,7 +351,9 @@ public class FormBundleService {
         related.remove(i);
       } else if (rl instanceof ObjectNode o) {
         if (!o.hasNonNull("label") || o.get("label").asString("").isEmpty()) {
-          o.put("label", target.label());
+          o.put("label", sourceLayout ? target.label() : translations.tableLabel(ctx, target));
+        } else if (!sourceLayout) {
+          o.put("label", translations.text(ctx, source.scope(), o.get("label").asString("")));
         }
         if (!o.has("view")) {
           o.put("view", "");

@@ -4,6 +4,7 @@ import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.ValueConverter.ConversionException;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
 import java.math.BigDecimal;
@@ -12,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,6 +30,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class RecordValidator {
+
+  private static final Set<String> HTML_TYPES = Set.of("html", "translated_html");
 
   /** 입력(JSON 값) → 변환된 변경 값. 오류가 있으면 400. */
   public Map<String, Object> convertInput(
@@ -79,22 +83,45 @@ public class RecordValidator {
 
   /**
    * html 필드 정리 (P-08 §6.6). BR before 뒤·검증 전에 호출한다 — 이번에 바뀐 html 필드를 허용 목록으로 정리해 레코드와 변경 값 모두에
-   * 반영한다. 거부하지 않고 제거한다.
+   * 반영한다. 거부하지 않고 제거한다. {@code translated_html}의 레코드별 번역도 같은 규칙이다 (P-19 §12.4).
    */
-  public void sanitizeHtml(TableMeta table, RecordData record, Map<String, Object> changed) {
+  public void sanitizeHtml(
+      TableMeta table,
+      RecordData record,
+      Map<String, Object> changed,
+      Function<String, TableMeta> tables) {
+    if (TranslationService.TRANSLATED_TEXT.equals(table.name()) && translatesHtml(record, tables)) {
+      // 대상 필드만 바꿔 정리를 피할 수 없도록 값이 바뀌지 않았어도 정리한다
+      changed.putIfAbsent("value", record.get("value"));
+      clean("value", record, changed);
+    }
     for (String element : List.copyOf(changed.keySet())) {
       FieldMeta f = table.field(element).orElse(null);
-      if (f == null || !"html".equals(f.internalType())) {
+      if (f == null || !HTML_TYPES.contains(f.internalType())) {
         continue;
       }
-      if (changed.get(element) instanceof String s) {
-        String clean = HtmlSanitizer.sanitize(s);
-        if (!clean.equals(s)) {
-          changed.put(element, clean);
-          record.put(element, clean);
-        }
+      clean(element, record, changed);
+    }
+  }
+
+  private static void clean(String element, RecordData record, Map<String, Object> changed) {
+    if (changed.get(element) instanceof String s) {
+      String clean = HtmlSanitizer.sanitize(s);
+      if (!clean.equals(s)) {
+        changed.put(element, clean);
+        record.put(element, clean);
       }
     }
+  }
+
+  private static boolean translatesHtml(RecordData text, Function<String, TableMeta> tables) {
+    if (!(text.get("tablename") instanceof String t)
+        || !(text.get("fieldname") instanceof String f)) {
+      return false;
+    }
+    TableMeta target = tables.apply(t);
+    return target != null
+        && target.field(f).map(m -> HTML_TYPES.contains(m.internalType())).orElse(false);
   }
 
   /** 저장 직전 레코드 전체 검사: mandatory, choice, reference, unique. {@code changed}는 이번에 바뀐 필드. */

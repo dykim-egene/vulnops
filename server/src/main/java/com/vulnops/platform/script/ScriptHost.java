@@ -2,6 +2,7 @@ package com.vulnops.platform.script;
 
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.rest.outbound.RestMessageService;
+import java.util.List;
 import java.util.Optional;
 import org.graalvm.polyglot.Value;
 
@@ -18,4 +19,7 @@ public interface ScriptHost {
 
   /** System Property 값 (없으면 empty) */
   Optional<String> property(String name);
+
+  /** gs.getMessage — 호출한 스크립트의 스코프 → global 순, 실행 사용자 언어 (P-19 §4) */
+  String message(String key, List<String> args);
 }

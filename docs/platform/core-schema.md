@@ -69,6 +69,17 @@
 | sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
 - M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키) 추가 — P-08 §4.
 
+### 다국어 (M7.5, P-19)
+| 테이블 | 주요 컬럼 | 비고 |
+|---|---|---|
+| sys_language | id, name, native_name, active | 설치된 언어. `en`은 끄거나 지울 수 없음 |
+| sys_ui_message | key, language, message | (key, language, sys_scope) unique |
+| sys_documentation | name, element, language, label, plural, hint, help | 라벨 번역. element 빈 값 = 테이블 라벨. 영어 원문은 딕셔너리 |
+| sys_translated | name, element, value, language, label | `translated_field` 값 번역 (메뉴 제목 등) |
+| sys_translated_text | tablename, fieldname, documentkey, language, value | `translated_text`·`translated_html` 레코드별 번역. tablename은 필드를 소유한 테이블 |
+
+모두 메타데이터 테이블(`update_synch=true`)이고 읽기·쓰기는 admin만 가능하다(`*` ACL). 사용자에게는 API 응답의 라벨·표시값으로만 나간다.
+
 ### Update Set (M2 캡처, M4 이관)
 | 테이블 | 핵심 컬럼 |
 |---|---|

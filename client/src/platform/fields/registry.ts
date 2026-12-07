@@ -35,6 +35,10 @@ const BY_TYPE: Record<string, Widget> = {
   script: CodeEditorField,
   json: CodeEditorField,
   html: HtmlField,
+  // 번역 필드(P-19): 폼은 원문을 편집한다. 번역은 sys_translated·sys_translated_text 레코드
+  translated_field: TextField,
+  translated_text: TextField,
+  translated_html: HtmlField,
   url: LinkTextField,
   email: LinkTextField,
   password: PasswordField,

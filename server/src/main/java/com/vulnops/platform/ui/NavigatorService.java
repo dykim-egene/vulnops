@@ -2,6 +2,7 @@ package com.vulnops.platform.ui;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import java.net.URI;
@@ -42,8 +43,11 @@ public class NavigatorService {
 
   private final UiMetadataCache cache;
   private final DictionaryService dictionary;
+  private final TranslationService translations;
 
-  public NavigatorService(UiMetadataCache cache, DictionaryService dictionary) {
+  public NavigatorService(
+      UiMetadataCache cache, DictionaryService dictionary, TranslationService translations) {
+    this.translations = translations;
     this.cache = cache;
     this.dictionary = dictionary;
   }
@@ -75,7 +79,7 @@ public class NavigatorService {
       if (modules.stream().anyMatch(mod -> !"SEPARATOR".equals(mod.linkType()))) {
         out.add(
             new Application(
-                app.sysId().toString(), str(app.get("title")), nullable(app.get("hint")), modules));
+                app.sysId().toString(), title(ctx, app), nullable(app.get("hint")), modules));
       }
     }
     return new Tree(out);
@@ -135,7 +139,7 @@ public class NavigatorService {
     }
     return new Module(
         m.sysId().toString(),
-        str(m.get("title")),
+        title(ctx, m),
         linkType,
         table,
         filter,
@@ -143,6 +147,15 @@ public class NavigatorService {
         url,
         target,
         nullable(m.get("hint")));
+  }
+
+  /** 메뉴 제목은 translated_field다 (P-19 §3) */
+  private String title(RecordContext ctx, RecordData menu) {
+    String title = str(menu.get("title"));
+    return dictionary
+        .table(ctx.tenant(), menu.table())
+        .flatMap(t -> t.field("title").map(f -> translations.value(ctx, t, f, title)))
+        .orElse(title);
   }
 
   static String withParams(String path, String... pairs) {

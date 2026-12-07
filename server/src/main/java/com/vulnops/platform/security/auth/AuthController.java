@@ -24,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,7 +65,11 @@ public class AuthController {
       @Valid @RequestBody LoginRequest body, HttpServletRequest request) {
     AuthTokens tokens =
         loginService.login(
-            body.tenant(), body.userName(), body.password(), ClientInfo.from(request));
+            body.tenant(),
+            body.userName(),
+            body.password(),
+            body.language(),
+            ClientInfo.from(request));
     return withRefreshCookie(tokens);
   }
 
@@ -118,6 +123,12 @@ public class AuthController {
     return ApiResult.of(
         new MeResponse(
             info, user.tenant().value(), new TreeSet<>(user.roles()), elevated, impersonator));
+  }
+
+  /** 본인 프로필 변경. 지금은 언어만 (P-19 §2.1) */
+  @PatchMapping("/me")
+  ApiResult<UserInfo> updateMe(@Valid @RequestBody UpdateMeRequest body) {
+    return ApiResult.of(loginService.changeLanguage(currentUser(), body.language()));
   }
 
   /** 보유한 elevated Role을 이 세션에서 활성화 (P-04 §8.2) */
@@ -191,7 +202,13 @@ public class AuthController {
   record LoginRequest(
       @NotBlank @Size(max = 30) String tenant,
       @JsonProperty("user_name") @NotBlank @Size(max = 100) String userName,
-      @NotBlank @Size(max = 256) String password) {}
+      @NotBlank @Size(max = 256) String password,
+      @Size(max = 10) String language) {}
+
+  /**
+   * @param language null이면 테넌트 기본 언어
+   */
+  record UpdateMeRequest(@Size(max = 10) String language) {}
 
   record TokenResponse(
       @JsonProperty("access_token") String accessToken,

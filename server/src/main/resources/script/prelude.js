@@ -175,6 +175,11 @@
       const v = vo.getProperty(String(name));
       return v === null || v === undefined ? (defaultValue === undefined ? null : defaultValue) : v;
     },
+    // args: 배열 또는 값 하나. {0}, {1} 자리에 들어간다
+    getMessage: (key, args) => {
+      const list = args === undefined || args === null ? [] : Array.isArray(args) ? args : [args];
+      return vo.getMessage(String(key), JSON.stringify(list.map((a) => str(a))));
+    },
     nowDateTime: () => vo.nowDateTime(),
     addErrorMessage: (message) => vo.addErrorMessage(String(message)),
   });

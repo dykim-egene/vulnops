@@ -169,6 +169,11 @@ export function fetchFormBundle(table: string, view: string, sysId?: string): Pr
   return apiFetch<FormBundle>(withQuery(`/api/v1/ui/form/${encodeURIComponent(table)}`, { view, sys_id: sysId }));
 }
 
+/** 폼 디자이너용: 레이아웃 문구를 번역하지 않은 원문으로 받는다 (번역문을 원문으로 저장하지 않도록, P-19) */
+export function fetchDesignerBundle(table: string, view: string): Promise<FormBundle> {
+  return apiFetch<FormBundle>(withQuery(`/api/v1/ui/form/${encodeURIComponent(table)}`, { view, source_layout: 'true' }));
+}
+
 export function fetchListBundle(table: string, view: string): Promise<ListBundle> {
   return apiFetch<ListBundle>(withQuery(`/api/v1/ui/list/${encodeURIComponent(table)}`, { view }));
 }

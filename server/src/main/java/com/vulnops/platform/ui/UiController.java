@@ -30,8 +30,10 @@ public class UiController {
   ApiResult<FormBundleService.FormBundle> form(
       @PathVariable String table,
       @RequestParam(required = false) String view,
-      @RequestParam(name = "sys_id", required = false) String sysId) {
-    return ApiResult.of(forms.bundle(RecordContext.currentUser(), table, view, id(sysId)));
+      @RequestParam(name = "sys_id", required = false) String sysId,
+      @RequestParam(name = "source_layout", defaultValue = "false") boolean sourceLayout) {
+    return ApiResult.of(
+        forms.bundle(RecordContext.currentUser(), table, view, id(sysId), sourceLayout));
   }
 
   @GetMapping("/list/{table}")
