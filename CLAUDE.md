@@ -77,7 +77,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 
 ## 8. Git / 버전 / 배포
 - `main`(보호) ← `feat/P-XX-설명`, `fix/...` / Conventional Commits (`feat(updateset): preview 충돌 감지`)
-- 이미지: GHCR `ghcr.io/{owner}/vulnops-{server|client}`. main 머지 → `sha-xxxxxxx` push / `vX.Y.Z` 태그 → 재태깅. 배포 job은 M10(DEV)·M11(PROD)에 SSM 방식으로 추가 — 그 전에 배포 스크립트를 만들지 않는다.
+- 이미지: GHCR `ghcr.io/{owner}/vulnops-{server|client}`. main 머지 → `sha-xxxxxxx` push / `vX.Y.Z` 태그 → 재태깅. 배포 job은 M10(INT)·M11(고객 DEV·PROD)에 SSM 방식으로 추가 — 그 전에 배포 스크립트를 만들지 않는다.
 - 배포에 `latest`·`main` 태그 사용 금지. 이미지 태그·Git 태그를 수동으로 만들거나 push하지 않는다 (사용자가 요청할 때만).
 - Flyway는 expand/contract (한 릴리스에서 컬럼 삭제·이름 변경 금지). 상세: ADR-005, `.claude/rules/docker-ci.md`
 

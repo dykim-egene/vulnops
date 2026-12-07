@@ -9,7 +9,7 @@ paths:
 ---
 
 # Docker / CI / 배포 규칙
-> 결정: `docs/adr/ADR-005-versioning-and-release.md` / 절차: `docs/guides/docker-release-guide.md`
+> 결정: `docs/adr/ADR-005-versioning-and-release.md`, 주소·묶음 `docs/adr/ADR-008-domain-and-cell.md` / 절차: `docs/guides/docker-release-guide.md`
 
 ## 이미지
 - 파일: `docker/server.Dockerfile`, `docker/client.Dockerfile` (빌드 컨텍스트는 저장소 루트)
@@ -28,10 +28,10 @@ paths:
 
 ## 워크플로
 - `ci.yml` (PR): server 테스트·spotless / client lint·typecheck·test·npm audit / client E2E(Playwright, P-08 §8.5 샌드박스 PoC) / 이미지 빌드(push 안 함) / Trivy 스캔(CRITICAL·HIGH 실패)
-- `release.yml`: main push → 빌드·GHCR push → DEV 배포 / `v*.*.*` 태그 → 재태깅 → PROD 배포(`production` Environment 승인)
+- `release.yml`: main push → 빌드·GHCR push → INT 배포(M10) / `v*.*.*` 태그 → 재태깅 → 고객 DEV 배포 → `production` Environment 승인 → PROD 묶음 순차 배포(M11)
 - 액션은 메이저 버전 이상으로 고정, `dependabot.yml`로 갱신. 서드파티 액션 추가는 사용자 승인 후.
 - 권한은 job 단위 최소 권한 (`contents: read`, 필요한 job만 `packages: write`).
-- 비밀값은 GitHub Environment(`dev`, `production`)별 secrets/vars로만. 워크플로 파일에 하드코딩 금지.
+- 비밀값은 GitHub Environment(`int`, `dev`, `production`)별 secrets/vars로만. 워크플로 파일에 하드코딩 금지.
 
 ## 배포 (M10부터)
 - 현재는 GHCR push까지만. 배포 job은 **AWS SSM Run Command + GitHub OIDC** 방식으로만 추가한다 (SSH 배포 금지, 장기 AWS Access Key를 secrets에 저장 금지).
