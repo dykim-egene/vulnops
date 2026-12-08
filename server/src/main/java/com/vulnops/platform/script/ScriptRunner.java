@@ -17,6 +17,7 @@ import com.vulnops.platform.script.api.RecordHandle;
 import com.vulnops.platform.script.api.RestResponseHandle;
 import com.vulnops.platform.script.api.ScriptApiException;
 import com.vulnops.tenant.TenantKey;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -230,6 +231,40 @@ public class ScriptRunner implements ScriptHost {
           List<String> messages = ex.errorMessages();
           return new RuleOutcome(
               before && cur.aborted(), List.copyOf(messages.subList(start, messages.size())));
+        });
+  }
+
+  /**
+   * async BR (P-12 §A.4): 커밋 후 작업 큐에서 실행한다.
+   *
+   * @param previous 저장할 때의 변경 전 값
+   * @param current 실행 시점의 최신 레코드. delete면 null — 스크립트의 current는 지운 레코드의 사본
+   */
+  public void runAsyncRule(
+      RecordContext ctx,
+      BusinessRule br,
+      TableMeta table,
+      String action,
+      RecordData previous,
+      RecordData current) {
+    run(
+        ctx,
+        frame(br),
+        true,
+        null,
+        config.asyncTimeout(),
+        ex -> {
+          Value fn = eval(ex, ScriptKind.BUSINESS_RULE, br.script(), sourceName(br));
+          RecordHandle cur =
+              current != null
+                  ? RecordHandle.async(this, table, current, previous)
+                  : RecordHandle.bound(this, table, previous.copy(), null, false, false);
+          RecordHandle prev =
+              previous == null
+                  ? null
+                  : RecordHandle.bound(this, table, previous, null, false, false);
+          fn.execute(wrap(ex, cur), wrap(ex, prev), action, null);
+          return null;
         });
   }
 
@@ -514,13 +549,26 @@ public class ScriptRunner implements ScriptHost {
       boolean businessRule,
       List<SyslogWriter.Entry> sink,
       Function<ScriptExecution, T> body) {
+    return run(ctx, spec, businessRule, sink, config.syncTimeout(), body);
+  }
+
+  /**
+   * @param timeout 최상위 실행일 때의 시간 제한. 중첩 실행은 바깥 실행의 제한을 쓴다
+   */
+  private <T> T run(
+      RecordContext ctx,
+      FrameSpec spec,
+      boolean businessRule,
+      List<SyslogWriter.Entry> sink,
+      Duration timeout,
+      Function<ScriptExecution, T> body) {
     ScriptExecution ex = ScriptExecution.current();
     boolean owner = ex == null;
     if (!owner && !ex.tenant().equals(ctx.tenant())) {
       throw new IllegalStateException("tenant mismatch in nested script execution");
     }
     if (owner) {
-      ex = open(ctx);
+      ex = open(ctx, timeout);
     }
     try {
       ex.push(new Frame(spec.source(), spec.table(), spec.sysId(), spec.scope(), ctx));
@@ -554,7 +602,7 @@ public class ScriptRunner implements ScriptHost {
     }
   }
 
-  private ScriptExecution open(RecordContext ctx) {
+  private ScriptExecution open(RecordContext ctx, Duration timeout) {
     Context context = holder.newContext();
     ScriptExecution ex = new ScriptExecution(context, ctx.tenant());
     ex.bind();
@@ -565,7 +613,7 @@ public class ScriptRunner implements ScriptHost {
       context.close(true);
       throw e;
     }
-    ex.deadline(System.nanoTime() + config.syncTimeout().toNanos());
+    ex.deadline(System.nanoTime() + timeout.toNanos(), timeout);
     ex.watchdog(
         holder
             .watchdog()
@@ -578,7 +626,7 @@ public class ScriptRunner implements ScriptHost {
                     // 이미 닫힘
                   }
                 },
-                config.syncTimeout().toMillis(),
+                timeout.toMillis(),
                 TimeUnit.MILLISECONDS));
     return ex;
   }
@@ -659,7 +707,7 @@ public class ScriptRunner implements ScriptHost {
             ScriptException.Kind.TIMEOUT,
             GENERIC_ERROR,
             "The script was stopped because it exceeded the time limit ("
-                + config.syncTimeout().toMillis()
+                + ex.timeout().toMillis()
                 + "ms)",
             null,
             null);

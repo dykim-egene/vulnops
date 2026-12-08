@@ -56,7 +56,7 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         ACME,
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
-              .isEqualTo(60); // +sys_language·sys_ui_message·sys_documentation·sys_translated·
+              .isEqualTo(61); // +sys_language·sys_ui_message·sys_documentation·sys_translated·
           // sys_translated_text (P-19 M7.5),
           // +sys_rest_test_collection·sys_rest_test·sys_rest_test_result (P-10 M7.4)
           // +sys_credential·sys_rest_message·sys_rest_message_fn·sys_remote_instance
@@ -68,7 +68,7 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
           // sys_app_application·sys_app_module·sys_ui_bookmark·sys_ui_navigator_history (P-08·P-09
           // M5.1), +sys_ui_policy·sys_ui_policy_action·sys_client_script·sys_ui_script (P-08 M5.2),
           // +sys_ws_definition·sys_ws_operation (P-10 M7.1), +sys_oauth_client·sys_api_log (P-10
-          // M7.2)
+          // M7.2), +sys_job (P-12 M8.2)
           assertThat(
                   j.sql("SELECT name FROM sys_user_role ORDER BY name").query(String.class).list())
               .containsExactly(

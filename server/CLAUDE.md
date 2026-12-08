@@ -14,7 +14,8 @@ com.vulnops
     ├── script/        # GraalJS 샌드박스, BR 실행기, Script Include 로더, 노출 API(Record, gs)
     ├── updateset/     # 캡처, Export/Import, Preview, Commit, Package Loader
     ├── rest/          # Table API, Scripted REST 디스패처, Explorer, Outbound
-    ├── audit/ ui/ event/ ...
+    ├── job/           # 작업 큐: JobQueue(등록), JobWorker(실행), JobHandler(작업 종류)
+    ├── audit/ ui/ ...
 ```
 - 앱(`x_*`) 전용 Java 패키지를 만들지 않는다. 앱 로직은 메타데이터와 스크립트로 구현한다. 플랫폼에 기능이 부족하면 플랫폼 기능으로 추가하고 보고한다.
 
@@ -22,7 +23,7 @@ com.vulnops
 - JPA 사용 금지 (ADR-001). `JdbcClient` 사용.
 - 동적 테이블 접근은 `RecordService`만 사용. 다른 계층에서 동적 테이블 SQL 직접 작성 금지.
 - SQL 식별자(테이블·컬럼·정렬 필드)는 딕셔너리에 존재하는지 확인 후 인용 처리. 값은 항상 바인딩.
-- 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록.
+- 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록, 작업 큐 상태(`JobStore`).
 
 ## 쓰기 경로 순서 (변경 금지, 바꿀 때는 ADR)
 `ACL 검사 → BR before → 딕셔너리 검증(Data Policy) → 저장(sys_mod_count 증가) → sys_audit → Update Set 캡처 → BR after → (커밋 후) BR async`

@@ -10,6 +10,7 @@ import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.job.JobStore;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.AccessEvaluator.ReadFilter;
 import com.vulnops.platform.record.pipeline.AuditWriter;
@@ -611,7 +612,8 @@ public class RecordService {
   private TableMeta writableTable(RecordContext ctx, String tableName) {
     TableMeta table = table(ctx, tableName);
     // 감사 이력은 AuditWriter만 쓴다. system 컨텍스트도 엔진 경로로는 바꿀 수 없다 (P-11 §A.3)
-    if (AuditWriter.TABLE.equals(table.name())) {
+    // 작업 큐도 JobStore만 쓴다. 실행 사용자를 바꿔 권한을 얻을 수 없게 한다 (P-12 §A.1)
+    if (AuditWriter.TABLE.equals(table.name()) || JobStore.TABLE.equals(table.name())) {
       throw RecordErrors.forbidden();
     }
     if (!ctx.system() && SYSTEM_MANAGED_TABLES.contains(table.name())) {
