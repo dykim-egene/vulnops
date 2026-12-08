@@ -411,13 +411,48 @@ public class ScriptRunner implements ScriptHost {
       error = e.code() + ": " + e.getMessage();
     }
     long ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-    List<LogLine> logs =
-        sink.stream()
-            .map(e ->
-                new LogLine(
-                    e.level().name().toLowerCase(java.util.Locale.ROOT), e.source(), e.message()))
-            .toList();
-    return new BackgroundResult(result, error, line, logs, ms);
+    return new BackgroundResult(result, error, line, lines(sink), ms);
+  }
+
+  private static List<LogLine> lines(List<SyslogWriter.Entry> entries) {
+    return entries.stream()
+        .map(e ->
+            new LogLine(
+                e.level().name().toLowerCase(java.util.Locale.ROOT), e.source(), e.message()))
+        .toList();
+  }
+
+  /**
+   * 예약 작업 (P-12 §A.5). 트랜잭션 밖에서 실행하며 레코드 저장은 호출마다 커밋된다.
+   *
+   * @param logs 실행 로그를 더한다 (실패해도)
+   */
+  public void runScheduled(
+      RecordContext ctx,
+      UUID sysId,
+      int modCount,
+      String name,
+      String scope,
+      String script,
+      Duration timeout,
+      List<LogLine> logs) {
+    List<SyslogWriter.Entry> sink = new ArrayList<>();
+    String table = "sysauto_script";
+    try {
+      run(
+          ctx,
+          new FrameSpec(table + ":" + name, table, sysId, scope),
+          false,
+          sink,
+          timeout,
+          ex -> {
+            eval(ex, ScriptKind.SCHEDULED_JOB, script, sourceName(table, sysId, modCount))
+                .execute();
+            return null;
+          });
+    } finally {
+      logs.addAll(lines(sink));
+    }
   }
 
   /**

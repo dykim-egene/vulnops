@@ -44,6 +44,7 @@ class JobWorkerTests extends AbstractIntegrationTest {
   @Autowired PlatformTenantRepository tenants;
   @Autowired TenantProvisioner provisioner;
   @Autowired ObjectProvider<JobHandler> handlers;
+  @Autowired ObjectProvider<ScheduleService> schedules;
 
   private final List<JobWorker> workers = new ArrayList<>();
 
@@ -264,7 +265,7 @@ class JobWorkerTests extends AbstractIntegrationTest {
             defaults.tenantConcurrency(),
             Duration.ofMillis(100),
             Duration.ofSeconds(10));
-    JobWorker w = new JobWorker(props, store, users, tenantJdbc, tenants, handlers);
+    JobWorker w = new JobWorker(props, store, users, tenantJdbc, tenants, handlers, schedules);
     workers.add(w);
     w.start();
   }
@@ -278,7 +279,10 @@ class JobWorkerTests extends AbstractIntegrationTest {
   private List<String> states(TenantKey tenant) {
     return tenantJdbc.inTenant(
         tenant,
-        j -> j.sql("SELECT state FROM sys_job ORDER BY sequence").query(String.class).list());
+        j ->
+            j.sql("SELECT state FROM sys_job WHERE type LIKE 'test_%' ORDER BY sequence")
+                .query(String.class)
+                .list());
   }
 
   private String state(String name) {

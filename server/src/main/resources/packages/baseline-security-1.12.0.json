@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.11.0",
+    "version" : "1.12.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:84d29d63230aa3d6e290bdcdbf00b39782d0f205c373086c94f9bd468adfd97a"
+    "checksum" : "sha256:127e8a98676793fb09105dbd9717c4158a7204001e44e789d0e3565ad94ee5be"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -2124,6 +2124,126 @@
       "description" : "Job queue: admin read only (P-12 §A.1)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6a-79e7-9fb5-8b228442df9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6d-7b6b-9186-7baebe44ea95",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6f-7a1e-9d47-0a2fb034b82e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c71-78e1-a42f-b8b2d55c9219",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c74-79cd-a962-fb77e6d9bda6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c76-71d0-be62-0aeba63d5563",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c78-7677-8d0b-4167693edc6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_run",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled job runs: admin read only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c7b-748f-b975-8859689db891",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_run.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled job runs: admin read only (P-12 §A.5)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -3705,6 +3825,78 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a254a8-542d-71b6-bae6-4f6a1fcb1e4e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c6b-7f81-ba65-3ccf503195ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6a-79e7-9fb5-8b228442df9f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c6e-785f-b779-aa6b102fffec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6d-7b6b-9186-7baebe44ea95",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c70-7b75-8b87-92f80d662955",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6f-7a1e-9d47-0a2fb034b82e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c73-7768-a583-cf4bf897267e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c71-78e1-a42f-b8b2d55c9219",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c75-7d3c-bbb7-36604404f0ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c74-79cd-a962-fb77e6d9bda6",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c77-75ec-b0d5-853cf48e2545",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c76-71d0-be62-0aeba63d5563",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c7a-767f-b0ea-0e392aadb168",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c78-7677-8d0b-4167693edc6a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c7c-7b96-b5f7-d2826fe962c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c7b-748f-b975-8859689db891",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {

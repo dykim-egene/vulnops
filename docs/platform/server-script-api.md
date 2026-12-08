@@ -88,6 +88,7 @@ current.setValue('severity', VulnUtils.severityFromCvss(current.getValue('cvss_s
   - 제한 시간 60초(`vulnops.script.async-timeout`). 실패해도 자동 재시도하지 않는다 (`sys_job.state=failed`).
   - async BR이 다시 async BR을 일으키는 깊이는 5까지. 넘으면 등록하지 않고 syslog에 남긴다.
   - Update Set Commit·Back out과 Package Loader 적용 중에는 등록하지 않는다.
+- 예약 작업(`sysauto_script`)의 스크립트는 인자 없는 함수 본문이다 (P-12 §A.5). 정의의 `run_as` 사용자 권한으로 실행하고 레코드 저장은 호출마다 커밋된다. 제한 시간은 정의에서 정한다(기본 60초, 최대 300초). `gs.info` 등의 로그는 syslog와 실행 기록(`sysauto_run.log`, 4,000자)에 남는다.
 - Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다.
 
 ## ACL script · condition 동적 값

@@ -45,6 +45,9 @@ public class JobWorker {
   /** 처리 시간 상한에 더하는 여유. 시간 제한으로 멈춘 작업이 결과를 저장할 시간이다. */
   private static final Duration LEASE_MARGIN = Duration.ofMinutes(2);
 
+  /** 예약 정의와 큐를 맞추는 간격. 정의가 바뀌거나 회차가 끝나면 바로 맞추고, 이것은 놓친 경우를 위한 것이다 */
+  private static final Duration SCHEDULE_INTERVAL = Duration.ofMinutes(1);
+
   private static final Duration MAX_BACKOFF = Duration.ofHours(1);
 
   private final JobProperties config;
@@ -53,9 +56,11 @@ public class JobWorker {
   private final TenantJdbc tenantJdbc;
   private final PlatformTenantRepository tenants;
   private final ObjectProvider<JobHandler> handlerBeans;
+  private final ObjectProvider<ScheduleService> schedules;
   private volatile Map<String, JobHandler> handlers;
 
   private final Queue<TenantKey> woken = new ConcurrentLinkedQueue<>();
+  private final Set<TenantKey> scheduleChanges = ConcurrentHashMap.newKeySet();
   private final Semaphore signal = new Semaphore(0);
   private final Semaphore slots;
   private final Map<TenantKey, AtomicInteger> running = new ConcurrentHashMap<>();
@@ -68,13 +73,15 @@ public class JobWorker {
       JobUserResolver users,
       TenantJdbc tenantJdbc,
       PlatformTenantRepository tenants,
-      ObjectProvider<JobHandler> handlerBeans) {
+      ObjectProvider<JobHandler> handlerBeans,
+      ObjectProvider<ScheduleService> schedules) {
     this.config = config;
     this.store = store;
     this.users = users;
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.handlerBeans = handlerBeans;
+    this.schedules = schedules;
     this.slots = new Semaphore(config.concurrency());
   }
 
@@ -139,12 +146,21 @@ public class JobWorker {
     signal.release();
   }
 
+  /** 예약 정의가 바뀌었거나 예약 회차가 끝났다. 배정 스레드가 큐를 맞춘다. */
+  void schedulesChanged(TenantKey tenant) {
+    if (active) {
+      scheduleChanges.add(tenant);
+      signal.release();
+    }
+  }
+
   // ---------------------------------------------------------------- 배정
 
   private void loop() {
     Set<TenantKey> known = Set.of();
     LinkedHashSet<TenantKey> ready = new LinkedHashSet<>();
     long nextPoll = System.nanoTime();
+    long nextSchedule = nextPoll;
     while (active) {
       try {
         if (System.nanoTime() - nextPoll >= 0) {
@@ -153,6 +169,17 @@ public class JobWorker {
           ready.retainAll(known);
           ready.addAll(known);
           known.forEach(this::recover);
+        }
+        if (System.nanoTime() - nextSchedule >= 0) {
+          nextSchedule = System.nanoTime() + SCHEDULE_INTERVAL.toNanos();
+          scheduleChanges.addAll(known);
+        }
+        for (TenantKey t : List.copyOf(scheduleChanges)) {
+          scheduleChanges.remove(t);
+          if (known.contains(t)) {
+            reconcile(t);
+            ready.add(t);
+          }
         }
         for (TenantKey t = woken.poll(); t != null; t = woken.poll()) {
           if (known.contains(t)) {
@@ -233,6 +260,14 @@ public class JobWorker {
     }
   }
 
+  private void reconcile(TenantKey tenant) {
+    try {
+      schedules.getObject().reconcile(tenant);
+    } catch (RuntimeException e) {
+      log.warn("Cannot plan scheduled jobs of {}: {}", tenant, e.getClass().getSimpleName());
+    }
+  }
+
   private void recover(TenantKey tenant) {
     try {
       List<String> repeatable =
@@ -265,6 +300,9 @@ public class JobWorker {
       JobQueue.runAtDepth(job.depth(), () -> run(tenant, handler, ctx, job));
     } catch (Throwable e) {
       fail(tenant, handler, job, e);
+    }
+    if (job.scheduled()) {
+      schedulesChanged(tenant);
     }
   }
 
@@ -331,7 +369,7 @@ public class JobWorker {
   }
 
   /** 관리자에게 보일 이유. 예상하지 못한 예외의 메시지에는 SQL·레코드 값이 있을 수 있어 종류만 남긴다. */
-  private static String describe(Throwable e) {
+  static String describe(Throwable e) {
     return switch (e) {
       case JobFailedException f -> f.getMessage();
       case ScriptException s -> s.detail();

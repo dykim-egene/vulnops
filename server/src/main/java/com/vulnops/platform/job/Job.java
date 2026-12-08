@@ -22,4 +22,11 @@ public record Job(
     UUID runUser,
     String actor,
     String impersonator,
-    int depth) {}
+    int depth,
+    String groupKey) {
+
+  /** 예약 회차인지. 끝나면 다음 회차를 넣는다. */
+  boolean scheduled() {
+    return groupKey != null && groupKey.startsWith(ScheduleService.GROUP_PREFIX);
+  }
+}

@@ -9,6 +9,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.Operator;
+import com.vulnops.platform.security.acl.AclEngine;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -32,6 +33,9 @@ public class ScriptUsageService {
           new Target("sys_security_acl", "include("),
           new Target("sys_client_script", "callInclude("),
           new Target("sys_ui_script", "callInclude("));
+
+  /** 예약 작업은 admin만 읽을 수 있다 (P-12 §A.5) */
+  private static final Target SCHEDULED = new Target("sysauto_script", "include(");
 
   private record Target(String table, String call) {}
 
@@ -57,7 +61,11 @@ public class ScriptUsageService {
     List<String> names = dot < 0 ? List.of(apiName) : List.of(apiName, apiName.substring(dot + 1));
     List<Usage> result = new ArrayList<>();
     boolean truncated = false;
-    for (Target target : TARGETS) {
+    List<Target> targets = new ArrayList<>(TARGETS);
+    if (ctx.hasRole(AclEngine.ADMIN)) {
+      targets.add(SCHEDULED);
+    }
+    for (Target target : targets) {
       List<String> needles = new ArrayList<>();
       for (String name : names) {
         needles.add(target.call() + "'" + name + "'");
