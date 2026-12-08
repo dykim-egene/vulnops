@@ -56,7 +56,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 ## 5. 작업 방식 (반드시 지킬 것)
 1. 기능 작업 전 해당 spec(`docs/specs/**`)과 관련 `docs/platform/*.md`를 먼저 읽는다. 없거나 모호하면 구현 전에 질문한다.
 2. 3개 이상 파일 변경 작업은 계획(파일 목록+순서)을 먼저 제시하고 승인받는다.
-3. **개발 순서는 `docs/ROADMAP.md`의 마일스톤 표 순서를 따른다 (번호 순서 아님 — M8.1~M8.3은 M14 뒤, M10·M11 AWS 배포는 M15 뒤).** 앞 마일스톤이 끝나지 않았으면 뒤 기능에 손대지 않는다.
+3. **개발 순서는 `docs/ROADMAP.md`의 마일스톤 표 순서를 따른다 (번호 순서 아님 — M8.1은 M14 뒤, M10·M11 AWS 배포는 M15 뒤).** 앞 마일스톤이 끝나지 않았으면 뒤 기능에 손대지 않는다.
 4. 완료 조건: 관련 테스트 + lint/typecheck 통과. 실패한 채로 완료 보고 금지.
 5. spec과 다르게 해야 할 이유가 생기면 보고하고, 결정은 spec의 "결정 로그"에 남긴다. 구조적 결정은 ADR로.
 6. 새 라이브러리는 사용자 승인 후에만 추가.
@@ -96,8 +96,8 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE · M7.2 OAuth DONE · M7.3 Outbound·자격증명·원격 Update Set DONE · M7.4 Explorer·OpenAPI·ws_access DONE |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · §B Journal·§C 첨부 DRAFT (M8.1, M14 뒤) |
-| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO (M8.2·M8.3, M14 뒤) |
-| P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO (M8.4, 다음 작업) |
+| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO (M8.2·M8.3, 다음 작업) |
+| P-13 | 워크플로우 (트리거·단계·액션·흐름 설계·게시·시험) | `docs/specs/platform/P-13-workflow.md` | APPROVED (M8.4) |
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | TODO |
 | P-15 | 포털 + 요청 카탈로그(Record Producer) + 고객별 브랜딩(로그인 화면·포털) | `docs/specs/platform/P-15-portal.md` | TODO |
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO (M8.5) |
@@ -107,6 +107,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | APPROVED (M9) |
 | P-21 | 통합검색 (테이블별 색인 설정, 레코드·첨부 파일명·본문) | `docs/specs/platform/P-21-global-search.md` | DRAFT (M9.5, 첨부 검색은 M14 뒤) |
 | P-22 | 개인정보 필드 암호화 (화면 평문, 전체 일치 검색, ADR-010) | `docs/specs/platform/P-22-field-encryption.md` | TODO (M9.5) |
+| P-23 | 결재 (결재선·결재함, 워크플로우와 연결) | `docs/specs/platform/P-23-approval.md` | DRAFT (M8.3a) |
 ### 앱 (A)
 | A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) · 1.2.0 다국어 (M7.5) |
 | A-02 | CMDB (구성 항목·관계·식별/조정) — ITSM 기준 정보 | `docs/specs/apps/A-02-cmdb.md` | TODO (M13) |
