@@ -43,6 +43,9 @@ export const asText = (v: FieldValue): string => {
   return String(v);
 };
 
+/** 딕셔너리 기준 필수. 기본값이 빈 문자열이면 빈 값이 정상 값이다 (서버 RecordValidator와 같은 규칙, 예: 테이블 라벨의 element) */
+export const isMandatory = (info: FieldInfo) => info.mandatory && info.default_value !== '';
+
 /** 원본 값과 표시값(번역)이 다를 수 있는 타입 (P-19) */
 export const isTranslated = (info: FieldInfo | undefined) => info?.type.startsWith('translated_') ?? false;
 

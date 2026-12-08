@@ -58,7 +58,7 @@ export function DateInput({ kind, value, settings, readOnly = false, input, onCh
         className={fieldStyles.input}
         type="text"
         autoComplete="off"
-        placeholder={kind === 'date' ? settings.dateFormat : `${dateTimePattern(settings)} (${settings.timeZone})`}
+        placeholder={readOnly ? undefined : kind === 'date' ? settings.dateFormat : `${dateTimePattern(settings)} (${settings.timeZone})`}
         value={text}
         readOnly={readOnly}
         onChange={(e) => {

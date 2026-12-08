@@ -38,7 +38,11 @@ public class FormBundleService {
   /** 폼에 렌더링하지 않는 타입 */
   static final Set<String> HIDDEN_TYPES = Set.of("collection");
 
+  /**
+   * @param table 필드를 정의한 테이블 (상속받은 필드면 부모). 번역 레코드는 이 이름으로 저장한다 (P-19 §7)
+   */
   public record FieldInfo(
+      String table,
       String label,
       String type,
       boolean mandatory,
@@ -175,6 +179,7 @@ public class FormBundleService {
       fields.put(
           f.element(),
           new FieldInfo(
+              f.table(),
               translations.fieldLabel(ctx, table, f),
               f.internalType(),
               f.mandatory(),

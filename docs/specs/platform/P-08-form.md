@@ -63,7 +63,7 @@
   "layout": { "...": "form-schema.md" },
   "fields": { "state": { "label": "상태", "type": "choice", "mandatory": true, "read_only": false,
               "max_length": 40, "choices": [{"value":"open","label":"열림"}], "reference": null,
-              "attributes": {}, "default_value": "open", "can_read": true, "can_write": true } },
+              "attributes": {}, "default_value": "open", "can_read": true, "can_write": true, "table": "task" } },
   "permissions": { "create": true, "write": true, "delete": false },
   "related_lists": [ { "table": "sys_dictionary", "field": "name", "label": "필드", "view": "" } ],
   "tabs": { "history": true, "versions": false },

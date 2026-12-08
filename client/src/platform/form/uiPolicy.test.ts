@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldInfo, UiPolicy, UiPolicyAction } from '../../api/ui';
+import { isMandatory } from '../fields/types';
 import { applyPolicies, fieldState } from './uiPolicy';
 
 const info = (extra: Partial<FieldInfo> = {}): FieldInfo => ({
@@ -121,5 +122,12 @@ describe('fieldState 우선 규칙 (P-08 §7)', () => {
   it('스크립트(form.setX)가 정책을 덮어쓴다', () => {
     expect(fieldState(info(), 'v', false, { visible: false }, { visible: true }).visible).toBe(true);
     expect(fieldState(info(), 'v', false, { readOnly: true }, {}).readOnly).toBe(true);
+  });
+});
+
+describe('딕셔너리 필수', () => {
+  it('기본값이 빈 문자열인 필드는 필수로 보지 않는다 (서버 규칙과 같음)', () => {
+    expect(isMandatory(info({ mandatory: true }))).toBe(true);
+    expect(isMandatory(info({ mandatory: true, default_value: '' }))).toBe(false);
   });
 });

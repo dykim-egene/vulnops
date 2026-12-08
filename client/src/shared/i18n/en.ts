@@ -501,4 +501,16 @@ export const en = {
   'date.prevMonth': 'Previous month',
   'date.nextMonth': 'Next month',
   'date.today': 'Today',
+
+  'translate.open': 'Translate {field}',
+  'translate.title': 'Translations: {field}',
+  'translate.original': 'Original',
+  'translate.sharedHelp': 'Applies to every record that uses the same original text in this field.',
+  'translate.emptyHelp': 'Leave a language empty to remove its translation and show the default language or the original.',
+  'translate.save': 'Save',
+  'translate.saving': 'Saving…',
+  'translate.cancel': 'Cancel',
+  'translate.saved': 'Translations saved.',
+  'translate.loadFailed': 'Could not load the translations.',
+  'translate.saveFirst': 'Save the original text first.',
 } as const;

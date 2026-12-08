@@ -156,6 +156,46 @@ class I18nTests extends AbstractIntegrationTest {
         .hasStatus(HttpStatus.FORBIDDEN);
   }
 
+  // ---------------------------------------------------------------- 번역 관리 (§7)
+
+  @Test
+  void formBundleTellsWhichTableOwnsAnInheritedField() {
+    table = unique("c_i18np_");
+    String parent =
+        create("sys_db_object", Map.of("name", table, "label", "Parent", "is_extendable", true));
+    field("note", "translated_text", "Note");
+    String child = unique("c_i18nc_");
+    create("sys_db_object", Map.of("name", child, "label", "Child", "super_class", parent));
+    String form = ok(get("/api/v1/ui/form/" + child, admin));
+    String owner = JsonPath.read(form, "$.result.fields.note.table");
+    assertThat(owner).isEqualTo(table);
+
+    // 화면은 이 이름으로 번역을 저장하고, 자식 레코드의 표시값에 적용된다
+    String id = create(child, Map.of("note", "Hello"));
+    create("sys_translated_text", text("note", id, "안녕하세요"));
+    String body = ok(get("/api/v1/table/" + child + "/" + id + "?display_value=all", admin));
+    assertThat(display(body, "note")).isEqualTo("안녕하세요");
+  }
+
+  @Test
+  void localizationMenuIsForAdminsAndFollowsLanguage() {
+    String path = "/api/v1/ui/navigator";
+    assertThat(ok(get(path, user("ko")))).doesNotContain("시스템 다국어");
+    String nav = ok(get(path, admin));
+    assertThat(nav).contains("시스템 다국어", "UI 메시지", "필드 라벨", "번역된 값", "번역된 텍스트");
+    for (String t :
+        List.of(
+            "sys_language",
+            "sys_ui_message",
+            "sys_documentation",
+            "sys_translated",
+            "sys_translated_text")) {
+      assertThat(get("/api/v1/ui/form/" + t, admin)).hasStatusOk();
+      String list = ok(get("/api/v1/ui/list/" + t, admin));
+      assertThat((List<?>) JsonPath.read(list, "$.result.columns[*].field")).hasSizeGreaterThan(3);
+    }
+  }
+
   // ---------------------------------------------------------------- 날짜·시간 형식 (§4.1)
 
   @Test

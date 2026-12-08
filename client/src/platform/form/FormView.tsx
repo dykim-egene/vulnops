@@ -24,6 +24,7 @@ import { isTranslated } from '../fields/types';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
+import { TranslationDialog } from './TranslationDialog';
 import { useDynamicForm } from './useDynamicForm';
 import { useLeaveGuard } from './useLeaveGuard';
 
@@ -121,6 +122,7 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<Banner>(notice);
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const names = useMemo(() => layoutFields(bundle.layout, bundle.fields), [bundle]);
   const dirty = isDirty(initial.values, values);
@@ -165,7 +167,7 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
     if (typeof label === 'string' && !displays[x.name] && values[x.name] === initial.values[x.name]) shownDisplays[x.name] = label;
   });
 
-  const displayValue = bundle.display_field ? (initial.displays[bundle.display_field] ?? String(initial.values[bundle.display_field] ?? '')) : '';
+  const displayValue = bundle.display_field ? (record?.[bundle.display_field]?.display_value ?? initial.displays[bundle.display_field] ?? String(initial.values[bundle.display_field] ?? '')) : '';
   const title = `${bundle.label} – ${isNew ? t('form.newRecord') : displayValue || sysId}`;
   usePage(title);
 
@@ -212,6 +214,21 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
     void queryClient.invalidateQueries({ queryKey: ['table', bundle.table] });
     void queryClient.invalidateQueries({ queryKey: ['record', bundle.table, sysId] });
   };
+
+  /** 저장된 원문 (번역은 저장한 원문에만 붙인다) */
+  const original = (name: string) => {
+    const v = initial.values[name];
+    return typeof v === 'string' ? v : '';
+  };
+
+  function translated() {
+    setTranslating(null);
+    invalidate();
+    // 메뉴 제목도 번역 필드다
+    void queryClient.invalidateQueries({ queryKey: ['ui', 'navigator'] });
+    // 폼은 원문을 보여 주므로 편집 상태를 다시 만들지 않는다 (제목만 새로 읽은 record로 바뀐다)
+    setBanner({ kind: 'info', text: t('translate.saved') });
+  }
 
   async function save(close: boolean) {
     const clientErrors = validate(bundle, names, values, dates, dyn.states);
@@ -385,8 +402,25 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
           states={dyn.states}
           choicesOf={dyn.choicesOf}
           fieldMessages={dyn.fieldMessages}
+          onTranslate={isAdmin && !isNew ? setTranslating : undefined}
+          canTranslate={(name) => original(name) !== '' && values[name] === initial.values[name]}
         />
       </form>
+      {sysId && translating && bundle.fields[translating] && (
+        <TranslationDialog
+          info={bundle.fields[translating]}
+          target={{
+            table: bundle.table,
+            owner: bundle.fields[translating].table ?? bundle.table,
+            field: translating,
+            type: bundle.fields[translating].type,
+            sysId,
+            original: original(translating),
+          }}
+          onClose={() => setTranslating(null)}
+          onSaved={translated}
+        />
+      )}
       {!isNew &&
         sysId &&
         record &&

@@ -79,9 +79,10 @@ describe('DateInput', () => {
     expect(last).toBe('');
   });
 
-  it('읽기전용이면 달력 버튼이 없다', () => {
+  it('읽기전용이면 달력 버튼과 형식 안내가 없다', () => {
     render(<DateInput kind="date" value="2026-12-02" settings={DEFAULT_DATE_SETTINGS} readOnly onChange={() => {}} />);
     expect(screen.getByRole('textbox')).toHaveValue('2026-12-02');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('placeholder');
   });
 });
