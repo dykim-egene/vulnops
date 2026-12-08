@@ -7,7 +7,7 @@
 - 플랫폼 계층: 테이블/딕셔너리, ACL, Role/Group, 스크립트 엔진, 폼/리스트/메뉴, Update Set, REST, 워크플로우, 포털
 - 앱 계층: 테이블·폼·스크립트·ACL을 **메타데이터 레코드로 정의**하고 앱 패키지(JSON)로 배포한다. 앱 전용 Java 코드는 원칙적으로 만들지 않는다.
 - 기본 서비스 앱은 **ITSM**(Service Request·Incident·Change·Problem)이고 **CMDB**가 기준 정보다 (M12~M15). 앱은 플러그인처럼 설치한다(M12).
-- **서비스나우를 벤치마킹하되 서비스나우 고유 명칭(Glide 계열, `gs`·`g_*`, `glide_*` 타입, 같은 테이블·컬럼 이름 등)은 쓰지 않는다.** 대체는 M12에서 일괄(ADR-007) — 그 전(M7~M11)에는 지금 규칙대로 이름을 짓는다.
+- **서비스나우를 벤치마킹하되 서비스나우 고유 명칭(Glide 계열, `gs`·`g_*`, `glide_*` 타입, 같은 테이블·컬럼 이름 등)은 쓰지 않는다.** 대체는 M12에서 일괄(ADR-007) — 그 전(M7~M9.5)에는 지금 규칙대로 이름을 짓는다.
 - 로드맵과 개발 순서: `docs/ROADMAP.md` / 아키텍처 결정: `docs/adr/`
 
 ## 2. 기술 스택 (변경 시 반드시 사용자 확인)
@@ -56,7 +56,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 ## 5. 작업 방식 (반드시 지킬 것)
 1. 기능 작업 전 해당 spec(`docs/specs/**`)과 관련 `docs/platform/*.md`를 먼저 읽는다. 없거나 모호하면 구현 전에 질문한다.
 2. 3개 이상 파일 변경 작업은 계획(파일 목록+순서)을 먼저 제시하고 승인받는다.
-3. **개발 순서는 `docs/ROADMAP.md`의 마일스톤을 따른다.** 앞 마일스톤이 끝나지 않았으면 뒤 기능에 손대지 않는다.
+3. **개발 순서는 `docs/ROADMAP.md`의 마일스톤 표 순서를 따른다 (번호 순서 아님 — M8.1~M8.3은 M14 뒤, M10·M11 AWS 배포는 M15 뒤).** 앞 마일스톤이 끝나지 않았으면 뒤 기능에 손대지 않는다.
 4. 완료 조건: 관련 테스트 + lint/typecheck 통과. 실패한 채로 완료 보고 금지.
 5. spec과 다르게 해야 할 이유가 생기면 보고하고, 결정은 spec의 "결정 로그"에 남긴다. 구조적 결정은 ADR로.
 6. 새 라이브러리는 사용자 승인 후에만 추가.
@@ -95,16 +95,18 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-08 | 폼/뷰/UI Policy/Client Script + 폼 디자이너 | `docs/specs/platform/P-08-form.md` | M5.1·M5.2·M5.3 DONE · M7.1a 리치 텍스트 DONE |
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE · M7.2 OAuth DONE · M7.3 Outbound·자격증명·원격 Update Set DONE · M7.4 Explorer·OpenAPI·ws_access DONE |
-| P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · Journal/첨부 TODO |
-| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO |
-| P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO |
+| P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · §B Journal·§C 첨부 DRAFT (M8.1, M14 뒤) |
+| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO (M8.2·M8.3, M14 뒤) |
+| P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO (M8.4, 다음 작업) |
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | TODO |
 | P-15 | 포털 + 요청 카탈로그(Record Producer) + 고객별 브랜딩(로그인 화면·포털) | `docs/specs/platform/P-15-portal.md` | TODO |
-| P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
+| P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO (M8.5) |
 | P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | TODO |
 | P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
 | P-19 | 다국어(i18n)·언어팩 (기본 en, ServiceNow 방식) | `docs/specs/platform/P-19-i18n.md` | DONE (M7.5, 숫자 표시 형식은 미결) |
 | P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | APPROVED (M9) |
+| P-21 | 통합검색 (테이블별 색인 설정, 레코드·첨부 파일명·본문) | `docs/specs/platform/P-21-global-search.md` | DRAFT (M9.5, 첨부 검색은 M14 뒤) |
+| P-22 | 개인정보 필드 암호화 (화면 평문, 전체 일치 검색, ADR-010) | `docs/specs/platform/P-22-field-encryption.md` | TODO (M9.5) |
 ### 앱 (A)
 | A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) · 1.2.0 다국어 (M7.5) |
 | A-02 | CMDB (구성 항목·관계·식별/조정) — ITSM 기준 정보 | `docs/specs/apps/A-02-cmdb.md` | TODO (M13) |
@@ -112,6 +114,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | A-04 | 문제 관리 (Problem) | `docs/specs/apps/A-04-problem.md` | TODO (M14) |
 | A-05 | 변경 관리 (Change) | `docs/specs/apps/A-05-change.md` | TODO (M15) |
 | A-06 | 서비스 요청 (Service Request, 카탈로그 이행) | `docs/specs/apps/A-06-service-request.md` | TODO (M15) |
+| A-07 | 지식관리 (Knowledge) | `docs/specs/apps/A-07-knowledge.md` | TODO (M9.2) |
 <!-- 새 spec은 docs/specs/_TEMPLATE.md 복사 -->
 
 ## 10. 컨텍스트·토큰 효율 (반드시 지킬 것)
