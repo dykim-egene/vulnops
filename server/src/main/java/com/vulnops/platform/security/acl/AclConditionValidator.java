@@ -2,6 +2,7 @@ package com.vulnops.platform.security.acl;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordData;
@@ -54,7 +55,7 @@ public class AclConditionValidator implements SchemaWriteHook {
         EncodedQuery.parse(ScriptRunner.withPlaceholders(condition));
         return;
       } catch (ApiException e) {
-        throw invalid(e.getMessage());
+        throw invalid(e.msg());
       }
     }
     try {
@@ -65,7 +66,7 @@ public class AclConditionValidator implements SchemaWriteHook {
         new QuerySqlTranslator(target.get(), tables::get).where(query);
       }
     } catch (ApiException e) {
-      throw invalid(e.getMessage());
+      throw invalid(e.msg());
     }
   }
 
@@ -85,7 +86,7 @@ public class AclConditionValidator implements SchemaWriteHook {
     return dictionary.table(event.ctx().tenant(), table);
   }
 
-  private static ApiException invalid(String message) {
+  private static ApiException invalid(Msg message) {
     return RecordErrors.validation(List.of(new FieldError("condition", message)));
   }
 }

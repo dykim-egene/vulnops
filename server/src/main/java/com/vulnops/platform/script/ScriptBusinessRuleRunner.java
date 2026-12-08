@@ -1,6 +1,7 @@
 package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
@@ -82,10 +83,10 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
       ScriptRunner.RuleOutcome outcome =
           runner.runRule(ctx, br, table, action, previous, current, when == When.BEFORE);
       if (outcome.aborted()) {
-        String message =
+        Msg message =
             outcome.messages().isEmpty()
-                ? "Business Rule에 의해 작업이 중단되었습니다"
-                : String.join("\n", outcome.messages());
+                ? Msg.of("server.script.aborted")
+                : Msg.text(String.join("\n", outcome.messages()));
         throw new ApiException(HttpStatus.CONFLICT, "RECORD_ABORTED", message);
       }
     }
@@ -178,7 +179,7 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
       throw new ScriptException(
           ScriptException.Kind.RUNTIME,
           ScriptRunner.GENERIC_ERROR,
-          "Business Rule " + br.name() + " condition 오류: " + e.getMessage(),
+          "Business Rule " + br.name() + " condition error: " + e.getMessage(),
           null,
           null);
     }

@@ -2,6 +2,7 @@ package com.vulnops.platform.security.acl;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -38,7 +39,7 @@ public class AclDebugController {
       @RequestParam(name = "sys_id", required = false) String sysId,
       @RequestParam(required = false) String field) {
     if (!enabled) {
-      throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Not found");
+      throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.request.notFound"));
     }
     RecordContext ctx = RecordContext.currentUser();
     if (!ctx.hasRole(AclEngine.ADMIN)) {
@@ -48,13 +49,13 @@ public class AclDebugController {
     try {
       op = Operation.valueOf(operation.toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException e) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "operation은 create/read/write/delete입니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.acl.operation"));
     }
     UUID id;
     try {
       id = sysId == null || sysId.isBlank() ? null : UUID.fromString(sysId);
     } catch (IllegalArgumentException e) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "sys_id가 올바르지 않습니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.acl.sysId"));
     }
     return ApiResult.of(
         engine.explain(ctx, table, op, id, field == null || field.isBlank() ? null : field));

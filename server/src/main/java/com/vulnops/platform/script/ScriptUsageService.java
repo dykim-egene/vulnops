@@ -1,6 +1,7 @@
 package com.vulnops.platform.script;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -49,7 +50,7 @@ public class ScriptUsageService {
 
   public Usages find(RecordContext ctx, String apiName) {
     if (apiName == null || !API_NAME.matcher(apiName).matches()) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "api_name이 올바르지 않습니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.script.apiName"));
     }
     // 같은 스코프 안에서는 짧은 이름으로도 부를 수 있다 (include('VulnUtils'))
     int dot = apiName.lastIndexOf('.');

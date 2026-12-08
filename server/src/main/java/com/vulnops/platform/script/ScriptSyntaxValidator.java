@@ -2,6 +2,7 @@ package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.record.RecordValidator;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -59,12 +60,15 @@ public class ScriptSyntaxValidator implements SchemaWriteHook {
       for (ScriptRunner.SyntaxProblem p : problems) {
         errors.add(
             new FieldError(
-                f.element(), "line " + p.line() + ", column " + p.column() + ": " + p.message()));
+                f.element(), Msg.of("server.script.position", p.line(), p.column(), p.message())));
       }
     }
     if (!errors.isEmpty()) {
       throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, "SCRIPT_SYNTAX_ERROR", "Script syntax error", errors);
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          "SCRIPT_SYNTAX_ERROR",
+          Msg.of("server.script.syntax"),
+          errors);
     }
   }
 }

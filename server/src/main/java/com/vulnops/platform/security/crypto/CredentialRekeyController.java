@@ -2,6 +2,7 @@ package com.vulnops.platform.security.crypto;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.security.acl.AclEngine;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
 import org.springframework.http.HttpStatus;
@@ -27,11 +28,12 @@ public class CredentialRekeyController {
   public ApiResult<CredentialRekeyService.Result> rekey() {
     AuthenticatedUser user =
         AuthenticatedUser.current()
-            .orElseThrow(
-                () -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized"));
+            .orElseThrow(() ->
+                new ApiException(
+                    HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", Msg.of("server.auth.unauthorized")));
     if (!user.hasRole(AclEngine.ADMIN) || !user.hasRole(SECURITY_ADMIN)) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "FORBIDDEN", "admin과 활성화된 security_admin 역할이 필요합니다");
+          HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.credential.rekeyRole"));
     }
     return ApiResult.of(service.rekey(user.tenant(), user.userName()));
   }

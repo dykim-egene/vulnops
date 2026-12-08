@@ -1,6 +1,7 @@
 package com.vulnops.platform.ui;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.FieldPaths;
@@ -62,7 +63,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
       case UiMetadataCache.VIEW -> {
         String name = (String) r.get("name");
         if (name == null || !FormLayoutValidator.VIEW_NAME.matcher(name).matches()) {
-          errors.add(new FieldError("name", "^[a-z][a-z0-9_]{0,39}$ 형식이어야 합니다"));
+          errors.add(new FieldError("name", Msg.of("server.ui.viewName")));
         }
       }
       case UiMetadataCache.FORM -> {
@@ -87,12 +88,13 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
         if (pageSize instanceof Integer size
             && (size < 1 || size > UiLayoutResolver.MAX_PAGE_SIZE)) {
           errors.add(
-              new FieldError("page_size", "1~" + UiLayoutResolver.MAX_PAGE_SIZE + "이어야 합니다"));
+              new FieldError(
+                  "page_size", Msg.of("server.ui.pageSize", UiLayoutResolver.MAX_PAGE_SIZE)));
         }
         Object order = r.get("default_order");
         if (order instanceof String o && !o.isBlank() && touched(e, "default_order", "table")) {
           if (!ORDER.matcher(o).matches()) {
-            errors.add(new FieldError("default_order", "ORDERBY/ORDERBYDESC 조건만 쓸 수 있습니다"));
+            errors.add(new FieldError("default_order", Msg.of("server.ui.order.format")));
           } else if (table != null) {
             orderFields(o, table, all, errors);
           }
@@ -130,7 +132,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
       RecordData r, Map<String, TableMeta> all, List<FieldError> errors) {
     TableMeta table = all.get((String) r.get("table"));
     if (table == null) {
-      errors.add(new FieldError("table", "딕셔너리에 없는 테이블입니다"));
+      errors.add(new FieldError("table", Msg.of("server.ui.tableMissing")));
     }
     return table;
   }
@@ -139,7 +141,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
     try {
       return cache.toJson(raw);
     } catch (JacksonException ex) {
-      errors.add(new FieldError(field, "JSON 형식이 아닙니다"));
+      errors.add(new FieldError(field, Msg.of("server.value.json")));
       return null;
     }
   }
@@ -156,7 +158,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
                   !f.type().isSecret() && !ListBundleService.UNSORTABLE.contains(f.internalType()))
               .isPresent();
       if (!ok) {
-        errors.add(new FieldError("default_order", "정렬할 수 없는 필드입니다 (" + path + ")"));
+        errors.add(new FieldError("default_order", Msg.of("server.ui.order.field", path)));
       }
     }
   }
@@ -165,7 +167,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
   private static void columns(
       JsonNode columns, TableMeta table, Map<String, TableMeta> all, List<FieldError> errors) {
     if (!columns.isArray() || columns.size() > MAX_COLUMNS) {
-      errors.add(new FieldError("columns", "최대 " + MAX_COLUMNS + "개 배열이어야 합니다"));
+      errors.add(new FieldError("columns", Msg.of("server.ui.columns.array", MAX_COLUMNS)));
       return;
     }
     Set<String> seen = new HashSet<>();
@@ -179,9 +181,9 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
                   .filter(chain -> !chain.getLast().type().isSecret())
                   .isPresent();
       if (!ok) {
-        errors.add(new FieldError("columns", "columns[" + i + "]: 없는 필드입니다"));
+        errors.add(new FieldError("columns", Msg.of("server.ui.columns.missing", i)));
       } else if (!seen.add(path)) {
-        errors.add(new FieldError("columns", "columns[" + i + "]: 중복된 필드입니다 (" + path + ")"));
+        errors.add(new FieldError("columns", Msg.of("server.ui.columns.duplicate", i, path)));
       }
     }
   }
@@ -193,13 +195,13 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
       String name = (String) r.get("name");
       // tables()는 불변 Map이라 containsKey(null)이 NPE → null을 먼저 거른다
       if (name == null || !all.containsKey(name)) {
-        errors.add(new FieldError("name", "딕셔너리에 없는 테이블입니다"));
+        errors.add(new FieldError("name", Msg.of("server.ui.tableMissing")));
       }
     } else if ("URL".equals(linkType)) {
       String q = (String) r.get("query");
       boolean ok = q != null && (UserDataWriteHook.isAppPath(q) || NavigatorService.isHttp(q));
       if (!ok) {
-        errors.add(new FieldError("query", "/app/ 경로 또는 http(s) URL만 허용합니다"));
+        errors.add(new FieldError("query", Msg.of("server.ui.moduleUrl")));
       }
     }
   }

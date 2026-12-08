@@ -1,5 +1,6 @@
 package com.vulnops.platform.record.query;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordErrors;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -34,8 +35,7 @@ public final class QueryDynamicValues {
             .replace(USER_ID, (userSysId == null ? NO_USER : userSysId).toString())
             .replace(NOW_DATE_TIME, now.truncatedTo(ChronoUnit.SECONDS).toString());
     if (resolved.contains(JAVASCRIPT)) {
-      throw RecordErrors.invalidQuery(
-          "쿼리의 javascript: 값은 gs.getUserID(), gs.nowDateTime()만 사용할 수 있습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.javascript"));
     }
     return resolved;
   }

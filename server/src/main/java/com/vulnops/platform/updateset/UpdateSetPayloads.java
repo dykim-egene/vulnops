@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordContext;
@@ -55,12 +56,17 @@ public final class UpdateSetPayloads {
   /** 이관·버전 API는 admin 전용 (P-07 §2) */
   static void requireAdmin(RecordContext ctx) {
     if (!ctx.hasRole(AclEngine.ADMIN)) {
-      throw new ApiException(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "admin 권한이 필요합니다");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "ACCESS_DENIED", Msg.of("server.updateset.adminRole"));
     }
   }
 
-  static ApiException notFound(String what) {
-    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", what + "이(가) 없습니다");
+  /**
+   * @param what 대상 이름. 번역할 이름이면 {@link Msg}
+   */
+  static ApiException notFound(Object what) {
+    return new ApiException(
+        HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.updateset.whatNotFound", what));
   }
 
   static Map<String, Object> map(Object... kv) {

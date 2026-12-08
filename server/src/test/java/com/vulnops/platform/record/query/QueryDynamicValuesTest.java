@@ -48,6 +48,6 @@ class QueryDynamicValuesTest {
     assertThatThrownBy(
             () -> QueryDynamicValues.resolve("name=javascript:gs.getUserName()", USER, NOW))
         .isInstanceOf(ApiException.class)
-        .hasMessageContaining("gs.getUserID(), gs.nowDateTime()");
+        .hasMessageContaining("Only gs.getUserID() and gs.nowDateTime()");
   }
 }

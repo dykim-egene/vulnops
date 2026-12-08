@@ -69,15 +69,16 @@ public class JwtKeyConfig {
     }
     if (!props.allowEphemeralKey()) {
       throw new IllegalStateException(
-          "VULNOPS_JWT_PRIVATE_KEY가 없습니다. (local 프로필에서만 임시 키 허용: vulnops.auth.allow-ephemeral-key)");
+          "VULNOPS_JWT_PRIVATE_KEY is not set. (Only the local profile may use a temporary key: vulnops.auth.allow-ephemeral-key)");
     }
-    log.warn("JWT 서명 키가 설정되지 않아 임시 키를 생성합니다. 재기동하면 발급된 토큰이 모두 무효가 됩니다.");
+    log.warn(
+        "No JWT signing key is configured; generating a temporary key. All issued tokens become invalid after a restart.");
     try {
       KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
       gen.initialize(2048);
       return gen.generateKeyPair();
     } catch (GeneralSecurityException e) {
-      throw new IllegalStateException("RSA 키 생성 실패", e);
+      throw new IllegalStateException("RSA key generation failed", e);
     }
   }
 
@@ -99,7 +100,8 @@ public class JwtKeyConfig {
       return new KeyPair(pub, priv);
     } catch (GeneralSecurityException | IllegalArgumentException | ClassCastException e) {
       // 키 내용은 메시지에 넣지 않는다
-      throw new IllegalStateException("VULNOPS_JWT_PRIVATE_KEY 형식 오류 (RSA PKCS#8 PEM 필요)");
+      throw new IllegalStateException(
+          "Invalid VULNOPS_JWT_PRIVATE_KEY format (RSA PKCS#8 PEM required)");
     }
   }
 }

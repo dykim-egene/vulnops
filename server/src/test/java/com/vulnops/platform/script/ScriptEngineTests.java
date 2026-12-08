@@ -201,7 +201,7 @@ class ScriptEngineTests extends AbstractIntegrationTest {
     MvcTestResult r = post("/api/v1/table/" + table, admin, Map.of("title", "x"));
     assertThat(r).hasStatus(HttpStatus.INTERNAL_SERVER_ERROR);
     assertThat(count(table)).isZero();
-    assertThat(syslog("중첩 깊이")).isPositive();
+    assertThat(syslog("nesting depth")).isPositive();
   }
 
   @Test
@@ -266,7 +266,7 @@ class ScriptEngineTests extends AbstractIntegrationTest {
     assertThat(post("/api/v1/table/" + other, admin, Map.of("title", "x")))
         .hasStatus(HttpStatus.INTERNAL_SERVER_ERROR);
     assertThat(count(other)).isZero();
-    assertThat(syslog("package_private Script Include를 include할 수 없습니다: " + scope + ".Hidden"))
+    assertThat(syslog("cannot include a package_private Script Include: " + scope + ".Hidden"))
         .isPositive();
   }
 
@@ -278,13 +278,13 @@ class ScriptEngineTests extends AbstractIntegrationTest {
     include(b, "include('" + a + "'); 2;", null, "public", false);
     Map<String, Object> result = background("include('" + a + "');");
     assertThat((String) result.get("error"))
-        .contains("순환 include: global." + a + " → global." + b + " → global." + a);
+        .contains("Circular include: global." + a + " → global." + b + " → global." + a);
   }
 
   @Test
   void missingIncludeFails() {
     assertThat((String) background("include('NoSuchInclude_x1');").get("error"))
-        .contains("Script Include를 찾을 수 없습니다");
+        .contains("Script Include not found");
   }
 
   // ---------------------------------------------------------------- 샌드박스
@@ -539,7 +539,7 @@ class ScriptEngineTests extends AbstractIntegrationTest {
     provisioner.provision(TenantKey.of(other), "Script B", "script-b-admin-pw-1");
     ScriptRunner.BackgroundResult r =
         runner.background(RecordContext.system(TenantKey.of(other)), "include('" + name + "')");
-    assertThat(r.error()).contains("Script Include를 찾을 수 없습니다");
+    assertThat(r.error()).contains("Script Include not found");
   }
 
   // ---------------------------------------------------------------- helpers

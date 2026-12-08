@@ -1,5 +1,6 @@
 package com.vulnops.platform.record;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import java.math.BigDecimal;
@@ -32,7 +33,7 @@ public final class ValueConverter {
     }
     FieldType type = field.type();
     if (type != FieldType.JSON && (raw instanceof Map || raw instanceof List)) {
-      throw new ConversionException("객체·배열 값은 허용되지 않습니다");
+      throw new ConversionException(Msg.of("server.value.objectNotAllowed"));
     }
     try {
       return switch (type) {
@@ -48,16 +49,16 @@ public final class ValueConverter {
         case DATE -> raw instanceof LocalDate d ? d : LocalDate.parse(text(raw));
         case UUID -> raw instanceof UUID u ? u : UUID.fromString(text(raw));
         case JSON -> raw instanceof String s ? validJson(s) : JSON.writeValueAsString(raw);
-        case NONE -> throw new ConversionException("값을 저장할 수 없는 필드입니다");
+        case NONE -> throw new ConversionException(Msg.of("server.value.noColumn"));
       };
     } catch (ArithmeticException | NumberFormatException e) {
-      throw new ConversionException("숫자 형식이 아니거나 범위를 벗어났습니다");
+      throw new ConversionException(Msg.of("server.value.number"));
     } catch (DateTimeParseException e) {
-      throw new ConversionException("ISO-8601 날짜/시간 형식이 아닙니다");
+      throw new ConversionException(Msg.of("server.value.dateTime"));
     } catch (IllegalArgumentException e) {
-      throw new ConversionException("sys_id(UUID) 형식이 아닙니다");
+      throw new ConversionException(Msg.of("server.value.uuid"));
     } catch (JacksonException e) {
-      throw new ConversionException("JSON 형식이 아닙니다");
+      throw new ConversionException(Msg.of("server.value.json"));
     }
   }
 
@@ -85,7 +86,7 @@ public final class ValueConverter {
     if (raw instanceof String s) {
       return s.trim();
     }
-    throw new ConversionException("문자열 값이 필요합니다");
+    throw new ConversionException(Msg.of("server.value.string"));
   }
 
   private static BigDecimal toBigDecimal(Object raw) {
@@ -102,7 +103,7 @@ public final class ValueConverter {
     return switch (String.valueOf(raw).trim()) {
       case "true" -> Boolean.TRUE;
       case "false" -> Boolean.FALSE;
-      default -> throw new ConversionException("true 또는 false여야 합니다");
+      default -> throw new ConversionException(Msg.of("server.value.boolean"));
     };
   }
 
@@ -111,10 +112,17 @@ public final class ValueConverter {
     return s;
   }
 
-  /** 변환 실패. 메시지는 클라이언트에 그대로 보여도 되는 내용만. */
+  /** 변환 실패. 문구는 클라이언트에 그대로 보여도 되는 내용만. */
   public static final class ConversionException extends RuntimeException {
-    public ConversionException(String message) {
-      super(message);
+    private final Msg msg;
+
+    public ConversionException(Msg message) {
+      super(message.english());
+      this.msg = message;
+    }
+
+    public Msg msg() {
+      return msg;
     }
   }
 }

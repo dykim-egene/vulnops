@@ -3,6 +3,7 @@ package com.vulnops.platform.security.auth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.TenantJdbc;
 import jakarta.servlet.http.HttpServletRequest;
@@ -177,7 +178,8 @@ public class AuthController {
   private void checkOrigin(HttpServletRequest request) {
     String origin = request.getHeader(HttpHeaders.ORIGIN);
     if (origin != null && !allowedOrigins.contains(origin)) {
-      throw new ApiException(HttpStatus.FORBIDDEN, "ORIGIN_NOT_ALLOWED", "Origin not allowed");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "ORIGIN_NOT_ALLOWED", Msg.of("server.auth.origin"));
     }
   }
 

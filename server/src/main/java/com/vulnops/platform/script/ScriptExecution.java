@@ -194,7 +194,11 @@ public final class ScriptExecution {
       List<SyslogWriter.Entry> out = new ArrayList<>(logs);
       out.add(
           new SyslogWriter.Entry(
-              SyslogWriter.Level.WARN, "script", null, null, "로그가 너무 많아 일부를 버렸습니다"));
+              SyslogWriter.Level.WARN,
+              "script",
+              null,
+              null,
+              "Too many log entries; some were dropped"));
       return out;
     }
     return logs;

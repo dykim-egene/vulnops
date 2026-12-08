@@ -2,6 +2,7 @@ package com.vulnops.platform.ui;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
@@ -75,12 +76,12 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
         String type = (String) r.get("type");
         String field = (String) r.get("field");
         if (!CLIENT_TYPES.contains(type)) {
-          errors.add(new FieldError("type", "onLoad/onChange/onSubmit 중 하나여야 합니다"));
+          errors.add(new FieldError("type", Msg.of("server.ui.clientScript.type")));
         } else if ("onChange".equals(type)) {
           if (field == null || field.isBlank()) {
-            errors.add(new FieldError("field", "onChange 스크립트는 필드가 필요합니다"));
+            errors.add(new FieldError("field", Msg.of("server.ui.clientScript.field")));
           } else if (table != null && table.activeField(field).isEmpty()) {
-            errors.add(new FieldError("field", "대상 테이블에 없는 필드입니다"));
+            errors.add(new FieldError("field", Msg.of("server.ui.fieldNotInTable")));
           }
         }
       }
@@ -95,9 +96,8 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
    * P-08 §7: 클라이언트가 폼 값만으로 평가할 수 있는 조건인지. 파싱 가능, dot-walk 없음, 대상 테이블(상속 포함) 필드, {@code
    * javascript:}는 {@link #USER_ID}만.
    */
-  static List<String> conditionErrors(
-      String conditions, TableMeta table, Map<String, TableMeta> all) {
-    List<String> out = new ArrayList<>();
+  static List<Msg> conditionErrors(String conditions, TableMeta table, Map<String, TableMeta> all) {
+    List<Msg> out = new ArrayList<>();
     if (conditions == null || conditions.isBlank()) {
       return out;
     }
@@ -105,7 +105,7 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
     try {
       query = EncodedQuery.parse(conditions);
     } catch (ApiException ex) {
-      out.add(ex.getMessage());
+      out.add(ex.msg());
       return out;
     }
     for (EncodedQuery.Group g : query.groups()) {
@@ -118,13 +118,13 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
           } else if (cond.value() != null
               && cond.value().contains("javascript:")
               && !USER_ID.equals(cond.value().trim())) {
-            out.add("동적 값은 " + USER_ID + "만 쓸 수 있습니다 (" + cond.field() + ")");
+            out.add(Msg.of("server.ui.condition.dynamic", USER_ID, cond.field()));
           }
           for (String p : paths) {
             if (p == null || p.contains(".")) {
-              out.add("dot-walk 조건은 쓸 수 없습니다 (" + p + ")");
+              out.add(Msg.of("server.ui.condition.dotWalk", p));
             } else if (table.activeField(p).isEmpty()) {
-              out.add("대상 테이블에 없는 필드입니다 (" + p + ")");
+              out.add(Msg.of("server.ui.fieldNotInTableNamed", p));
             }
           }
         }
@@ -136,7 +136,7 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
   private void policyAction(
       RecordContext ctx, RecordData r, Map<String, TableMeta> all, List<FieldError> errors) {
     if (!(r.get("ui_policy") instanceof UUID policyId)) {
-      errors.add(new FieldError("ui_policy", "UI Policy가 필요합니다"));
+      errors.add(new FieldError("ui_policy", Msg.of("server.ui.policy.required")));
       return;
     }
     RecordData policy =
@@ -149,13 +149,13 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
                 DisplayMode.FALSE)
             .orElse(null);
     if (policy == null) {
-      errors.add(new FieldError("ui_policy", "없는 UI Policy입니다"));
+      errors.add(new FieldError("ui_policy", Msg.of("server.ui.policy.missing")));
       return;
     }
     TableMeta table = all.get((String) policy.get("table"));
     String field = (String) r.get("field");
     if (table == null || field == null || table.activeField(field).isEmpty()) {
-      errors.add(new FieldError("field", "UI Policy 대상 테이블에 없는 필드입니다"));
+      errors.add(new FieldError("field", Msg.of("server.ui.policy.field")));
     }
   }
 
@@ -164,7 +164,7 @@ public class DynamicFormWriteHook implements SchemaWriteHook {
     Object name = r.get("table");
     TableMeta table = name instanceof String s ? all.get(s) : null;
     if (table == null) {
-      errors.add(new FieldError("table", "딕셔너리에 없는 테이블입니다"));
+      errors.add(new FieldError("table", Msg.of("server.ui.tableMissing")));
     }
     return table;
   }

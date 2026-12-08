@@ -1,4 +1,4 @@
-package com.vulnops.platform.i18n;
+package com.vulnops.common;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -8,36 +8,46 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Component;
 
-/** 서버 메시지의 영어 원문 ({@code messages/en.properties}, P-19 §12.2). 번역은 {@code sys_ui_message} 레코드다. */
-@Component
-public class MessageCatalog {
+/** 서버 문구의 영어 원문 ({@code messages/en.properties}, P-19 §12.2). 번역은 {@code sys_ui_message} 레코드다. */
+public final class MessageCatalog {
+
+  /** 서버 문구 키의 접두어. 화면 문구와 같은 테이블을 쓰므로 이것으로 구분한다 */
+  public static final String PREFIX = "server.";
 
   private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d{1,2})}");
 
-  private final Properties english = new Properties();
+  private static final Properties ENGLISH = load();
 
-  public MessageCatalog() {
+  private MessageCatalog() {}
+
+  private static Properties load() {
+    Properties p = new Properties();
     try (Reader in =
         new InputStreamReader(
             new ClassPathResource("messages/en.properties").getInputStream(),
             StandardCharsets.UTF_8)) {
-      english.load(in);
+      p.load(in);
+      return p;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
   }
 
-  public Optional<String> english(String key) {
-    return Optional.ofNullable(english.getProperty(key));
+  public static Optional<String> english(String key) {
+    return Optional.ofNullable(ENGLISH.getProperty(key));
+  }
+
+  public static Set<String> keys() {
+    return ENGLISH.stringPropertyNames();
   }
 
   /** {@code {0}}, {@code {1}} 치환. 인자 안의 자리표시자는 다시 해석하지 않으며, 인자가 없는 자리는 그대로 둔다 */
-  static String format(String message, List<String> args) {
+  public static String format(String message, List<String> args) {
     if (args.isEmpty()) {
       return message;
     }

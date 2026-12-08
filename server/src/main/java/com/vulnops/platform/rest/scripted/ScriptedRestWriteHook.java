@@ -1,6 +1,7 @@
 package com.vulnops.platform.rest.scripted;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -44,17 +45,15 @@ public class ScriptedRestWriteHook implements SchemaWriteHook {
     if (ScriptedRestCache.DEFINITION.equals(e.table().name())) {
       String apiId = (String) r.get("api_id");
       if (apiId == null || !RestRoutes.API_ID.matcher(apiId).matches()) {
-        errors.add(new FieldError("api_id", "소문자·숫자·_·-만 쓸 수 있습니다 (80자 이하, 첫 글자는 소문자·숫자)"));
+        errors.add(new FieldError("api_id", Msg.of("server.rest.apiId")));
       }
       version(r, "default_version", errors);
     } else {
       if (!RestRoutes.METHODS.contains((String) r.get("http_method"))) {
-        errors.add(new FieldError("http_method", "GET/POST/PUT/PATCH/DELETE 중 하나여야 합니다"));
+        errors.add(new FieldError("http_method", Msg.of("server.rest.httpMethod")));
       }
       if (RestRoutes.parsePath((String) r.get("relative_path")).isEmpty()) {
-        errors.add(
-            new FieldError(
-                "relative_path", "/로 시작하고 세그먼트는 영문·숫자·._~- 또는 {이름} 형식이어야 합니다 (경로 변수 이름 중복 불가)"));
+        errors.add(new FieldError("relative_path", Msg.of("server.rest.relativePath")));
       }
       version(r, "version", errors);
       sameScope(e, r).ifPresent(errors::add);
@@ -67,7 +66,7 @@ public class ScriptedRestWriteHook implements SchemaWriteHook {
   private static void version(RecordData r, String field, List<FieldError> errors) {
     String v = (String) r.get(field);
     if (v == null || !RestRoutes.VERSION.matcher(v).matches()) {
-      errors.add(new FieldError(field, "v1, v2 … 형식이어야 합니다"));
+      errors.add(new FieldError(field, Msg.of("server.rest.version")));
     }
   }
 
@@ -86,8 +85,7 @@ public class ScriptedRestWriteHook implements SchemaWriteHook {
                 id,
                 DisplayMode.FALSE);
     if (def.isPresent() && !Objects.equals(def.get().get("sys_scope"), r.get("sys_scope"))) {
-      return Optional.of(
-          new FieldError("web_service_definition", "Scripted REST API와 같은 애플리케이션 스코프에서 만들어야 합니다"));
+      return Optional.of(new FieldError("web_service_definition", Msg.of("server.rest.sameScope")));
     }
     return Optional.empty();
   }

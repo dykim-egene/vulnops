@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.auth;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import java.time.Clock;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,7 +47,7 @@ public class LoginRateLimiter {
             });
     if (w.count > limit) {
       throw new ApiException(
-          HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", "Too many login attempts");
+          HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", Msg.of("server.auth.tooManyAttempts"));
     }
   }
 

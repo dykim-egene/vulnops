@@ -2,6 +2,7 @@ package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordErrors;
@@ -118,7 +119,7 @@ public class ScriptController {
   @PostMapping("/api/v1/script/background")
   ApiResult<ScriptRunner.BackgroundResult> background(@RequestBody BackgroundRequest request) {
     if (!properties.backgroundEnabled()) {
-      throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Not found");
+      throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.request.notFound"));
     }
     RecordContext ctx = RecordContext.currentUser();
     if (!ctx.hasRole(AclEngine.ADMIN)) {
@@ -153,23 +154,25 @@ public class ScriptController {
         cache
             .include(ctx.tenant(), apiName)
             .orElseThrow(() ->
-                new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Script include not found"));
+                new ApiException(
+                    HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.script.includeNotFound")));
     if (!inc.clientCallable()) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "NOT_CLIENT_CALLABLE", "Script include is not client callable");
+          HttpStatus.FORBIDDEN, "NOT_CLIENT_CALLABLE", Msg.of("server.script.notClientCallable"));
     }
     if (!acl.checkExecute(ctx, inc.apiName())) {
       throw RecordErrors.forbidden();
     }
     if (!METHOD.matcher(method).matches() || BLOCKED_METHODS.contains(method)) {
-      throw new ApiException(HttpStatus.NOT_FOUND, "METHOD_NOT_FOUND", "Method not found");
+      throw new ApiException(
+          HttpStatus.NOT_FOUND, "METHOD_NOT_FOUND", Msg.of("server.script.methodNotFound"));
     }
     String params = null;
     if (body != null && !body.isBlank()) {
       try {
         params = JSON.writeValueAsString(JSON.readTree(body));
       } catch (JacksonException e) {
-        throw RecordErrors.badRequest("INVALID_JSON", "요청 본문이 JSON이 아닙니다");
+        throw RecordErrors.badRequest("INVALID_JSON", Msg.of("server.rest.bodyNotJson"));
       }
     }
     String result = runner.callAjax(ctx, inc, method, params);
@@ -180,10 +183,10 @@ public class ScriptController {
 
   private static String requireScript(String script) {
     if (script == null || script.isBlank()) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "script가 필요합니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.script.required"));
     }
     if (script.length() > MAX_SCRIPT) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "script가 너무 깁니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.script.tooLong"));
     }
     return script;
   }
@@ -195,9 +198,7 @@ public class ScriptController {
     try {
       return ScriptKind.valueOf(type.toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException e) {
-      throw RecordErrors.badRequest(
-          "INVALID_PARAMETER",
-          "type은 business_rule/script_include/acl/background/expression/client/rest_operation입니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.script.type"));
     }
   }
 }

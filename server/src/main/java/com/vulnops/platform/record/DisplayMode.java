@@ -1,5 +1,7 @@
 package com.vulnops.platform.record;
 
+import com.vulnops.common.Msg;
+
 /** Table API {@code display_value} (P-10 §2) */
 public enum DisplayMode {
   /** 값만 */
@@ -17,8 +19,7 @@ public enum DisplayMode {
       case "true" -> TRUE;
       case "all" -> ALL;
       default ->
-          throw RecordErrors.badRequest(
-              "INVALID_PARAMETER", "display_value는 false, true, all 중 하나입니다");
+          throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.record.displayValue"));
     };
   }
 }

@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest.outbound;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.security.crypto.FieldCipher;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -84,7 +85,7 @@ public class CredentialResolver {
             if (name == null
                 || name.isBlank()
                 || !("authorization".equalsIgnoreCase(name.trim()) || isPlainHeader(name.trim()))) {
-              throw credential(alias, "API key 헤더 이름이 올바르지 않습니다");
+              throw credential(alias, Msg.of("server.credential.headerName"));
             }
             yield entry(name.trim(), secret);
           }
@@ -92,7 +93,7 @@ public class CredentialResolver {
               entry(
                   "Authorization",
                   "Bearer " + token(tenant, row, secret, allowlist, deadlineNanos));
-          default -> throw credential(alias, "지원하지 않는 자격증명 유형입니다");
+          default -> throw credential(alias, Msg.of("server.credential.type"));
         });
   }
 
@@ -112,7 +113,7 @@ public class CredentialResolver {
 
   private static void requireHost(Row row, String alias, String host) {
     if (!OutboundAddressPolicy.hostAllowed(host, row.allowedHosts())) {
-      throw credential(alias, "자격증명의 허용 호스트(allowed_hosts)에 없는 호스트로는 보낼 수 없습니다 (" + host + ")");
+      throw credential(alias, Msg.of("server.credential.host", host));
     }
   }
 
@@ -120,7 +121,7 @@ public class CredentialResolver {
   public static int remainingMs(long deadlineNanos) {
     long ms = (deadlineNanos - System.nanoTime()) / 1_000_000;
     if (ms <= 0) {
-      throw new OutboundException("TIMEOUT", "호출 시간 제한에 도달했습니다");
+      throw new OutboundException("TIMEOUT", Msg.of("server.outbound.deadline"));
     }
     return (int) Math.min(ms, OutboundHttpService.MAX_TIMEOUT_MS);
   }
@@ -150,20 +151,20 @@ public class CredentialResolver {
                     .optional()
                     .orElse(null));
     if (row == null || !row.active()) {
-      throw credential(alias, "자격증명이 없거나 비활성입니다");
+      throw credential(alias, Msg.of("server.credential.missing"));
     }
     return row;
   }
 
   private String decrypt(TenantKey tenant, Row row) {
     if (row.secret() == null || row.secret().isEmpty()) {
-      throw new OutboundException("CREDENTIAL", "자격증명 secret이 설정되지 않았습니다");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.noSecret"));
     }
     try {
       return cipher.decrypt(
           new FieldCipher.Location(tenant, TABLE, row.sysId(), "secret"), row.secret());
     } catch (FieldCipher.DecryptionException e) {
-      throw new OutboundException("CREDENTIAL", "자격증명을 복호화할 수 없습니다 (마스터 키 확인)");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.decrypt"));
     }
   }
 
@@ -176,7 +177,7 @@ public class CredentialResolver {
       return cached.token();
     }
     if (row.tokenUrl() == null || row.clientId() == null) {
-      throw new OutboundException("CREDENTIAL", "OAuth 자격증명에 token_url과 client_id가 필요합니다");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.oauthFields"));
     }
     String basic =
         Base64.getEncoder()
@@ -186,7 +187,7 @@ public class CredentialResolver {
     try {
       uri = URI.create(row.tokenUrl().trim());
     } catch (IllegalArgumentException e) {
-      throw new OutboundException("CREDENTIAL", "token_url 형식이 올바르지 않습니다");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.tokenUrl"));
     }
     // client secret이 나가는 token_url도 allowed_hosts 안이어야 한다
     requireHost(row, row.tokenUrl(), uri.getHost());
@@ -205,7 +206,8 @@ public class CredentialResolver {
                 remainingMs(deadlineNanos),
                 allowlist));
     if (res.status() != 200) {
-      throw new OutboundException("CREDENTIAL", "OAuth 토큰 발급 실패 (HTTP " + res.status() + ")");
+      throw new OutboundException(
+          "CREDENTIAL", Msg.of("server.credential.tokenFailed", res.status()));
     }
     String token;
     long expiresIn;
@@ -214,10 +216,10 @@ public class CredentialResolver {
       token = body.path("access_token").asString("");
       expiresIn = body.path("expires_in").asLong(300);
     } catch (RuntimeException e) {
-      throw new OutboundException("CREDENTIAL", "OAuth 토큰 응답 형식이 올바르지 않습니다");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.tokenFormat"));
     }
     if (token.isEmpty()) {
-      throw new OutboundException("CREDENTIAL", "OAuth 토큰 응답에 access_token이 없습니다");
+      throw new OutboundException("CREDENTIAL", Msg.of("server.credential.noToken"));
     }
     tokens.keySet().removeIf(k -> k.startsWith(prefix));
     tokens.put(key, new CachedToken(token, Instant.now().plusSeconds(Math.max(expiresIn - 30, 0))));
@@ -229,8 +231,9 @@ public class CredentialResolver {
     return URLEncoder.encode(v, StandardCharsets.UTF_8);
   }
 
-  private static OutboundException credential(String alias, String message) {
-    return new OutboundException("CREDENTIAL", message + ": " + alias);
+  private static OutboundException credential(String alias, Msg message) {
+    return new OutboundException(
+        "CREDENTIAL", Msg.of("server.credential.withAlias", message, alias));
   }
 
   private static Map.Entry<String, String> entry(String k, String v) {

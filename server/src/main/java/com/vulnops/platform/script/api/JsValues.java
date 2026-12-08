@@ -47,14 +47,15 @@ final class JsValues {
       }
       double d = value.asDouble();
       if (Double.isNaN(d) || Double.isInfinite(d)) {
-        throw new ScriptApiException("숫자가 아닌 값은 저장할 수 없습니다");
+        throw new ScriptApiException("A value that is not a number cannot be stored");
       }
       return BigDecimal.valueOf(d);
     }
     if (value.isString()) {
       return value.asString();
     }
-    throw new ScriptApiException("문자열·숫자·불리언·null 또는 Record만 값으로 쓸 수 있습니다");
+    throw new ScriptApiException(
+        "Only strings, numbers, booleans, null or a Record can be used as a value");
   }
 
   /** 비교·쿼리용 문자열 표현 */

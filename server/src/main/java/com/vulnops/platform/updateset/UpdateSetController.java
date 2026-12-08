@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.updateset.CurrentUpdateSetResolver.UpdateSetRef;
@@ -201,7 +202,7 @@ public class UpdateSetController {
 
   private static ApiException tooLarge() {
     return new ApiException(
-        HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", "패키지는 10MB 이하여야 합니다");
+        HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", Msg.of("server.package.tooLarge"));
   }
 
   static UUID uuid(String field, String value) {
@@ -211,8 +212,8 @@ public class UpdateSetController {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "VALIDATION_FAILED",
-          field + "가 올바르지 않습니다",
-          List.of(new ApiException.FieldError(field, "UUID 형식이어야 합니다")));
+          Msg.of("server.request.invalidParam", field),
+          List.of(new ApiException.FieldError(field, Msg.of("server.request.uuid"))));
     }
   }
 
@@ -234,8 +235,8 @@ public class UpdateSetController {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "VALIDATION_FAILED",
-          "sysId가 올바르지 않습니다",
-          List.of(new ApiException.FieldError("sysId", "UUID 형식이어야 합니다")));
+          Msg.of("server.request.invalidParam", "sysId"),
+          List.of(new ApiException.FieldError("sysId", Msg.of("server.request.uuid"))));
     }
     return result(updateSets.setCurrent(ctx, sysId));
   }

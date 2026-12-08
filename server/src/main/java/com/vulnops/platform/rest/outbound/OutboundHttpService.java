@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest.outbound;
 
+import com.vulnops.common.Msg;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.io.InputStream;
@@ -133,31 +134,34 @@ public class OutboundHttpService {
     try {
       uri = URI.create(url == null ? "" : url.trim());
     } catch (IllegalArgumentException e) {
-      throw new OutboundException("INVALID_REQUEST", "URL 형식이 올바르지 않습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.url.format"));
     }
     String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
     if (!("https".equals(scheme) || ("http".equals(scheme) && props.allowHttp()))) {
       throw new OutboundException(
-          "INVALID_REQUEST", props.allowHttp() ? "http(s) URL만 허용됩니다" : "https URL만 허용됩니다");
+          "INVALID_REQUEST",
+          props.allowHttp()
+              ? Msg.of("server.outbound.httpOnly")
+              : Msg.of("server.outbound.httpsOnly"));
     }
     if (uri.getRawUserInfo() != null) {
-      throw new OutboundException("INVALID_REQUEST", "URL에 사용자 정보를 넣을 수 없습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.outbound.userInfo"));
     }
     String host = uri.getHost();
     if (host == null || host.isEmpty()) {
-      throw new OutboundException("INVALID_REQUEST", "URL에 호스트가 없습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.url.noHost"));
     }
     if (!OutboundAddressPolicy.hostAllowed(host, allowlist)) {
-      throw new OutboundException(
-          "BLOCKED_HOST", "허용 호스트 목록(vulnops.rest.outbound.allowlist)에 없는 호스트입니다: " + host);
+      throw new OutboundException("BLOCKED_HOST", Msg.of("server.outbound.blockedHost", host));
     }
     try {
       // IP 리터럴은 연결 시 DNS 해석을 거치지 않을 수 있으므로 여기서도 같은 검사
       resolver.resolve(host);
     } catch (BlockedAddressException e) {
-      throw new OutboundException("BLOCKED_ADDRESS", e.getMessage());
+      throw new OutboundException(
+          "BLOCKED_ADDRESS", Msg.of("server.outbound.blockedAddress", host));
     } catch (UnknownHostException e) {
-      throw new OutboundException("CONNECTION", "호스트를 찾을 수 없습니다: " + host);
+      throw new OutboundException("CONNECTION", Msg.of("server.outbound.unknownHost", host));
     }
     return uri;
   }
@@ -165,7 +169,8 @@ public class OutboundHttpService {
   public Response execute(Request req) {
     String method = req.method() == null ? "" : req.method().toUpperCase(Locale.ROOT);
     if (!METHODS.contains(method)) {
-      throw new OutboundException("INVALID_REQUEST", "지원하지 않는 HTTP 메서드입니다: " + req.method());
+      throw new OutboundException(
+          "INVALID_REQUEST", Msg.of("server.rest.method.unsupportedNamed", req.method()));
     }
     URI uri = check(req.uri() == null ? null : req.uri().toString(), req.allowlist());
     HttpUriRequestBase request = new HttpUriRequestBase(method, uri);
@@ -177,7 +182,7 @@ public class OutboundHttpService {
     }
     if (req.body() != null && !req.body().isEmpty()) {
       if (req.body().getBytes(StandardCharsets.UTF_8).length > MAX_REQUEST_BYTES) {
-        throw new OutboundException("INVALID_REQUEST", "요청 본문이 1MB를 넘습니다");
+        throw new OutboundException("INVALID_REQUEST", Msg.of("server.outbound.bodyTooLarge"));
       }
       Header ct = request.getFirstHeader("Content-Type");
       ContentType type =
@@ -216,15 +221,18 @@ public class OutboundHttpService {
     } catch (OutboundException e) {
       throw e;
     } catch (BlockedAddressException e) {
-      throw new OutboundException("BLOCKED_ADDRESS", e.getMessage());
+      throw new OutboundException(
+          "BLOCKED_ADDRESS", Msg.of("server.outbound.blockedAddress", uri.getHost()));
     } catch (UnknownHostException e) {
-      throw new OutboundException("CONNECTION", "호스트를 찾을 수 없습니다: " + uri.getHost());
+      throw new OutboundException(
+          "CONNECTION", Msg.of("server.outbound.unknownHost", uri.getHost()));
     } catch (IOException | RuntimeException e) {
       if (timedOut.get() || e instanceof java.net.SocketTimeoutException) {
-        throw new OutboundException("TIMEOUT", "응답 시간 제한(" + timeoutMs + "ms)을 넘었습니다");
+        throw new OutboundException("TIMEOUT", Msg.of("server.outbound.timeout", timeoutMs));
       }
       throw new OutboundException(
-          "CONNECTION", "연결 오류: " + e.getClass().getSimpleName() + " (" + uri.getHost() + ")");
+          "CONNECTION",
+          Msg.of("server.outbound.connection", e.getClass().getSimpleName(), uri.getHost()));
     } finally {
       deadline.cancel(false);
     }
@@ -236,14 +244,15 @@ public class OutboundHttpService {
 
   static String checkHeader(String name, String value) {
     if (name == null || !HEADER_NAME.matcher(name).matches()) {
-      throw new OutboundException("INVALID_REQUEST", "헤더 이름이 올바르지 않습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.rest.header.name"));
     }
     String lower = name.toLowerCase(Locale.ROOT);
     if (FORBIDDEN_HEADERS.contains(lower) || lower.startsWith("proxy-")) {
-      throw new OutboundException("INVALID_REQUEST", name + " 헤더는 지정할 수 없습니다 (인증은 자격증명 alias로만)");
+      throw new OutboundException(
+          "INVALID_REQUEST", Msg.of("server.outbound.headerForbidden", name));
     }
     if (value != null && (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0)) {
-      throw new OutboundException("INVALID_REQUEST", "헤더 값에 줄바꿈을 넣을 수 없습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.outbound.headerNewline"));
     }
     return name;
   }
@@ -276,13 +285,13 @@ public class OutboundHttpService {
 
   private static OutboundException tooLarge(int max) {
     return new OutboundException(
-        "RESPONSE_TOO_LARGE", "응답 본문이 " + (max / (1024 * 1024)) + "MB를 넘습니다");
+        "RESPONSE_TOO_LARGE", Msg.of("server.outbound.responseTooLarge", (max / (1024 * 1024))));
   }
 
   /** 차단 대역으로 해석된 호스트 */
   static final class BlockedAddressException extends UnknownHostException {
     BlockedAddressException(String host) {
-      super("차단된 주소 대역(사설·루프백·링크로컬·메타데이터 등)으로 해석되는 호스트입니다: " + host);
+      super("Blocked address: " + host);
     }
   }
 

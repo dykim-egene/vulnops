@@ -104,7 +104,7 @@ public class ApiLogWriter {
     }
     long lost = dropped.getAndSet(0);
     if (lost > 0) {
-      log.warn("sys_api_log 큐가 가득 차 {}건을 버렸습니다", lost);
+      log.warn("sys_api_log queue is full; dropped {} entries", lost);
     }
     Map<TenantKey, List<Entry>> byTenant = new LinkedHashMap<>();
     batch.forEach(x -> byTenant.computeIfAbsent(x.tenant(), k -> new ArrayList<>()).add(x));
@@ -121,7 +121,7 @@ public class ApiLogWriter {
     try {
       flush();
     } catch (RuntimeException ex) {
-      log.warn("sys_api_log 기록 실패: {}", ex.getClass().getSimpleName());
+      log.warn("Failed to write sys_api_log: {}", ex.getClass().getSimpleName());
     }
   }
 
@@ -156,7 +156,7 @@ public class ApiLogWriter {
           });
     } catch (RuntimeException ex) {
       log.warn(
-          "sys_api_log 기록 실패 ({}, {}건): {}",
+          "Failed to write sys_api_log ({}, {} entries): {}",
           tenant.value(),
           entries.size(),
           ex.getClass().getSimpleName());

@@ -1,6 +1,8 @@
 package com.vulnops.platform.i18n;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.vulnops.common.MessageCatalog;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -13,7 +15,6 @@ import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.tenant.TenantKey;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -86,7 +87,6 @@ public class TranslationService implements RecordCommitListener {
   private final ObjectProvider<RecordService> records;
   private final DictionaryService dictionary;
   private final SystemPropertyService properties;
-  private final MessageCatalog catalog;
   private final Map<TenantKey, Snapshot> cache = new ConcurrentHashMap<>();
 
   /** 테넌트별 무효화 횟수 (읽는 사이에 커밋된 변경이 있으면 그 스냅샷은 남기지 않는다) */
@@ -95,12 +95,10 @@ public class TranslationService implements RecordCommitListener {
   public TranslationService(
       ObjectProvider<RecordService> records,
       DictionaryService dictionary,
-      SystemPropertyService properties,
-      MessageCatalog catalog) {
+      SystemPropertyService properties) {
     this.records = records;
     this.dictionary = dictionary;
     this.properties = properties;
-    this.catalog = catalog;
   }
 
   @Override
@@ -153,10 +151,13 @@ public class TranslationService implements RecordCommitListener {
    * @param scope 호출한 쪽의 스코프 이름 (null이면 global)
    */
   public String message(RecordContext ctx, String scope, String key, List<String> args) {
+    return MessageCatalog.format(pattern(ctx, scope, key), args);
+  }
+
+  private String pattern(RecordContext ctx, String scope, String key) {
     Snapshot s = snapshot(ctx.tenant());
-    String found =
-        resolve(chain(ctx), lang -> scoped(s, lang, scope, key), catalog.english(key).orElse(key));
-    return MessageCatalog.format(found, args);
+    return resolve(
+        chain(ctx), lang -> scoped(s, lang, scope, key), MessageCatalog.english(key).orElse(key));
   }
 
   /** Client Script가 쓰는 메시지: 키 → 문구. 자리표시자는 그대로 두고 스크립트가 치환한다 (P-19 §4) */
@@ -168,8 +169,8 @@ public class TranslationService implements RecordCommitListener {
   }
 
   /** 플랫폼 메시지 */
-  public String message(RecordContext ctx, String key, Object... args) {
-    return message(ctx, GLOBAL_SCOPE, key, Arrays.stream(args).map(String::valueOf).toList());
+  public String message(RecordContext ctx, Msg message) {
+    return message.render(key -> pattern(ctx, GLOBAL_SCOPE, key));
   }
 
   /** 레이아웃 JSON 안의 문구: 영어 원문이 키다 (P-19 §12.2). 빈 값은 그대로 */
@@ -191,6 +192,8 @@ public class TranslationService implements RecordCommitListener {
     for (String lang : used.reversed()) {
       merged.putAll(s.messages().getOrDefault(lang, Map.of()).getOrDefault(GLOBAL_SCOPE, Map.of()));
     }
+    // 서버 문구는 서버가 바꿔서 보내므로 화면에 필요 없다
+    merged.keySet().removeIf(k -> k.startsWith(MessageCatalog.PREFIX));
     List<Language> active =
         s.languages().values().stream()
             .filter(Language::active)

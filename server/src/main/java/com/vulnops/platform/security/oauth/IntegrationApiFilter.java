@@ -1,5 +1,7 @@
 package com.vulnops.platform.security.oauth;
 
+import com.vulnops.common.MessageResolver;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
@@ -45,16 +47,19 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
   private final ApiLogWriter apiLog;
   private final SystemPropertyService properties;
   private final WsAccessService wsAccess;
+  private final MessageResolver messages;
 
   public IntegrationApiFilter(
       ApiRateLimiter limiter,
       ApiLogWriter apiLog,
       SystemPropertyService properties,
-      WsAccessService wsAccess) {
+      WsAccessService wsAccess,
+      MessageResolver messages) {
     this.limiter = limiter;
     this.apiLog = apiLog;
     this.properties = properties;
     this.wsAccess = wsAccess;
+    this.messages = messages;
   }
 
   @Override
@@ -75,24 +80,17 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
     response.setHeader(REQUEST_ID, requestId);
     try {
       if (!allowedPath(path)) {
-        problem(
-            response,
-            HttpStatus.FORBIDDEN,
-            "FORBIDDEN",
-            "This API is not available to OAuth clients");
+        problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.oauth.apiUnavailable"));
         return;
       }
       String table = tableOf(path);
       if (table != null && !wsAccess.allowed(user.tenant(), table)) {
         problem(
-            response,
-            HttpStatus.FORBIDDEN,
-            "WS_ACCESS_DENIED",
-            "Web service access is disabled for this table");
+            response, HttpStatus.FORBIDDEN, "WS_ACCESS_DENIED", Msg.of("server.oauth.wsAccess"));
         return;
       }
       if (!client.allowedIps().allows(ip)) {
-        problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN", "Client IP is not allowed");
+        problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.oauth.ipDenied"));
         return;
       }
       int limit =
@@ -104,7 +102,11 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
       response.setHeader("X-RateLimit-Reset", Long.toString(d.resetEpochSeconds()));
       if (!d.allowed()) {
         response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(d.retryAfterSeconds()));
-        problem(response, HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Rate limit exceeded");
+        problem(
+            response,
+            HttpStatus.TOO_MANY_REQUESTS,
+            "RATE_LIMITED",
+            Msg.of("server.oauth.rateLimited"));
         return;
       }
       chain.doFilter(request, response);
@@ -167,15 +169,14 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
         .orElse(FALLBACK_RATE);
   }
 
-  private static void problem(
-      HttpServletResponse response, HttpStatus status, String code, String detail)
+  private void problem(HttpServletResponse response, HttpStatus status, String code, Msg detail)
       throws IOException {
     // ApiExceptionHandler의 ProblemDetail과 같은 모양 (RFC 9457)
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("type", "about:blank");
     body.put("title", status.getReasonPhrase());
     body.put("status", status.value());
-    body.put("detail", detail);
+    body.put("detail", messages.resolve(detail));
     body.put("code", code);
     response.setStatus(status.value());
     response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

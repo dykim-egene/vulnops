@@ -1,6 +1,7 @@
 package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
@@ -48,7 +49,7 @@ public class ScriptRunner implements ScriptHost {
   /** BR이 아닌 프레임까지 포함한 중첩 상한 (include 체인 등) */
   static final int MAX_FRAMES = 50;
 
-  static final String GENERIC_ERROR = "스크립트 실행 중 오류가 발생했습니다";
+  static final String GENERIC_ERROR = "An error occurred while running a script";
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -87,7 +88,7 @@ public class ScriptRunner implements ScriptHost {
     int max = service.maxCalls(ex.tenant());
     if (ex.nextOutboundCall() > max) {
       return RestMessageService.Result.error(
-          "CALL_LIMIT", "한 번의 스크립트 실행에서 Outbound 호출은 " + max + "회까지입니다");
+          "CALL_LIMIT", "A single script run can make up to " + max + " outbound calls");
     }
     return service.execute(ex.ctx(), call, ex.remainingMillis());
   }
@@ -128,16 +129,16 @@ public class ScriptRunner implements ScriptHost {
                 .include(tenant, callerScope + "." + name)
                 .or(() -> cache.include(tenant, "global." + name));
     if (found.isEmpty()) {
-      throw fail(ex, ScriptException.Kind.INCLUDE, "Script Include를 찾을 수 없습니다: " + name);
+      throw fail(ex, ScriptException.Kind.INCLUDE, "Script Include not found: " + name);
     }
     Include inc = found.get();
     if (inc.packagePrivate() && !inc.scope().equals(callerScope)) {
       throw fail(
           ex,
           ScriptException.Kind.INCLUDE,
-          "다른 스코프("
+          "Another scope ("
               + callerScope
-              + ")에서 package_private Script Include를 include할 수 없습니다: "
+              + ") cannot include a package_private Script Include: "
               + inc.apiName());
     }
     Value cached = ex.includes().get(inc.apiName());
@@ -148,7 +149,8 @@ public class ScriptRunner implements ScriptHost {
       List<String> chain = new ArrayList<>(ex.includeStack());
       Collections.reverse(chain);
       chain.add(inc.apiName());
-      throw fail(ex, ScriptException.Kind.INCLUDE, "순환 include: " + String.join(" → ", chain));
+      throw fail(
+          ex, ScriptException.Kind.INCLUDE, "Circular include: " + String.join(" → ", chain));
     }
     ex.includeStack().push(inc.apiName());
     try {
@@ -389,7 +391,8 @@ public class ScriptRunner implements ScriptHost {
         ex -> {
           Value exported = include(inc.apiName());
           if (exported == null || exported.isNull() || !exported.canInvokeMember(method)) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "METHOD_NOT_FOUND", "Method not found");
+            throw new ApiException(
+                HttpStatus.NOT_FOUND, "METHOD_NOT_FOUND", Msg.of("server.script.methodNotFound"));
           }
           Value params =
               paramsJson == null ? null : ex.api().getMember("parse").execute(paramsJson);
@@ -467,7 +470,7 @@ public class ScriptRunner implements ScriptHost {
       if (i >= 0) {
         String expression = token.substring(i + JAVASCRIPT.length());
         if (expression.isBlank()) {
-          out.add(new SyntaxProblem(1, 1, "javascript: 뒤에 표현식이 없습니다"));
+          out.add(new SyntaxProblem(1, 1, "No expression after javascript:"));
         } else {
           out.addAll(validate(ScriptKind.EXPRESSION, expression));
         }
@@ -517,10 +520,10 @@ public class ScriptRunner implements ScriptHost {
           throw fail(
               ex,
               ScriptException.Kind.DEPTH,
-              "Business Rule 중첩 깊이가 " + config.maxDepth() + "을 넘었습니다");
+              "Business Rule nesting depth exceeds " + config.maxDepth());
         }
         if (ex.depth() > MAX_FRAMES) {
-          throw fail(ex, ScriptException.Kind.DEPTH, "스크립트 중첩 깊이가 " + MAX_FRAMES + "을 넘었습니다");
+          throw fail(ex, ScriptException.Kind.DEPTH, "Script nesting depth exceeds " + MAX_FRAMES);
         }
         return body.apply(ex);
       } catch (PolyglotException e) {
@@ -613,27 +616,29 @@ public class ScriptRunner implements ScriptHost {
         if (ex.markLogged(api)) {
           ex.log(
               SyslogWriter.Level.WARN,
-              "레코드 엔진 오류 " + api.code() + ": " + api.getMessage() + location(e));
+              "Record engine error " + api.code() + ": " + api.getMessage() + location(e));
         }
         return api;
       }
       if (host instanceof RuntimeException re) {
         if (ex.markLogged(re)) {
           ex.log(
-              SyslogWriter.Level.ERROR, "호스트 오류: " + re.getClass().getSimpleName() + location(e));
+              SyslogWriter.Level.ERROR,
+              "Host error: " + re.getClass().getSimpleName() + location(e));
         }
         return re;
       }
-      return fail(ex, ScriptException.Kind.RUNTIME, "호스트 오류" + location(e), line(e));
+      return fail(ex, ScriptException.Kind.RUNTIME, "Host error" + location(e), line(e));
     }
     if (e.isResourceExhausted()) {
-      return fail(ex, ScriptException.Kind.TIMEOUT, "스크립트 실행 한도(문장 수)를 넘었습니다", null);
+      return fail(
+          ex, ScriptException.Kind.TIMEOUT, "The script statement limit was exceeded", null);
     }
     if (e.isSyntaxError()) {
       return fail(
           ex,
           ScriptException.Kind.SYNTAX,
-          "구문 오류: " + syntaxMessage(e.getMessage()) + location(e),
+          "Syntax error: " + syntaxMessage(e.getMessage()) + location(e),
           line(e));
     }
     return fail(ex, ScriptException.Kind.RUNTIME, e.getMessage() + location(e), line(e));
@@ -644,7 +649,9 @@ public class ScriptRunner implements ScriptHost {
         new ScriptException(
             ScriptException.Kind.TIMEOUT,
             GENERIC_ERROR,
-            "스크립트 실행 시간이 제한(" + config.syncTimeout().toMillis() + "ms)을 넘어 중단했습니다",
+            "The script was stopped because it exceeded the time limit ("
+                + config.syncTimeout().toMillis()
+                + "ms)",
             null,
             null);
     if (ex.markTimeoutLogged()) {

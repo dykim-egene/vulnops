@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -49,7 +50,10 @@ public class UpdateSetService {
         tenantJdbc
             .inTenant(ctx.tenant(), jdbc -> resolver.find(jdbc, updateSetSysId, false))
             .orElseThrow(() ->
-                new ApiException(HttpStatus.NOT_FOUND, "UPDATE_SET_NOT_FOUND", "Update Set이 없습니다"));
+                new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "UPDATE_SET_NOT_FOUND",
+                    Msg.of("server.updateset.notFound")));
     if (!set.inProgress()) {
       throw CurrentUpdateSetResolver.notInProgress(set);
     }

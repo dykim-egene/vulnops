@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
@@ -83,7 +84,9 @@ public class UpdateSetExportService {
           }
           if (CurrentUpdateSetResolver.DEFAULT_NAME.equals(set.name())) {
             throw new ApiException(
-                HttpStatus.BAD_REQUEST, "DEFAULT_SET_CANNOT_COMPLETE", "Default 세트는 완료할 수 없습니다");
+                HttpStatus.BAD_REQUEST,
+                "DEFAULT_SET_CANNOT_COMPLETE",
+                Msg.of("server.updateset.defaultComplete"));
           }
           RecordContext system = ctx.elevated();
           records.update(
@@ -159,7 +162,7 @@ public class UpdateSetExportService {
   private static void requireSource(RecordContext ctx) {
     if (!ctx.hasRole(AclEngine.ADMIN) && !ctx.hasRole(UPDATE_SET_SOURCE)) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "ACCESS_DENIED", "update_set_source 또는 admin 권한이 필요합니다");
+          HttpStatus.FORBIDDEN, "ACCESS_DENIED", Msg.of("server.updateset.sourceRole"));
     }
   }
 
@@ -175,13 +178,13 @@ public class UpdateSetExportService {
               throw new ApiException(
                   HttpStatus.CONFLICT,
                   "UPDATE_SET_NOT_COMPLETE",
-                  "완료되지 않은 Update Set은 내보낼 수 없습니다: " + s.name());
+                  Msg.of("server.updateset.notComplete", s.name()));
             }
             if (!s.application().equals(root.application())) {
               throw new ApiException(
                   HttpStatus.BAD_REQUEST,
                   "BATCH_SCOPE_MISMATCH",
-                  "배치의 모든 Update Set은 같은 스코프여야 합니다: " + s.name());
+                  Msg.of("server.updateset.batchScope", s.name()));
             }
           }
           Map<String, Merged> merged = new LinkedHashMap<>();
@@ -291,11 +294,11 @@ public class UpdateSetExportService {
     UpdateSetPayloads.requireAdmin(ctx);
     if (scope == null || !SCOPE_NAME.matcher(scope).matches() || "global".equals(scope)) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "INVALID_SCOPE", "앱 스코프 이름이 올바르지 않습니다 (global은 내보낼 수 없음)");
+          HttpStatus.BAD_REQUEST, "INVALID_SCOPE", Msg.of("server.updateset.appScope"));
     }
     if (version == null || !version.matches("^\\d+\\.\\d+\\.\\d+$")) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "INVALID_VERSION", "version은 MAJOR.MINOR.PATCH 형식이어야 합니다");
+          HttpStatus.BAD_REQUEST, "INVALID_VERSION", Msg.of("server.updateset.version"));
     }
     return tenantJdbc.inTenant(
         ctx.tenant(),
@@ -311,7 +314,7 @@ public class UpdateSetExportService {
                       DisplayMode.FALSE)
                   .rows();
           if (scopes.isEmpty()) {
-            throw UpdateSetPayloads.notFound("스코프 " + scope);
+            throw UpdateSetPayloads.notFound(Msg.of("server.updateset.scopeNamed", scope));
           }
           RecordData scopeRecord = scopes.getFirst();
           UUID scopeId = scopeRecord.sysId();

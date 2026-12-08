@@ -1,6 +1,7 @@
 package com.vulnops.platform.record;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -42,7 +43,7 @@ public class RecordValidator {
       String element = e.getKey();
       FieldMeta field = table.activeField(element).orElse(null);
       if (field == null) {
-        errors.add(new FieldError(element, "알 수 없는 필드입니다"));
+        errors.add(new FieldError(element, Msg.of("server.field.unknown")));
         continue;
       }
       if (field.isSystem()) {
@@ -56,21 +57,21 @@ public class RecordValidator {
         continue;
       }
       if (field.readOnly() && !ctx.system()) {
-        errors.add(new FieldError(element, "읽기 전용 필드입니다"));
+        errors.add(new FieldError(element, Msg.of("server.field.readOnly")));
         continue;
       }
       Object value;
       try {
         value = ValueConverter.convert(field, e.getValue());
       } catch (ConversionException ex) {
-        errors.add(new FieldError(element, ex.getMessage()));
+        errors.add(new FieldError(element, ex.msg()));
         continue;
       }
       if (value instanceof String s
           && field.maxLength() != null
           && field.type() == FieldType.STRING
           && s.length() > field.maxLength()) {
-        errors.add(new FieldError(element, "최대 " + field.maxLength() + "자입니다"));
+        errors.add(new FieldError(element, Msg.of("server.field.maxLength", field.maxLength())));
         continue;
       }
       changes.put(element, value);
@@ -142,7 +143,7 @@ public class RecordValidator {
       if (f.mandatory() && !emptyAllowed && (value == null || "".equals(value))) {
         // 비밀번호는 응답·이전 값에 없으므로 이번 입력만 본다 (기존 해시는 DB에 있음)
         if (!f.type().isSecret() || changed.containsKey(f.element())) {
-          errors.add(new FieldError(f.element(), "필수 항목입니다"));
+          errors.add(new FieldError(f.element(), Msg.of("server.field.required")));
         }
         continue;
       }
@@ -150,11 +151,11 @@ public class RecordValidator {
         continue;
       }
       if (f.isChoice() && !validChoice(jdbc, table, f, value.toString())) {
-        errors.add(new FieldError(f.element(), "허용되지 않는 값입니다"));
+        errors.add(new FieldError(f.element(), Msg.of("server.field.invalidChoice")));
       } else if (f.isReference() && !referenceExists(jdbc, tables.apply(f.reference()), value)) {
-        errors.add(new FieldError(f.element(), "참조 대상 레코드가 없습니다"));
+        errors.add(new FieldError(f.element(), Msg.of("server.field.referenceMissing")));
       } else if (f.unique() && duplicateExists(jdbc, table, f, value, record.sysId())) {
-        errors.add(new FieldError(f.element(), "이미 사용 중인 값입니다"));
+        errors.add(new FieldError(f.element(), Msg.of("server.field.duplicate")));
       }
     }
     if (!errors.isEmpty()) {
@@ -175,7 +176,7 @@ public class RecordValidator {
     try {
       return java.util.Optional.ofNullable(ValueConverter.convert(field, raw));
     } catch (ConversionException ex) {
-      errors.add(new FieldError(field.element(), ex.getMessage()));
+      errors.add(new FieldError(field.element(), ex.msg()));
       return java.util.Optional.empty();
     }
   }

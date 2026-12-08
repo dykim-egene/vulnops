@@ -1,5 +1,6 @@
 package com.vulnops.platform.ui;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import java.util.ArrayList;
@@ -28,28 +29,27 @@ public final class FormLayoutValidator {
 
   private FormLayoutValidator() {}
 
-  public static List<String> validate(
-      JsonNode layout, TableMeta table, Map<String, TableMeta> all) {
-    List<String> errors = new ArrayList<>();
+  public static List<Msg> validate(JsonNode layout, TableMeta table, Map<String, TableMeta> all) {
+    List<Msg> errors = new ArrayList<>();
     if (layout == null || !layout.isObject()) {
-      errors.add("$: 객체여야 합니다");
+      errors.add(Msg.of("server.ui.layout.rootObject"));
       return errors;
     }
     unknownKeys(layout, ROOT_KEYS, "$", errors);
     JsonNode version = layout.get("version");
     if (version == null || !version.isInt() || version.asInt() != 1) {
-      errors.add("version: 1이어야 합니다");
+      errors.add(Msg.of("server.ui.layout.version"));
     }
     JsonNode sections = layout.get("sections");
     if (sections == null || !sections.isArray() || sections.isEmpty() || sections.size() > 20) {
-      errors.add("sections: 1~20개 배열이어야 합니다");
+      errors.add(Msg.of("server.ui.layout.sections"));
     } else {
       sections(sections, table, errors);
     }
     JsonNode related = layout.get("related_lists");
     if (related != null) {
       if (!related.isArray() || related.size() > 10) {
-        errors.add("related_lists: 0~10개 배열이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.relatedLists"));
       } else {
         for (int i = 0; i < related.size(); i++) {
           relatedList(related.get(i), "related_lists[" + i + "]", table, all, errors);
@@ -59,7 +59,7 @@ public final class FormLayoutValidator {
     return errors;
   }
 
-  private static void sections(JsonNode sections, TableMeta table, List<String> errors) {
+  private static void sections(JsonNode sections, TableMeta table, List<Msg> errors) {
     Set<String> ids = new HashSet<>();
     Set<String> fields = new HashSet<>();
     int total = 0;
@@ -67,29 +67,29 @@ public final class FormLayoutValidator {
       JsonNode section = sections.get(s);
       String path = "sections[" + s + "]";
       if (!section.isObject()) {
-        errors.add(path + ": 객체여야 합니다");
+        errors.add(Msg.of("server.ui.layout.object", path));
         continue;
       }
       unknownKeys(section, SECTION_KEYS, path, errors);
       String id = text(section.get("id"));
       if (id == null || !SECTION_ID.matcher(id).matches()) {
-        errors.add(path + ".id: ^[a-z][a-z0-9_]{0,39}$ 형식이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.id", path));
       } else if (!ids.add(id)) {
-        errors.add(path + ".id: 중복된 섹션 id입니다 (" + id + ")");
+        errors.add(Msg.of("server.ui.layout.idDuplicate", path, id));
       }
       JsonNode title = section.get("title");
       if (title != null
           && !title.isNull()
           && (!title.isString() || title.asString().length() > 100)) {
-        errors.add(path + ".title: 100자 이하 문자열 또는 null이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.title", path));
       }
       JsonNode columns = section.get("columns");
       if (columns == null || !columns.isInt() || (columns.asInt() != 1 && columns.asInt() != 2)) {
-        errors.add(path + ".columns: 1 또는 2여야 합니다");
+        errors.add(Msg.of("server.ui.layout.columns", path));
       }
       JsonNode elements = section.get("elements");
       if (elements == null || !elements.isArray() || elements.size() > 100) {
-        errors.add(path + ".elements: 0~100개 배열이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.elements", path));
         continue;
       }
       total += elements.size();
@@ -98,29 +98,29 @@ public final class FormLayoutValidator {
       }
     }
     if (total > 200) {
-      errors.add("sections: 요소는 폼 전체 200개 이하여야 합니다");
+      errors.add(Msg.of("server.ui.layout.elementsTotal"));
     }
   }
 
   private static void element(
-      JsonNode el, String path, TableMeta table, Set<String> fields, List<String> errors) {
+      JsonNode el, String path, TableMeta table, Set<String> fields, List<Msg> errors) {
     if (!el.isObject()) {
-      errors.add(path + ": 객체여야 합니다");
+      errors.add(Msg.of("server.ui.layout.object", path));
       return;
     }
     JsonNode span = el.get("span");
     if (span != null && !"full".equals(text(span))) {
-      errors.add(path + ".span: \"full\"만 허용합니다");
+      errors.add(Msg.of("server.ui.layout.span", path));
     }
     if (el.has("field")) {
       unknownKeys(el, FIELD_KEYS, path, errors);
       String field = text(el.get("field"));
       if (field == null || field.contains(".")) {
-        errors.add(path + ".field: 이 테이블의 필드 이름이어야 합니다 (dot-walk 불가)");
+        errors.add(Msg.of("server.ui.layout.field", path));
       } else if (table.activeField(field).isEmpty()) {
-        errors.add(path + ".field: 딕셔너리에 없는 필드입니다 (" + field + ")");
+        errors.add(Msg.of("server.ui.layout.fieldMissing", path, field));
       } else if (!fields.add(field)) {
-        errors.add(path + ".field: 중복된 필드입니다 (" + field + ")");
+        errors.add(Msg.of("server.ui.layout.fieldDuplicate", path, field));
       }
       return;
     }
@@ -131,52 +131,52 @@ public final class FormLayoutValidator {
       unknownKeys(el, ANNOTATION_KEYS, path, errors);
       String t = text(el.get("text"));
       if (t == null || t.length() > 500) {
-        errors.add(path + ".text: 500자 이하 문자열이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.text", path));
       }
     } else {
-      errors.add(path + ": field 또는 type(spacer/annotation)이 필요합니다");
+      errors.add(Msg.of("server.ui.layout.elementType", path));
     }
   }
 
   private static void relatedList(
-      JsonNode rl, String path, TableMeta table, Map<String, TableMeta> all, List<String> errors) {
+      JsonNode rl, String path, TableMeta table, Map<String, TableMeta> all, List<Msg> errors) {
     if (!rl.isObject()) {
-      errors.add(path + ": 객체여야 합니다");
+      errors.add(Msg.of("server.ui.layout.object", path));
       return;
     }
     unknownKeys(rl, RELATED_KEYS, path, errors);
     TableMeta target = Optional.ofNullable(text(rl.get("table"))).map(all::get).orElse(null);
     if (target == null) {
-      errors.add(path + ".table: 딕셔너리에 없는 테이블입니다");
+      errors.add(Msg.of("server.ui.layout.tableMissing", path));
     } else {
       String field = text(rl.get("field"));
       Optional<FieldMeta> f = field == null ? Optional.empty() : target.activeField(field);
       if (f.isEmpty()
           || !f.get().isReference()
           || !table.hierarchy().contains(f.get().reference())) {
-        errors.add(path + ".field: " + target.name() + "에서 이 테이블을 가리키는 reference 필드여야 합니다");
+        errors.add(Msg.of("server.ui.layout.relatedField", path, target.name()));
       }
     }
     JsonNode label = rl.get("label");
     if (label != null
         && !label.isNull()
         && (!label.isString() || label.asString().length() > 100)) {
-      errors.add(path + ".label: 100자 이하 문자열 또는 null이어야 합니다");
+      errors.add(Msg.of("server.ui.layout.label", path));
     }
     JsonNode view = rl.get("view");
     if (view != null) {
       String v = text(view);
       if (v == null || (!v.isEmpty() && !VIEW_NAME.matcher(v).matches())) {
-        errors.add(path + ".view: 뷰 이름 또는 빈 값이어야 합니다");
+        errors.add(Msg.of("server.ui.layout.view", path));
       }
     }
   }
 
   private static void unknownKeys(
-      JsonNode obj, Set<String> allowed, String path, List<String> errors) {
+      JsonNode obj, Set<String> allowed, String path, List<Msg> errors) {
     for (String key : obj.propertyNames()) {
       if (!allowed.contains(key)) {
-        errors.add(path + ": 알 수 없는 키 " + key);
+        errors.add(Msg.of("server.ui.layout.unknownKey", path, key));
       }
     }
   }

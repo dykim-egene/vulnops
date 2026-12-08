@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.record.RecordContext;
 import java.util.Optional;
@@ -46,7 +47,7 @@ public class CurrentUpdateSetResolver {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "UPDATE_SET_SCOPE_MISMATCH",
-          "레코드 스코프와 현재 Update Set '" + set.name() + "'의 스코프가 다릅니다. 현재 Update Set의 스코프를 전환하세요");
+          Msg.of("server.updateset.scopeMismatch", set.name()));
     }
     return set;
   }
@@ -98,7 +99,7 @@ public class CurrentUpdateSetResolver {
               .param(DEFAULT_NAME)
               .param(IN_PROGRESS)
               .param(scope)
-              .param("스코프 기본 Update Set (자동 생성)")
+              .param("Default Update Set of the scope (created automatically)")
               .update();
           return findDefault(jdbc, scope).orElseThrow();
         });
@@ -115,7 +116,7 @@ public class CurrentUpdateSetResolver {
     return new ApiException(
         HttpStatus.BAD_REQUEST,
         "UPDATE_SET_NOT_IN_PROGRESS",
-        "Update Set '" + set.name() + "'은(는) 진행 중(in_progress)이 아닙니다");
+        Msg.of("server.updateset.notInProgress", set.name()));
   }
 
   private static UpdateSetRef ref(java.sql.ResultSet rs, UUID global) throws java.sql.SQLException {

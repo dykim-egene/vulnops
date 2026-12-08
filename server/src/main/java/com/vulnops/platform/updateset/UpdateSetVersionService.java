@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
@@ -147,7 +148,7 @@ public class UpdateSetVersionService {
     TableMeta meta = records.table(ctx, table);
     if (!meta.updateSynch()) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "NOT_VERSIONED", "버전 이력이 없는 테이블입니다 (update_synch=false)");
+          HttpStatus.BAD_REQUEST, "NOT_VERSIONED", Msg.of("server.updateset.notVersioned"));
     }
     return meta;
   }
@@ -159,7 +160,7 @@ public class UpdateSetVersionService {
   private static Version version(JdbcClient jdbc, String table, UUID sysId, UUID versionId) {
     return versions(jdbc, table, sysId, versionId).stream()
         .findFirst()
-        .orElseThrow(() -> UpdateSetPayloads.notFound("버전"));
+        .orElseThrow(() -> UpdateSetPayloads.notFound(Msg.of("server.updateset.versionRecord")));
   }
 
   private static List<Version> versions(JdbcClient jdbc, String table, UUID sysId, UUID versionId) {

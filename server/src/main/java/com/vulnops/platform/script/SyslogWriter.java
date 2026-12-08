@@ -80,7 +80,8 @@ public class SyslogWriter {
           });
     } catch (RuntimeException ex) {
       // 메시지 본문은 남기지 않는다 (스크립트가 개인정보를 기록했을 수 있음)
-      log.warn("syslog 기록 실패 ({}건): {}", entries.size(), ex.getClass().getSimpleName());
+      log.warn(
+          "Failed to write syslog ({} entries): {}", entries.size(), ex.getClass().getSimpleName());
     }
   }
 

@@ -1,5 +1,6 @@
 package com.vulnops.platform.record.query;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -77,7 +78,7 @@ public final class QuerySqlTranslator {
     for (Order o : query.orderBy()) {
       Column col = resolve(o.field());
       if (col.field().type() == FieldType.JSON) {
-        throw RecordErrors.invalidQuery(o.field() + ": 정렬할 수 없는 필드입니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.notSortable", o.field()));
       }
       parts.add(col.sql() + (o.descending() ? " DESC" : " ASC"));
     }
@@ -138,7 +139,7 @@ public final class QuerySqlTranslator {
     if (type == FieldType.JSON
         && !Set.of(Operator.ISEMPTY, Operator.ISNOTEMPTY, Operator.ANYTHING)
             .contains(c.operator())) {
-      throw RecordErrors.invalidQuery(c.field() + ": JSON 필드는 비어 있음 여부만 조회할 수 있습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.jsonField", c.field()));
     }
     return switch (c.operator()) {
       case EQ -> value.isEmpty() ? empty(col, true) : col.sql() + " = " + bind(col, value);
@@ -175,14 +176,14 @@ public final class QuerySqlTranslator {
   private String compare(Column col, String op, String value) {
     requireComparable(col, col.path());
     if (value.isEmpty()) {
-      throw RecordErrors.invalidQuery(col.path() + ": 비교 값이 없습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.noValue", col.path()));
     }
     return col.sql() + " " + op + " " + bind(col, value);
   }
 
   private String like(Column col, String pattern, boolean negate) {
     if (!col.field().type().isText()) {
-      throw RecordErrors.invalidQuery(col.path() + ": 문자열 필드만 패턴 검색할 수 있습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.textOnly", col.path()));
     }
     params.add(pattern);
     String expr = col.sql() + " ILIKE ? ESCAPE '\\'";
@@ -201,14 +202,14 @@ public final class QuerySqlTranslator {
   private Column other(Column col, String path) {
     Column other = resolve(path);
     if (other.field().type() != col.field().type()) {
-      throw RecordErrors.invalidQuery(path + ": 비교할 필드의 타입이 다릅니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.typeMismatch", path));
     }
     return other;
   }
 
   private static void requireComparable(Column col, String path) {
     if (!COMPARABLE.contains(col.field().type())) {
-      throw RecordErrors.invalidQuery(path + ": 크기 비교를 할 수 없는 필드입니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.notComparable", path));
     }
   }
 
@@ -220,7 +221,7 @@ public final class QuerySqlTranslator {
   private String bindList(Column col, String raw) {
     List<String> items = List.of(raw.split(",", -1));
     if (raw.isEmpty() || items.size() > 1000) {
-      throw RecordErrors.invalidQuery(col.path() + ": IN 목록이 비었거나 너무 깁니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.inList", col.path()));
     }
     List<String> marks = new ArrayList<>();
     for (String item : items) {
@@ -233,11 +234,11 @@ public final class QuerySqlTranslator {
     try {
       Object v = ValueConverter.convert(col.field(), raw);
       if (v == null) {
-        throw new ConversionException("값이 비어 있습니다");
+        throw new ConversionException(Msg.of("server.value.empty"));
       }
       return v;
     } catch (ConversionException e) {
-      throw RecordErrors.invalidQuery(col.path() + ": " + e.getMessage());
+      throw RecordErrors.invalidQuery(Msg.of("server.query.value", col.path(), e.msg()));
     }
   }
 
@@ -258,11 +259,11 @@ public final class QuerySqlTranslator {
         return new Column(columnSql, field, path);
       }
       if (!field.isReference()) {
-        throw RecordErrors.invalidQuery(path + ": 참조 필드가 아니라 dot-walk 할 수 없습니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.notReference", path));
       }
       TableMeta target = tables.apply(field.reference());
       if (target == null) {
-        throw RecordErrors.invalidQuery(path + ": 참조 테이블이 없습니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.referenceMissing", path));
       }
       prefix.append(prefix.isEmpty() ? "" : ".").append(parts[i]);
       alias =
@@ -291,9 +292,10 @@ public final class QuerySqlTranslator {
     FieldMeta field =
         table
             .activeField(element)
-            .orElseThrow(() -> RecordErrors.invalidQuery(path + ": 알 수 없는 필드입니다"));
+            .orElseThrow(
+                () -> RecordErrors.invalidQuery(Msg.of("server.query.unknownField", path)));
     if (field.type().isSecret()) {
-      throw RecordErrors.invalidQuery(path + ": 알 수 없는 필드입니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.unknownField", path));
     }
     return field;
   }
