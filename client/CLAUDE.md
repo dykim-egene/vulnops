@@ -22,7 +22,7 @@ src/
 - TypeScript strict, `any` 금지.
 - 서버 상태는 TanStack Query. 쿼리 키: `['table', table, query, fields]`, `['record', table, sysId]`.
 - 필드 렌더링은 딕셔너리 타입 → 컴포넌트 레지스트리로 결정. 테이블명으로 분기하는 코드 금지.
-- Client Script는 반드시 `platform/script`의 Worker에서만 실행. 메인 스레드에서 `eval`/`new Function` 금지.
+- Client Script는 반드시 `platform/script`의 Worker에서만 실행. 메인 스레드에서 `eval`/`new Function` 금지. UI 페이지(P-20) 스크립트만 격리 프레임에서 실행한다 (ADR-009).
 - Access Token은 메모리에만 저장. localStorage/sessionStorage 금지.
 - html 필드·사용자 입력 렌더링은 DOMPurify로 sanitize. `dangerouslySetInnerHTML`은 sanitize 유틸 내부에서만.
 - 문구는 i18n 키. 영어 원문은 `shared/i18n/en.ts`, 한국어는 서버 패키지 `lang-ko`에 함께 추가한다 (누락은 `langKo.test.ts`가 검사). `t()`는 렌더링·이벤트 시점에 부르고 모듈 상수로 두지 않는다. 개발자용 콘솔 문구는 영어.

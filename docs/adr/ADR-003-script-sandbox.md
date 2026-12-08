@@ -22,6 +22,7 @@
 - 폼 조작은 메시지 기반 `form` API로만 (`docs/platform/client-script-api.md`). 서버 호출은 `callInclude()` 한 가지 경로로만 허용하며 서버에서 ACL 적용.
 - 통신이 비동기이므로 onSubmit은 `Promise<boolean>`을 반환한다.
 - CSP: `script-src 'self'`, `eval`은 Worker 내부에서만.
+- (2026-12-08 추가) UI 페이지(P-20) 스크립트는 DOM이 필요해 Worker 대신 권한 없는 프레임에서 실행한다. ADR-009.
 
 ### 공통
 - 클라이언트 검증은 UX용이다. 필수값·무결성은 서버(Business Rule/Data Policy)에서 다시 검증한다.
