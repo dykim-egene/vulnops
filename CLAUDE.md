@@ -99,11 +99,12 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | TODO |
 | P-13 | 워크플로우 + 승인 | `docs/specs/platform/P-13-workflow.md` | TODO |
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | TODO |
-| P-15 | 포털 + 요청 카탈로그(Record Producer) | `docs/specs/platform/P-15-portal.md` | TODO |
+| P-15 | 포털 + 요청 카탈로그(Record Producer) + 고객별 브랜딩(로그인 화면·포털) | `docs/specs/platform/P-15-portal.md` | TODO |
 | P-16 | SLA 정의·측정 | `docs/specs/platform/P-16-sla.md` | TODO |
 | P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | TODO |
 | P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
 | P-19 | 다국어(i18n)·언어팩 (기본 en, ServiceNow 방식) | `docs/specs/platform/P-19-i18n.md` | DONE (M7.5, 숫자 표시 형식은 미결) |
+| P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | APPROVED (M9) |
 ### 앱 (A)
 | A-01 | 취약점 관리 (`x_vuln` 스코프 패키지) | `docs/specs/apps/A-01-vulnerability.md` | v1 DONE (M6) · 1.1.0 전이 REST (M7.1) · 1.2.0 다국어 (M7.5) |
 | A-02 | CMDB (구성 항목·관계·식별/조정) — ITSM 기준 정보 | `docs/specs/apps/A-02-cmdb.md` | TODO (M13) |
