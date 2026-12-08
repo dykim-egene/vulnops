@@ -1,5 +1,6 @@
 package com.vulnops.config;
 
+import com.vulnops.common.MessageResolver;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.JwtPrincipalConverter;
@@ -54,7 +55,8 @@ public class SecurityConfig {
       ApiRateLimiter apiRateLimiter,
       ApiLogWriter apiLogWriter,
       SystemPropertyService systemProperties,
-      WsAccessService wsAccess)
+      WsAccessService wsAccess,
+      MessageResolver messages)
       throws Exception {
     http.authorizeHttpRequests(auth ->
             auth.requestMatchers(PUBLIC_PATHS)
@@ -80,7 +82,8 @@ public class SecurityConfig {
             e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
         // P-10 §5.4~§5.6: OAuth 연계 토큰의 허용 경로·IP·rate limit·호출 로그 (인증 직후)
         .addFilterAfter(
-            new IntegrationApiFilter(apiRateLimiter, apiLogWriter, systemProperties, wsAccess),
+            new IntegrationApiFilter(
+                apiRateLimiter, apiLogWriter, systemProperties, wsAccess, messages),
             BearerTokenAuthenticationFilter.class);
     return http.build();
   }
@@ -97,7 +100,7 @@ public class SecurityConfig {
     List<String> origins =
         allowedOrigins.stream().map(String::trim).filter(o -> !o.isEmpty()).toList();
     if (origins.contains("*")) {
-      throw new IllegalStateException("vulnops.cors.allowed-origins에 '*'는 허용되지 않습니다.");
+      throw new IllegalStateException("'*' is not allowed in vulnops.cors.allowed-origins");
     }
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOrigins(origins);

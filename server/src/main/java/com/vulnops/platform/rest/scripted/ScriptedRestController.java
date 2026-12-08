@@ -1,6 +1,8 @@
 package com.vulnops.platform.rest.scripted;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.MessageResolver;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.script.ScriptRunner;
@@ -47,11 +49,14 @@ public class ScriptedRestController {
   private final ScriptedRestCache cache;
   private final AclEngine acl;
   private final ScriptRunner runner;
+  private final MessageResolver messages;
 
-  public ScriptedRestController(ScriptedRestCache cache, AclEngine acl, ScriptRunner runner) {
+  public ScriptedRestController(
+      ScriptedRestCache cache, AclEngine acl, ScriptRunner runner, MessageResolver messages) {
     this.cache = cache;
     this.acl = acl;
     this.runner = runner;
+    this.messages = messages;
   }
 
   @RequestMapping({"/api/v1/x/{scope}/{apiId}", "/api/v1/x/{scope}/{apiId}/**"})
@@ -137,7 +142,7 @@ public class ScriptedRestController {
       throw new ApiException(
           status == null ? HttpStatus.INTERNAL_SERVER_ERROR : status,
           "SCRIPTED_REST_ERROR",
-          r.errorDetail());
+          Msg.text(r.errorDetail()));
     }
     HttpHeaders headers = new HttpHeaders();
     r.headers().forEach(headers::set);
@@ -182,13 +187,15 @@ public class ScriptedRestController {
     try {
       return JSON.readTree(text);
     } catch (JacksonException e) {
-      throw RecordErrors.badRequest("INVALID_JSON", "요청 본문이 JSON이 아닙니다");
+      throw RecordErrors.badRequest("INVALID_JSON", Msg.of("server.rest.bodyNotJson"));
     }
   }
 
-  private static ResponseEntity<ProblemDetail> methodNotAllowed(Set<String> allowed) {
+  private ResponseEntity<ProblemDetail> methodNotAllowed(Set<String> allowed) {
     ProblemDetail body =
-        ProblemDetail.forStatusAndDetail(HttpStatus.METHOD_NOT_ALLOWED, "허용되지 않는 메서드입니다");
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.METHOD_NOT_ALLOWED,
+            messages.resolve(Msg.of("server.rest.methodNotAllowed")));
     body.setProperty("code", "METHOD_NOT_ALLOWED");
     return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
         .header(HttpHeaders.ALLOW, String.join(", ", allowed))
@@ -197,11 +204,11 @@ public class ScriptedRestController {
   }
 
   private static ApiException notFound() {
-    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "API를 찾을 수 없습니다");
+    return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.rest.apiNotFound"));
   }
 
   private static ApiException tooLarge() {
     return new ApiException(
-        HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", "요청 본문이 1 MiB를 넘습니다");
+        HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", Msg.of("server.rest.bodyTooLarge"));
   }
 }

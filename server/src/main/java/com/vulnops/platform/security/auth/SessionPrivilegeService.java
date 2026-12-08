@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.auth;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.pipeline.AuditWriter;
 import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.TenantJdbc;
@@ -58,7 +59,7 @@ public class SessionPrivilegeService {
   public void elevate(AuthenticatedUser user, Set<String> requested) {
     if (user.impersonating()) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "IMPERSONATING", "Cannot elevate while impersonating");
+          HttpStatus.FORBIDDEN, "IMPERSONATING", Msg.of("server.auth.elevateImpersonating"));
     }
     TenantKey tenant = user.tenant();
     tenantJdbc.inTenant(
@@ -67,7 +68,7 @@ public class SessionPrivilegeService {
           Set<String> granted = roles.grantedElevatedRoles(jdbc, user.userSysId());
           if (requested.isEmpty() || !granted.containsAll(requested)) {
             throw new ApiException(
-                HttpStatus.FORBIDDEN, "ROLE_NOT_GRANTED", "Elevated role not granted");
+                HttpStatus.FORBIDDEN, "ROLE_NOT_GRANTED", Msg.of("server.auth.roleNotGranted"));
           }
           Set<String> active = new TreeSet<>(user.elevatedRoles());
           active.addAll(requested);
@@ -98,10 +99,13 @@ public class SessionPrivilegeService {
   public IssuedToken impersonate(AuthenticatedUser user, UUID targetId) {
     if (user.impersonating()) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "ALREADY_IMPERSONATING", "Already impersonating");
+          HttpStatus.BAD_REQUEST,
+          "ALREADY_IMPERSONATING",
+          Msg.of("server.auth.alreadyImpersonating"));
     }
     if (!user.hasRole(ADMIN)) {
-      throw new ApiException(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "ACCESS_DENIED", Msg.of("server.record.accessDenied"));
     }
     if (user.userSysId().equals(targetId)) {
       throw invalidTarget();
@@ -140,7 +144,8 @@ public class SessionPrivilegeService {
   /** 가장 종료. 실제 사용자 토큰을 다시 발급한다. */
   public IssuedToken endImpersonation(AuthenticatedUser user) {
     if (!user.impersonating()) {
-      throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_IMPERSONATING", "Not impersonating");
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, "NOT_IMPERSONATING", Msg.of("server.auth.notImpersonating"));
     }
     TenantKey tenant = user.tenant();
     UUID realId = user.impersonator().userSysId();
@@ -194,7 +199,7 @@ public class SessionPrivilegeService {
 
   private static ApiException invalidTarget() {
     return new ApiException(
-        HttpStatus.BAD_REQUEST, "INVALID_TARGET", "Invalid impersonation target");
+        HttpStatus.BAD_REQUEST, "INVALID_TARGET", Msg.of("server.auth.impersonationTarget"));
   }
 
   public record IssuedToken(String accessToken, long expiresIn, UserInfo user) {}

@@ -1,5 +1,7 @@
 package com.vulnops.platform.script;
 
+import com.vulnops.common.MessageResolver;
+import com.vulnops.common.Msg;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -13,10 +15,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ScriptExceptionHandler {
 
+  private final MessageResolver messages;
+
+  public ScriptExceptionHandler(MessageResolver messages) {
+    this.messages = messages;
+  }
+
   @ExceptionHandler(ScriptException.class)
   ResponseEntity<ProblemDetail> handle(ScriptException e) {
     HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-    ProblemDetail body = ProblemDetail.forStatusAndDetail(status, ScriptRunner.GENERIC_ERROR);
+    ProblemDetail body =
+        ProblemDetail.forStatusAndDetail(status, messages.resolve(Msg.of("server.script.error")));
     body.setProperty(
         "code", e.kind() == ScriptException.Kind.TIMEOUT ? "SCRIPT_TIMEOUT" : "SCRIPT_ERROR");
     return ResponseEntity.status(status).body(body);

@@ -1,5 +1,6 @@
 package com.vulnops.platform.record.query;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.query.EncodedQuery.Clause;
 import com.vulnops.platform.record.query.EncodedQuery.Condition;
@@ -38,7 +39,7 @@ final class EncodedQueryParser {
       return EncodedQuery.EMPTY;
     }
     if (query.length() > MAX_LENGTH) {
-      throw RecordErrors.invalidQuery("쿼리가 너무 깁니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.tooLong"));
     }
     List<Group> groups = new ArrayList<>();
     List<Order> orders = new ArrayList<>();
@@ -62,7 +63,7 @@ final class EncodedQueryParser {
       }
       if (token.isEmpty()) {
         if (or) {
-          throw RecordErrors.invalidQuery("^OR 뒤에 조건이 없습니다");
+          throw RecordErrors.invalidQuery(Msg.of("server.query.orWithoutNext"));
         }
         continue;
       }
@@ -75,12 +76,12 @@ final class EncodedQueryParser {
         continue;
       }
       if (++count > MAX_CONDITIONS) {
-        throw RecordErrors.invalidQuery("조건이 너무 많습니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.tooManyConditions"));
       }
       Condition condition = condition(token);
       if (or) {
         if (currentOr == null) {
-          throw RecordErrors.invalidQuery("^OR 앞에 조건이 없습니다");
+          throw RecordErrors.invalidQuery(Msg.of("server.query.orWithoutPrevious"));
         }
         currentOr.add(condition);
       } else {
@@ -127,7 +128,7 @@ final class EncodedQueryParser {
   private static Condition condition(String token) {
     Matcher m = FIELD.matcher(token);
     if (!m.find()) {
-      throw RecordErrors.invalidQuery("필드 이름이 올바르지 않습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.invalidField"));
     }
     String field = m.group();
     String rest = token.substring(field.length());
@@ -135,20 +136,20 @@ final class EncodedQueryParser {
       if (rest.startsWith(op.token())) {
         String value = rest.substring(op.token().length());
         if (op.isUnary() && !value.isEmpty()) {
-          throw RecordErrors.invalidQuery(op.token() + " 연산자는 값을 받지 않습니다");
+          throw RecordErrors.invalidQuery(Msg.of("server.query.unaryValue", op.token()));
         }
         if (op == Operator.BETWEEN && value.indexOf('@') < 0) {
-          throw RecordErrors.invalidQuery("BETWEEN 값은 a@b 형식입니다");
+          throw RecordErrors.invalidQuery(Msg.of("server.query.between"));
         }
         return new Condition(field, op, value);
       }
     }
-    throw RecordErrors.invalidQuery("허용되지 않는 연산자입니다");
+    throw RecordErrors.invalidQuery(Msg.of("server.query.invalidOperator"));
   }
 
   private static String orderField(String field) {
     if (!ORDER_FIELD.matcher(field).matches()) {
-      throw RecordErrors.invalidQuery("정렬 필드 이름이 올바르지 않습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.invalidOrderField"));
     }
     return field;
   }

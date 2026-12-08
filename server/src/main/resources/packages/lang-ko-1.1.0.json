@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.0.0",
+    "version" : "1.1.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-07T00:00:00Z",
-    "checksum" : "sha256:decbd8514db4a285198bb69e4d298507c907730fd9e3dff6fde827cbaaffbdc7"
+    "createdOn" : "2026-12-08T00:00:00Z",
+    "checksum" : "sha256:2d9859d7647431558008f64eef4e0b72b06cbff1a97bf12bc1b8589e03716fcc"
   },
   "entries" : [ {
     "table" : "sys_language",
@@ -4558,6 +4558,3076 @@
       "key" : "health.error",
       "language" : "ko",
       "message" : "연결 실패"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3400-7966-a6f0-c638ad922442",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.acl.operation",
+      "language" : "ko",
+      "message" : "operation은 create/read/write/delete입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3401-7085-9af3-392c1462ca70",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.acl.sysId",
+      "language" : "ko",
+      "message" : "sys_id가 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3402-7f38-87b1-69c033a1c7ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.alreadyImpersonating",
+      "language" : "ko",
+      "message" : "이미 다른 사용자로 가장하고 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3403-7ed5-9e64-ed6869f0c024",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.elevateImpersonating",
+      "language" : "ko",
+      "message" : "다른 사용자로 가장하는 동안에는 권한을 상승할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3404-71ac-b1ae-38a09420e6a3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.impersonationTarget",
+      "language" : "ko",
+      "message" : "가장할 수 없는 사용자입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3405-724d-ac66-0ca4e94cdbc9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.invalidCredentials",
+      "language" : "ko",
+      "message" : "로그인 정보가 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3406-732f-8892-2bf9d30c6c3e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.notImpersonating",
+      "language" : "ko",
+      "message" : "가장 중이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3407-77fc-a486-fd06feb4d70f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.origin",
+      "language" : "ko",
+      "message" : "허용되지 않는 Origin입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3408-7da5-9508-c29857bcd3e5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.roleNotGranted",
+      "language" : "ko",
+      "message" : "상승할 수 있는 역할이 부여되지 않았습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3409-7b0e-83d7-6a863e7d62d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.tooManyAttempts",
+      "language" : "ko",
+      "message" : "로그인 시도가 너무 많습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340a-7f93-9457-71959c9d483c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.auth.unauthorized",
+      "language" : "ko",
+      "message" : "로그인이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340b-7cad-9062-75533fed9704",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.backout.dataExists",
+      "language" : "ko",
+      "message" : "Commit으로 만든 테이블에 데이터가 있어 Back out할 수 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340c-743b-9d23-e3071c72762d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.backout.superseded",
+      "language" : "ko",
+      "message" : "Commit 이후 다시 변경된 레코드가 있어 Back out할 수 없습니다: {0} {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340d-7ad2-93ad-2d958bfa92e3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.commit.blocked",
+      "language" : "ko",
+      "message" : "해결할 수 없는 Preview 오류가 있어 Commit할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340e-737f-aecd-f0a50f68ba14",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.commit.databaseError",
+      "language" : "ko",
+      "message" : "데이터베이스 오류"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-340f-73bf-843a-3f60ba979a4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.commit.failed",
+      "language" : "ko",
+      "message" : "Commit이 실패해 모든 변경을 되돌렸습니다: {0} {1} — {2}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3410-726a-8d23-c52afdc583d9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.commit.unresolved",
+      "language" : "ko",
+      "message" : "모든 Preview 문제에 해결 선택(accept/skip)이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3411-7e20-b8cb-93688ce4b74a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.alias",
+      "language" : "ko",
+      "message" : "소문자·숫자·_와 점(.)만 쓸 수 있습니다 (예: x_vuln.nvd)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3412-771d-9655-f3256454222c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.allowedHosts.format",
+      "language" : "ko",
+      "message" : "호스트 형식이 올바르지 않습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3413-7073-88f1-a3ad6b9c66f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.allowedHosts.required",
+      "language" : "ko",
+      "message" : "이 자격증명을 보낼 호스트를 지정해야 합니다 (예: api.example.com, *.example.com)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3414-7ddf-b539-a108c6b20b22",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.apiKeyHeader",
+      "language" : "ko",
+      "message" : "API key 자격증명에는 헤더 이름이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3415-7a3e-80ba-df49fd326dd0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.basicUser",
+      "language" : "ko",
+      "message" : "Basic 자격증명에는 사용자 이름이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3416-7da3-9625-4f2a0a95b7ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.decrypt",
+      "language" : "ko",
+      "message" : "자격증명을 복호화할 수 없습니다 (마스터 키 확인)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3417-70f9-a531-9ee6b5540ed2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.headerName",
+      "language" : "ko",
+      "message" : "API key 헤더 이름이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3418-7924-bda5-8a19456e66cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.host",
+      "language" : "ko",
+      "message" : "자격증명의 허용 호스트(allowed_hosts)에 없는 호스트로는 보낼 수 없습니다 ({0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3419-7461-b6ad-2344ee671cce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.missing",
+      "language" : "ko",
+      "message" : "자격증명이 없거나 비활성입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341a-7445-8f4d-027ac77243ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.noSecret",
+      "language" : "ko",
+      "message" : "자격증명 secret이 설정되지 않았습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341b-756b-8346-0277590c799d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.noToken",
+      "language" : "ko",
+      "message" : "OAuth 토큰 응답에 access_token이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341c-734b-affa-fc8b2fb85ac8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.oauthClientId",
+      "language" : "ko",
+      "message" : "OAuth 자격증명에는 Client ID가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341d-7b0a-99dd-3b18474ee424",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.oauthFields",
+      "language" : "ko",
+      "message" : "OAuth 자격증명에 token_url과 client_id가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341e-789e-9f46-56e9c6f8fff0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.rekeyRole",
+      "language" : "ko",
+      "message" : "admin과 활성화된 security_admin 역할이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-341f-7b4c-8d1b-4a6bb87235be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.tokenFailed",
+      "language" : "ko",
+      "message" : "OAuth 토큰 발급 실패 (HTTP {0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3420-7a16-bb9d-436f72c4ee10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.tokenFormat",
+      "language" : "ko",
+      "message" : "OAuth 토큰 응답 형식이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3421-7d78-af30-70775f236e3e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.tokenUrl",
+      "language" : "ko",
+      "message" : "token_url 형식이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3422-7705-87fb-9446f66b043a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.type",
+      "language" : "ko",
+      "message" : "지원하지 않는 자격증명 유형입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3423-7329-9fe1-bbcb964306ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.credential.withAlias",
+      "language" : "ko",
+      "message" : "{0}: {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3424-73c2-8642-8ccc201ad05e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.attributes.duplicate",
+      "language" : "ko",
+      "message" : "중복된 키: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3425-7173-94e9-9c180470cf09",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.attributes.format",
+      "language" : "ko",
+      "message" : "key=value 형식이어야 합니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3426-79e9-ab9b-67733fc97cdc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.attributes.notAllowed",
+      "language" : "ko",
+      "message" : "허용되지 않는 속성: {0}={1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3427-7f5c-a1fd-ae6cdf062bbc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.columnExists",
+      "language" : "ko",
+      "message" : "이미 물리 컬럼이 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3428-7d48-9633-1e2648de8a69",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.exists",
+      "language" : "ko",
+      "message" : "이미 있는 필드입니다 (상속 포함)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3429-7a5a-90cf-199d25db0abe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.existsInChild",
+      "language" : "ko",
+      "message" : "하위 테이블 {0}에 같은 이름의 필드가 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342a-70d2-a34a-bacedc49b409",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.prefix",
+      "language" : "ko",
+      "message" : "baseline 테이블에 추가하는 필드는 '{0}'(으)로 시작해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342b-7f80-a8a7-47ccb3ebccf3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.protectedDeactivate",
+      "language" : "ko",
+      "message" : "표준·baseline 필드는 비활성화할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342c-721d-9bd2-1359a7293268",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.protectedDelete",
+      "language" : "ko",
+      "message" : "표준·baseline 필드는 삭제할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342d-7273-90c1-9d0fa4ec9f65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.protectedUnique",
+      "language" : "ko",
+      "message" : "표준·baseline 필드의 unique는 바꿀 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342e-7177-b3ec-df991b129b71",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.sysPrefix",
+      "language" : "ko",
+      "message" : "sys_ 접두어는 표준 필드 전용입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-342f-74f6-af1b-066ccf425b94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.unknownStandard",
+      "language" : "ko",
+      "message" : "알 수 없는 표준 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3430-7e2e-b750-27ac7739c51b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.field.unknownType",
+      "language" : "ko",
+      "message" : "알 수 없는 필드 타입입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3431-7775-86b7-01e001cb8a30",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.identifier.format",
+      "language" : "ko",
+      "message" : "소문자로 시작하는 영문 소문자·숫자·밑줄 63자 이내여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3432-7b41-b91c-27336d4c28e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.immutable",
+      "language" : "ko",
+      "message" : "생성 후 바꿀 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3433-7483-b78b-dcf0a99025c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.maxLength.increaseOnly",
+      "language" : "ko",
+      "message" : "max_length는 늘리기만 할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3434-710a-9e93-9db143e6dff6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.maxLength.max",
+      "language" : "ko",
+      "message" : "너무 깁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3435-712e-9778-8d605b451975",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.maxLength.min",
+      "language" : "ko",
+      "message" : "1 이상이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3436-73c5-a3ca-dab360cd050a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.numberPrefix.format",
+      "language" : "ko",
+      "message" : "영문 대문자로 시작하는 대문자·숫자 2~10자여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3437-7188-80b2-bac2d64172a7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.reference.missing",
+      "language" : "ko",
+      "message" : "참조 테이블이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3438-742c-a81e-1a59aa627e5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.scope.missing",
+      "language" : "ko",
+      "message" : "스코프가 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3439-7ecf-9889-caf137009ece",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.superClass.depth",
+      "language" : "ko",
+      "message" : "상속 깊이는 {0}단계까지입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343a-70f3-946f-8024f5732fd5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.superClass.missing",
+      "language" : "ko",
+      "message" : "상위 테이블이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343b-74f9-ab51-10c53bc6d74e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.superClass.notExtendable",
+      "language" : "ko",
+      "message" : "확장할 수 없는 테이블입니다 (is_extendable=false)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343c-79f4-a153-1e09bb5d2d38",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.exists",
+      "language" : "ko",
+      "message" : "이미 존재하는 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343d-7a84-9546-15605f95accf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.hasChildren",
+      "language" : "ko",
+      "message" : "다른 테이블이 확장한 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343e-789d-ab41-051994f86e1e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.missing",
+      "language" : "ko",
+      "message" : "테이블이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-343f-7dc9-8040-eee66823b88b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.notEmpty",
+      "language" : "ko",
+      "message" : "테이블에 레코드가 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3440-79e3-ab58-fbc76c09583a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.prefix",
+      "language" : "ko",
+      "message" : "테이블 이름은 '{0}'(으)로 시작해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3441-7a41-af32-8e74fcec2630",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.reserved",
+      "language" : "ko",
+      "message" : "예약어는 테이블 이름으로 쓸 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3442-7918-86c3-5fb4b18f6a58",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.table.sysPrefix",
+      "language" : "ko",
+      "message" : "sys_ 접두어는 코어 테이블 전용입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3443-755b-a5f7-f81bb0b84289",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.tableRecord",
+      "language" : "ko",
+      "message" : "테이블 레코드는 직접 삭제할 수 없습니다. 테이블(sys_db_object)을 삭제하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3444-7fa2-8bbd-8da2b719528c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.tableRecord.exists",
+      "language" : "ko",
+      "message" : "테이블 레코드가 이미 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3445-7b3a-8374-52ee0a028cef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.unique.duplicates",
+      "language" : "ko",
+      "message" : "중복된 값이 있어 unique를 설정할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3446-7000-8fbc-01f102c1cff9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.dict.updateSynch.mismatch",
+      "language" : "ko",
+      "message" : "상속 테이블은 루트 테이블과 update_synch가 같아야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3447-788d-ab19-8b8d21a4cb18",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.duplicate",
+      "language" : "ko",
+      "message" : "이미 사용 중인 값입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3448-7a46-a6b5-6dc94cb16699",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.invalidChoice",
+      "language" : "ko",
+      "message" : "허용되지 않는 값입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3449-7044-bfb8-a413963263fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.maxLength",
+      "language" : "ko",
+      "message" : "최대 {0}자입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344a-7121-b129-be48e2fc33c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.range",
+      "language" : "ko",
+      "message" : "1~{0} 사이여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344b-7344-bb3a-34e5474ef9ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.readOnly",
+      "language" : "ko",
+      "message" : "읽기 전용 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344c-7369-bac0-b622c78e33a7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.referenceMissing",
+      "language" : "ko",
+      "message" : "참조 대상 레코드가 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344d-7878-8ca4-b7f507e41bb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.required",
+      "language" : "ko",
+      "message" : "필수 항목입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344e-7e91-9f67-6f15e87cf9ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.field.unknown",
+      "language" : "ko",
+      "message" : "알 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-344f-7ae4-9d07-0a050a684116",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.i18n.language.englishRequired",
+      "language" : "ko",
+      "message" : "영어는 기준 언어라서 이름 변경, 비활성화, 삭제를 할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3450-74b9-a387-e9f100631e65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.i18n.language.format",
+      "language" : "ko",
+      "message" : "en, ko처럼 소문자 언어 코드를 쓰세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3451-7630-968c-ea5392caca4c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.i18n.language.notActive",
+      "language" : "ko",
+      "message" : "활성화되지 않은 언어입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3452-70c8-8155-9d8f8886a7fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.i18n.text.target",
+      "language" : "ko",
+      "message" : "테이블 {0}의 translated_text 또는 translated_html 필드가 아닙니다: {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3453-7205-b87e-7df6bfc3e84e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.apiUnavailable",
+      "language" : "ko",
+      "message" : "OAuth client가 쓸 수 없는 API입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3454-7f9e-93c4-cb5102c3b86b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.clientIdImmutable",
+      "language" : "ko",
+      "message" : "Client ID는 바꿀 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3455-7dc2-98a9-dee7d6f7de28",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.ip.format",
+      "language" : "ko",
+      "message" : "IP 주소 형식이 아닙니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3456-7ac4-876e-6ce990bc7b39",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.ip.max",
+      "language" : "ko",
+      "message" : "최대 {0}개까지 지정할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3457-7818-a3d3-5eb531379a16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.ip.prefixNumber",
+      "language" : "ko",
+      "message" : "CIDR 접두어 길이가 숫자가 아닙니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3458-7138-b177-db0660e0e451",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.ip.prefixRange",
+      "language" : "ko",
+      "message" : "CIDR 접두어 길이는 0~{0}이어야 합니다: {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3459-7dd0-967d-4c62653bbd94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.ipDenied",
+      "language" : "ko",
+      "message" : "허용되지 않은 클라이언트 IP입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345a-7ca3-ac76-b96473b9914f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.rateLimited",
+      "language" : "ko",
+      "message" : "호출 한도를 넘었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345b-75ad-8252-8f4ac58144d2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.secretRole",
+      "language" : "ko",
+      "message" : "security_admin 역할을 활성화해야 secret을 발급할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345c-7c43-bb1b-6311a1fb0305",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.tokenTtl",
+      "language" : "ko",
+      "message" : "{0}~{1}초 사이여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345d-750e-8812-4de5de30bed0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.userType",
+      "language" : "ko",
+      "message" : "user_type이 integration인 사용자만 지정할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345e-7d1f-a2d8-0f4a98002ece",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.oauth.wsAccess",
+      "language" : "ko",
+      "message" : "웹 서비스 접근이 꺼진 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-345f-7f1d-be79-eee0d32a0b77",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.blockedAddress",
+      "language" : "ko",
+      "message" : "차단된 주소 대역(사설·루프백·링크로컬·메타데이터 등)으로 해석되는 호스트입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3460-730f-9995-9432caeee6da",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.blockedHost",
+      "language" : "ko",
+      "message" : "허용 호스트 목록(vulnops.rest.outbound.allowlist)에 없는 호스트입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3461-7dd8-8293-525ce42b20e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.bodyTooLarge",
+      "language" : "ko",
+      "message" : "요청 본문이 1MB를 넘습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3462-7d3c-bbb9-8f8599f70aed",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.connection",
+      "language" : "ko",
+      "message" : "연결 오류: {0} ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3463-7503-9c3a-eaf1014f8d98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.deadline",
+      "language" : "ko",
+      "message" : "호출 시간 제한에 도달했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3464-70f1-9828-0e18283b23f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.functionMissing",
+      "language" : "ko",
+      "message" : "REST 메시지 함수가 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3465-746f-b908-600748a6bce2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.headerForbidden",
+      "language" : "ko",
+      "message" : "{0} 헤더는 지정할 수 없습니다 (인증은 자격증명 alias로만)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3466-73f8-8a2b-11ae404d0cc7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.headerNewline",
+      "language" : "ko",
+      "message" : "헤더 값에 줄바꿈을 넣을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3467-7e70-abdf-2906cb98dd9c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.httpOnly",
+      "language" : "ko",
+      "message" : "http(s) URL만 허용됩니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3468-7670-8b51-5e281ad95769",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.httpsOnly",
+      "language" : "ko",
+      "message" : "https URL만 허용됩니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3469-72bb-a164-c90ada819864",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.messageMissing",
+      "language" : "ko",
+      "message" : "REST 메시지가 없거나 비활성입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346a-7006-87a9-981f40cfa801",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.messageName",
+      "language" : "ko",
+      "message" : "REST 메시지 이름은 'scope.Name' 형식입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346b-714f-a88c-8ba9f26a7528",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.responseTooLarge",
+      "language" : "ko",
+      "message" : "응답 본문이 {0}MB를 넘습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346c-76f0-a75a-89c2f121945b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.scriptDeadline",
+      "language" : "ko",
+      "message" : "스크립트 실행 시간 제한에 도달했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346d-7fa6-bddb-3e8c4a37985e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.timeout",
+      "language" : "ko",
+      "message" : "응답 시간 제한({0}ms)을 넘었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346e-7181-a646-f88f9b034a75",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.unknownHost",
+      "language" : "ko",
+      "message" : "호스트를 찾을 수 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-346f-7717-b0db-8eadeb51f0b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.userInfo",
+      "language" : "ko",
+      "message" : "URL에 사용자 정보를 넣을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3470-7a32-aa27-fec1b873f5fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.duplicate",
+      "language" : "ko",
+      "message" : "같은 레코드의 엔트리가 중복되었습니다: {0} {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3471-763a-8202-53d13855e07d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.entry",
+      "language" : "ko",
+      "message" : "엔트리 형식이 올바르지 않습니다 (table, sysId, action, payload)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3472-7e5e-b39a-dd4397536b78",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.json",
+      "language" : "ko",
+      "message" : "패키지 JSON 형식이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3473-737e-9e34-2aed073ce473",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.manifest",
+      "language" : "ko",
+      "message" : "manifest(name, scope, version)가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3474-7ba0-bebc-cd28e578661d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.tooLarge",
+      "language" : "ko",
+      "message" : "패키지는 10MB 이하여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3475-7e2d-bd7f-0d0a24109639",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.package.type",
+      "language" : "ko",
+      "message" : "Update Set 패키지(type=update_set)만 가져올 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3476-744b-825e-09343f5ee7b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.allowed",
+      "language" : "ko",
+      "message" : "허용된 선택: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3477-78d5-97e6-483619ae735e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.checksum",
+      "language" : "ko",
+      "message" : "패키지 checksum이 일치하지 않습니다 (변조 또는 손상)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3478-70e3-b62b-d345dee8e7ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.exists",
+      "language" : "ko",
+      "message" : "대상 환경에 이미 같은 레코드가 있습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3479-7fc2-9cf1-c187563cbf0c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.field",
+      "language" : "ko",
+      "message" : "대상 환경에 필드가 없습니다: {0}.{1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347a-7062-8723-a25b35b868a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.modified",
+      "language" : "ko",
+      "message" : "대상 레코드가 원본 기준 이후 변경됐습니다 (base {0}, 대상 {1}): {2}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347b-7b82-88d5-a4fa77579fe6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.notResolvable",
+      "language" : "ko",
+      "message" : "해결할 수 없는 문제입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347c-7692-b704-7f1ac05cfe26",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.problem",
+      "language" : "ko",
+      "message" : "Preview 문제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347d-74fa-a8dc-8f5700ef7c1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.protected",
+      "language" : "ko",
+      "message" : "baseline protected 레코드를 변경합니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347e-7409-9d47-f25b188434d9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.referenceRecord",
+      "language" : "ko",
+      "message" : "참조 대상 레코드가 없습니다: {0}.{1} → {2} {3}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-347f-7b39-ad03-7cbe7299c953",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.referenceTable",
+      "language" : "ko",
+      "message" : "참조 테이블이 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3480-74db-b86b-1264207ad3fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.resolution",
+      "language" : "ko",
+      "message" : "resolution은 accept 또는 skip이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3481-7be8-b32e-232477afde8a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.scope",
+      "language" : "ko",
+      "message" : "대상 환경에 스코프 '{0}'가 설치되어 있지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3482-76f0-b75b-0796ad294fe3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.script",
+      "language" : "ko",
+      "message" : "스크립트 구문 오류 {0}.{1} (line {2}, column {3}): {4}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3483-7479-8a21-15e450be38e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.table",
+      "language" : "ko",
+      "message" : "대상 환경에 테이블이 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3484-7630-a600-9430ce0b144c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.between",
+      "language" : "ko",
+      "message" : "BETWEEN 값은 a@b 형식입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3485-7bbc-a48c-9935ae44388e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.fieldDenied",
+      "language" : "ko",
+      "message" : "{0}: 조회 조건에 쓸 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3486-7ee7-9e55-c9acd4c64128",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.inList",
+      "language" : "ko",
+      "message" : "{0}: IN 목록이 비었거나 너무 깁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3487-782d-93f5-84ad33f4236d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.incomparable",
+      "language" : "ko",
+      "message" : "비교할 수 없는 값입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3488-7037-93ca-551912b0bda5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.invalidField",
+      "language" : "ko",
+      "message" : "필드 이름이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3489-77eb-a33f-112cdb03a3ce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.invalidOperator",
+      "language" : "ko",
+      "message" : "허용되지 않는 연산자입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348a-784f-ae25-b501aa8d6e22",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.invalidOrderField",
+      "language" : "ko",
+      "message" : "정렬 필드 이름이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348b-7952-835b-e0fba3b35cfe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.javascript",
+      "language" : "ko",
+      "message" : "쿼리의 javascript: 값은 gs.getUserID(), gs.nowDateTime()만 사용할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348c-7fb0-a4bc-c89f366724be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.jsonField",
+      "language" : "ko",
+      "message" : "{0}: JSON 필드는 비어 있음 여부만 조회할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348d-7250-a1f5-f23e98c0c5ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.noValue",
+      "language" : "ko",
+      "message" : "{0}: 비교 값이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348e-70ad-810a-b2b4255c0d95",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.notComparable",
+      "language" : "ko",
+      "message" : "{0}: 크기 비교를 할 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-348f-7ef7-8482-8d3dcc1a5204",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.notReference",
+      "language" : "ko",
+      "message" : "{0}: 참조 필드가 아니라 dot-walk 할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3490-7ec6-bce3-ef757c52c024",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.notSortable",
+      "language" : "ko",
+      "message" : "{0}: 정렬할 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3491-7065-a72b-950c445a9a80",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.orWithoutNext",
+      "language" : "ko",
+      "message" : "^OR 뒤에 조건이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3492-7cf8-82f4-ed7b81af106a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.orWithoutPrevious",
+      "language" : "ko",
+      "message" : "^OR 앞에 조건이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3493-7021-a056-ef94883bfcfe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.referenceMissing",
+      "language" : "ko",
+      "message" : "{0}: 참조 테이블이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3494-7a44-a5bf-c09c705a6945",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.textOnly",
+      "language" : "ko",
+      "message" : "{0}: 문자열 필드만 패턴 검색할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3495-77cc-895a-37e872c30ac8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.tooLong",
+      "language" : "ko",
+      "message" : "쿼리가 너무 깁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3496-7f5a-929a-2cb3d0a74d92",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.tooManyConditions",
+      "language" : "ko",
+      "message" : "조건이 너무 많습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3497-7d1e-b058-21509baf339c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.typeMismatch",
+      "language" : "ko",
+      "message" : "{0}: 비교할 필드의 타입이 다릅니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3498-735c-ae56-8732bfbf025e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.unaryValue",
+      "language" : "ko",
+      "message" : "{0} 연산자는 값을 받지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3499-7038-8141-c2d26d2ec6bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.unknownField",
+      "language" : "ko",
+      "message" : "{0}: 알 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349a-7032-8185-8666fc91d377",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.query.value",
+      "language" : "ko",
+      "message" : "{0}: {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349b-7e7f-98ff-2dbc2da15661",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.accessDenied",
+      "language" : "ko",
+      "message" : "권한이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349c-778e-910e-4cddf1f57cb5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.conflict",
+      "language" : "ko",
+      "message" : "다른 사용자가 먼저 레코드를 변경했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349d-713f-956f-97bba9f66ce9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.displayValue",
+      "language" : "ko",
+      "message" : "display_value는 false, true, all 중 하나입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349e-718a-8605-ad43537f7363",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.field.denied",
+      "language" : "ko",
+      "message" : "이 필드에 대한 권한이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-349f-7c60-a652-f3cf55945213",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.ifMatch",
+      "language" : "ko",
+      "message" : "If-Match는 sys_mod_count 값이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a0-7a06-907e-7e98d37ef699",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.notFound",
+      "language" : "ko",
+      "message" : "레코드를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a1-7116-bfa2-40fa0bf0cf3c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.notSecretField",
+      "language" : "ko",
+      "message" : "password2 필드가 아닙니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a2-713e-a857-3061ecc02ae2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.paging",
+      "language" : "ko",
+      "message" : "limit은 1 이상, offset은 0 이상입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a3-705f-aea0-5a9ae490d6b6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.protected",
+      "language" : "ko",
+      "message" : "baseline 보호 레코드는 삭제할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a4-7ea9-a60b-b1765bfbd383",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.systemManaged",
+      "language" : "ko",
+      "message" : "시스템이 관리하는 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a5-7d43-97a0-c47be95addf8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.tableNotFound",
+      "language" : "ko",
+      "message" : "테이블을 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a6-7a6d-aa62-ede3fa745dc0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.unknownField",
+      "language" : "ko",
+      "message" : "알 수 없는 필드: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a7-7f18-ba2d-d0c38793cc12",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.record.validation",
+      "language" : "ko",
+      "message" : "입력값을 확인하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a8-78f7-88a0-b4d4e42b5546",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.alias",
+      "language" : "ko",
+      "message" : "credential_alias가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34a9-7101-b7aa-9ebb1c27af52",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.auth",
+      "language" : "ko",
+      "message" : "원격 인증·권한 실패 (HTTP {0}, update_set_source 역할 확인)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34aa-7689-982b-7b2bcef64510",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.credentialType",
+      "language" : "ko",
+      "message" : "원격 인스턴스는 OAuth client credentials 자격증명만 쓸 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ab-766c-a10c-e3b9fdcade68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.failed",
+      "language" : "ko",
+      "message" : "원격 호출 실패 (HTTP {0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ac-790b-9bd5-0d349ef45193",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.format",
+      "language" : "ko",
+      "message" : "원격 응답 형식이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ad-76fc-8e83-548d907c42c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.inactive",
+      "language" : "ko",
+      "message" : "비활성 원격 인스턴스입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ae-785d-a343-4f840e6bbabe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.notComplete",
+      "language" : "ko",
+      "message" : "원격 Update Set이 완료 상태가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34af-77da-b899-88ba29948813",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.notFound",
+      "language" : "ko",
+      "message" : "원격 Update Set이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b0-7d73-9729-20fc0fec5b7c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remote.notJson",
+      "language" : "ko",
+      "message" : "원격 응답이 JSON이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b1-7816-9047-0aac8aca4ee1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.remoteSet.state",
+      "language" : "ko",
+      "message" : "Remote Update Set 상태가 {0}일 때는 할 수 없습니다 (가능: {1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b2-7202-a6d1-a427a1e2a18f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.request.invalidParam",
+      "language" : "ko",
+      "message" : "{0} 값이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b3-7dcf-8064-1c49fa883e3f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.request.notFound",
+      "language" : "ko",
+      "message" : "찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b4-7b3c-955e-b03746f0c63b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.request.uuid",
+      "language" : "ko",
+      "message" : "UUID 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b5-7c87-9720-96d5a4af1358",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.apiId",
+      "language" : "ko",
+      "message" : "소문자·숫자·_·-만 쓸 수 있습니다 (80자 이하, 첫 글자는 소문자·숫자)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b6-74ab-8b05-e41ab4354345",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.apiNotFound",
+      "language" : "ko",
+      "message" : "API를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b7-7ad2-92ba-707fa93110c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.bodyNotJson",
+      "language" : "ko",
+      "message" : "요청 본문이 JSON이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b8-7cc4-8afa-c6db0de78a9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.bodyTooLarge",
+      "language" : "ko",
+      "message" : "요청 본문이 1 MiB를 넘습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34b9-7d08-ad60-97a0fe69efab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.bodyTooLarge",
+      "language" : "ko",
+      "message" : "요청 본문은 1MB까지입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ba-71d8-9750-469fc615ca8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.clientId",
+      "language" : "ko",
+      "message" : "OAuth client sys_id가 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34bb-7045-9534-a4ea15778b83",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.clientUnusable",
+      "language" : "ko",
+      "message" : "사용할 수 있는 OAuth client가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34bc-7730-9217-364a6b2f40e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.failed",
+      "language" : "ko",
+      "message" : "요청을 실행하지 못했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34bd-789d-9e6a-7bbdc39af1c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.headerForbidden",
+      "language" : "ko",
+      "message" : "이 헤더는 지정할 수 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34be-7f45-9929-ef1b59694320",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.headerValue",
+      "language" : "ko",
+      "message" : "헤더 값이 올바르지 않습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34bf-7908-b1ed-b45e042d8370",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.interrupted",
+      "language" : "ko",
+      "message" : "요청이 중단되었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c0-70af-b15c-a0330a25ad9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.noPort",
+      "language" : "ko",
+      "message" : "서버 포트를 알 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c1-7a75-be52-f608ce2bac27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.path",
+      "language" : "ko",
+      "message" : "경로는 /api/v1/table/ 또는 /api/v1/x/로 시작해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c2-7533-b6d6-922b4aff096e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.pathChars",
+      "language" : "ko",
+      "message" : "경로에 허용되지 않는 문자열이 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c3-7c26-9b87-f95afbb08a9e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.role",
+      "language" : "ko",
+      "message" : "rest_api_explorer 역할이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c4-70f1-946e-aa0947bd72f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.runAs",
+      "language" : "ko",
+      "message" : "runAs는 비우거나 oauth_client:{sys_id} 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c5-7c1d-a4fa-a7edaf444bec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.explorer.runAsRole",
+      "language" : "ko",
+      "message" : "연계 사용자로 실행하려면 admin과 활성화된 security_admin 역할이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c6-7dfd-86c7-861d32c4667a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.header.name",
+      "language" : "ko",
+      "message" : "헤더 이름이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c7-7819-81c5-4551fa8d5e69",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.httpMethod",
+      "language" : "ko",
+      "message" : "GET/POST/PUT/PATCH/DELETE 중 하나여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c8-772c-a631-5eb827ee5ff3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.jsonObject",
+      "language" : "ko",
+      "message" : "JSON 객체여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34c9-73e1-9590-38479548ac1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.jsonObjectExample",
+      "language" : "ko",
+      "message" : "JSON 객체여야 합니다 (예: {\"Accept\": \"application/json\"})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ca-73aa-9cff-82d1d3649539",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.jsonObjectNamed",
+      "language" : "ko",
+      "message" : "{0}은(는) JSON 객체여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34cb-7f37-bd7d-9f2323164907",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.jsonPath.start",
+      "language" : "ko",
+      "message" : "JSONPath는 $로 시작해야 합니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34cc-752e-8f01-99279cb8bfb1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.jsonPath.unsupported",
+      "language" : "ko",
+      "message" : "지원하지 않는 JSONPath입니다 ($, .field, [n]만): {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34cd-716b-99b6-280427030b12",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.method.unsupported",
+      "language" : "ko",
+      "message" : "지원하지 않는 HTTP 메서드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ce-7361-b146-96618d3b8560",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.method.unsupportedNamed",
+      "language" : "ko",
+      "message" : "지원하지 않는 HTTP 메서드입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34cf-7574-ac6a-8edc89bb8ba6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.methodNotAllowed",
+      "language" : "ko",
+      "message" : "허용되지 않는 메서드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d0-7dcf-825a-8caff6511fde",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.relativePath",
+      "language" : "ko",
+      "message" : "/로 시작하고 세그먼트는 영문·숫자·._~- 또는 {이름} 형식이어야 합니다 (경로 변수 이름 중복 불가)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d1-7f6f-a6b9-0bf3eb1b126e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.sameScope",
+      "language" : "ko",
+      "message" : "Scripted REST API와 같은 애플리케이션 스코프에서 만들어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d2-7eb5-926d-ad8f4aa0b303",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.stringValue",
+      "language" : "ko",
+      "message" : "값은 문자열이어야 합니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d3-7104-b721-bc38a9e3a293",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.assertFailed",
+      "language" : "ko",
+      "message" : "{0} {1}{2} 실패 (실제: {3})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d4-7ec5-b0aa-0483a7fe8215",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.assertions",
+      "language" : "ko",
+      "message" : "assertions는 JSON 배열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d5-78ec-aed2-402ce3a4d46c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.body",
+      "language" : "ko",
+      "message" : "응답이 JSON이 아니거나 너무 큽니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d6-7ac0-a239-c2b73b757cfb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.extract",
+      "language" : "ko",
+      "message" : "extract는 JSON 객체여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d7-73ce-850b-3afd1b4f82e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.noVariableValue",
+      "language" : "ko",
+      "message" : "변수 {0}: {1} 값이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d8-7d90-a8d0-fa446ad8dcb9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.none",
+      "language" : "ko",
+      "message" : "없음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34d9-73e7-b78c-7f5892cc1fe6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.skipped",
+      "language" : "ko",
+      "message" : "실행 시간 한도(5분)를 넘어 건너뜀"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34da-7d90-ac9c-5abb8fde5984",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.status",
+      "language" : "ko",
+      "message" : "status {0} (기대 {1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34db-7ac9-948a-efcb09f90539",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.tooMany",
+      "language" : "ko",
+      "message" : "한 컬렉션은 테스트 {0}건까지 실행합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34dc-75e9-9848-167df51c16d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.unknownVariable",
+      "language" : "ko",
+      "message" : "정의되지 않은 변수입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34dd-796d-8311-60e50a39c8f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.test.unsupportedOp",
+      "language" : "ko",
+      "message" : "지원하지 않는 op: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34de-79ec-8fbc-5ea5350e894b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.rest.version",
+      "language" : "ko",
+      "message" : "v1, v2 … 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34df-7a8b-8094-2e5bf6fc0477",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.aborted",
+      "language" : "ko",
+      "message" : "Business Rule에 의해 작업이 중단되었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e0-751e-9574-7ebe6a57f696",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.apiName",
+      "language" : "ko",
+      "message" : "api_name이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e1-758e-9567-2a55404babed",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.error",
+      "language" : "ko",
+      "message" : "스크립트 실행 중 오류가 발생했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e2-776a-a703-5985f662c032",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.includeNotFound",
+      "language" : "ko",
+      "message" : "Script Include를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e3-7006-8140-9240492c4d55",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.methodNotFound",
+      "language" : "ko",
+      "message" : "메서드를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e4-765e-adcd-e3bfb68c8193",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.notClientCallable",
+      "language" : "ko",
+      "message" : "클라이언트에서 호출할 수 없는 Script Include입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e5-7cb3-9e79-2f29a3347e7d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.position",
+      "language" : "ko",
+      "message" : "{0}행 {1}열: {2}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e6-7885-9576-7715120f38b7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.required",
+      "language" : "ko",
+      "message" : "script가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e7-7171-97d6-10fd999afc3d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.syntax",
+      "language" : "ko",
+      "message" : "스크립트 구문 오류가 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e8-7026-84bf-5c0814d46d44",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.tooLong",
+      "language" : "ko",
+      "message" : "script가 너무 깁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34e9-78a1-aeb8-c88912a7c97e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.script.type",
+      "language" : "ko",
+      "message" : "type은 business_rule/script_include/acl/background/expression/client/rest_operation입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ea-79c5-a775-e3220474fe2d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.tenant.exists",
+      "language" : "ko",
+      "message" : "이미 있는 테넌트입니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34eb-7d3f-bd8d-62a4a5466345",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.tenant.notFound",
+      "language" : "ko",
+      "message" : "테넌트를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ec-7b07-a53a-8246ffa56480",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.appPath",
+      "language" : "ko",
+      "message" : "/app/로 시작하는 내부 경로만 허용합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ed-723b-8a04-715e4ee0e87c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.clientScript.field",
+      "language" : "ko",
+      "message" : "onChange 스크립트는 필드가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ee-7e1d-9428-043511b2f0d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.clientScript.type",
+      "language" : "ko",
+      "message" : "onLoad/onChange/onSubmit 중 하나여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ef-7162-8995-e3f556e368bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.columns.array",
+      "language" : "ko",
+      "message" : "최대 {0}개 배열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f0-76d7-b175-e1414c44914d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.columns.duplicate",
+      "language" : "ko",
+      "message" : "columns[{0}]: 중복된 필드입니다 ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f1-7f87-a226-41db191612fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.columns.missing",
+      "language" : "ko",
+      "message" : "columns[{0}]: 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f2-7402-aba9-2a4630d52be3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.condition.dotWalk",
+      "language" : "ko",
+      "message" : "dot-walk 조건은 쓸 수 없습니다 ({0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f3-7d87-bd2e-8ca83d77da57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.condition.dynamic",
+      "language" : "ko",
+      "message" : "동적 값은 {0}만 쓸 수 있습니다 ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f4-7a1c-8363-6e507313e0cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.fieldNotInTable",
+      "language" : "ko",
+      "message" : "대상 테이블에 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f5-7ae5-9b84-b9b4bf219827",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.fieldNotInTableNamed",
+      "language" : "ko",
+      "message" : "대상 테이블에 없는 필드입니다 ({0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f6-7dac-8fa0-ef142669b773",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.columns",
+      "language" : "ko",
+      "message" : "{0}.columns: 1 또는 2여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f7-7420-88e1-5d4cf04e2587",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.elementType",
+      "language" : "ko",
+      "message" : "{0}: field 또는 type(spacer/annotation)이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f8-7cab-8598-3347816e20ce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.elements",
+      "language" : "ko",
+      "message" : "{0}.elements: 0~100개 배열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34f9-73e7-ab34-eee2ae30b2e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.elementsTotal",
+      "language" : "ko",
+      "message" : "sections: 요소는 폼 전체 200개 이하여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34fa-70c2-9942-4add837b9c6e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.field",
+      "language" : "ko",
+      "message" : "{0}.field: 이 테이블의 필드 이름이어야 합니다 (dot-walk 불가)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34fb-76d4-9c17-7ddf19beca50",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.fieldDuplicate",
+      "language" : "ko",
+      "message" : "{0}.field: 중복된 필드입니다 ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34fc-71be-853a-460d37742c72",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.fieldMissing",
+      "language" : "ko",
+      "message" : "{0}.field: 딕셔너리에 없는 필드입니다 ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34fd-7f7b-a1cc-3b5911f8bb05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.id",
+      "language" : "ko",
+      "message" : "{0}.id: ^[a-z][a-z0-9_]{0,39}$ 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34fe-736b-8050-903147712195",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.idDuplicate",
+      "language" : "ko",
+      "message" : "{0}.id: 중복된 섹션 id입니다 ({1})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-34ff-7344-a330-1845435a3946",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.label",
+      "language" : "ko",
+      "message" : "{0}.label: 100자 이하 문자열 또는 null이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3500-7ce6-aa89-721eb3d19705",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.object",
+      "language" : "ko",
+      "message" : "{0}: 객체여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3501-7c16-9382-4912f3ada7c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.relatedField",
+      "language" : "ko",
+      "message" : "{0}.field: {1}에서 이 테이블을 가리키는 reference 필드여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3502-717e-9481-15db6c102073",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.relatedLists",
+      "language" : "ko",
+      "message" : "related_lists: 0~10개 배열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3503-73bd-a183-4b076577f1f1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.rootObject",
+      "language" : "ko",
+      "message" : "$: 객체여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3504-7092-bbc0-b89b6c0fa81f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.sections",
+      "language" : "ko",
+      "message" : "sections: 1~20개 배열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3505-7029-9217-b63d930ce63b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.span",
+      "language" : "ko",
+      "message" : "{0}.span: \"full\"만 허용합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3506-72fd-a3d3-a8bf36cfca26",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.tableMissing",
+      "language" : "ko",
+      "message" : "{0}.table: 딕셔너리에 없는 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3507-79bc-ac71-e1cdff1f8e24",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.text",
+      "language" : "ko",
+      "message" : "{0}.text: 500자 이하 문자열이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3508-79b9-8b74-e6feca19ad9a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.title",
+      "language" : "ko",
+      "message" : "{0}.title: 100자 이하 문자열 또는 null이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3509-7a73-ab96-3649b6297ac6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.unknownKey",
+      "language" : "ko",
+      "message" : "{0}: 알 수 없는 키 {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350a-740d-8828-7533c03c066a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.version",
+      "language" : "ko",
+      "message" : "version: 1이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350b-7c48-9811-cbab49305054",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.layout.view",
+      "language" : "ko",
+      "message" : "{0}.view: 뷰 이름 또는 빈 값이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350c-73e7-a7e8-8e355f4906b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.moduleUrl",
+      "language" : "ko",
+      "message" : "/app/ 경로 또는 http(s) URL만 허용합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350d-7f13-8fb6-4bb55149b421",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.order.field",
+      "language" : "ko",
+      "message" : "정렬할 수 없는 필드입니다 ({0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350e-7663-b9ec-5d4834b3e764",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.order.format",
+      "language" : "ko",
+      "message" : "ORDERBY/ORDERBYDESC 조건만 쓸 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-350f-732a-9d22-1446e58450f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.ownerImmutable",
+      "language" : "ko",
+      "message" : "다른 사용자에게 넘길 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3510-7d01-a14f-84d074c410d4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.pageSize",
+      "language" : "ko",
+      "message" : "1~{0}이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3511-7169-8f91-78af5e51de45",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.policy.field",
+      "language" : "ko",
+      "message" : "UI Policy 대상 테이블에 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3512-78bc-8800-404d03a62558",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.policy.missing",
+      "language" : "ko",
+      "message" : "없는 UI Policy입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3513-7f96-baf7-1d32aec6d858",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.policy.required",
+      "language" : "ko",
+      "message" : "UI Policy가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3514-7b92-a932-379b0c4ad080",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.tableMissing",
+      "language" : "ko",
+      "message" : "딕셔너리에 없는 테이블입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3515-7684-9c0c-a326aabde4ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.viewName",
+      "language" : "ko",
+      "message" : "^[a-z][a-z0-9_]{0,39}$ 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3516-7f29-991c-ae4fcf1f2b35",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.adminRole",
+      "language" : "ko",
+      "message" : "admin 권한이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3517-70dc-861e-2e5f2eaecf1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.appScope",
+      "language" : "ko",
+      "message" : "앱 스코프 이름이 올바르지 않습니다 (global은 내보낼 수 없음)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3518-73c6-aefc-c95dd249ea19",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.batchScope",
+      "language" : "ko",
+      "message" : "배치의 모든 Update Set은 같은 스코프여야 합니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3519-7169-8231-7c5aaa39ebfc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.defaultComplete",
+      "language" : "ko",
+      "message" : "Default 세트는 완료할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351a-72f9-82e7-73d92da23c36",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.notComplete",
+      "language" : "ko",
+      "message" : "완료되지 않은 Update Set은 내보낼 수 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351b-7c50-8aeb-01d963923129",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.notFound",
+      "language" : "ko",
+      "message" : "Update Set이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351c-72e5-be1d-b82c7dbbc36c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.notInProgress",
+      "language" : "ko",
+      "message" : "Update Set '{0}'은(는) 진행 중(in_progress)이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351d-7ea7-9e16-88d587008a2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.notVersioned",
+      "language" : "ko",
+      "message" : "버전 이력이 없는 테이블입니다 (update_synch=false)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351e-74e7-ab61-222d476ac742",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.scopeMismatch",
+      "language" : "ko",
+      "message" : "레코드 스코프와 현재 Update Set '{0}'의 스코프가 다릅니다. 현재 Update Set의 스코프를 전환하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-351f-7f0c-be02-04a024461237",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.scopeNamed",
+      "language" : "ko",
+      "message" : "스코프 {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3520-728d-a2c1-560f231a56d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.sourceRole",
+      "language" : "ko",
+      "message" : "update_set_source 또는 admin 권한이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3521-706e-962d-0c21b4f7498a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.version",
+      "language" : "ko",
+      "message" : "version은 MAJOR.MINOR.PATCH 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3522-7d5d-a314-2a2ca3dceb68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.versionRecord",
+      "language" : "ko",
+      "message" : "버전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3523-7d80-bf5c-72713b91ef51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.whatNotFound",
+      "language" : "ko",
+      "message" : "{0}이(가) 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3524-7ccb-8f1c-782248fcd8bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.format",
+      "language" : "ko",
+      "message" : "URL 형식이 올바르지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3525-7a6f-975b-1a595432c4ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.noHost",
+      "language" : "ko",
+      "message" : "URL에 호스트가 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3526-7866-9cd7-d07638b4f6a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.query",
+      "language" : "ko",
+      "message" : "URL에 쿼리·fragment를 넣을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3527-7414-ad06-1d41fc10ed23",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.required",
+      "language" : "ko",
+      "message" : "URL이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3528-7122-af33-ef49c048c0f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.scheme",
+      "language" : "ko",
+      "message" : "http(s) URL이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3529-7153-affa-932c263b6f29",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.url.userInfo",
+      "language" : "ko",
+      "message" : "URL에 사용자 정보를 넣을 수 없습니다 (자격증명 alias 사용)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352a-70d3-970d-07e8f36b585a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.boolean",
+      "language" : "ko",
+      "message" : "true 또는 false여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352b-75e6-9615-0dee9131e750",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.dateTime",
+      "language" : "ko",
+      "message" : "ISO-8601 날짜/시간 형식이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352c-78c1-a4d3-e9609729508e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.empty",
+      "language" : "ko",
+      "message" : "값이 비어 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352d-7e94-8f66-35e3de6df7c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.json",
+      "language" : "ko",
+      "message" : "JSON 형식이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352e-7a2b-ae3e-ddec9d27bf58",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.noColumn",
+      "language" : "ko",
+      "message" : "값을 저장할 수 없는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-352f-7d58-8e9a-a854a903a500",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.number",
+      "language" : "ko",
+      "message" : "숫자 형식이 아니거나 범위를 벗어났습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3530-7147-b20a-6161d6c4f272",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.objectNotAllowed",
+      "language" : "ko",
+      "message" : "객체·배열 값은 허용되지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3531-7f44-926f-a95483ab3daf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.string",
+      "language" : "ko",
+      "message" : "문자열 값이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a252f3-3532-7a58-9cd4-d54074173938",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.value.uuid",
+      "language" : "ko",
+      "message" : "sys_id(UUID) 형식이 아닙니다"
     }
   } ]
 }

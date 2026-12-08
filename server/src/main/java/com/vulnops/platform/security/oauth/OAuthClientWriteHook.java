@@ -1,6 +1,8 @@
 package com.vulnops.platform.security.oauth;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.InvalidValueException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -52,24 +54,25 @@ public class OAuthClientWriteHook implements SchemaWriteHook {
     RecordData r = e.current();
     if (e.previous() != null
         && !String.valueOf(e.previous().get("client_id")).equals(r.get("client_id"))) {
-      throw RecordErrors.validation(List.of(new FieldError("client_id", "Client ID는 바꿀 수 없습니다")));
+      throw RecordErrors.validation(
+          List.of(new FieldError("client_id", Msg.of("server.oauth.clientIdImmutable"))));
     }
     List<FieldError> errors = new ArrayList<>();
     if (r.get("user") instanceof UUID user && !integrationUser(e, user)) {
-      errors.add(new FieldError("user", "user_type이 integration인 사용자만 지정할 수 있습니다"));
+      errors.add(new FieldError("user", Msg.of("server.oauth.userType")));
     }
     if (r.get("token_ttl") instanceof Number ttl
         && (ttl.intValue() < MIN_TTL || ttl.intValue() > MAX_TTL)) {
-      errors.add(new FieldError("token_ttl", MIN_TTL + "~" + MAX_TTL + "초 사이여야 합니다"));
+      errors.add(new FieldError("token_ttl", Msg.of("server.oauth.tokenTtl", MIN_TTL, MAX_TTL)));
     }
     if (r.get("rate_limit_per_minute") instanceof Number rate
         && (rate.intValue() < 1 || rate.intValue() > MAX_RATE)) {
-      errors.add(new FieldError("rate_limit_per_minute", "1~" + MAX_RATE + " 사이여야 합니다"));
+      errors.add(new FieldError("rate_limit_per_minute", Msg.of("server.field.range", MAX_RATE)));
     }
     try {
       IpAllowList.parse((String) r.get("allowed_ips"));
-    } catch (IllegalArgumentException ex) {
-      errors.add(new FieldError("allowed_ips", ex.getMessage()));
+    } catch (InvalidValueException ex) {
+      errors.add(new FieldError("allowed_ips", ex.msg()));
     }
     if (!errors.isEmpty()) {
       throw RecordErrors.validation(errors);

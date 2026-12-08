@@ -1,5 +1,6 @@
 package com.vulnops.platform.record.query;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -89,7 +90,7 @@ public final class RecordMatcher {
     if (type == FieldType.JSON
         && !Set.of(Operator.ISEMPTY, Operator.ISNOTEMPTY, Operator.ANYTHING)
             .contains(c.operator())) {
-      throw RecordErrors.invalidQuery(c.field() + ": JSON 필드는 비어 있음 여부만 조회할 수 있습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.jsonField", c.field()));
     }
     Object actual = col.value();
     String raw = c.value();
@@ -133,7 +134,7 @@ public final class RecordMatcher {
   private boolean compare(Resolved col, String raw, java.util.function.IntPredicate test) {
     requireComparable(col);
     if (raw.isEmpty()) {
-      throw RecordErrors.invalidQuery(col.path() + ": 비교 값이 없습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.noValue", col.path()));
     }
     Object expected = convert(col, raw);
     return col.value() != null && test.test(cmp(col.value(), expected));
@@ -142,7 +143,7 @@ public final class RecordMatcher {
   private boolean in(Resolved col, Object actual, String raw) {
     List<String> items = List.of(raw.split(",", -1));
     if (raw.isEmpty() || items.size() > 1000) {
-      throw RecordErrors.invalidQuery(col.path() + ": IN 목록이 비었거나 너무 깁니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.inList", col.path()));
     }
     for (String item : items) {
       if (same(actual, convert(col, item.trim()))) {
@@ -154,7 +155,7 @@ public final class RecordMatcher {
 
   private static String text(Resolved col, Object actual) {
     if (!col.field().type().isText()) {
-      throw RecordErrors.invalidQuery(col.path() + ": 문자열 필드만 패턴 검색할 수 있습니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.textOnly", col.path()));
     }
     return actual == null ? null : lower(actual.toString());
   }
@@ -166,14 +167,14 @@ public final class RecordMatcher {
   private Object other(TableMeta table, RecordData record, Resolved col, String path) {
     Resolved other = resolve(table, record, path);
     if (other.field().type() != col.field().type()) {
-      throw RecordErrors.invalidQuery(path + ": 비교할 필드의 타입이 다릅니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.typeMismatch", path));
     }
     return other.value();
   }
 
   private static void requireComparable(Resolved col) {
     if (!COMPARABLE.contains(col.field().type())) {
-      throw RecordErrors.invalidQuery(col.path() + ": 크기 비교를 할 수 없는 필드입니다");
+      throw RecordErrors.invalidQuery(Msg.of("server.query.notComparable", col.path()));
     }
   }
 
@@ -185,11 +186,11 @@ public final class RecordMatcher {
     try {
       Object v = ValueConverter.convert(col.field(), raw);
       if (v == null) {
-        throw new ConversionException("값이 비어 있습니다");
+        throw new ConversionException(Msg.of("server.value.empty"));
       }
       return v;
     } catch (ConversionException e) {
-      throw RecordErrors.invalidQuery(col.path() + ": " + e.getMessage());
+      throw RecordErrors.invalidQuery(Msg.of("server.query.value", col.path(), e.msg()));
     }
   }
 
@@ -215,7 +216,7 @@ public final class RecordMatcher {
     if (a instanceof Comparable ca && a.getClass().isInstance(b)) {
       return ca.compareTo(b);
     }
-    throw RecordErrors.invalidQuery("비교할 수 없는 값입니다");
+    throw RecordErrors.invalidQuery(Msg.of("server.query.incomparable"));
   }
 
   /** dot-walk 경로 → (필드, 값). 중간 참조가 비었으면 값은 null. */
@@ -228,17 +229,18 @@ public final class RecordMatcher {
           table
               .activeField(parts[i])
               .filter(f -> !f.type().isSecret())
-              .orElseThrow(() -> RecordErrors.invalidQuery(path + ": 알 수 없는 필드입니다"));
+              .orElseThrow(
+                  () -> RecordErrors.invalidQuery(Msg.of("server.query.unknownField", path)));
       Object value = current == null ? null : current.get(field.element());
       if (i == parts.length - 1) {
         return new Resolved(field, value, path);
       }
       if (!field.isReference()) {
-        throw RecordErrors.invalidQuery(path + ": 참조 필드가 아니라 dot-walk 할 수 없습니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.notReference", path));
       }
       TableMeta target = tables.apply(field.reference());
       if (target == null) {
-        throw RecordErrors.invalidQuery(path + ": 참조 테이블이 없습니다");
+        throw RecordErrors.invalidQuery(Msg.of("server.query.referenceMissing", path));
       }
       current = value instanceof UUID id ? fetch(target, id) : null;
       table = target;

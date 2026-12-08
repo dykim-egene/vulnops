@@ -1,6 +1,7 @@
 package com.vulnops.platform.ui;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -72,10 +73,10 @@ public class UserDataWriteHook implements SchemaWriteHook {
     if (e.operation() == Operation.WRITE
         && !e.ctx().system()
         && !Objects.equals(e.previous().get("user"), cur.get("user"))) {
-      throw invalid("user", "다른 사용자에게 넘길 수 없습니다");
+      throw invalid("user", Msg.of("server.ui.ownerImmutable"));
     }
     if (URL_TABLES.contains(table) && !isAppPath((String) cur.get("url"))) {
-      throw invalid("url", "/app/로 시작하는 내부 경로만 허용합니다");
+      throw invalid("url", Msg.of("server.ui.appPath"));
     }
     checkPreferenceName(e, cur);
     if (e.operation() == Operation.WRITE) {
@@ -139,7 +140,7 @@ public class UserDataWriteHook implements SchemaWriteHook {
                 || Character.isSpaceChar(c));
   }
 
-  private static RuntimeException invalid(String field, String message) {
+  private static RuntimeException invalid(String field, Msg message) {
     return RecordErrors.validation(List.of(new FieldError(field, message)));
   }
 }

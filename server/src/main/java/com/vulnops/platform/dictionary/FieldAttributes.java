@@ -1,5 +1,6 @@
 package com.vulnops.platform.dictionary;
 
+import com.vulnops.common.Msg;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -40,7 +41,7 @@ public final class FieldAttributes {
   }
 
   /** 저장 전 검사. 오류 메시지 또는 empty. */
-  public static Optional<String> validate(String raw) {
+  public static Optional<Msg> validate(String raw) {
     if (raw == null || raw.isBlank()) {
       return Optional.empty();
     }
@@ -48,12 +49,12 @@ public final class FieldAttributes {
     for (String part : raw.split(",")) {
       int eq = part.indexOf('=');
       if (eq <= 0) {
-        return Optional.of("key=value 형식이어야 합니다: " + part.trim());
+        return Optional.of(Msg.of("server.dict.attributes.format", part.trim()));
       }
       String key = part.substring(0, eq).trim();
       String value = part.substring(eq + 1).trim();
       if (!seen.add(key)) {
-        return Optional.of("중복된 키: " + key);
+        return Optional.of(Msg.of("server.dict.attributes.duplicate", key));
       }
       boolean ok =
           switch (key) {
@@ -63,7 +64,7 @@ public final class FieldAttributes {
             default -> false;
           };
       if (!ok) {
-        return Optional.of("허용되지 않는 속성: " + key + "=" + value);
+        return Optional.of(Msg.of("server.dict.attributes.notAllowed", key, value));
       }
     }
     return Optional.empty();

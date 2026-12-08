@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.auth;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
@@ -245,7 +246,7 @@ public class LoginService {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "INVALID_LANGUAGE",
-          translations.message(ctx, "i18n.language.notActive", language));
+          Msg.of("server.i18n.language.notActive", language));
     }
     if (user.impersonating()) {
       sessions.setImpersonationLanguage(user.tenant(), user.sessionId(), language);
@@ -293,7 +294,8 @@ public class LoginService {
   }
 
   static ApiException invalidCredentials() {
-    return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid credentials");
+    return new ApiException(
+        HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", Msg.of("server.auth.invalidCredentials"));
   }
 
   private record RefreshOutcome(AuthTokens tokens, UUID revokedSession) {}

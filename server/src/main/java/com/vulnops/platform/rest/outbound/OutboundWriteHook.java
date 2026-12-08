@@ -1,6 +1,7 @@
 package com.vulnops.platform.rest.outbound;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -67,12 +68,13 @@ public class OutboundWriteHook implements SchemaWriteHook {
     String hosts = str(r.get("allowed_hosts")).trim();
     if (hosts.isEmpty()) {
       errors.add(
-          new FieldError(
-              "allowed_hosts", "이 자격증명을 보낼 호스트를 지정해야 합니다 (예: api.example.com, *.example.com)"));
+          new FieldError("allowed_hosts", Msg.of("server.credential.allowedHosts.required")));
     } else {
       for (String h : hosts.split(",")) {
         if (!HOST_ENTRY.matcher(h.trim()).matches()) {
-          errors.add(new FieldError("allowed_hosts", "호스트 형식이 올바르지 않습니다: " + h.trim()));
+          errors.add(
+              new FieldError(
+                  "allowed_hosts", Msg.of("server.credential.allowedHosts.format", h.trim())));
           break;
         }
       }
@@ -81,24 +83,24 @@ public class OutboundWriteHook implements SchemaWriteHook {
     switch (type) {
       case "basic" -> {
         if (str(r.get("user_name")).isBlank()) {
-          errors.add(new FieldError("user_name", "Basic 자격증명에는 사용자 이름이 필요합니다"));
+          errors.add(new FieldError("user_name", Msg.of("server.credential.basicUser")));
         }
       }
       case "api_key" -> {
         String name = str(r.get("header_name")).trim();
         if (name.isEmpty()) {
-          errors.add(new FieldError("header_name", "API key 자격증명에는 헤더 이름이 필요합니다"));
+          errors.add(new FieldError("header_name", Msg.of("server.credential.apiKeyHeader")));
         } else if (!"authorization".equals(name.toLowerCase(Locale.ROOT))) {
           try {
             OutboundHttpService.checkHeader(name, "");
           } catch (OutboundException ex) {
-            errors.add(new FieldError("header_name", ex.getMessage()));
+            errors.add(new FieldError("header_name", ex.msg()));
           }
         }
       }
       case "oauth_client_credentials" -> {
         if (str(r.get("client_id")).isBlank()) {
-          errors.add(new FieldError("client_id", "OAuth 자격증명에는 Client ID가 필요합니다"));
+          errors.add(new FieldError("client_id", Msg.of("server.credential.oauthClientId")));
         }
         url(r, "token_url", errors);
       }
@@ -112,7 +114,8 @@ public class OutboundWriteHook implements SchemaWriteHook {
     if (r.get("timeout_ms") instanceof Number n
         && (n.intValue() < 1 || n.intValue() > OutboundHttpService.MAX_TIMEOUT_MS)) {
       errors.add(
-          new FieldError("timeout_ms", "1~" + OutboundHttpService.MAX_TIMEOUT_MS + " 사이여야 합니다"));
+          new FieldError(
+              "timeout_ms", Msg.of("server.field.range", OutboundHttpService.MAX_TIMEOUT_MS)));
     }
   }
 
@@ -126,23 +129,23 @@ public class OutboundWriteHook implements SchemaWriteHook {
     try {
       node = JSON.readTree(raw);
     } catch (RuntimeException ex) {
-      errors.add(new FieldError(field, "JSON 객체여야 합니다 (예: {\"Accept\": \"application/json\"})"));
+      errors.add(new FieldError(field, Msg.of("server.rest.jsonObjectExample")));
       return;
     }
     if (!node.isObject()) {
-      errors.add(new FieldError(field, "JSON 객체여야 합니다"));
+      errors.add(new FieldError(field, Msg.of("server.rest.jsonObject")));
       return;
     }
     for (Map.Entry<String, JsonNode> p : node.properties()) {
       if (!p.getValue().isString()) {
-        errors.add(new FieldError(field, "값은 문자열이어야 합니다: " + p.getKey()));
+        errors.add(new FieldError(field, Msg.of("server.rest.stringValue", p.getKey())));
         return;
       }
       if (headers) {
         try {
           OutboundHttpService.checkHeader(p.getKey(), p.getValue().asString());
         } catch (OutboundException ex) {
-          errors.add(new FieldError(field, ex.getMessage()));
+          errors.add(new FieldError(field, ex.msg()));
           return;
         }
       }
@@ -152,23 +155,23 @@ public class OutboundWriteHook implements SchemaWriteHook {
   private static void url(RecordData r, String field, List<FieldError> errors) {
     String raw = str(r.get(field)).trim();
     if (raw.isEmpty()) {
-      errors.add(new FieldError(field, "URL이 필요합니다"));
+      errors.add(new FieldError(field, Msg.of("server.url.required")));
       return;
     }
     try {
       URI uri = URI.create(raw);
       String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
       if (!scheme.equals("https") && !scheme.equals("http")) {
-        errors.add(new FieldError(field, "http(s) URL이어야 합니다"));
+        errors.add(new FieldError(field, Msg.of("server.url.scheme")));
       } else if (uri.getHost() == null) {
-        errors.add(new FieldError(field, "URL에 호스트가 없습니다"));
+        errors.add(new FieldError(field, Msg.of("server.url.noHost")));
       } else if (uri.getRawUserInfo() != null) {
-        errors.add(new FieldError(field, "URL에 사용자 정보를 넣을 수 없습니다 (자격증명 alias 사용)"));
+        errors.add(new FieldError(field, Msg.of("server.url.userInfo")));
       } else if (uri.getRawQuery() != null || uri.getRawFragment() != null) {
-        errors.add(new FieldError(field, "URL에 쿼리·fragment를 넣을 수 없습니다"));
+        errors.add(new FieldError(field, Msg.of("server.url.query")));
       }
     } catch (IllegalArgumentException ex) {
-      errors.add(new FieldError(field, "URL 형식이 올바르지 않습니다"));
+      errors.add(new FieldError(field, Msg.of("server.url.format")));
     }
   }
 
@@ -176,12 +179,12 @@ public class OutboundWriteHook implements SchemaWriteHook {
     String v = str(r.get(field)).trim();
     if (v.isEmpty()) {
       if (required) {
-        errors.add(new FieldError(field, "필수 항목입니다"));
+        errors.add(new FieldError(field, Msg.of("server.field.required")));
       }
       return;
     }
     if (!ALIAS.matcher(v).matches()) {
-      errors.add(new FieldError(field, "소문자·숫자·_와 점(.)만 쓸 수 있습니다 (예: x_vuln.nvd)"));
+      errors.add(new FieldError(field, Msg.of("server.credential.alias")));
     }
   }
 

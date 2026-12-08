@@ -1,11 +1,11 @@
 package com.vulnops.platform.i18n;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayValueResolver;
-import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -30,11 +30,9 @@ public class I18nWriteHook implements SchemaWriteHook {
           TranslationService.TRANSLATED,
           TranslationService.TRANSLATED_TEXT);
 
-  private final TranslationService translations;
   private final DictionaryService dictionary;
 
-  public I18nWriteHook(TranslationService translations, DictionaryService dictionary) {
-    this.translations = translations;
+  public I18nWriteHook(DictionaryService dictionary) {
     this.dictionary = dictionary;
   }
 
@@ -48,12 +46,12 @@ public class I18nWriteHook implements SchemaWriteHook {
     boolean languageTable = TranslationService.LANGUAGE.equals(e.table().name());
     List<FieldError> errors = new ArrayList<>();
     if (languageTable && removesEnglish(e)) {
-      errors.add(error(e.ctx(), "active", "i18n.language.englishRequired"));
+      errors.add(error("active", "server.i18n.language.englishRequired"));
     }
     if (e.operation() != Operation.DELETE) {
       String field = languageTable ? "id" : "language";
       if (!(e.current().get(field) instanceof String id) || !LANGUAGE_ID.matcher(id).matches()) {
-        errors.add(error(e.ctx(), field, "i18n.language.format"));
+        errors.add(error(field, "server.i18n.language.format"));
       }
       if (TranslationService.TRANSLATED_TEXT.equals(e.table().name())) {
         target(e).ifPresent(errors::add);
@@ -85,10 +83,10 @@ public class I18nWriteHook implements SchemaWriteHook {
             .isPresent();
     return ok
         ? Optional.empty()
-        : Optional.of(error(e.ctx(), "fieldname", "i18n.text.target", table, field));
+        : Optional.of(error("fieldname", "server.i18n.text.target", table, field));
   }
 
-  private FieldError error(RecordContext ctx, String field, String key, Object... args) {
-    return new FieldError(field, translations.message(ctx, key, args));
+  private static FieldError error(String field, String key, Object... args) {
+    return new FieldError(field, Msg.of(key, args));
   }
 }

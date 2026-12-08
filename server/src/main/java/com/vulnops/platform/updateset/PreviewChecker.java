@@ -1,5 +1,6 @@
 package com.vulnops.platform.updateset;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -38,7 +39,7 @@ class PreviewChecker {
   static final String SKIP = "skip";
   static final String ACCEPT_SKIP = "accept,skip";
 
-  record Problem(UUID entry, String type, String code, String description, String allowed) {}
+  record Problem(UUID entry, String type, String code, Msg description, String allowed) {}
 
   private final RecordService records;
   private final DictionaryService dictionary;
@@ -60,8 +61,7 @@ class PreviewChecker {
     String declared = document.path("manifest").path("checksum").asString("");
     if (!PackageChecksum.compute(document).equals(declared)) {
       out.add(
-          new Problem(
-              null, ERROR, "CHECKSUM_MISMATCH", "패키지 checksum이 일치하지 않습니다 (변조 또는 손상)", NONE));
+          new Problem(null, ERROR, "CHECKSUM_MISMATCH", Msg.of("server.preview.checksum"), NONE));
     }
 
     // 패키지 안에서 새로 생기는 테이블·필드·레코드
@@ -90,11 +90,7 @@ class PreviewChecker {
     if (!scopeInstalled && !scopeInPackage) {
       out.add(
           new Problem(
-              null,
-              ERROR,
-              "SCOPE_NOT_INSTALLED",
-              "대상 환경에 스코프 '" + scope + "'가 설치되어 있지 않습니다",
-              NONE));
+              null, ERROR, "SCOPE_NOT_INSTALLED", Msg.of("server.preview.scope", scope), NONE));
     }
 
     for (RemoteEntry re : entries) {
@@ -104,7 +100,12 @@ class PreviewChecker {
       if (meta.isEmpty()) {
         if (!newTables.contains(e.table())) {
           out.add(
-              new Problem(re.id(), ERROR, "TABLE_MISSING", "대상 환경에 테이블이 없습니다: " + e.table(), SKIP));
+              new Problem(
+                  re.id(),
+                  ERROR,
+                  "TABLE_MISSING",
+                  Msg.of("server.preview.table", e.table()),
+                  SKIP));
         }
         continue;
       }
@@ -129,7 +130,7 @@ class PreviewChecker {
                 re.id(),
                 WARNING,
                 "PROTECTED_RECORD",
-                "baseline protected 레코드를 변경합니다: " + label,
+                Msg.of("server.preview.protected", label),
                 ACCEPT_SKIP));
       }
       Integer base = e.baseModCount();
@@ -140,13 +141,8 @@ class PreviewChecker {
                 WARNING,
                 "TARGET_MODIFIED",
                 base == null
-                    ? "대상 환경에 이미 같은 레코드가 있습니다: " + label
-                    : "대상 레코드가 원본 기준 이후 변경됐습니다 (base "
-                        + base
-                        + ", 대상 "
-                        + current.modCount()
-                        + "): "
-                        + label,
+                    ? Msg.of("server.preview.exists", label)
+                    : Msg.of("server.preview.modified", base, current.modCount(), label),
                 ACCEPT_SKIP));
       }
     }
@@ -162,7 +158,7 @@ class PreviewChecker {
                 re.id(),
                 ERROR,
                 "FIELD_MISSING",
-                "대상 환경에 필드가 없습니다: " + table.name() + "." + element,
+                Msg.of("server.preview.field", table.name(), element),
                 SKIP));
       }
     }
@@ -182,7 +178,13 @@ class PreviewChecker {
       if (!ref.isEmpty()
           && dictionary.table(system.tenant(), ref).isEmpty()
           && !newTables.contains(ref)) {
-        out.add(new Problem(re.id(), ERROR, "REFERENCE_MISSING", "참조 테이블이 없습니다: " + ref, SKIP));
+        out.add(
+            new Problem(
+                re.id(),
+                ERROR,
+                "REFERENCE_MISSING",
+                Msg.of("server.preview.referenceTable", ref),
+                SKIP));
       }
     }
     for (FieldMeta f : table.allFields()) {
@@ -208,14 +210,8 @@ class PreviewChecker {
                 re.id(),
                 ERROR,
                 "REFERENCE_MISSING",
-                "참조 대상 레코드가 없습니다: "
-                    + table.name()
-                    + "."
-                    + f.element()
-                    + " → "
-                    + f.reference()
-                    + " "
-                    + id,
+                Msg.of(
+                    "server.preview.referenceRecord", table.name(), f.element(), f.reference(), id),
                 SKIP));
       }
     }
@@ -237,16 +233,13 @@ class PreviewChecker {
                 re.id(),
                 ERROR,
                 "SCRIPT_SYNTAX_ERROR",
-                "스크립트 구문 오류 "
-                    + table.name()
-                    + "."
-                    + f.element()
-                    + " (line "
-                    + p.line()
-                    + ", column "
-                    + p.column()
-                    + "): "
-                    + p.message(),
+                Msg.of(
+                    "server.preview.script",
+                    table.name(),
+                    f.element(),
+                    p.line(),
+                    p.column(),
+                    p.message()),
                 SKIP));
       }
     }

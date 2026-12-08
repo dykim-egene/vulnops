@@ -78,7 +78,7 @@ public final class RecordHandle {
     try {
       table = host.records().table(ctx(), tableName);
     } catch (ApiException e) {
-      throw new ScriptApiException("테이블을 찾을 수 없습니다: " + tableName);
+      throw new ScriptApiException("Table not found: " + tableName);
     }
     return new RecordHandle(host, table, null, null, false, false, true);
   }
@@ -132,7 +132,7 @@ public final class RecordHandle {
     String condition = field + operator.token() + text.replace("^", "^^");
     if (or) {
       if (conditions.isEmpty()) {
-        throw new ScriptApiException("addOrCondition 앞에 addQuery가 필요합니다");
+        throw new ScriptApiException("addOrCondition requires a preceding addQuery");
       }
       conditions.set(conditions.size() - 1, conditions.getLast() + "^OR" + condition);
     } else {
@@ -181,7 +181,7 @@ public final class RecordHandle {
   @HostAccess.Export
   public boolean next() {
     if (rows == null) {
-      throw new ScriptApiException("query()를 먼저 호출해야 합니다");
+      throw new ScriptApiException("Call query() first");
     }
     if (index + 1 >= rows.size()) {
       return false;
@@ -232,10 +232,11 @@ public final class RecordHandle {
   public void setValue(String field, Value value) {
     FieldMeta f = field(field);
     if (f.isSystem()) {
-      throw new ScriptApiException("표준 컬럼은 스크립트로 바꿀 수 없습니다: " + field);
+      throw new ScriptApiException("Scripts cannot change standard columns: " + field);
     }
     if (bound && !mutable) {
-      throw new ScriptApiException("이 시점에서는 레코드 값을 바꿀 수 없습니다 (before Business Rule의 current만 가능)");
+      throw new ScriptApiException(
+          "Record values cannot be changed here (only current in a before Business Rule)");
     }
     Object raw = JsValues.fromJs(value);
     Object converted;
@@ -271,7 +272,7 @@ public final class RecordHandle {
   public RecordHandle getRef(String field) {
     FieldMeta f = field(field);
     if (!f.isReference()) {
-      throw new ScriptApiException("참조 필드가 아닙니다: " + field);
+      throw new ScriptApiException("Not a reference field: " + field);
     }
     Object id = data == null ? null : data.get(f.element());
     if (id == null) {
@@ -339,7 +340,8 @@ public final class RecordHandle {
   @HostAccess.Export
   public void setAbortAction(boolean abort) {
     if (!bound || !mutable) {
-      throw new ScriptApiException("setAbortAction은 before Business Rule의 current에서만 쓸 수 있습니다");
+      throw new ScriptApiException(
+          "setAbortAction can only be used on current in a before Business Rule");
     }
     this.abort = abort;
   }
@@ -350,7 +352,7 @@ public final class RecordHandle {
   @HostAccess.Export
   public String insert() {
     if (bound) {
-      throw new ScriptApiException("Business Rule의 current/previous는 insert할 수 없습니다");
+      throw new ScriptApiException("current and previous of a Business Rule cannot be inserted");
     }
     RecordData saved = host.records().insert(ctx(), table.name(), new LinkedHashMap<>(pending));
     data = saved;
@@ -365,7 +367,7 @@ public final class RecordHandle {
   public String update() {
     if (bound) {
       throw new ScriptApiException(
-          "Business Rule의 current는 update()하지 않습니다 (before에서 setValue하면 엔진이 저장)");
+          "Do not call update() on current of a Business Rule (use setValue in a before rule and the engine saves it)");
     }
     UUID id = requireRow();
     if (!pending.isEmpty()) {
@@ -382,7 +384,8 @@ public final class RecordHandle {
   @HostAccess.Export
   public void deleteRecord() {
     if (bound) {
-      throw new ScriptApiException("Business Rule의 current/previous는 deleteRecord할 수 없습니다");
+      throw new ScriptApiException(
+          "current and previous of a Business Rule cannot be deleted with deleteRecord");
     }
     UUID id = requireRow();
     host.records().delete(ctx(), table.name(), id, data.modCount());
@@ -394,7 +397,7 @@ public final class RecordHandle {
 
   private UUID requireRow() {
     if (data == null || data.sysId() == null || newRecord) {
-      throw new ScriptApiException("조회한 레코드가 없습니다 (get() 또는 next() 후 사용)");
+      throw new ScriptApiException("No record is loaded (use after get() or next())");
     }
     return data.sysId();
   }
@@ -402,7 +405,8 @@ public final class RecordHandle {
   private FieldMeta field(String element) {
     return table
         .activeField(element)
-        .orElseThrow(() -> new ScriptApiException(table.name() + "에 없는 필드입니다: " + element));
+        .orElseThrow(() ->
+            new ScriptApiException("Field does not exist in " + table.name() + ": " + element));
   }
 
   private static Operator operator(String op) {
@@ -411,7 +415,7 @@ public final class RecordHandle {
         return o;
       }
     }
-    throw new ScriptApiException("허용되지 않는 연산자입니다: " + op);
+    throw new ScriptApiException("Operator is not allowed: " + op);
   }
 
   private static EncodedQuery parseQuery(String query) {
@@ -419,7 +423,7 @@ public final class RecordHandle {
       return EncodedQuery.parse(query);
     } catch (ApiException e) {
       if (e.status() == HttpStatus.BAD_REQUEST) {
-        throw new ScriptApiException("쿼리 오류: " + e.getMessage());
+        throw new ScriptApiException("Query error: " + e.getMessage());
       }
       throw e;
     }

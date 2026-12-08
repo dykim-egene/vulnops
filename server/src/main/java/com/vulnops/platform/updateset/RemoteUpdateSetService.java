@@ -1,6 +1,8 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.MessageResolver;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -61,18 +63,21 @@ public class RemoteUpdateSetService {
   private final DictionaryService dictionary;
   private final PreviewChecker checker;
   private final UpdateSetCaptureService capture;
+  private final MessageResolver messages;
 
   public RemoteUpdateSetService(
       TenantJdbc tenantJdbc,
       RecordService records,
       DictionaryService dictionary,
       PreviewChecker checker,
-      UpdateSetCaptureService capture) {
+      UpdateSetCaptureService capture,
+      MessageResolver messages) {
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.dictionary = dictionary;
     this.checker = checker;
     this.capture = capture;
+    this.messages = messages;
   }
 
   private record RemoteSet(
@@ -99,14 +104,14 @@ public class RemoteUpdateSetService {
       tree = UpdateSetPayloads.JSON.readTree(body);
       doc = UpdateSetPayloads.JSON.treeToValue(tree, PackageDocument.class);
     } catch (JacksonException | IllegalArgumentException e) {
-      throw invalid("패키지 JSON 형식이 올바르지 않습니다");
+      throw invalid(Msg.of("server.package.json"));
     }
     PackageManifest m = doc.manifest();
     if (m == null || blank(m.name()) || blank(m.scope()) || blank(m.version())) {
-      throw invalid("manifest(name, scope, version)가 필요합니다");
+      throw invalid(Msg.of("server.package.manifest"));
     }
     if (!PackageManifest.TYPE_UPDATE_SET.equals(m.type())) {
-      throw invalid("Update Set 패키지(type=update_set)만 가져올 수 있습니다");
+      throw invalid(Msg.of("server.package.type"));
     }
     Set<String> names = new HashSet<>();
     for (PackageEntry e : doc.entries()) {
@@ -117,10 +122,10 @@ public class RemoteUpdateSetService {
           || e.payload() == null
           || !(PackageEntry.INSERT_OR_UPDATE.equals(e.action())
               || PackageEntry.DELETE.equals(e.action()))) {
-        throw invalid("엔트리 형식이 올바르지 않습니다 (table, sysId, action, payload)");
+        throw invalid(Msg.of("server.package.entry"));
       }
       if (!names.add(e.table() + "_" + e.sysId())) {
-        throw invalid("같은 레코드의 엔트리가 중복되었습니다: " + e.table() + " " + e.sysId());
+        throw invalid(Msg.of("server.package.duplicate", e.table(), e.sysId()));
       }
     }
     return tenantJdbc.inTenant(
@@ -179,6 +184,7 @@ public class RemoteUpdateSetService {
           requireState(set, LOADED, PREVIEWED);
           RecordContext system = systemContext(ctx);
           boolean scopeInstalled = scopeId(jdbc, set.scope()).isPresent();
+          // 설명은 Preview를 실행한 사용자의 언어로 저장한다
           List<Problem> problems =
               checker.check(system, set.document(), set.scope(), scopeInstalled, entries(jdbc, id));
           jdbc.sql("DELETE FROM sys_update_preview_problem WHERE remote_update_set = ?")
@@ -196,7 +202,7 @@ public class RemoteUpdateSetService {
                 .param(p.entry())
                 .param(p.type())
                 .param(p.code())
-                .param(truncate(p.description(), 4000))
+                .param(truncate(messages.resolve(p.description()), 4000))
                 .param(p.allowed())
                 .update();
           }
@@ -211,7 +217,7 @@ public class RemoteUpdateSetService {
     UpdateSetPayloads.requireAdmin(ctx);
     if (resolution == null || !RESOLUTIONS.contains(resolution)) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "resolution은 accept 또는 skip이어야 합니다");
+          HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", Msg.of("server.preview.resolution"));
     }
     return tenantJdbc.inTenant(
         ctx.tenant(),
@@ -226,12 +232,14 @@ public class RemoteUpdateSetService {
                   .param(id)
                   .query(String.class)
                   .optional()
-                  .orElseThrow(() -> UpdateSetPayloads.notFound("Preview 문제"));
+                  .orElseThrow(() -> UpdateSetPayloads.notFound(Msg.of("server.preview.problem")));
           if (!List.of(allowed.split(",")).contains(resolution)) {
             throw new ApiException(
                 HttpStatus.BAD_REQUEST,
                 "RESOLUTION_NOT_ALLOWED",
-                allowed.isEmpty() ? "해결할 수 없는 문제입니다" : "허용된 선택: " + allowed);
+                allowed.isEmpty()
+                    ? Msg.of("server.preview.notResolvable")
+                    : Msg.of("server.preview.allowed", allowed));
           }
           jdbc.sql(
                   "UPDATE sys_update_preview_problem SET resolution = ?, sys_updated_by = ?,"
@@ -301,12 +309,7 @@ public class RemoteUpdateSetService {
               throw new ApiException(
                   HttpStatus.CONFLICT,
                   "COMMIT_FAILED",
-                  "Commit이 실패해 모든 변경을 되돌렸습니다: "
-                      + e.table()
-                      + " "
-                      + e.sysId()
-                      + " — "
-                      + (ex instanceof DataAccessException ? "database error" : ex.getMessage()),
+                  Msg.of("server.commit.failed", e.table(), e.sysId(), cause(ex)),
                   ex instanceof ApiException api ? api.errors() : List.of());
             }
           }
@@ -404,11 +407,11 @@ public class RemoteUpdateSetService {
             .list();
     if (rows.stream().anyMatch(r -> r.allowed().isEmpty())) {
       throw new ApiException(
-          HttpStatus.CONFLICT, "COMMIT_BLOCKED", "해결할 수 없는 Preview error가 있어 Commit할 수 없습니다");
+          HttpStatus.CONFLICT, "COMMIT_BLOCKED", Msg.of("server.commit.blocked"));
     }
     if (rows.stream().anyMatch(r -> r.resolution() == null)) {
       throw new ApiException(
-          HttpStatus.CONFLICT, "PROBLEMS_UNRESOLVED", "모든 Preview 문제에 해결 선택(accept/skip)이 필요합니다");
+          HttpStatus.CONFLICT, "PROBLEMS_UNRESOLVED", Msg.of("server.commit.unresolved"));
     }
     Set<UUID> skipped = new HashSet<>();
     rows.stream()
@@ -468,7 +471,7 @@ public class RemoteUpdateSetService {
               throw new ApiException(
                   HttpStatus.CONFLICT,
                   "BACKOUT_SUPERSEDED",
-                  "Commit 이후 다시 변경된 레코드가 있어 Back out할 수 없습니다: " + b.table() + " " + b.target());
+                  Msg.of("server.backout.superseded", b.table(), b.target()));
             }
             now.ifPresent(r -> current.put(b, r));
             if (!b.existed() && "sys_db_object".equals(b.table()) && now.isPresent()) {
@@ -477,7 +480,7 @@ public class RemoteUpdateSetService {
                 throw new ApiException(
                     HttpStatus.CONFLICT,
                     "BACKOUT_DATA_EXISTS",
-                    "Commit으로 만든 테이블에 데이터가 있어 Back out할 수 없습니다: " + name);
+                    Msg.of("server.backout.dataExists", name));
               }
               droppedTables.add(name);
             }
@@ -594,11 +597,7 @@ public class RemoteUpdateSetService {
       throw new ApiException(
           HttpStatus.CONFLICT,
           "INVALID_STATE",
-          "Remote Update Set 상태가 "
-              + set.state()
-              + "라서 할 수 없습니다 (가능: "
-              + String.join(", ", allowed)
-              + ")");
+          Msg.of("server.remoteSet.state", set.state(), String.join(", ", allowed)));
     }
   }
 
@@ -678,7 +677,15 @@ public class RemoteUpdateSetService {
     return out;
   }
 
-  private static ApiException invalid(String message) {
+  private static Msg cause(RuntimeException ex) {
+    return switch (ex) {
+      case ApiException api -> api.msg();
+      case DataAccessException db -> Msg.of("server.commit.databaseError");
+      default -> Msg.text(ex.getMessage());
+    };
+  }
+
+  private static ApiException invalid(Msg message) {
     return new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PACKAGE", message);
   }
 

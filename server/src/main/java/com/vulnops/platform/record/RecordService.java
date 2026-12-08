@@ -4,6 +4,7 @@ import static com.vulnops.platform.record.query.QuerySqlTranslator.ROOT_ALIAS;
 import static com.vulnops.platform.record.query.QuerySqlTranslator.quote;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
@@ -159,7 +160,7 @@ public class RecordService {
       int offset,
       DisplayMode display) {
     if (limit < 1 || offset < 0) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "limit은 1 이상, offset은 0 이상입니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.record.paging"));
     }
     int effectiveLimit = Math.min(limit, MAX_LIMIT);
     return tenantJdbc.inTenant(
@@ -173,7 +174,7 @@ public class RecordService {
           // 읽을 수 없는 필드로 거르거나 정렬하면 값을 추론할 수 있으므로 400 (P-05 §3.4)
           for (String path : query.fieldPaths()) {
             if (!access.canQueryField(ctx, table, path)) {
-              throw RecordErrors.invalidQuery(path + ": 조회 조건에 쓸 수 없는 필드입니다");
+              throw RecordErrors.invalidQuery(Msg.of("server.query.fieldDenied", path));
             }
           }
           QuerySqlTranslator sql = new QuerySqlTranslator(table, tables(ctx));
@@ -321,7 +322,7 @@ public class RecordService {
                   .filter(m -> m.type() == FieldType.ENCRYPTED)
                   .orElseThrow(() ->
                       RecordErrors.badRequest(
-                          "INVALID_PARAMETER", "password2 필드가 아닙니다: " + column));
+                          "INVALID_PARAMETER", Msg.of("server.record.notSecretField", column)));
           return jdbc.sql(
                   "SELECT \"sys_id\", "
                       + quote(f.element())
@@ -614,7 +615,8 @@ public class RecordService {
       throw RecordErrors.forbidden();
     }
     if (!ctx.system() && SYSTEM_MANAGED_TABLES.contains(table.name())) {
-      throw new ApiException(HttpStatus.FORBIDDEN, "SYSTEM_MANAGED", "System managed table");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "SYSTEM_MANAGED", Msg.of("server.record.systemManaged"));
     }
     return table;
   }
@@ -858,11 +860,12 @@ public class RecordService {
   private static RuntimeException translate(DataAccessException e) {
     String state = sqlState(e);
     if (SQLSTATE_UNIQUE.equals(state)) {
-      return RecordErrors.validation(List.of(new ApiException.FieldError("", "이미 사용 중인 값입니다")));
+      return RecordErrors.validation(
+          List.of(new ApiException.FieldError("", Msg.of("server.field.duplicate"))));
     }
     if (SQLSTATE_PROTECTED.equals(state)) {
       return new ApiException(
-          HttpStatus.FORBIDDEN, "PROTECTED_RECORD", "Baseline protected record cannot be deleted");
+          HttpStatus.FORBIDDEN, "PROTECTED_RECORD", Msg.of("server.record.protected"));
     }
     return e;
   }

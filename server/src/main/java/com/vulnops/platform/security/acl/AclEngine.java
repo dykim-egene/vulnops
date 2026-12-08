@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.acl;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -233,7 +234,7 @@ public class AclEngine implements AccessEvaluator {
                 new ApiException(
                     org.springframework.http.HttpStatus.NOT_FOUND,
                     "TABLE_NOT_FOUND",
-                    "Table not found"));
+                    Msg.of("server.record.tableNotFound")));
     RecordData record = null;
     if (sysId != null) {
       record =
@@ -244,7 +245,7 @@ public class AclEngine implements AccessEvaluator {
                   new ApiException(
                       org.springframework.http.HttpStatus.NOT_FOUND,
                       "RECORD_NOT_FOUND",
-                      "Record not found"));
+                      Msg.of("server.record.notFound")));
     }
     Level level =
         field == null
@@ -387,7 +388,9 @@ public class AclEngine implements AccessEvaluator {
                   ctx, AclConditions.replaceUserToken(rule.condition(), ctx.userSysId())));
     } catch (ScriptException | ApiException e) {
       if (warned.add(rule.sysId())) {
-        log.warn("ACL {} condition의 javascript: 값을 평가하지 못해 실패로 처리합니다", rule.sysId());
+        log.warn(
+            "ACL {} condition: javascript: value could not be evaluated, treated as failed",
+            rule.sysId());
       }
       return Optional.empty();
     }
@@ -395,7 +398,10 @@ public class AclEngine implements AccessEvaluator {
 
   private void warnCondition(AclRule rule, ApiException e) {
     if (warned.add(rule.sysId())) {
-      log.warn("ACL {} condition을 평가할 수 없어 실패로 처리합니다: {}", rule.sysId(), e.getMessage());
+      log.warn(
+          "ACL {} condition could not be evaluated, treated as failed: {}",
+          rule.sysId(),
+          e.getMessage());
     }
   }
 

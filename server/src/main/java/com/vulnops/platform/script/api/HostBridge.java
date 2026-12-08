@@ -51,7 +51,7 @@ public final class HostBridge {
     try {
       req = REQUEST_JSON.readTree(requestJson == null ? "{}" : requestJson);
     } catch (RuntimeException e) {
-      throw new ScriptApiException("RestMessage: 요청 값이 올바르지 않습니다");
+      throw new ScriptApiException("RestMessage: invalid request value");
     }
     String body = req.path("body").isString() ? req.path("body").asString() : null;
     return new OutboundResponseHandle(

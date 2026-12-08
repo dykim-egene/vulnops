@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
@@ -237,7 +238,7 @@ public class TableApiController {
         ok = meta.activeField(f).filter(m -> !m.type().isSecret()).isPresent();
       }
       if (!ok) {
-        throw RecordErrors.badRequest("INVALID_PARAMETER", "알 수 없는 필드: " + f);
+        throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.record.unknownField", f));
       }
     }
     return list;
@@ -278,7 +279,7 @@ public class TableApiController {
     }
     Matcher m = IF_MATCH.matcher(ifMatch.trim());
     if (!m.matches()) {
-      throw RecordErrors.badRequest("INVALID_PARAMETER", "If-Match는 sys_mod_count 값이어야 합니다");
+      throw RecordErrors.badRequest("INVALID_PARAMETER", Msg.of("server.record.ifMatch"));
     }
     return Integer.valueOf(m.group(1));
   }

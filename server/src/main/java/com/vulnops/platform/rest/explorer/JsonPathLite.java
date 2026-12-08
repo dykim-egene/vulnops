@@ -1,5 +1,7 @@
 package com.vulnops.platform.rest.explorer;
 
+import com.vulnops.common.InvalidValueException;
+import com.vulnops.common.Msg;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -20,12 +22,12 @@ public final class JsonPathLite {
   private JsonPathLite() {}
 
   /** 경로 문법이 맞는지. 틀리면 이유 */
-  public static Optional<String> validate(String path) {
+  public static Optional<Msg> validate(String path) {
     try {
       steps(path);
       return Optional.empty();
-    } catch (IllegalArgumentException e) {
-      return Optional.of(e.getMessage());
+    } catch (InvalidValueException e) {
+      return Optional.of(e.msg());
     }
   }
 
@@ -46,14 +48,14 @@ public final class JsonPathLite {
 
   private static List<Object> steps(String path) {
     if (path == null || path.length() > MAX_LENGTH || !path.startsWith("$")) {
-      throw new IllegalArgumentException("JSONPath는 $로 시작해야 합니다: " + path);
+      throw new InvalidValueException(Msg.of("server.rest.jsonPath.start", path));
     }
     List<Object> steps = new ArrayList<>();
     Matcher m = STEP.matcher(path);
     int pos = 1;
     while (pos < path.length()) {
       if (!m.find(pos) || m.start() != pos) {
-        throw new IllegalArgumentException("지원하지 않는 JSONPath입니다 ($, .field, [n]만): " + path);
+        throw new InvalidValueException(Msg.of("server.rest.jsonPath.unsupported", path));
       }
       steps.add(m.group(1) != null ? m.group(1) : Integer.valueOf(m.group(2)));
       pos = m.end();

@@ -1,6 +1,7 @@
 package com.vulnops.platform.record;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
 import com.vulnops.tenant.TenantKey;
 import java.util.Set;
@@ -44,8 +45,9 @@ public record RecordContext(
   public static RecordContext currentUser() {
     AuthenticatedUser user =
         AuthenticatedUser.current()
-            .orElseThrow(
-                () -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized"));
+            .orElseThrow(() ->
+                new ApiException(
+                    HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", Msg.of("server.auth.unauthorized")));
     return new RecordContext(
         user.tenant(),
         user.userSysId(),

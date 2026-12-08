@@ -1,6 +1,7 @@
 package com.vulnops.platform.rest.explorer;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.platform.security.acl.AclEngine;
@@ -102,7 +103,8 @@ public class RestExplorerService {
 
   public static void requireExplorer(RecordContext ctx) {
     if (!ctx.hasRole(AclEngine.ADMIN) && !ctx.hasRole(ROLE)) {
-      throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "rest_api_explorer 역할이 필요합니다");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.rest.explorer.role"));
     }
   }
 
@@ -113,17 +115,19 @@ public class RestExplorerService {
     requireExplorer(ctx);
     String method = req.method() == null ? "" : req.method().toUpperCase(Locale.ROOT);
     if (!METHODS.contains(method)) {
-      throw bad("INVALID_METHOD", "지원하지 않는 HTTP 메서드입니다");
+      throw bad("INVALID_METHOD", Msg.of("server.rest.method.unsupported"));
     }
     String path = checkPath(req.path());
     String body = req.body() == null || req.body().isEmpty() ? null : req.body();
     if (body != null && body.getBytes(StandardCharsets.UTF_8).length > MAX_REQUEST_BODY) {
-      throw bad("BODY_TOO_LARGE", "요청 본문은 1MB까지입니다");
+      throw bad("BODY_TOO_LARGE", Msg.of("server.rest.explorer.bodyTooLarge"));
     }
     Auth auth = authorization(ctx, req.runAs(), callerAuthorization);
     if (port <= 0) {
       throw new ApiException(
-          HttpStatus.SERVICE_UNAVAILABLE, "EXPLORER_UNAVAILABLE", "서버 포트를 알 수 없습니다");
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "EXPLORER_UNAVAILABLE",
+          Msg.of("server.rest.explorer.noPort"));
     }
 
     HttpRequest.Builder b =
@@ -167,10 +171,14 @@ public class RestExplorerService {
           });
       return new Result(res.statusCode(), headers, text, truncated, elapsed(start), auth.label());
     } catch (IOException e) {
-      throw new ApiException(HttpStatus.BAD_GATEWAY, "EXPLORER_CONNECTION", "요청을 실행하지 못했습니다");
+      throw new ApiException(
+          HttpStatus.BAD_GATEWAY, "EXPLORER_CONNECTION", Msg.of("server.rest.explorer.failed"));
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw new ApiException(HttpStatus.BAD_GATEWAY, "EXPLORER_CONNECTION", "요청이 중단되었습니다");
+      throw new ApiException(
+          HttpStatus.BAD_GATEWAY,
+          "EXPLORER_CONNECTION",
+          Msg.of("server.rest.explorer.interrupted"));
     }
   }
 
@@ -179,28 +187,30 @@ public class RestExplorerService {
   private Auth authorization(RecordContext ctx, String runAs, String callerAuthorization) {
     if (runAs == null || runAs.isBlank()) {
       if (callerAuthorization == null || !callerAuthorization.startsWith("Bearer ")) {
-        throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized");
+        throw new ApiException(
+            HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", Msg.of("server.auth.unauthorized"));
       }
       return new Auth(callerAuthorization, ctx.actor());
     }
     if (!runAs.startsWith(RUN_AS_CLIENT)) {
-      throw bad("INVALID_RUN_AS", "runAs는 비우거나 oauth_client:{sys_id} 형식이어야 합니다");
+      throw bad("INVALID_RUN_AS", Msg.of("server.rest.explorer.runAs"));
     }
     // 다른 주체로 실행 = 권한 위임: admin + 활성화된 security_admin만 (P-10 §4.3)
     if (!ctx.hasRole(AclEngine.ADMIN) || !ctx.hasRole(SECURITY_ADMIN)) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "FORBIDDEN", "연계 사용자로 실행하려면 admin과 활성화된 security_admin 역할이 필요합니다");
+          HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.rest.explorer.runAsRole"));
     }
     UUID sysId;
     try {
       sysId = UUID.fromString(runAs.substring(RUN_AS_CLIENT.length()));
     } catch (IllegalArgumentException e) {
-      throw bad("INVALID_RUN_AS", "OAuth client sys_id가 올바르지 않습니다");
+      throw bad("INVALID_RUN_AS", Msg.of("server.rest.explorer.clientId"));
     }
     OAuthTokenService.RunAs token =
         oauth
             .runAsToken(ctx.tenant(), sysId)
-            .orElseThrow(() -> bad("INVALID_RUN_AS", "사용할 수 있는 OAuth client가 아닙니다"));
+            .orElseThrow(
+                () -> bad("INVALID_RUN_AS", Msg.of("server.rest.explorer.clientUnusable")));
     syslog.write(
         ctx.tenant(),
         ctx.actor(),
@@ -219,7 +229,7 @@ public class RestExplorerService {
     if (path == null
         || !PATH.matcher(path).matches()
         || TARGETS.stream().noneMatch(path::startsWith)) {
-      throw bad("INVALID_PATH", "경로는 /api/v1/table/ 또는 /api/v1/x/로 시작해야 합니다");
+      throw bad("INVALID_PATH", Msg.of("server.rest.explorer.path"));
     }
     String lower = path.toLowerCase(Locale.ROOT);
     if (path.contains("//")
@@ -232,24 +242,24 @@ public class RestExplorerService {
         || lower.contains("%5c")
         || path.contains("{")
         || path.contains("}")) {
-      throw bad("INVALID_PATH", "경로에 허용되지 않는 문자열이 있습니다");
+      throw bad("INVALID_PATH", Msg.of("server.rest.explorer.pathChars"));
     }
     return path;
   }
 
   static java.util.Optional<String> checkHeader(String name, String value) {
     if (name == null || !HEADER_NAME.matcher(name).matches()) {
-      throw bad("INVALID_HEADER", "헤더 이름이 올바르지 않습니다");
+      throw bad("INVALID_HEADER", Msg.of("server.rest.header.name"));
     }
     String lower = name.toLowerCase(Locale.ROOT);
     if (FORBIDDEN_HEADERS.contains(lower) || lower.startsWith("x-forwarded-")) {
-      throw bad("FORBIDDEN_HEADER", "이 헤더는 지정할 수 없습니다: " + name);
+      throw bad("FORBIDDEN_HEADER", Msg.of("server.rest.explorer.headerForbidden", name));
     }
     if (value == null
         || value.length() > 4000
         || value.indexOf('\r') >= 0
         || value.indexOf('\n') >= 0) {
-      throw bad("INVALID_HEADER", "헤더 값이 올바르지 않습니다: " + name);
+      throw bad("INVALID_HEADER", Msg.of("server.rest.explorer.headerValue", name));
     }
     return java.util.Optional.of(name);
   }
@@ -276,7 +286,7 @@ public class RestExplorerService {
     return Duration.ofNanos(System.nanoTime() - start).toMillis();
   }
 
-  static ApiException bad(String code, String message) {
+  static ApiException bad(String code, Msg message) {
     return new ApiException(HttpStatus.BAD_REQUEST, code, message);
   }
 }

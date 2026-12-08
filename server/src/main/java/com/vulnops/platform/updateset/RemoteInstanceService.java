@@ -1,6 +1,7 @@
 package com.vulnops.platform.updateset;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -77,7 +78,7 @@ public class RemoteInstanceService {
     JsonNode body = json(get(ctx, inst, SOURCE_PATH, OutboundHttpService.MAX_RESPONSE_BYTES));
     JsonNode result = body.path("result");
     if (!result.isArray()) {
-      throw remote("원격 응답 형식이 올바르지 않습니다");
+      throw remote(Msg.of("server.remote.format"));
     }
     List<Map<String, Object>> out = new ArrayList<>();
     for (JsonNode n : result) {
@@ -112,11 +113,13 @@ public class RemoteInstanceService {
     RecordData r =
         records.get(ctx, TABLE, id, DisplayMode.FALSE).orElseThrow(RecordErrors::recordNotFound);
     if (!Boolean.TRUE.equals(r.get("active"))) {
-      throw new ApiException(HttpStatus.CONFLICT, "REMOTE_INACTIVE", "비활성 원격 인스턴스입니다");
+      throw new ApiException(
+          HttpStatus.CONFLICT, "REMOTE_INACTIVE", Msg.of("server.remote.inactive"));
     }
     String alias = (String) r.get("credential_alias");
     if (alias == null || alias.isBlank()) {
-      throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "credential_alias가 필요합니다");
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, "INVALID_REQUEST", Msg.of("server.remote.alias"));
     }
     String base = ((String) r.get("url")).trim();
     while (base.endsWith("/")) {
@@ -138,8 +141,7 @@ public class RemoteInstanceService {
               .orElse("");
       uri = http.check(inst.base() + path, allowlist);
       if (!"oauth_client_credentials".equals(credentials.type(tenant, inst.alias()))) {
-        throw new OutboundException(
-            "CREDENTIAL", "원격 인스턴스는 OAuth client credentials 자격증명만 쓸 수 있습니다");
+        throw new OutboundException("CREDENTIAL", Msg.of("server.remote.credentialType"));
       }
       long deadline = System.nanoTime() + TIMEOUT_MS * 1_000_000L;
       var auth = credentials.header(tenant, inst.alias(), uri.getHost(), allowlist, deadline);
@@ -156,17 +158,17 @@ public class RemoteInstanceService {
                   maxBytes));
       status = res.status();
       if (res.status() == 401 || res.status() == 403) {
-        throw remote("원격 인증·권한 실패 (HTTP " + res.status() + ", update_set_source 역할 확인)");
+        throw remote(Msg.of("server.remote.auth", res.status()));
       }
       if (res.status() == 404) {
-        throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "원격 Update Set이 없습니다");
+        throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", Msg.of("server.remote.notFound"));
       }
       if (res.status() == 409) {
         throw new ApiException(
-            HttpStatus.CONFLICT, "UPDATE_SET_NOT_COMPLETE", "원격 Update Set이 완료 상태가 아닙니다");
+            HttpStatus.CONFLICT, "UPDATE_SET_NOT_COMPLETE", Msg.of("server.remote.notComplete"));
       }
       if (res.status() != 200) {
-        throw remote("원격 호출 실패 (HTTP " + res.status() + ")");
+        throw remote(Msg.of("server.remote.failed", res.status()));
       }
       return res.body();
     } catch (OutboundException e) {
@@ -176,7 +178,7 @@ public class RemoteInstanceService {
                 HttpStatus.BAD_REQUEST;
             default -> HttpStatus.BAD_GATEWAY;
           };
-      throw new ApiException(s, "REMOTE_" + e.code(), e.getMessage());
+      throw new ApiException(s, "REMOTE_" + e.code(), e.msg());
     } finally {
       apiLog.submit(
           new ApiLogWriter.Entry(
@@ -198,11 +200,11 @@ public class RemoteInstanceService {
     try {
       return UpdateSetPayloads.JSON.readTree(body);
     } catch (RuntimeException e) {
-      throw remote("원격 응답이 JSON이 아닙니다");
+      throw remote(Msg.of("server.remote.notJson"));
     }
   }
 
-  private static ApiException remote(String message) {
+  private static ApiException remote(Msg message) {
     return new ApiException(HttpStatus.BAD_GATEWAY, "REMOTE_ERROR", message);
   }
 }

@@ -1,6 +1,8 @@
 package com.vulnops.platform.rest.explorer;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.MessageResolver;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -16,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -47,10 +50,13 @@ public class RestTestRunner {
 
   private final RecordService records;
   private final RestExplorerService explorer;
+  private final MessageResolver messages;
 
-  public RestTestRunner(RecordService records, RestExplorerService explorer) {
+  public RestTestRunner(
+      RecordService records, RestExplorerService explorer, MessageResolver messages) {
     this.records = records;
     this.explorer = explorer;
+    this.messages = messages;
   }
 
   public Run run(RecordContext ctx, UUID collectionId, String runAs, String callerAuthorization) {
@@ -71,7 +77,7 @@ public class RestTestRunner {
             .rows();
     if (tests.size() > MAX_TESTS) {
       throw new ApiException(
-          HttpStatus.BAD_REQUEST, "TOO_MANY_TESTS", "한 컬렉션은 테스트 " + MAX_TESTS + "건까지 실행합니다");
+          HttpStatus.BAD_REQUEST, "TOO_MANY_TESTS", Msg.of("server.rest.test.tooMany", MAX_TESTS));
     }
 
     UUID runId = UUID.randomUUID();
@@ -84,13 +90,15 @@ public class RestTestRunner {
       String name = (String) t.get("name");
       TestResult r;
       if (System.nanoTime() > deadline) {
-        r = new TestResult(testId, name, 0, false, 0, "실행 시간 한도(5분)를 넘어 건너뜀");
+        r =
+            new TestResult(
+                testId, name, 0, false, 0, messages.resolve(Msg.of("server.rest.test.skipped")));
       } else {
         try {
           RestExplorerService.Result res =
               explorer.execute(ctx, request(t, vars, runAs), callerAuthorization);
           runAsLabel = res.runAs();
-          List<String> failures = check(t, res, vars);
+          List<Msg> failures = check(t, res, vars);
           r =
               new TestResult(
                   testId,
@@ -98,12 +106,14 @@ public class RestTestRunner {
                   res.status(),
                   failures.isEmpty(),
                   res.durationMs(),
-                  failures.isEmpty() ? null : String.join("; ", failures));
+                  failures.isEmpty()
+                      ? null
+                      : failures.stream().map(messages::resolve).collect(Collectors.joining("; ")));
         } catch (ApiException e) {
           if (e.status() == HttpStatus.FORBIDDEN || e.status() == HttpStatus.UNAUTHORIZED) {
             throw e; // 실행 권한 문제는 컬렉션 전체 실패
           }
-          r = new TestResult(testId, name, 0, false, 0, e.getMessage());
+          r = new TestResult(testId, name, 0, false, 0, messages.resolve(e.msg()));
         }
       }
       results.add(r);
@@ -134,7 +144,8 @@ public class RestTestRunner {
     while (m.find()) {
       String v = vars.get(m.group(1));
       if (v == null) {
-        throw RestExplorerService.bad("UNKNOWN_VARIABLE", "정의되지 않은 변수입니다: " + m.group(1));
+        throw RestExplorerService.bad(
+            "UNKNOWN_VARIABLE", Msg.of("server.rest.test.unknownVariable", m.group(1)));
       }
       m.appendReplacement(sb, Matcher.quoteReplacement(v));
     }
@@ -151,7 +162,9 @@ public class RestTestRunner {
     JsonNode node =
         parse(json)
             .filter(JsonNode::isObject)
-            .orElseThrow(() -> RestExplorerService.bad("INVALID_TEST", field + "는 JSON 객체여야 합니다"));
+            .orElseThrow(() ->
+                RestExplorerService.bad(
+                    "INVALID_TEST", Msg.of("server.rest.jsonObjectNamed", field)));
     for (Map.Entry<String, JsonNode> e : node.properties()) {
       out.put(
           e.getKey(),
@@ -163,12 +176,11 @@ public class RestTestRunner {
 
   // ---------------------------------------------------------------- 판정
 
-  static List<String> check(
-      RecordData t, RestExplorerService.Result res, Map<String, String> vars) {
-    List<String> failures = new ArrayList<>();
+  static List<Msg> check(RecordData t, RestExplorerService.Result res, Map<String, String> vars) {
+    List<Msg> failures = new ArrayList<>();
     Object expected = t.get("expected_status");
     if (expected instanceof Number n && n.intValue() != res.status()) {
-      failures.add("status " + res.status() + " (기대 " + n.intValue() + ")");
+      failures.add(Msg.of("server.rest.test.status", res.status(), n.intValue()));
     }
     String assertions = (String) t.get("assertions");
     String extract = (String) t.get("extract");
@@ -179,13 +191,13 @@ public class RestTestRunner {
     }
     Optional<JsonNode> body = res.truncated() ? Optional.empty() : parse(res.body());
     if (body.isEmpty()) {
-      failures.add("응답이 JSON이 아니거나 너무 큽니다");
+      failures.add(Msg.of("server.rest.test.body"));
       return failures;
     }
     if (assertions != null && !assertions.isBlank()) {
       JsonNode list = parse(assertions).filter(JsonNode::isArray).orElse(null);
       if (list == null) {
-        failures.add("assertions는 JSON 배열이어야 합니다");
+        failures.add(Msg.of("server.rest.test.assertions"));
       } else {
         for (JsonNode a : list) {
           assertOne(body.get(), a).ifPresent(failures::add);
@@ -195,13 +207,13 @@ public class RestTestRunner {
     if (extract != null && !extract.isBlank()) {
       JsonNode map = parse(extract).filter(JsonNode::isObject).orElse(null);
       if (map == null) {
-        failures.add("extract는 JSON 객체여야 합니다");
+        failures.add(Msg.of("server.rest.test.extract"));
       } else {
         for (Map.Entry<String, JsonNode> e : map.properties()) {
           String path = e.getValue().asString();
           Optional<JsonNode> v = safeRead(body.get(), path);
           if (v.isEmpty() || v.get().isNull() || v.get().isContainer()) {
-            failures.add("변수 " + e.getKey() + ": " + path + " 값이 없습니다");
+            failures.add(Msg.of("server.rest.test.noVariableValue", e.getKey(), path));
           } else {
             vars.put(e.getKey(), v.get().asString());
           }
@@ -211,13 +223,13 @@ public class RestTestRunner {
     return failures;
   }
 
-  private static Optional<String> assertOne(JsonNode body, JsonNode a) {
+  private static Optional<Msg> assertOne(JsonNode body, JsonNode a) {
     String path = a.path("path").asString("");
     String op = a.path("op").asString("equals");
     if (!OPS.contains(op)) {
-      return Optional.of("지원하지 않는 op: " + op);
+      return Optional.of(Msg.of("server.rest.test.unsupportedOp", op));
     }
-    Optional<String> invalid = JsonPathLite.validate(path);
+    Optional<Msg> invalid = JsonPathLite.validate(path);
     if (invalid.isPresent()) {
       return invalid;
     }
@@ -234,13 +246,14 @@ public class RestTestRunner {
     return ok
         ? Optional.empty()
         : Optional.of(
-            path
-                + " "
-                + op
-                + (expected == null ? "" : " " + expected)
-                + " 실패 (실제: "
-                + actual.map(JsonNode::toString).map(RestTestRunner::clip).orElse("없음")
-                + ")");
+            Msg.of(
+                "server.rest.test.assertFailed",
+                path,
+                op,
+                expected == null ? "" : " " + expected,
+                actual
+                    .<Object>map(v -> clip(v.toString()))
+                    .orElseGet(() -> Msg.of("server.rest.test.none"))));
   }
 
   /** 값 노드는 문자열로 비교 (Table API가 숫자를 문자열로 줄 수 있으므로) */

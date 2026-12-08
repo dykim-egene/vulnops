@@ -1,5 +1,7 @@
 package com.vulnops.platform.security.oauth;
 
+import com.vulnops.common.InvalidValueException;
+import com.vulnops.common.Msg;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -42,7 +44,7 @@ public final class IpAllowList {
         continue;
       }
       if (blocks.size() >= MAX_ENTRIES) {
-        throw new IllegalArgumentException("최대 " + MAX_ENTRIES + "개까지 지정할 수 있습니다");
+        throw new InvalidValueException(Msg.of("server.oauth.ip.max", MAX_ENTRIES));
       }
       blocks.add(block(entry));
     }
@@ -74,17 +76,18 @@ public final class IpAllowList {
     int slash = entry.indexOf('/');
     String host = slash < 0 ? entry : entry.substring(0, slash);
     byte[] address =
-        literal(host).orElseThrow(() -> new IllegalArgumentException("IP 주소 형식이 아닙니다: " + entry));
+        literal(host)
+            .orElseThrow(() -> new InvalidValueException(Msg.of("server.oauth.ip.format", entry)));
     int bits = address.length * 8;
     int prefix = bits;
     if (slash >= 0) {
       try {
         prefix = Integer.parseInt(entry.substring(slash + 1));
       } catch (NumberFormatException e) {
-        throw new IllegalArgumentException("CIDR 접두어 길이가 숫자가 아닙니다: " + entry);
+        throw new InvalidValueException(Msg.of("server.oauth.ip.prefixNumber", entry));
       }
       if (prefix < 0 || prefix > bits) {
-        throw new IllegalArgumentException("CIDR 접두어 길이는 0~" + bits + "이어야 합니다: " + entry);
+        throw new InvalidValueException(Msg.of("server.oauth.ip.prefixRange", bits, entry));
       }
     }
     return new Block(address, prefix);

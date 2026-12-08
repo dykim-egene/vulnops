@@ -1,6 +1,7 @@
 package com.vulnops.platform.dictionary.ddl;
 
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.record.RecordErrors;
 import java.nio.charset.StandardCharsets;
@@ -155,49 +156,49 @@ public final class IdentifierRules {
    * @param system system 컨텍스트면 접두어 규칙을 적용하지 않는다 (코어·패키지)
    */
   public static void checkTableName(String name, String scope, boolean system) {
-    String error = tableNameError(name, scope, system);
+    Msg error = tableNameError(name, scope, system);
     if (error != null) {
       throw RecordErrors.validation(List.of(new FieldError("name", error)));
     }
   }
 
-  static String tableNameError(String name, String scope, boolean system) {
+  static Msg tableNameError(String name, String scope, boolean system) {
     if (name == null || !IDENTIFIER.matcher(name).matches()) {
-      return "소문자로 시작하는 영문 소문자·숫자·밑줄 63자 이내여야 합니다";
+      return Msg.of("server.dict.identifier.format");
     }
     if (RESERVED.contains(name)) {
-      return "예약어는 테이블 이름으로 쓸 수 없습니다";
+      return Msg.of("server.dict.table.reserved");
     }
     if (system) {
       return null;
     }
     if (name.startsWith("sys_")) {
-      return "sys_ 접두어는 코어 테이블 전용입니다";
+      return Msg.of("server.dict.table.sysPrefix");
     }
     String prefix = GLOBAL_SCOPE.equals(scope) ? GLOBAL_PREFIX : scope + "_";
     if (!name.startsWith(prefix) || name.length() == prefix.length()) {
-      return "테이블 이름은 '" + prefix + "'로 시작해야 합니다";
+      return Msg.of("server.dict.table.prefix", prefix);
     }
     return null;
   }
 
   public static void checkElement(String element, boolean system) {
-    String error = elementError(element, system);
+    Msg error = elementError(element, system);
     if (error != null) {
       throw RecordErrors.validation(List.of(new FieldError("element", error)));
     }
   }
 
-  static String elementError(String element, boolean system) {
+  static Msg elementError(String element, boolean system) {
     if (element == null || !IDENTIFIER.matcher(element).matches()) {
-      return "소문자로 시작하는 영문 소문자·숫자·밑줄 63자 이내여야 합니다";
+      return Msg.of("server.dict.identifier.format");
     }
     if (element.startsWith("sys_")) {
       if (!system) {
-        return "sys_ 접두어는 표준 필드 전용입니다";
+        return Msg.of("server.dict.field.sysPrefix");
       }
       if (!STANDARD_ELEMENTS.contains(element)) {
-        return "알 수 없는 표준 필드입니다";
+        return Msg.of("server.dict.field.unknownStandard");
       }
     }
     return null;

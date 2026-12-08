@@ -3,6 +3,7 @@ package com.vulnops.platform.security.oauth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiResult;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -49,8 +50,9 @@ public class OAuthClientController {
   public ResponseEntity<ApiResult<SecretResult>> issueSecret(@PathVariable UUID sysId) {
     AuthenticatedUser user =
         AuthenticatedUser.current()
-            .orElseThrow(
-                () -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized"));
+            .orElseThrow(() ->
+                new ApiException(
+                    HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", Msg.of("server.auth.unauthorized")));
     RecordContext ctx = RecordContext.currentUser();
     // read ACL로 존재를 확인하고(없거나 못 보면 404), write ACL은 아래 빈 수정으로 확인한다
     RecordData client =
@@ -58,8 +60,7 @@ public class OAuthClientController {
             .get(ctx, OAuthClientStore.TABLE, sysId, DisplayMode.FALSE)
             .orElseThrow(RecordErrors::recordNotFound);
     if (!user.hasRole(SECURITY_ADMIN)) {
-      throw new ApiException(
-          HttpStatus.FORBIDDEN, "FORBIDDEN", "security_admin 역할을 활성화해야 secret을 발급할 수 있습니다");
+      throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.oauth.secretRole"));
     }
     records.update(ctx, OAuthClientStore.TABLE, sysId, Map.of(), null, false);
 

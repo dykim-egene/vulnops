@@ -34,6 +34,7 @@ com.vulnops
 ## 코딩 규칙
 - DTO는 `record`. 생성자 주입. 트랜잭션은 Service 계층.
 - 레코드 값은 내부적으로 `Map<String, Object>` 대신 딕셔너리 타입을 아는 `RecordData` 사용.
+- 사용자에게 보이는 문구는 `Msg.of("server.…", 인자)`로 만들고 `messages/en.properties`(영어)와 `lang-ko` 패키지(한국어)에 함께 추가한다. 로그·기동 오류·스크립트 API 예외는 영어 문자열로 쓴다 (P-19, `ServerMessagesTest`가 검사).
 - 스크립트에 노출하는 Java 객체는 `platform/script/api/`에만 두고 `@HostAccess.Export` 메서드만 공개.
 
 ## 테스트

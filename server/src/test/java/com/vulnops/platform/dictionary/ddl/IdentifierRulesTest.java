@@ -12,10 +12,13 @@ class IdentifierRulesTest {
   void tableNamesFollowScopePrefix() {
     assertThat(IdentifierRules.tableNameError("c_asset", "global", false)).isNull();
     assertThat(IdentifierRules.tableNameError("x_vuln_finding", "x_vuln", false)).isNull();
-    assertThat(IdentifierRules.tableNameError("x_vuln_finding", "global", false)).contains("c_");
-    assertThat(IdentifierRules.tableNameError("c_asset", "x_vuln", false)).contains("x_vuln_");
+    assertThat(IdentifierRules.tableNameError("x_vuln_finding", "global", false).english())
+        .contains("c_");
+    assertThat(IdentifierRules.tableNameError("c_asset", "x_vuln", false).english())
+        .contains("x_vuln_");
     assertThat(IdentifierRules.tableNameError("c_", "global", false)).isNotNull();
-    assertThat(IdentifierRules.tableNameError("sys_custom", "global", false)).contains("sys_");
+    assertThat(IdentifierRules.tableNameError("sys_custom", "global", false).english())
+        .contains("sys_");
     // system 컨텍스트(코어·패키지)는 접두어 규칙 없음
     assertThat(IdentifierRules.tableNameError("sys_custom", "global", true)).isNull();
   }

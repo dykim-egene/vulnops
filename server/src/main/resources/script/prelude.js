@@ -151,7 +151,7 @@
     }
 
     setWorkflow() {
-      throw new Error('setWorkflow는 지원하지 않습니다 (Business Rule 우회 금지)');
+      throw new Error('setWorkflow is not supported (Business Rules cannot be bypassed)');
     }
   }
 

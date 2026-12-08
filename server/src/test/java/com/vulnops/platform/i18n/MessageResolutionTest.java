@@ -2,11 +2,12 @@ package com.vulnops.platform.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.vulnops.common.MessageCatalog;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-class MessageCatalogTest {
+class MessageResolutionTest {
 
   @Test
   void formatReplacesPlaceholdersOnce() {

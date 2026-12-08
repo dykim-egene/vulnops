@@ -10,6 +10,8 @@ import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantProvisioner;
 import jakarta.servlet.http.Cookie;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -521,6 +523,72 @@ class I18nTests extends AbstractIntegrationTest {
     assertThat(body).doesNotContain(key);
     assertThat((List<String>) JsonPath.read(body, "$.result.languages[*].id"))
         .containsExactly("en", "ko");
+  }
+
+  // ---------------------------------------------------------------- 서버 오류 문구
+
+  @Test
+  void apiErrorsFollowTheUserLanguageAndKeepTheCode() {
+    allowRead();
+    String en = user("en");
+    String ko = user("ko");
+    String missing = "/api/v1/table/" + table + "/" + UUID.randomUUID();
+    assertError(get(missing, en), "RECORD_NOT_FOUND", "Record not found");
+    assertError(get(missing, ko), "RECORD_NOT_FOUND", "레코드를 찾을 수 없습니다");
+    // 인자가 있는 문구
+    String query = "/api/v1/table/" + table + "?query=nope=1";
+    assertError(get(query, en), "INVALID_QUERY", "nope: unknown field");
+    assertError(get(query, ko), "INVALID_QUERY", "nope: 알 수 없는 필드입니다");
+    // 문구 안의 문구
+    String nested = "/api/v1/table/" + table + "?query=sys_id=abc";
+    assertError(get(nested, en), "INVALID_QUERY", "sys_id: Not a sys_id (UUID)");
+    assertError(get(nested, ko), "INVALID_QUERY", "sys_id: sys_id(UUID) 형식이 아닙니다");
+  }
+
+  /** 값 변환 오류는 종류별 문구를 유지한다 */
+  @Test
+  void fieldErrorsFollowTheUserLanguage() {
+    Map<String, Object> bad = Map.of("name", "c_x", "label", "X", "is_extendable", "maybe");
+    language(admin, "en");
+    MvcTestResult en = post("/api/v1/table/sys_db_object", admin, bad);
+    assertError(en, "VALIDATION_FAILED", "Validation failed");
+    assertThat((List<String>) JsonPath.read(content(en), "$.errors[*].message"))
+        .containsExactly("Must be true or false");
+    language(admin, "ko");
+    MvcTestResult ko = post("/api/v1/table/sys_db_object", admin, bad);
+    assertError(ko, "VALIDATION_FAILED", "입력값을 확인하세요");
+    assertThat((List<String>) JsonPath.read(content(ko), "$.errors[*].field"))
+        .containsExactly("is_extendable");
+    assertThat((List<String>) JsonPath.read(content(ko), "$.errors[*].message"))
+        .containsExactly("true 또는 false여야 합니다");
+  }
+
+  /** 테넌트 기본 언어가 ko여도 로그인 전에는 영어다 */
+  @Test
+  void errorsBeforeLoginAreEnglish() {
+    MvcTestResult r = loginRequest("nobody", "wrong-password", "ko");
+    assertError(r, "INVALID_CREDENTIALS", "Invalid credentials");
+  }
+
+  @Test
+  void serverMessagesAreNotSentToTheClient() {
+    String body = ok(get("/api/v1/i18n/messages", user("ko")));
+    assertThat(((Map<String, String>) JsonPath.read(body, "$.result.messages")).keySet())
+        .contains("form.save")
+        .noneMatch(k -> k.startsWith("server."));
+  }
+
+  private static void assertError(MvcTestResult r, String code, String detail) {
+    assertThat((String) JsonPath.read(content(r), "$.code")).isEqualTo(code);
+    assertThat((String) JsonPath.read(content(r), "$.detail")).isEqualTo(detail);
+  }
+
+  private static String content(MvcTestResult r) {
+    try {
+      return r.getResponse().getContentAsString(StandardCharsets.UTF_8);
+    } catch (UnsupportedEncodingException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   // ---------------------------------------------------------------- 도우미

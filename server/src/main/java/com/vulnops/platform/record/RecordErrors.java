@@ -2,6 +2,7 @@ package com.vulnops.platform.record;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 
@@ -11,15 +12,18 @@ public final class RecordErrors {
   private RecordErrors() {}
 
   public static ApiException tableNotFound() {
-    return new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND", "Table not found");
+    return new ApiException(
+        HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND", Msg.of("server.record.tableNotFound"));
   }
 
   public static ApiException recordNotFound() {
-    return new ApiException(HttpStatus.NOT_FOUND, "RECORD_NOT_FOUND", "Record not found");
+    return new ApiException(
+        HttpStatus.NOT_FOUND, "RECORD_NOT_FOUND", Msg.of("server.record.notFound"));
   }
 
   public static ApiException forbidden() {
-    return new ApiException(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
+    return new ApiException(
+        HttpStatus.FORBIDDEN, "ACCESS_DENIED", Msg.of("server.record.accessDenied"));
   }
 
   /** 필드 ACL 거부 (P-05 §3.4): errors[].field에 거부된 필드 */
@@ -27,25 +31,25 @@ public final class RecordErrors {
     return new ApiException(
         HttpStatus.FORBIDDEN,
         "ACCESS_DENIED",
-        "Access denied",
-        fields.stream().map(f -> new FieldError(f, "이 필드에 대한 권한이 없습니다")).toList());
+        Msg.of("server.record.accessDenied"),
+        fields.stream().map(f -> new FieldError(f, Msg.of("server.record.field.denied"))).toList());
   }
 
   public static ApiException modCountConflict() {
     return new ApiException(
-        HttpStatus.CONFLICT, "MOD_COUNT_CONFLICT", "Record was changed by another update");
+        HttpStatus.CONFLICT, "MOD_COUNT_CONFLICT", Msg.of("server.record.conflict"));
   }
 
   public static ApiException validation(List<FieldError> errors) {
     return new ApiException(
-        HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Validation failed", errors);
+        HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", Msg.of("server.record.validation"), errors);
   }
 
-  public static ApiException invalidQuery(String message) {
+  public static ApiException invalidQuery(Msg message) {
     return new ApiException(HttpStatus.BAD_REQUEST, "INVALID_QUERY", message);
   }
 
-  public static ApiException badRequest(String code, String message) {
+  public static ApiException badRequest(String code, Msg message) {
     return new ApiException(HttpStatus.BAD_REQUEST, code, message);
   }
 }

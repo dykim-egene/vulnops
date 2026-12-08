@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest.outbound;
 
+import com.vulnops.common.Msg;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -172,7 +173,7 @@ public class RestMessageService {
   private Message message(TenantKey tenant, String api) {
     int dot = api == null ? -1 : api.indexOf('.');
     if (dot <= 0 || dot == api.length() - 1) {
-      throw new OutboundException("INVALID_REQUEST", "REST 메시지 이름은 'scope.Name' 형식입니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.outbound.messageName"));
     }
     String scope = api.substring(0, dot);
     String name = api.substring(dot + 1);
@@ -205,7 +206,9 @@ public class RestMessageService {
                 (String) r.get("headers"),
                 (String) r.get("body"),
                 r.get("timeout_ms") instanceof Number n ? n.intValue() : null))
-        .orElseThrow(() -> new OutboundException("INVALID_REQUEST", "REST 메시지 함수가 없습니다: " + name));
+        .orElseThrow(() ->
+            new OutboundException(
+                "INVALID_REQUEST", Msg.of("server.outbound.functionMissing", name)));
   }
 
   private List<RecordData> rows(RecordContext system, String table, String query) {
@@ -227,7 +230,7 @@ public class RestMessageService {
     t = Math.min(t, OutboundHttpService.MAX_TIMEOUT_MS);
     t = Math.min(t, maxTimeoutMs);
     if (t <= 0) {
-      throw new OutboundException("TIMEOUT", "스크립트 실행 시간 제한에 도달했습니다");
+      throw new OutboundException("TIMEOUT", Msg.of("server.outbound.scriptDeadline"));
     }
     return (int) t;
   }
@@ -275,10 +278,10 @@ public class RestMessageService {
     try {
       node = JSON.readTree(json);
     } catch (RuntimeException e) {
-      throw new OutboundException("INVALID_REQUEST", what + "는 JSON 객체여야 합니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.rest.jsonObjectNamed", what));
     }
     if (!node.isObject()) {
-      throw new OutboundException("INVALID_REQUEST", what + "는 JSON 객체여야 합니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.rest.jsonObjectNamed", what));
     }
     Map<String, String> out = new LinkedHashMap<>();
     for (Map.Entry<String, JsonNode> e : node.properties()) {
@@ -300,7 +303,7 @@ public class RestMessageService {
     try {
       return URI.create(sb.toString());
     } catch (IllegalArgumentException e) {
-      throw new OutboundException("INVALID_REQUEST", "URL 형식이 올바르지 않습니다");
+      throw new OutboundException("INVALID_REQUEST", Msg.of("server.url.format"));
     }
   }
 
@@ -321,6 +324,6 @@ public class RestMessageService {
   }
 
   private static OutboundException notFound(String api) {
-    return new OutboundException("INVALID_REQUEST", "REST 메시지가 없거나 비활성입니다: " + api);
+    return new OutboundException("INVALID_REQUEST", Msg.of("server.outbound.messageMissing", api));
   }
 }

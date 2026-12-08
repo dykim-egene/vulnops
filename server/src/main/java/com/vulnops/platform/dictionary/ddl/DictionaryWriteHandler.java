@@ -4,6 +4,7 @@ import static com.vulnops.platform.record.query.QuerySqlTranslator.quote;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldAttributes;
@@ -117,10 +118,10 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     }
     String element = str(field, "element");
     if (element.isEmpty()) {
-      throw RecordErrors.badRequest("TABLE_RECORD", "테이블 레코드는 테이블(sys_db_object)을 삭제하세요");
+      throw RecordErrors.badRequest("TABLE_RECORD", Msg.of("server.dict.tableRecord"));
     }
     if (IdentifierRules.isStandard(element) || isProtected(field)) {
-      throw RecordErrors.badRequest("PROTECTED_FIELD", "표준·baseline 필드는 삭제할 수 없습니다");
+      throw RecordErrors.badRequest("PROTECTED_FIELD", Msg.of("server.dict.field.protectedDelete"));
     }
     return Map.of("active", false);
   }
@@ -133,26 +134,29 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     IdentifierRules.checkTableName(name, scopeName(e.jdbc(), t), e.ctx().system());
     if (physicalTableExists(e.jdbc(), name)) {
       if (!e.ctx().system()) {
-        throw fieldError("name", "이미 존재하는 테이블입니다");
+        throw fieldError("name", Msg.of("server.dict.table.exists"));
       }
       return; // 코어 테이블 자기 기술(패키지): DDL 없음
     }
     String prefix = (String) t.get("number_prefix");
     if (prefix != null && !NUMBER_PREFIX.matcher(prefix).matches()) {
-      throw fieldError("number_prefix", "영문 대문자로 시작하는 대문자·숫자 2~10자여야 합니다");
+      throw fieldError("number_prefix", Msg.of("server.dict.numberPrefix.format"));
     }
     if (t.get("super_class") instanceof UUID superId) {
       TableMeta parent =
-          tableById(e.ctx(), superId).orElseThrow(() -> fieldError("super_class", "상위 테이블이 없습니다"));
+          tableById(e.ctx(), superId)
+              .orElseThrow(
+                  () -> fieldError("super_class", Msg.of("server.dict.superClass.missing")));
       if (!parent.extendable()) {
-        throw fieldError("super_class", "확장할 수 없는 테이블입니다 (is_extendable=false)");
+        throw fieldError("super_class", Msg.of("server.dict.superClass.notExtendable"));
       }
       if (parent.hierarchy().size() + 1 > DictionaryService.MAX_DEPTH) {
-        throw fieldError("super_class", "상속 깊이는 " + DictionaryService.MAX_DEPTH + "단계까지입니다");
+        throw fieldError(
+            "super_class", Msg.of("server.dict.superClass.depth", DictionaryService.MAX_DEPTH));
       }
       TableMeta root = dictionary.table(e.ctx().tenant(), parent.root()).orElseThrow();
       if (bool(t, "update_synch") != root.updateSynch()) {
-        throw fieldError("update_synch", "상속 테이블은 루트 테이블과 update_synch가 같아야 합니다");
+        throw fieldError("update_synch", Msg.of("server.dict.updateSynch.mismatch"));
       }
     }
   }
@@ -320,7 +324,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     String name = str(e.previous(), "name");
     if (isProtected(e.previous())) {
       throw new ApiException(
-          HttpStatus.FORBIDDEN, "PROTECTED_RECORD", "Baseline protected record cannot be deleted");
+          HttpStatus.FORBIDDEN, "PROTECTED_RECORD", Msg.of("server.record.protected"));
     }
     boolean hasChildren =
         e.jdbc()
@@ -331,14 +335,15 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
             > 0;
     if (hasChildren) {
       throw new ApiException(
-          HttpStatus.CONFLICT, "TABLE_HAS_CHILDREN", "Table is extended by other tables");
+          HttpStatus.CONFLICT, "TABLE_HAS_CHILDREN", Msg.of("server.dict.table.hasChildren"));
     }
     if (physicalTableExists(e.jdbc(), name)
         && e.jdbc()
             .sql("SELECT EXISTS (SELECT 1 FROM " + quote(name) + ")")
             .query(Boolean.class)
             .single()) {
-      throw new ApiException(HttpStatus.CONFLICT, "TABLE_NOT_EMPTY", "Table has records");
+      throw new ApiException(
+          HttpStatus.CONFLICT, "TABLE_NOT_EMPTY", Msg.of("server.dict.table.notEmpty"));
     }
   }
 
@@ -387,7 +392,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     TableMeta table =
         dictionary
             .table(e.ctx().tenant(), tableName)
-            .orElseThrow(() -> fieldError("name", "테이블이 없습니다"));
+            .orElseThrow(() -> fieldError("name", Msg.of("server.dict.table.missing")));
     if (element.isEmpty()) {
       boolean exists =
           e.jdbc()
@@ -397,7 +402,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
                   .single()
               > 0;
       if (exists) {
-        throw fieldError("element", "테이블 레코드가 이미 있습니다");
+        throw fieldError("element", Msg.of("server.dict.tableRecord.exists"));
       }
       return;
     }
@@ -408,30 +413,31 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       String prefix =
           IdentifierRules.GLOBAL_SCOPE.equals(scope) ? IdentifierRules.GLOBAL_PREFIX : scope + "_";
       if (!element.startsWith(prefix)) {
-        throw fieldError("element", "baseline 테이블에 추가하는 필드는 '" + prefix + "'로 시작해야 합니다");
+        throw fieldError("element", Msg.of("server.dict.field.prefix", prefix));
       }
     }
     // 상속 테이블의 sys_id는 조상과 같은 이름이 정상
     boolean inheritedSysId = "sys_id".equals(element) && table.hierarchy().size() > 1;
     if (!inheritedSysId && table.has(element)) {
-      throw fieldError("element", "이미 있는 필드입니다 (상속 포함)");
+      throw fieldError("element", Msg.of("server.dict.field.exists"));
     }
     for (TableMeta other : dictionary.tables(e.ctx().tenant()).values()) {
       boolean descendant = !other.name().equals(tableName) && other.hierarchy().contains(tableName);
       if (descendant
           && other.field(element).filter(x -> x.table().equals(other.name())).isPresent()) {
-        throw fieldError("element", "하위 테이블 " + other.name() + "에 같은 이름의 필드가 있습니다");
+        throw fieldError("element", Msg.of("server.dict.field.existsInChild", other.name()));
       }
     }
     String internalType = (String) f.get("internal_type");
     Glide glide =
         glide(e.jdbc(), internalType)
-            .orElseThrow(() -> fieldError("internal_type", "알 수 없는 필드 타입입니다"));
+            .orElseThrow(
+                () -> fieldError("internal_type", Msg.of("server.dict.field.unknownType")));
     FieldType type = FieldType.of(internalType, glide.sqlType());
     if ("reference".equals(internalType)) {
       Object ref = f.get("reference");
       if (!(ref instanceof String r) || dictionary.table(e.ctx().tenant(), r).isEmpty()) {
-        throw fieldError("reference", "참조 테이블이 없습니다");
+        throw fieldError("reference", Msg.of("server.dict.reference.missing"));
       }
     }
     // varchar 길이는 딕셔너리에 확정 값으로 남긴다 (정합성 테스트: 딕셔너리 = 물리)
@@ -442,7 +448,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
               ? len
               : glide.scalarLength() != null ? glide.scalarLength() : DdlGenerator.DEFAULT_VARCHAR;
       if (effective < 1 || effective > MAX_VARCHAR) {
-        throw fieldError("max_length", "1 이상이어야 합니다");
+        throw fieldError("max_length", Msg.of("server.dict.maxLength.min"));
       }
       f.put("max_length", effective);
     } else {
@@ -453,7 +459,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
         && !inheritedSysId
         && physicalColumnExists(e.jdbc(), tableName, element)
         && !e.ctx().system()) {
-      throw fieldError("element", "이미 물리 컬럼이 있습니다");
+      throw fieldError("element", Msg.of("server.dict.field.columnExists"));
     }
   }
 
@@ -514,20 +520,20 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     boolean protectedField = IdentifierRules.isStandard(element) || isProtected(prev);
     if (protectedField && !e.ctx().system()) {
       if (!bool(cur, "active")) {
-        throw fieldError("active", "표준·baseline 필드는 비활성화할 수 없습니다");
+        throw fieldError("active", Msg.of("server.dict.field.protectedDeactivate"));
       }
       if (changed(prev, cur, "unique")) {
-        throw fieldError("unique", "표준·baseline 필드의 unique는 바꿀 수 없습니다");
+        throw fieldError("unique", Msg.of("server.dict.field.protectedUnique"));
       }
     }
     Integer before = (Integer) prev.get("max_length");
     Integer after = (Integer) cur.get("max_length");
     if (changed(prev, cur, "max_length")) {
       if (before == null || after == null || after < before) {
-        throw fieldError("max_length", "max_length는 늘리기만 할 수 있습니다");
+        throw fieldError("max_length", Msg.of("server.dict.maxLength.increaseOnly"));
       }
       if (after > MAX_VARCHAR) {
-        throw fieldError("max_length", "너무 깁니다");
+        throw fieldError("max_length", Msg.of("server.dict.maxLength.max"));
       }
     }
     if (changed(prev, cur, "default_value")) {
@@ -622,7 +628,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
       jdbc.sql(DdlGenerator.createIndex(table, element, true)).update();
     } catch (DataAccessException ex) {
       if (SQLSTATE_UNIQUE.equals(sqlState(ex))) {
-        throw fieldError("unique", "중복된 값이 있어 unique를 설정할 수 없습니다");
+        throw fieldError("unique", Msg.of("server.dict.unique.duplicates"));
       }
       throw ex;
     }
@@ -637,7 +643,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     try {
       ValueConverter.convert(fieldMeta(table, element, internalType, type), dv);
     } catch (ConversionException ex) {
-      throw fieldError("default_value", ex.getMessage());
+      throw fieldError("default_value", ex.msg());
     }
   }
 
@@ -672,7 +678,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     List<FieldError> errors = new ArrayList<>();
     for (String field : immutable) {
       if (changed(e.previous(), e.current(), field)) {
-        errors.add(new FieldError(field, "생성 후 바꿀 수 없습니다"));
+        errors.add(new FieldError(field, Msg.of("server.dict.immutable")));
       }
     }
     if (!errors.isEmpty()) {
@@ -698,7 +704,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
         .param(scopeId)
         .query(String.class)
         .optional()
-        .orElseThrow(() -> fieldError("sys_scope", "스코프가 없습니다"));
+        .orElseThrow(() -> fieldError("sys_scope", Msg.of("server.dict.scope.missing")));
   }
 
   private static boolean physicalTableExists(JdbcClient jdbc, String table) {
@@ -760,7 +766,7 @@ public class DictionaryWriteHandler implements SchemaWriteHook {
     return Boolean.TRUE.equals(r.get(field));
   }
 
-  private static ApiException fieldError(String field, String message) {
+  private static ApiException fieldError(String field, Msg message) {
     return RecordErrors.validation(List.of(new FieldError(field, message)));
   }
 

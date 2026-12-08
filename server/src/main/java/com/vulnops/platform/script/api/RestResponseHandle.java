@@ -29,7 +29,7 @@ public final class RestResponseHandle {
   @HostAccess.Export
   public void setStatus(int code) {
     if (code < 200 || code > 599) {
-      throw new ScriptApiException("response.setStatus: 200~599만 쓸 수 있습니다 (" + code + ")");
+      throw new ScriptApiException("response.setStatus: only 200 to 599 is allowed (" + code + ")");
     }
     status = code;
   }
@@ -37,17 +37,17 @@ public final class RestResponseHandle {
   @HostAccess.Export
   public void setHeader(String name, String value) {
     if (name == null || !HEADER_NAME.matcher(name).matches()) {
-      throw new ScriptApiException("response.setHeader: 헤더 이름이 올바르지 않습니다");
+      throw new ScriptApiException("response.setHeader: invalid header name");
     }
     String lower = name.toLowerCase(Locale.ROOT);
     if (!lower.startsWith("x-") && !ALLOWED_HEADERS.contains(lower)) {
       throw new ScriptApiException(
-          "response.setHeader: X-*, Location, Cache-Control만 설정할 수 있습니다 (" + name + ")");
+          "response.setHeader: only X-*, Location and Cache-Control can be set (" + name + ")");
     }
     if (value == null
         || value.length() > 2000
         || value.chars().anyMatch(c -> c < 0x20 || c == 0x7f)) {
-      throw new ScriptApiException("response.setHeader: 헤더 값이 올바르지 않습니다");
+      throw new ScriptApiException("response.setHeader: invalid header value");
     }
     headers.put(name, value);
   }
@@ -56,7 +56,7 @@ public final class RestResponseHandle {
   @HostAccess.Export
   public void setBodyJson(String json) {
     if (json != null && json.length() > MAX_BODY_CHARS) {
-      throw new ScriptApiException("response.setBody: 응답 본문이 1 MiB를 넘습니다");
+      throw new ScriptApiException("response.setBody: response body exceeds 1 MiB");
     }
     bodyJson = json;
     bodySet = json != null;
@@ -65,7 +65,7 @@ public final class RestResponseHandle {
   @HostAccess.Export
   public void setError(int code, String detail) {
     if (code < 400 || code > 599) {
-      throw new ScriptApiException("response.setError: 400~599만 쓸 수 있습니다 (" + code + ")");
+      throw new ScriptApiException("response.setError: only 400 to 599 is allowed (" + code + ")");
     }
     errorStatus = code;
     errorDetail = detail == null ? "" : detail.length() > 2000 ? detail.substring(0, 2000) : detail;
