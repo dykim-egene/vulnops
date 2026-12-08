@@ -1,0 +1,79 @@
+.root {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  width: 100%;
+}
+
+.toggle {
+  display: inline-flex;
+  padding: var(--space-1);
+}
+
+.popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-popup);
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.head button {
+  display: inline-flex;
+  padding: var(--space-1);
+}
+
+.popup th {
+  font-size: 12px;
+  font-weight: normal;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.popup td {
+  padding: 1px;
+}
+
+.popup td button {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+
+.popup td button:hover {
+  background: var(--color-hover);
+}
+
+.popup td button[data-outside] {
+  color: var(--color-muted);
+}
+
+.popup td button[aria-current='date'] {
+  border-color: var(--color-accent);
+}
+
+.popup td[aria-selected='true'] button {
+  color: var(--color-surface);
+  background: var(--color-accent);
+}
+
+.today {
+  justify-self: start;
+}

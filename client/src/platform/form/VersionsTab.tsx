@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchTimeZone } from '../../api/navigation';
 import { ApiError } from '../../api/http';
 import { fetchVersionDiff, fetchVersions, restoreVersion } from '../../api/updateSet';
-import { formatDateTime } from '../../shared/datetime';
+import { useDateSettings } from '../../app/shell/queries';
+import { DEFAULT_DATE_SETTINGS, formatDateTime } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import styles from './form.module.css';
 
@@ -14,7 +14,7 @@ const text = (v: unknown): string => (v === null || v === undefined ? '∅' : ty
  * 쓰기 경로라 현재 Update Set에 캡처된다.
  */
 export function VersionsTab({ table, sysId, onRestored }: { table: string; sysId: string; onRestored: () => void }) {
-  const timeZone = useQuery({ queryKey: ['ui', 'timeZone'], queryFn: fetchTimeZone, staleTime: Infinity }).data ?? 'UTC';
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const versions = useQuery({ queryKey: ['versions', table, sysId], queryFn: () => fetchVersions(table, sysId) });
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,7 +51,7 @@ export function VersionsTab({ table, sysId, onRestored }: { table: string; sysId
           <li key={v.sysId}>
             <div className={styles.timelineHead}>
               <strong>{v.createdBy}</strong>
-              <span>{formatDateTime(v.createdOn, timeZone)}</span>
+              <span>{formatDateTime(v.createdOn, dates)}</span>
               <span className={styles.muted}>{v.action}</span>
               {i === 0 && <span className={styles.muted}>{t('versions.latest')}</span>}
               <button type="button" aria-pressed={selected === v.sysId} onClick={() => setSelected(selected === v.sysId ? null : v.sysId)}>

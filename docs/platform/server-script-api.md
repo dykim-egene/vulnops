@@ -27,7 +27,7 @@ one.update();                                       // sys_mod_count 충돌 시 
 | get(sysId) / static Record.get(table, sysId) | 없거나 ACL 거부면 false / null |
 | getValue(field) | 숫자 필드 → number, boolean → boolean, 그 밖(문자열·sys_id·날짜 ISO-8601 UTC·JSON) → string, 값 없음 → null |
 | setValue(field, value) | 문자열·숫자·불리언·null 또는 Record(→ sys_id). 표준 컬럼(sys_*)은 거부 |
-| getDisplayValue(field) / getRef(field) | getRef는 참조 레코드 Record (없거나 ACL 거부면 null) |
+| getDisplayValue(field) / getRef(field) | 날짜 표시값은 테넌트 형식·실행 사용자 TZ(P-19 §4.1), 계산에는 getValue(ISO UTC). getRef는 참조 레코드 Record (없거나 ACL 거부면 null) |
 | getUniqueValue() / getTableName() / getEncodedQuery() | |
 | insert() / update() / deleteRecord() | 각각 BR·ACL·감사·Update Set 캡처 경로 통과. update()는 읽은 뒤 바뀌었으면 409 충돌 |
 | isNewRecord() / isValidRecord() | |

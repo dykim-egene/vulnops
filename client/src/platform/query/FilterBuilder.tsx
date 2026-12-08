@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
-import { useId, useState, type ReactNode } from 'react';
-import { fetchTimeZone } from '../../api/navigation';
+import { useId, type ReactNode } from 'react';
 import type { FilterField } from '../../api/ui';
-import { localDateTimeToQuery, queryDateTimeToLocal } from '../../shared/datetime';
+import { useDateSettings } from '../../app/shell/queries';
+import { dateKind, DEFAULT_DATE_SETTINGS, queryToIso, type DateKind } from '../../shared/format/datetime';
 import { t, type MessageKey } from '../../shared/i18n';
+import { DateInput } from '../fields/DateInput';
 import { ReferenceField } from '../fields/ReferenceField';
 import { useListBundle } from '../list/queries';
 import { isUnary, type Condition, type Operator, type ParsedQuery } from './encodedQuery';
@@ -301,15 +301,16 @@ function ValueInput({
         mandatory={false}
         invalid={false}
         values={{}}
-        timeZone="UTC"
+        dates={DEFAULT_DATE_SETTINGS}
         onChange={(v) => onChange(v === null ? '' : String(v))}
       />
     );
   }
-  if (meta.type === 'glide_date_time') {
-    return <DateTimeValueInput key={operator} operator={operator} value={value} onChange={onChange} />;
+  const kind = dateKind(meta.type);
+  if (kind) {
+    return <DateValueInput key={operator} kind={kind} operator={operator} value={value} onChange={onChange} />;
   }
-  const placeholder = meta.type === 'glide_date' ? 'YYYY-MM-DD' : operator === 'BETWEEN' ? 'a@b' : undefined;
+  const placeholder = operator === 'BETWEEN' ? 'a@b' : undefined;
   return (
     <input
       aria-label={t('filter.value')}
@@ -323,31 +324,26 @@ function ValueInput({
 }
 
 /**
- * 날짜시간 필터 값: 화면은 사용자 TZ로 입력·표시하고, 조건 값은 UTC(`YYYY-MM-DD HH:mm:ss`)로 바꿔 넣는다
- * (CLAUDE.md §6 "UTC 저장, 화면에서만 사용자 TZ"). 입력 중인 미완성 값은 그대로 두어 실행 시 서버가 알린다.
+ * 날짜 필터 값: 화면은 사용자 TZ와 테넌트 형식으로 입력·표시하고, 조건 값은 ISO UTC 또는 날짜(`yyyy-MM-dd`)로
+ * 넣는다 (P-03 §7, P-19 §4.1). 입력 중인 미완성 값은 그대로 두어 실행 시 서버가 알린다.
  */
-function DateTimeValueInput({ operator, value, onChange }: { operator: Operator; value: string; onChange: (v: string) => void }) {
-  const timeZone = useQuery({ queryKey: ['ui', 'timeZone'], queryFn: fetchTimeZone, staleTime: Infinity }).data ?? 'UTC';
-  const between = operator === 'BETWEEN';
-  const toLocal = (v: string) => (between ? v.split('@').map((x) => queryDateTimeToLocal(x, timeZone)).join('@') : queryDateTimeToLocal(v, timeZone));
-  // 사용자가 입력한 원문. 조건 값이 밖에서 바뀌면(초기화 등) 그 값을 표시한다
-  const [draft, setDraft] = useState<{ text: string; value: string } | null>(null);
-  const text = draft && draft.value === value ? draft.text : toLocal(value);
-  return (
-    <input
-      aria-label={t('filter.value')}
-      className={styles.input}
-      type="text"
-      value={text}
-      placeholder={`YYYY-MM-DD HH:mm:ss (${timeZone})${between ? ' @ …' : ''}`}
-      onChange={(e) => {
-        const next = e.target.value;
-        const parts = between ? next.split('@') : [next];
-        const converted = parts.map((x) => localDateTimeToQuery(x.trim(), timeZone));
-        const v = converted.every((x) => x !== null) ? converted.join('@') : next;
-        setDraft({ text: next, value: v });
-        onChange(v);
-      }}
+function DateValueInput({ kind, operator, value, onChange }: { kind: DateKind; operator: Operator; value: string; onChange: (v: string) => void }) {
+  const settings = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
+  const one = (label: string, part: string, change: (v: string) => void) => (
+    <DateInput
+      kind={kind}
+      value={kind === 'datetime' ? queryToIso(part) : part}
+      settings={settings}
+      input={{ 'aria-label': label }}
+      onChange={change}
     />
+  );
+  if (operator !== 'BETWEEN') return one(t('filter.value'), value, onChange);
+  const [from = '', to = ''] = value.split('@');
+  return (
+    <>
+      {one(t('filter.valueFrom'), from, (v) => onChange(`${v}@${to}`))}
+      {one(t('filter.valueTo'), to, (v) => onChange(`${from}@${v}`))}
+    </>
   );
 }

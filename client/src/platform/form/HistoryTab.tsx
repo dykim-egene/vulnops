@@ -1,7 +1,7 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { fetchTimeZone } from '../../api/navigation';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { fetchAudit, type AuditEntry } from '../../api/ui';
-import { formatDateTime } from '../../shared/datetime';
+import { useDateSettings } from '../../app/shell/queries';
+import { DEFAULT_DATE_SETTINGS, formatDateTime } from '../../shared/format/datetime';
 import { t, type MessageKey } from '../../shared/i18n';
 import styles from './form.module.css';
 
@@ -17,7 +17,7 @@ const OPERATION: Record<string, MessageKey> = {
 
 /** 감사 히스토리: 저장 단위 최신순 타임라인, 20개씩 더 보기 (P-08 §6.4, P-11 §A.4) */
 export function HistoryTab({ table, sysId }: { table: string; sysId: string }) {
-  const timeZone = useQuery({ queryKey: ['ui', 'timeZone'], queryFn: fetchTimeZone, staleTime: Infinity }).data ?? 'UTC';
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const history = useInfiniteQuery({
     queryKey: ['audit', table, sysId],
     queryFn: ({ pageParam }) => fetchAudit(table, sysId, PAGE, pageParam),
@@ -39,7 +39,7 @@ export function HistoryTab({ table, sysId }: { table: string; sysId: string }) {
             <li key={`${e.checkpoint}-${e.sys_created_on}`}>
               <div className={styles.timelineHead}>
                 <strong>{e.user}</strong>
-                <span>{formatDateTime(e.sys_created_on, timeZone)}</span>
+                <span>{formatDateTime(e.sys_created_on, dates)}</span>
                 <span className={styles.muted}>{op ? t(op) : e.operation}</span>
               </div>
               <ul>

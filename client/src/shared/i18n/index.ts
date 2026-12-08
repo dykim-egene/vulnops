@@ -63,6 +63,9 @@ export function useI18n(): I18nState {
   );
 }
 
+/** 화면에 적용된 언어 (날짜의 월·요일 이름 등, 렌더링 시점에 부른다) */
+export const currentLanguage = (): string => state.language;
+
 /** 메시지 키를 현재 언어 문구로 바꾼다. 번역이 없으면 영어 원문. 렌더링·이벤트 시점에 부른다 (모듈 상수로 두지 않는다). */
 export function t(key: MessageKey, params?: Params): string {
   const message = state.messages[key] ?? en[key];

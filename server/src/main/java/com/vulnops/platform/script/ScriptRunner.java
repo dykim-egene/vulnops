@@ -3,6 +3,7 @@ package com.vulnops.platform.script;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.DateTimeFormats;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -61,6 +62,7 @@ public class ScriptRunner implements ScriptHost {
   private final ObjectProvider<RecordService> records;
   private final ObjectProvider<RestMessageService> restMessages;
   private final TranslationService translations;
+  private final DateTimeFormats dateTimeFormats;
 
   public ScriptRunner(
       ScriptEngineHolder holder,
@@ -70,7 +72,9 @@ public class ScriptRunner implements ScriptHost {
       ScriptProperties config,
       ObjectProvider<RecordService> records,
       ObjectProvider<RestMessageService> restMessages,
-      TranslationService translations) {
+      TranslationService translations,
+      DateTimeFormats dateTimeFormats) {
+    this.dateTimeFormats = dateTimeFormats;
     this.translations = translations;
     this.holder = holder;
     this.cache = cache;
@@ -111,6 +115,11 @@ public class ScriptRunner implements ScriptHost {
   public String message(String key, List<String> args) {
     ScriptExecution ex = ScriptExecution.active();
     return translations.message(ex.ctx(), ex.scope(), key, args);
+  }
+
+  @Override
+  public Optional<String> formatDate(Object value) {
+    return dateTimeFormats.formatter(ScriptExecution.active().ctx()).format(value);
   }
 
   /**

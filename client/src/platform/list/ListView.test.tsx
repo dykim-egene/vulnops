@@ -226,7 +226,7 @@ describe('범용 리스트', () => {
     await waitFor(() => expect(input).toHaveAttribute('placeholder', expect.stringContaining('Asia/Seoul')));
     fireEvent.change(input, { target: { value: '2026-12-02 09:00:00' } });
     fireEvent.click(within(builder).getByRole('button', { name: '실행' }));
-    await waitFor(() => expect(new URLSearchParams(location()?.split('?')[1]).get('query')).toBe('due>=2026-12-02 00:00:00'));
+    await waitFor(() => expect(new URLSearchParams(location()?.split('?')[1]).get('query')).toBe('due>=2026-12-02T00:00:00Z'));
     const crumbs = screen.getByRole('navigation', { name: '필터' });
     expect(within(crumbs).getByRole('button', { name: /2026-12-02 09:00:00/ })).toBeInTheDocument();
   });

@@ -1,3 +1,4 @@
+import { DEFAULT_DATE_SETTINGS } from '../../shared/format/datetime';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -40,7 +41,7 @@ vi.mock('../../api/navigation', async (importOriginal) => ({
   addHistory: vi.fn(),
   touchHistory: vi.fn(),
   savePreference: vi.fn(),
-  fetchTimeZone: vi.fn(),
+  fetchDateSettings: vi.fn(),
 }));
 
 // 셸 테스트는 화면 틀만 본다. 범용 리스트·폼은 platform/*.test.tsx (MSW)
@@ -153,7 +154,7 @@ beforeEach(() => {
   vi.mocked(api.addHistory).mockImplementation((title) => Promise.resolve(`h-${title}`));
   vi.mocked(api.touchHistory).mockResolvedValue(undefined);
   vi.mocked(api.savePreference).mockResolvedValue(undefined);
-  vi.mocked(api.fetchTimeZone).mockResolvedValue('UTC');
+  vi.mocked(api.fetchDateSettings).mockResolvedValue(DEFAULT_DATE_SETTINGS);
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'UP' }))));
 });
 

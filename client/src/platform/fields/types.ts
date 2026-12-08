@@ -1,5 +1,6 @@
 import type { FieldValue } from '../../api/table';
 import type { FieldInfo } from '../../api/ui';
+import type { DateSettings } from '../../shared/format/datetime';
 
 /** 모든 필드 위젯이 같은 props를 받는다 (P-08 §6.3). 상태(readOnly·mandatory·message)는 폼이 계산해 넘긴다. */
 export interface FieldWidgetProps {
@@ -20,8 +21,8 @@ export interface FieldWidgetProps {
   message?: string;
   /** 폼 전체 값 (`attributes.dependent` 대상 테이블 결정용) */
   values: Record<string, FieldValue>;
-  /** 화면 TZ (날짜시간) */
-  timeZone: string;
+  /** 날짜·시간 표시 설정 */
+  dates: DateSettings;
   onChange: (value: FieldValue, display?: string) => void;
 }
 

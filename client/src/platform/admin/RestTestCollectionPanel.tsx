@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ApiError } from "../../api/http";
 import { runTestCollection, type TestRunResult } from "../../api/restExplorer";
 import { queryValues } from "../../api/table";
-import { useCurrentUser } from "../../app/shell/queries";
+import { useCurrentUser, useDateSettings } from "../../app/shell/queries";
+import { DEFAULT_DATE_SETTINGS, formatDateTime } from "../../shared/format/datetime";
 import { t } from "../../shared/i18n";
 import styles from "./admin.module.css";
 import type { FormExtensionProps } from "./formExtensions";
@@ -16,6 +17,7 @@ const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
  */
 export function RestTestCollectionPanel({ sysId }: FormExtensionProps) {
   const me = useCurrentUser();
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const queryClient = useQueryClient();
   const [runAs, setRunAs] = useState("");
   const historyKey = ["rest-test", sysId, "history"];
@@ -103,7 +105,7 @@ export function RestTestCollectionPanel({ sysId }: FormExtensionProps) {
             <tbody>
               {runs.map((r) => (
                 <tr key={r.runId}>
-                  <td>{r.when}</td>
+                  <td>{formatDateTime(r.when, dates)}</td>
                   <td>{r.by}</td>
                   <td>
                     {t("admin.restTest.summary", {

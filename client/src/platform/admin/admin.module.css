@@ -70,3 +70,15 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 기본 설정 (P-19 §4.1) */
+.settings {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 320px);
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+.settings button {
+  grid-column: 2;
+  justify-self: start;
+}

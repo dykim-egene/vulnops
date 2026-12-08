@@ -113,7 +113,7 @@
 | boolean | 체크박스 | |
 | choice | 선택 상자 (+ "-- 없음 --", 필수면 제외) | 번들 `choices`, 비활성 값이 현재 값이면 "(비활성)" 표시 |
 | reference | 자동완성 입력 + 대상 레코드 열기 링크 | 대상 테이블 표시 필드 `LIKE` 검색 10건(250ms 디바운스), 대상 read ACL 적용. 표시값은 `display_value=all` |
-| glide_date_time / glide_date | 날짜(시간) 입력 | 사용자 TZ(`/auth/me` time_zone → `vulnops.sys.default_time_zone`)로 표시, UTC로 저장 |
+| glide_date_time / glide_date | 날짜(시간) 입력 + 달력 | 사용자 TZ(`/auth/me` time_zone → `vulnops.sys.default_time_zone`)와 테넌트 형식(P-19 §4.1)으로 표시, UTC로 저장 |
 | conditions | 조건 빌더 (P-09 §7.4와 같은 컴포넌트) | 대상 테이블은 `attributes.dependent` 필드 값. 미지정이면 원문 입력 |
 | script | Monaco (M5.2, 그 전엔 고정폭 textarea) | `attributes.script_api`로 `.d.ts` 선택. 지연 로드 |
 | json | Monaco JSON 모드 (M5.2) | 저장 전 파싱 검사 |

@@ -1,3 +1,4 @@
+import { DEFAULT_DATE_SETTINGS } from '../../shared/format/datetime';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FieldInfo } from '../../api/ui';
@@ -37,7 +38,7 @@ describe('ChoiceField', () => {
         mandatory={false}
         invalid={false}
         values={{}}
-        timeZone="UTC"
+        dates={DEFAULT_DATE_SETTINGS}
         onChange={onChange}
       />,
     );
@@ -57,7 +58,7 @@ describe('번역 필드 (P-19)', () => {
     mandatory: false,
     invalid: false,
     values: {},
-    timeZone: 'UTC',
+    dates: DEFAULT_DATE_SETTINGS,
     onChange: vi.fn(),
     ...over,
   });
