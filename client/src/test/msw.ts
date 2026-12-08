@@ -27,6 +27,8 @@ const tokens = (token: string) => ({
 });
 
 export const handlers = [
+  // 환경 도메인이 없는 서버: 테넌트를 입력한다 (P-04 §11.6)
+  http.get('/api/v1/auth/site', () => HttpResponse.json({ result: { tenant: null } })),
   http.post('/api/v1/auth/login', async ({ request }) => {
     const body = (await request.json()) as { tenant: string; user_name: string; password: string };
     if (body.tenant !== 'demo' || body.user_name !== 'admin' || body.password !== 'pw') return unauthorized();

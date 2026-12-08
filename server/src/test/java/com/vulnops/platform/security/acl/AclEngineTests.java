@@ -243,8 +243,8 @@ class AclEngineTests extends AbstractIntegrationTest {
   @Test
   void ruleChangesApplyOnNextRequestAndStayInTheirTenant() {
     String suffix = UUID.randomUUID().toString().substring(0, 6).replace("-", "");
-    String a = "acla_" + suffix;
-    String b = "aclb_" + suffix;
+    String a = "acla" + suffix;
+    String b = "aclb" + suffix;
     provisioner.provision(TenantKey.of(a), "ACL A", "acl-a-admin-pw-1");
     provisioner.provision(TenantKey.of(b), "ACL B", "acl-b-admin-pw-1");
     admins.put(a, TestLogin.bearer(mvc, a, "admin", "acl-a-admin-pw-1"));
@@ -380,7 +380,7 @@ class AclEngineTests extends AbstractIntegrationTest {
   }
 
   private static String passwordOf(String tenantKey) {
-    return tenantKey.startsWith("acla_") ? "acl-a-admin-pw-1" : "acl-b-admin-pw-1";
+    return tenantKey.startsWith("acla") ? "acl-a-admin-pw-1" : "acl-b-admin-pw-1";
   }
 
   /** 규칙 + Role 연결. 반환: 규칙 sys_id */

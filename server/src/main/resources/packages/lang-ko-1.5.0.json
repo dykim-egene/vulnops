@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.4.0",
+    "version" : "1.5.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:be7d0ccff02d8f2b9181ccc593606616e76f87b6c982e14a76f1046fa16a9601"
+    "checksum" : "sha256:46342e1d57cb8e7f2827dc6f142df6f33cb7b9aab59d675f905780a5d6669041"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -16200,6 +16200,46 @@
       "key" : "To add a translation, use the translation button next to the field on the record form.",
       "language" : "ko",
       "message" : "번역을 추가하려면 레코드 폼에서 필드 옆의 번역 버튼을 사용하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2542a-09d1-7e26-9442-74ff5900b310",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.site.unknownHost",
+      "language" : "ko",
+      "message" : "고객 주소가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2542a-09d2-7e93-99f6-b348a462d379",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.tenant.invalidKey",
+      "language" : "ko",
+      "message" : "테넌트 키 {0}은(는) 사용할 수 없습니다. 영문 소문자로 시작하는 2~30자의 영문 소문자와 숫자를 쓰고 예약어는 피하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2542a-09d3-72c8-b634-b18f09152c73",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "login.unknownHost",
+      "language" : "ko",
+      "message" : "이 주소로는 로그인할 수 없습니다. 주소를 확인하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2542a-09d4-7c66-8d7e-2a5b61d849c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "login.retry",
+      "language" : "ko",
+      "message" : "다시 시도"
     }
   } ]
 }

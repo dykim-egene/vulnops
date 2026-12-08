@@ -1,6 +1,7 @@
 package com.vulnops.platform.security.auth;
 
 import com.vulnops.tenant.TenantKey;
+import com.vulnops.tenant.TenantSite;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.core.convert.converter.Converter;
@@ -24,10 +25,13 @@ public class JwtPrincipalConverter implements Converter<Jwt, AbstractAuthenticat
 
   private final PrincipalService principals;
   private final OperatorAuthService operators;
+  private final TenantSite site;
 
-  public JwtPrincipalConverter(PrincipalService principals, OperatorAuthService operators) {
+  public JwtPrincipalConverter(
+      PrincipalService principals, OperatorAuthService operators, TenantSite site) {
     this.principals = principals;
     this.operators = operators;
+    this.site = site;
   }
 
   @Override
@@ -36,6 +40,10 @@ public class JwtPrincipalConverter implements Converter<Jwt, AbstractAuthenticat
     try {
       if (aud.equals(List.of(TokenService.AUD_TENANT))) {
         TenantKey tenant = TenantKey.of(jwt.getClaimAsString(TokenService.CLAIM_TENANT));
+        // 다른 고객의 주소로 보낸 토큰 (P-04 §11.3)
+        if (!site.allowsCurrentRequest(tenant.value())) {
+          throw new BadCredentialsException("tenant does not match the address");
+        }
         UUID userId = UUID.fromString(jwt.getSubject());
         String sid = jwt.getClaimAsString(TokenService.CLAIM_SESSION);
         String cid = jwt.getClaimAsString(TokenService.CLAIM_CLIENT);

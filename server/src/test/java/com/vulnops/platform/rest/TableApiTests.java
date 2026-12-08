@@ -299,8 +299,8 @@ class TableApiTests extends AbstractIntegrationTest {
 
   @Test
   void tenantsCannotSeeEachOthersRecords() {
-    provisioner.provision(TenantKey.of("iso_t"), "Isolation", "iso-admin-password-1");
-    String other = TestLogin.bearer(mvc, "iso_t", "admin", "iso-admin-password-1");
+    provisioner.provision(TenantKey.of("isot"), "Isolation", "iso-admin-password-1");
+    String other = TestLogin.bearer(mvc, "isot", "admin", "iso-admin-password-1");
     String id =
         JsonPath.read(
             body(post("/api/v1/table/task", admin, Map.of("short_description", "demo only"))),

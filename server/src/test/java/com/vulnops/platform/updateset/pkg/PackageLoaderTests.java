@@ -21,7 +21,7 @@ import tools.jackson.databind.node.ObjectNode;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PackageLoaderTests extends AbstractIntegrationTest {
 
-  private static final TenantKey T = TenantKey.of("pkg_t");
+  private static final TenantKey T = TenantKey.of("pkgt");
   private static final List<String> BASELINE_TABLES =
       List.of(
           "sys_scope",

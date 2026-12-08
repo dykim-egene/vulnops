@@ -15,14 +15,17 @@ public class TenantStartupRunner implements ApplicationRunner {
   private final TenantProperties properties;
   private final PlatformTenantRepository tenants;
   private final TenantProvisioner provisioner;
+  private final TenantSite site;
 
   public TenantStartupRunner(
       TenantProperties properties,
       PlatformTenantRepository tenants,
-      TenantProvisioner provisioner) {
+      TenantProvisioner provisioner,
+      TenantSite site) {
     this.properties = properties;
     this.tenants = tenants;
     this.provisioner = provisioner;
+    this.site = site;
   }
 
   @Override
@@ -31,6 +34,12 @@ public class TenantStartupRunner implements ApplicationRunner {
       for (TenantRecord tenant : tenants.findByStatus(TenantStatus.ACTIVE)) {
         provisioner.upgrade(tenant.key());
       }
+    }
+    if (site.enabled()) {
+      tenants.findByStatus(TenantStatus.ACTIVE).stream()
+          .filter(t -> !TenantKey.usableInAddress(t.tenantKey()))
+          .forEach(t ->
+              log.warn("Tenant {} has no customer address: its key is not usable", t.tenantKey()));
     }
     TenantProperties.DefaultTenant dt = properties.defaultTenant();
     if (dt.enabled()) {

@@ -12,6 +12,7 @@ import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantRecord;
+import com.vulnops.tenant.TenantSite;
 import com.vulnops.tenant.TenantStatus;
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -47,6 +48,7 @@ public class LoginService {
   private final LoginRateLimiter rateLimiter;
   private final TranslationService translations;
   private final RecordService records;
+  private final TenantSite site;
 
   /** 사용자가 없을 때도 같은 비용의 검증을 해서 응답 시간으로 존재 여부가 드러나지 않게 한다. */
   private final String dummyHash;
@@ -61,7 +63,8 @@ public class LoginService {
       PasswordEncoder passwordEncoder,
       LoginRateLimiter rateLimiter,
       TranslationService translations,
-      RecordService records) {
+      RecordService records,
+      TenantSite site) {
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.users = users;
@@ -72,6 +75,7 @@ public class LoginService {
     this.rateLimiter = rateLimiter;
     this.translations = translations;
     this.records = records;
+    this.site = site;
     this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
   }
 
@@ -81,6 +85,10 @@ public class LoginService {
   public AuthTokens login(
       String tenant, String userName, String password, String language, ClientInfo client) {
     rateLimiter.check("tenant|" + client.ip() + "|" + tenant);
+    if (!site.allowsCurrentRequest(tenant)) {
+      log.info("login failed: tenant does not match the address ip={}", client.ip());
+      throw invalidCredentials();
+    }
     TenantKey key = activeTenant(tenant).orElse(null);
     if (key == null) {
       dummyVerify(password);
@@ -159,7 +167,9 @@ public class LoginService {
   /** refresh token 회전. 직전 토큰 재사용이 감지되면 그 세션을 폐기한다. */
   public AuthTokens refresh(String refreshToken, ClientInfo client) {
     TenantKey key = TokenService.tenantOf(refreshToken);
-    if (key == null || activeTenant(key.value()).isEmpty()) {
+    if (key == null
+        || !site.allowsCurrentRequest(key.value())
+        || activeTenant(key.value()).isEmpty()) {
       throw invalidCredentials();
     }
     String hash = TokenService.hash(refreshToken);
@@ -217,7 +227,9 @@ public class LoginService {
   /** 세션 폐기. 토큰이 없거나 이미 폐기됐어도 조용히 끝낸다. */
   public void logout(String refreshToken) {
     TenantKey key = TokenService.tenantOf(refreshToken);
-    if (key == null || activeTenant(key.value()).isEmpty()) {
+    if (key == null
+        || !site.allowsCurrentRequest(key.value())
+        || activeTenant(key.value()).isEmpty()) {
       return;
     }
     String hash = TokenService.hash(refreshToken);

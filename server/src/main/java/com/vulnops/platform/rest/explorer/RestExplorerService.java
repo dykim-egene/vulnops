@@ -6,13 +6,12 @@ import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.platform.security.acl.AclEngine;
 import com.vulnops.platform.security.oauth.OAuthTokenService;
+import com.vulnops.tenant.TenantSite;
+import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -23,6 +22,19 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.classic.RequestFailedException;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
+import org.apache.hc.core5.net.URIAuthority;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -31,7 +43,8 @@ import org.springframework.stereotype.Service;
 /**
  * REST API Explorer 실행기 (P-10 §4.3). 서버가 자기 자신({@code http://127.0.0.1:{port}}, 사용자가 바꿀 수 없음)으로
  * HTTP 요청을 보내 보안 필터·ACL·rate limit·호출 로그가 실제 호출과 같게 적용되게 한다. 대상은 Table API와 Scripted REST만이고, 인증은
- * runAs로만 정한다 (Authorization·Cookie·Host·Forwarded 계열 헤더 금지).
+ * runAs로만 정한다 (Authorization·Cookie·Host·Forwarded 계열 헤더 금지). 환경 도메인이 있으면 Host는 호출자 테넌트의 고객 주소다
+ * (P-04 §11.4).
  */
 @Service
 public class RestExplorerService {
@@ -59,7 +72,7 @@ public class RestExplorerService {
           "upgrade",
           "te",
           "proxy-authorization");
-  private static final Set<String> HIDDEN_RESPONSE_HEADERS = Set.of("set-cookie", ":status");
+  private static final Set<String> HIDDEN_RESPONSE_HEADERS = Set.of("set-cookie");
 
   /** 실행 요청. query·headers 값은 문자열 */
   public record Request(
@@ -81,16 +94,36 @@ public class RestExplorerService {
 
   private final OAuthTokenService oauth;
   private final SyslogWriter syslog;
-  private final HttpClient http =
-      HttpClient.newBuilder()
-          .followRedirects(HttpClient.Redirect.NEVER)
-          .connectTimeout(Duration.ofSeconds(5))
+  private final TenantSite site;
+  private final CloseableHttpClient http =
+      HttpClients.custom()
+          .setConnectionManager(
+              PoolingHttpClientConnectionManagerBuilder.create()
+                  .setDefaultConnectionConfig(
+                      ConnectionConfig.custom().setConnectTimeout(Timeout.ofSeconds(5)).build())
+                  .setMaxConnTotal(100)
+                  .setMaxConnPerRoute(100)
+                  .build())
+          .setDefaultRequestConfig(
+              RequestConfig.custom().setResponseTimeout(Timeout.of(TIMEOUT)).build())
+          .setConnectionReuseStrategy((request, response, context) -> false)
+          .disableRedirectHandling()
+          .disableCookieManagement()
+          .disableAutomaticRetries()
+          .disableContentCompression()
+          .disableAuthCaching()
           .build();
   private volatile int port = -1;
 
-  public RestExplorerService(OAuthTokenService oauth, SyslogWriter syslog) {
+  public RestExplorerService(OAuthTokenService oauth, SyslogWriter syslog, TenantSite site) {
     this.oauth = oauth;
     this.syslog = syslog;
+    this.site = site;
+  }
+
+  @PreDestroy
+  void close() throws IOException {
+    http.close();
   }
 
   @EventListener
@@ -130,55 +163,63 @@ public class RestExplorerService {
           Msg.of("server.rest.explorer.noPort"));
     }
 
-    HttpRequest.Builder b =
-        HttpRequest.newBuilder(
-                URI.create("http://127.0.0.1:" + port + path + queryString(req.query())))
-            .timeout(TIMEOUT)
-            .header("Authorization", auth.header())
-            .header("Accept", "application/json");
+    HttpHost self = new HttpHost("http", "127.0.0.1", port);
+    HttpUriRequestBase request =
+        new HttpUriRequestBase(method, URI.create(self.toURI() + path + queryString(req.query())));
+    site.hostOf(ctx.tenant()).ifPresent(host -> request.setAuthority(new URIAuthority(host)));
+    request.setHeader("Authorization", auth.header());
+    request.setHeader("Accept", "application/json");
     if (req.headers() != null) {
-      req.headers().forEach((k, v) -> checkHeader(k, v).ifPresent(h -> b.setHeader(h, v)));
+      req.headers().forEach((k, v) -> checkHeader(k, v).ifPresent(h -> request.setHeader(h, v)));
     }
     if (body != null) {
-      if (req.headers() == null
-          || req.headers().keySet().stream().noneMatch(k -> k.equalsIgnoreCase("content-type"))) {
-        b.setHeader("Content-Type", "application/json");
+      if (!request.containsHeader("Content-Type")) {
+        request.setHeader("Content-Type", "application/json");
       }
-      b.method(method, HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
-    } else {
-      b.method(method, HttpRequest.BodyPublishers.noBody());
+      request.setEntity(new ByteArrayEntity(body.getBytes(StandardCharsets.UTF_8), null));
     }
 
     long start = System.nanoTime();
     try {
-      HttpResponse<InputStream> res =
-          http.send(b.build(), HttpResponse.BodyHandlers.ofInputStream());
-      byte[] bytes;
-      boolean truncated;
-      try (InputStream in = res.body()) {
-        bytes = in.readNBytes(MAX_RESPONSE_BODY + 1);
-      }
-      truncated = bytes.length > MAX_RESPONSE_BODY;
-      String text =
-          new String(bytes, 0, Math.min(bytes.length, MAX_RESPONSE_BODY), StandardCharsets.UTF_8);
-      Map<String, String> headers = new TreeMap<>();
-      res.headers()
-          .map()
-          .forEach((k, v) -> {
-            if (!HIDDEN_RESPONSE_HEADERS.contains(k.toLowerCase(Locale.ROOT))) {
-              headers.put(k.toLowerCase(Locale.ROOT), String.join(", ", v));
+      return http.execute(
+          self,
+          request,
+          response -> {
+            byte[] bytes = read(response.getEntity());
+            Map<String, String> headers = new TreeMap<>();
+            for (Header h : response.getHeaders()) {
+              String name = h.getName().toLowerCase(Locale.ROOT);
+              if (!HIDDEN_RESPONSE_HEADERS.contains(name)) {
+                headers.merge(name, h.getValue(), (a, b) -> a + ", " + b);
+              }
             }
+            return new Result(
+                response.getCode(),
+                headers,
+                new String(
+                    bytes, 0, Math.min(bytes.length, MAX_RESPONSE_BODY), StandardCharsets.UTF_8),
+                bytes.length > MAX_RESPONSE_BODY,
+                elapsed(start),
+                auth.label());
           });
-      return new Result(res.statusCode(), headers, text, truncated, elapsed(start), auth.label());
-    } catch (IOException e) {
-      throw new ApiException(
-          HttpStatus.BAD_GATEWAY, "EXPLORER_CONNECTION", Msg.of("server.rest.explorer.failed"));
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
+    } catch (RequestFailedException e) {
       throw new ApiException(
           HttpStatus.BAD_GATEWAY,
           "EXPLORER_CONNECTION",
           Msg.of("server.rest.explorer.interrupted"));
+    } catch (IOException e) {
+      throw new ApiException(
+          HttpStatus.BAD_GATEWAY, "EXPLORER_CONNECTION", Msg.of("server.rest.explorer.failed"));
+    }
+  }
+
+  /** 잘렸는지 알 수 있게 상한보다 1바이트 더 읽는다 */
+  private static byte[] read(HttpEntity entity) throws IOException {
+    if (entity == null) {
+      return new byte[0];
+    }
+    try (InputStream in = entity.getContent()) {
+      return in == null ? new byte[0] : in.readNBytes(MAX_RESPONSE_BODY + 1);
     }
   }
 

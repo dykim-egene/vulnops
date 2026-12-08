@@ -573,7 +573,7 @@ class UiTests extends AbstractIntegrationTest {
 
   @Test
   void menuIsIsolatedPerTenant() {
-    String other = "ui_" + UUID.randomUUID().toString().substring(0, 8);
+    String other = "ui" + UUID.randomUUID().toString().substring(0, 8);
     provisioner.provision(TenantKey.of(other), "UI other", "ui-other-admin-pw-1");
     String otherAdmin = TestLogin.bearer(mvc, other, "admin", "ui-other-admin-pw-1");
     String app = create(admin, "sys_app_application", Map.of("title", "Demo only menu"));

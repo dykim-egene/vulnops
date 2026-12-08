@@ -2,6 +2,7 @@ package com.vulnops.platform.security.oauth;
 
 import com.vulnops.common.MessageResolver;
 import com.vulnops.common.Msg;
+import com.vulnops.common.ProblemWriter;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
@@ -11,17 +12,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * OAuth 연계 토큰 요청 처리 (P-10 §5.4~§5.6): 허용 경로({@code /api/v1/table/**}, {@code /api/v1/x/**}) 검사,
@@ -40,8 +36,6 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
   static final String PROP_DEFAULT_RATE = "vulnops.rest.rate_limit.default_per_minute";
   static final int FALLBACK_RATE = 600;
   public static final String REQUEST_ID = "X-Request-Id";
-
-  private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private final ApiRateLimiter limiter;
   private final ApiLogWriter apiLog;
@@ -171,16 +165,6 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
 
   private void problem(HttpServletResponse response, HttpStatus status, String code, Msg detail)
       throws IOException {
-    // ApiExceptionHandler의 ProblemDetail과 같은 모양 (RFC 9457)
-    Map<String, Object> body = new LinkedHashMap<>();
-    body.put("type", "about:blank");
-    body.put("title", status.getReasonPhrase());
-    body.put("status", status.value());
-    body.put("detail", messages.resolve(detail));
-    body.put("code", code);
-    response.setStatus(status.value());
-    response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-    response.getWriter().write(JSON.writeValueAsString(body));
+    ProblemWriter.write(response, status, code, messages.resolve(detail));
   }
 }

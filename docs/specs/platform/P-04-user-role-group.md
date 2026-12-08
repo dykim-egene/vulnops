@@ -1,6 +1,6 @@
 # P-04: 인증·사용자·Role·작업그룹 (Impersonate 포함)
 
-> 상태: APPROVED · 마일스톤: **M2(인증)** / M3(Role·Group·Impersonate) · 참조: ADR-001, P-01, `.claude/rules/security.md`, `.claude/rules/api-contract.md`
+> 상태: APPROVED · 마일스톤: **M2(인증)** / M3(Role·Group·Impersonate) / M7.6(고객 주소 §11) · 참조: ADR-001, P-01, `.claude/rules/security.md`, `.claude/rules/api-contract.md`
 
 ## 1. 목적
 사용자가 테넌트에 로그인해 JWT를 받고, 이후 모든 요청의 테넌트·사용자·Role을 JWT로 결정한다.
@@ -136,3 +136,68 @@
   - elevate·impersonate 감사는 P-11 구현 시 연결 (현재는 INFO 로그: tenant·user_name만)
 - 2026-12-01: P-11 §A 구현으로 elevate·impersonate 시작/종료를 sys_audit(`tablename=sys_user_session`, operation=event)에 기록. INFO 로그는 유지
   - 클라이언트: 가장 대상은 사용자 ID 입력 → Table API로 sys_id 조회 (사용자 선택 위젯은 M5 참조 필드)
+- 2026-12-08: §11(M7.6) 승인·구현 (사용자). 화면은 공개 API `GET /api/v1/auth/site`로 고객 이름을 얻음, 주소 불일치는 기존 인증 실패와 같은 응답, Explorer는 검사 예외 없이 `Host`를 고객 주소로 보냄(Apache HttpClient 5), 새 키 규칙은 `TenantProvisioner`에서 검사
+  - 주소 비교는 `TenantSite` 한 곳. 현재 요청을 알 수 없으면 거부한다
+  - Vite 개발 프록시도 nginx처럼 브라우저의 `Host`를 그대로 보낸다(`changeOrigin: false`). 바뀐 `Host`로는 고객 주소를 알 수 없다
+
+## 11. M7.6 고객 주소 (ADR-008 결정 4)
+> 상태: APPROVED (2026-12-08 사용자 승인)
+
+### 11.1 설정
+- `vulnops.site.base-domain` (`VULNOPS_BASE_DOMAIN`): 환경 도메인. 예) 운영 `vulnops.example`, 개발 `dev.vulnops.example`
+- 비어 있으면(기본값) 주소 검사를 하지 않고 로그인 화면에서 테넌트를 입력한다
+- 소문자 호스트 이름만 허용. 프로토콜·포트·경로·와일드카드가 들어 있으면 기동 중단
+- 로컬 시험: `VULNOPS_BASE_DOMAIN=localhost`로 두고 `http://demo.localhost:5173` 접속. refresh의 Origin 검사는 M10까지 정확 일치이므로 `VULNOPS_CORS_ALLOWED_ORIGINS`에도 이 주소를 넣는다
+
+### 11.2 주소 해석
+- `Host`가 `{고객}.{환경 도메인}`이고 `{고객}`이 11.5의 새 키 규칙에 맞으며 예약어가 아니면 고객 주소다. 포트와 대소문자는 무시한다
+- 점이 더 있는 주소(`acme.dev.vulnops.example`을 운영 환경에 보낸 경우), 환경 도메인 자체, IP는 고객 주소가 아니다
+- DB를 조회하지 않는다. 없는 고객의 주소도 같은 방식으로 해석되어 테넌트 존재 여부가 드러나지 않는다
+- `X-Forwarded-Host`와 `Forwarded`는 쓰지 않는다
+- **데이터 테넌트는 계속 JWT로만 정한다.** 주소는 거부에만 쓴다
+
+### 11.3 검사와 오류 응답 (환경 도메인이 있을 때만)
+| 요청 | 비교 대상 | 다를 때 |
+|---|---|---|
+| `/api/v1/**`, `/oauth/**` | 고객 주소인지 | 404 `UNKNOWN_HOST` (인증보다 먼저) |
+| `POST /api/v1/auth/login` | 본문 `tenant` | 401 `INVALID_CREDENTIALS`. 실패 횟수를 올리지 않음 |
+| `POST /api/v1/auth/refresh` | refresh token의 테넌트 | 401 `INVALID_CREDENTIALS`. 회전·세션 폐기 없음 |
+| `POST /api/v1/auth/logout` | refresh token의 테넌트 | 204, 쿠키만 삭제. 세션은 폐기하지 않음 |
+| `POST /oauth/token` | `client_id`의 테넌트 | 401 `invalid_client`. secret을 검증하지 않음 |
+| Bearer 토큰 요청(세션·OAuth 모두) | JWT `tenant` | 401. 세션·사용자 조회 전에 거부 |
+- 불일치는 새 오류 코드 없이 기존 인증 실패와 같은 응답을 쓴다
+- 로그인·토큰 발급의 속도 제한은 불일치 요청에도 적용한다
+- `/actuator/**`는 검사하지 않는다 (상태 확인은 IP로 들어온다). `/api/platform/**`의 주소 제한은 M10
+
+### 11.4 Explorer 자기 호출
+- 계속 `127.0.0.1:{port}`로 연결하되 `Host`를 `{호출자 JWT의 테넌트}.{환경 도메인}`으로 보낸다. 검사를 건너뛰는 예외를 만들지 않아 실제 호출과 같은 경로를 지난다
+- JDK `HttpClient`는 `Host` 지정을 막으므로 이미 쓰고 있는 Apache HttpClient 5로 바꾼다 (새 라이브러리 없음)
+- 사용자가 `Host`를 지정하지 못하는 규칙(P-10 §4.3)은 그대로다
+
+### 11.5 새 테넌트 키
+- 새 테넌트는 `^[a-z][a-z0-9]{1,29}$`만 허용하고 예약어는 거부한다 → 400 `INVALID_TENANT_KEY`
+- 예약어: `dev`, `int`, `stg`, `prod`, `ops`, `www`, `api`, `app`, `admin`, `platform`, `portal`, `status`, `mail`, `smtp`, `auth`, `login`, `sso`, `cdn`, `static`, `assets`, `docs`, `help`, `support`, `localhost`
+- 검사 위치는 `TenantProvisioner`(운영자 API와 기본 테넌트 생성이 함께 지나는 곳). 환경 도메인 설정과 관계없이 적용한다
+- 이미 등록된 키는 `_`가 있어도 계속 동작하고, 생성에 실패한 테넌트의 재시도도 허용한다. `TenantKey` 형식과 DB 제약은 바꾸지 않는다
+- 환경 도메인이 있는데 주소로 쓸 수 없는 키의 활성 테넌트가 있으면 기동 시 경고 로그를 남긴다
+
+### 11.6 클라이언트
+- `GET /api/v1/auth/site` (공개, DB 조회 없음) → `{ result: { tenant: "acme" } }`. 환경 도메인이 없으면 `tenant: null`
+  - 환경 도메인 설정을 서버 한 곳에만 두기 위한 API. 화면 빌드는 모든 환경에서 같다
+- `tenant`가 있으면 입력란 대신 고객 이름을 글자로 보여 주고 그 값으로 로그인한다. `null`이면 지금처럼 입력한다
+- 404 `UNKNOWN_HOST`면 로그인 폼 대신 "주소를 확인하세요" 안내를 보여 준다. 그 밖의 실패는 "서버에 연결할 수 없음"과 다시 시도 버튼
+- 로그인 API의 본문 형식은 바꾸지 않는다
+
+### 11.7 인수 조건
+- [x] 고객 주소에서 테넌트 입력 없이 로그인
+- [x] 주소와 테넌트가 다른 로그인·refresh·OAuth 토큰·세션 토큰 API·OAuth 토큰 API → 거부. 거부된 refresh token과 access token은 올바른 주소에서 계속 유효
+- [x] 거부된 로그인은 `failed_attempts`를 올리지 않음
+- [x] 고객 주소가 아닌 Host(환경 도메인 자체, 하위 단계가 더 있는 주소, IP, 예약어) → 404. `/actuator/health`는 200
+- [x] 같은 주소에서 응답 데이터는 JWT의 테넌트 것이며 `X-Forwarded-Host`로 결과가 바뀌지 않음
+- [x] 환경 도메인이 있을 때 Explorer 실행(본인, OAuth client 대행)과 테스트 컬렉션 실행 성공
+- [x] 새 키의 `_`·예약어 거부, 기존 `_` 키 테넌트의 업그레이드·재시도 동작
+- [x] 환경 도메인이 없으면 기존 동작 그대로 (기존 테스트 통과)
+- [x] 로그인 화면: 고객 이름 표시 / 입력 / 잘못된 주소 / 연결 실패 (RTL + MSW)
+
+### 11.8 범위 밖
+- 신뢰 프록시 처리, 같은 주소 Origin 검사, 고객 주소의 운영자 API 차단 (M10)

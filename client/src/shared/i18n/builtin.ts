@@ -22,5 +22,7 @@ export const BUILTIN_MESSAGES: Record<string, Partial<Record<MessageKey, string>
     'login.tooMany': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
     'login.unavailable': '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인한 뒤 다시 시도하세요.',
     'login.error': '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.',
+    'login.unknownHost': '이 주소로는 로그인할 수 없습니다. 주소를 확인하세요.',
+    'login.retry': '다시 시도',
   },
 };

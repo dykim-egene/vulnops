@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { fetchSiteTenant } from '../../api/auth';
 import { ApiError } from '../../api/http';
 import { applyBuiltinLanguage, t, useI18n, type MessageKey } from '../../shared/i18n';
 import { BUILTIN_LANGUAGES } from '../../shared/i18n/builtin';
@@ -28,13 +30,15 @@ function errorKey(error: unknown): MessageKey {
   return 'login.error';
 }
 
-/** `/login` (P-04 §6). 실패 원인은 구분하지 않고 같은 문구를 보여 준다. */
+/** `/login` (P-04 §6, §11.6). 고객 주소면 테넌트를 묻지 않는다. 로그인 실패 원인은 구분하지 않고 같은 문구를 보여 준다. */
 export function LoginPage() {
   const { status, login } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const [tenant, setTenant] = useState(DEFAULT_TENANT);
+  const site = useQuery({ queryKey: ['site'], queryFn: fetchSiteTenant, staleTime: Infinity, retry: false });
+  const [typedTenant, setTypedTenant] = useState(DEFAULT_TENANT);
+  const tenant = site.data ?? typedTenant.trim();
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
   const { language } = useI18n();
@@ -52,7 +56,7 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login(tenant.trim(), userName.trim(), password, chosen);
+      await login(tenant, userName.trim(), password, chosen);
       navigate(next, { replace: true });
     } catch (err) {
       setError(errorKey(err));
@@ -60,6 +64,33 @@ export function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  if (site.isPending) {
+    return (
+      <main className={styles.page}>
+        <p role="status">{t('auth.loading')}</p>
+      </main>
+    );
+  }
+
+  if (site.isError) {
+    const unknownHost = site.error instanceof ApiError && site.error.code === 'UNKNOWN_HOST';
+    return (
+      <main className={styles.page}>
+        <div className={styles.card}>
+          <h1 className={styles.title}>{t('app.name')}</h1>
+          <p role="alert" className={styles.error}>
+            {t(unknownHost ? 'login.unknownHost' : 'login.unavailable')}
+          </p>
+          {!unknownHost && (
+            <button type="button" className={styles.submit} disabled={site.isFetching} onClick={() => void site.refetch()}>
+              {t('login.retry')}
+            </button>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className={styles.page}>
@@ -72,17 +103,24 @@ export function LoginPage() {
             {t(error)}
           </p>
         )}
-        <label className={styles.field}>
-          <span>{t('login.tenant')}</span>
-          <input
-            name="tenant"
-            value={tenant}
-            onChange={(e) => setTenant(e.target.value)}
-            autoComplete="organization"
-            required
-            maxLength={30}
-          />
-        </label>
+        {site.data ? (
+          <div className={styles.field}>
+            <span>{t('login.tenant')}</span>
+            <strong>{site.data}</strong>
+          </div>
+        ) : (
+          <label className={styles.field}>
+            <span>{t('login.tenant')}</span>
+            <input
+              name="tenant"
+              value={typedTenant}
+              onChange={(e) => setTypedTenant(e.target.value)}
+              autoComplete="organization"
+              required
+              maxLength={30}
+            />
+          </label>
+        )}
         <label className={styles.field}>
           <span>{t('login.userName')}</span>
           <input

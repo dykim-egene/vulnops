@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 class XVulnPackageTests extends AbstractIntegrationTest {
 
   private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.2.0.json");
-  private static final String TENANT = "xvuln_app";
+  private static final String TENANT = "xvulnapp";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
   private static final String USER_PW = "xvuln-user-pw-1";
   private static final String F = "x_vuln_finding";

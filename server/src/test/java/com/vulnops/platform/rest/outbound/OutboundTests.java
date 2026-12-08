@@ -41,7 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 class OutboundTests extends AbstractIntegrationTest {
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
-  private static final String TARGET = "out_tgt";
+  private static final String TARGET = "outtgt";
   private static final String TARGET_PASSWORD = "out-target-password-1";
   private static boolean provisioned;
 
@@ -318,7 +318,7 @@ class OutboundTests extends AbstractIntegrationTest {
         .contains("sys_rest_message")
         .doesNotContain("sys_credential", "src-secret-1");
 
-    // 대상(out_tgt)
+    // 대상(outtgt)
     String tgtAdmin = TestLogin.bearer(mvc, TARGET, "admin", TARGET_PASSWORD);
     String tgtSec = elevated(TARGET, TARGET_PASSWORD);
     String srcAlias = "src_" + sfx;
