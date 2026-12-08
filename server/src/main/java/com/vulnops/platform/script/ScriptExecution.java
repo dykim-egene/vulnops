@@ -2,6 +2,7 @@ package com.vulnops.platform.script;
 
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.tenant.TenantKey;
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,6 +39,7 @@ public final class ScriptExecution {
   private ScheduledFuture<?> watchdog;
   private volatile boolean timedOut;
   private long deadlineNanos = Long.MAX_VALUE;
+  private Duration timeout = Duration.ZERO;
   private int outboundCalls;
   private boolean logsTruncated;
   private boolean timeoutLogged;
@@ -152,8 +154,13 @@ public final class ScriptExecution {
     return watchdog;
   }
 
-  void deadline(long deadlineNanos) {
+  void deadline(long deadlineNanos, Duration timeout) {
     this.deadlineNanos = deadlineNanos;
+    this.timeout = timeout;
+  }
+
+  Duration timeout() {
+    return timeout;
   }
 
   /** 실행 시간 제한까지 남은 시간 (Outbound 호출 timeout 상한, P-10 §6.6) */

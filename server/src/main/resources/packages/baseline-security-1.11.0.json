@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.10.0",
+    "version" : "1.11.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:4e74eff8eb038389b19dabf0eacce74b5d9dbf2268a7b91ab2686d3b41bb854b"
+    "checksum" : "sha256:84d29d63230aa3d6e290bdcdbf00b39782d0f205c373086c94f9bd468adfd97a"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -2094,6 +2094,36 @@
       "description" : "REST test result: read admin·rest_api_explorer, delete admin (P-10 §4.4)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254a8-542b-739e-81e3-9ee3578d2a7d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Job queue: admin read only (P-12 §A.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254a8-542d-71b6-bae6-4f6a1fcb1e4e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Job queue: admin read only (P-12 §A.1)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -3657,6 +3687,24 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a24037-4a5e-7b3f-90e2-edfdc561f2f1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254a8-542c-79b0-b0cc-2037d9cf0f38",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254a8-542b-739e-81e3-9ee3578d2a7d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254a8-542f-779e-a6f3-b69418a2bceb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254a8-542d-71b6-bae6-4f6a1fcb1e4e",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {

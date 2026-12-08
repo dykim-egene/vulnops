@@ -81,7 +81,13 @@ current.setValue('severity', VulnUtils.severityFromCvss(current.getValue('cvss_s
 - 순서: 테이블 계층(부모 포함) BR 전체를 order → name 순. `condition`(Encoded Query, `javascript:` 값 가능)이 맞을 때만 실행.
 - before에서 `current.setAbortAction(true)` → 저장 중단 + 409.
 - 오류(예외·구문 오류·시간 초과): before·after 모두 트랜잭션 롤백, 응답은 500 `SCRIPT_ERROR`/`SCRIPT_TIMEOUT` 일반 메시지, 상세는 syslog.
-- async는 저장만 되고 아직 실행하지 않는다 (P-12 작업 큐 이후, 사용자 = 트리거한 사용자).
+- async BR은 저장이 커밋된 뒤 작업 큐(`sys_job`)에서 실행한다 (P-12 §A.4).
+  - 조건은 저장할 때 검사한다. 실행 사용자는 저장한 사용자이고 Role은 실행할 때 다시 계산한다(elevate 제외). 로그인 처리처럼 사용자가 없는 플랫폼 내부 저장은 동기 BR과 같이 system으로 실행한다.
+  - `current`는 실행 시점의 최신 레코드, `previous`는 저장할 때의 이전 값. `current.changes()`는 둘을 비교한다. 그 사이 레코드가 삭제됐거나 BR이 꺼졌으면 실행하지 않는다.
+  - `current.update()`·`deleteRecord()`를 쓸 수 있고 호출마다 커밋된다. `setAbortAction`은 효과가 없고 syslog에 경고를 남긴다.
+  - 제한 시간 60초(`vulnops.script.async-timeout`). 실패해도 자동 재시도하지 않는다 (`sys_job.state=failed`).
+  - async BR이 다시 async BR을 일으키는 깊이는 5까지. 넘으면 등록하지 않고 syslog에 남긴다.
+  - Update Set Commit·Back out과 Package Loader 적용 중에는 등록하지 않는다.
 - Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다.
 
 ## ACL script · condition 동적 값

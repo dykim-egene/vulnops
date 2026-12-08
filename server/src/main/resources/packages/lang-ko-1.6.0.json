@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.5.0",
+    "version" : "1.6.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:46342e1d57cb8e7f2827dc6f142df6f33cb7b9aab59d675f905780a5d6669041"
+    "checksum" : "sha256:c4adff8787a2a300f87c22b0fa171846ebeb9e0c68b0da37c70a009a35d7f2f2"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -2231,6 +2231,104 @@
       "value" : "protected",
       "label" : "보호됨",
       "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-541a-7f71-975c-eefd55db5bf8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "type",
+      "value" : "business_rule",
+      "label" : "비동기 Business Rule",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-541c-7a29-bdf5-c176d986614b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "ready",
+      "label" : "대기",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-541f-76b7-92a8-796cb1957fc8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "running",
+      "label" : "실행 중",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-5422-7741-b38f-80f9d7c6fc2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "done",
+      "label" : "완료",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-5424-7b25-a209-9c68424c200e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "failed",
+      "label" : "실패",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-5427-7648-9797-35a106a6c847",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "needs_check",
+      "label" : "확인 필요",
+      "sequence" : 50,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a254a8-5429-7941-a4f2-1bf01d541300",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "value" : "cancelled",
+      "label" : "취소",
+      "sequence" : 60,
       "language" : "ko",
       "inactive" : false
     }
@@ -7469,6 +7567,204 @@
       "element" : "sys_class_name",
       "language" : "ko",
       "label" : "클래스"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53e4-7a0b-a7b7-86b780c3fadd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "",
+      "language" : "ko",
+      "label" : "작업"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53ef-7de7-b0bb-c39ba7d11086",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "sequence",
+      "language" : "ko",
+      "label" : "등록 순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53f1-724d-8e52-0e6b04564ad0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "type",
+      "language" : "ko",
+      "label" : "종류"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53f4-78c5-8a5f-ee95de0e3fa1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53f6-73ac-bba9-9ae1a9b84ae7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "payload",
+      "language" : "ko",
+      "label" : "작업 내용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53f9-73f7-b3e3-eeb629eafd02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "state",
+      "language" : "ko",
+      "label" : "상태"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53fc-76d3-b907-272469e36ed3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "run_at",
+      "language" : "ko",
+      "label" : "실행 시각"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-53fe-7602-b656-35eafa93910e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "priority",
+      "language" : "ko",
+      "label" : "우선순위"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5401-78c5-b053-12450d041c83",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "group_key",
+      "language" : "ko",
+      "label" : "순서 그룹"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5404-7911-a7ca-e779e0c06ac6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "attempts",
+      "language" : "ko",
+      "label" : "시도 횟수"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5406-7dbe-bbf0-a1d4cf7114af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "max_attempts",
+      "language" : "ko",
+      "label" : "최대 시도 횟수"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5408-72b2-853d-d745dc1b570d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "lease_until",
+      "language" : "ko",
+      "label" : "임대 만료"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-540b-7334-a23a-f2aa408048ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "lease_token",
+      "language" : "ko",
+      "label" : "임대 표시"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-540d-724b-88e9-f184bf577648",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "run_user",
+      "language" : "ko",
+      "label" : "실행 사용자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5410-7b03-b8e0-8ca3d31e75cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "impersonator",
+      "language" : "ko",
+      "label" : "가장한 사용자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5412-7ca9-a6bd-5deb08694917",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "depth",
+      "language" : "ko",
+      "label" : "깊이"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5415-7c45-96df-3d8d4d50f96c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "last_error",
+      "language" : "ko",
+      "label" : "마지막 오류"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a254a8-5417-7bca-b94c-f9345aafa4d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "finished_at",
+      "language" : "ko",
+      "label" : "종료 시각"
     }
   }, {
     "table" : "sys_language",

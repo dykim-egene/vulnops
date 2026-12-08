@@ -13,6 +13,7 @@ import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.Operator;
 import com.vulnops.platform.script.ScriptExecution;
 import com.vulnops.platform.script.ScriptHost;
+import com.vulnops.platform.script.SyslogWriter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +40,10 @@ public final class RecordHandle {
   // BR current/previous
   private final boolean bound;
   private final boolean mutable;
+
+  /** async BR의 current: 보통 레코드처럼 저장할 수 있고, 변경 비교는 저장할 때의 previous와 한다 */
+  private final boolean async;
+
   private final RecordData previous;
   private boolean newRecord;
   private boolean abort;
@@ -62,7 +67,9 @@ public final class RecordHandle {
       RecordData previous,
       boolean bound,
       boolean mutable,
-      boolean newRecord) {
+      boolean newRecord,
+      boolean async) {
+    this.async = async;
     this.host = host;
     this.table = table;
     this.data = data;
@@ -80,7 +87,7 @@ public final class RecordHandle {
     } catch (ApiException e) {
       throw new ScriptApiException("Table not found: " + tableName);
     }
-    return new RecordHandle(host, table, null, null, false, false, true);
+    return new RecordHandle(host, table, null, null, false, false, true, false);
   }
 
   /**
@@ -96,12 +103,18 @@ public final class RecordHandle {
       RecordData previous,
       boolean mutable,
       boolean newRecord) {
-    return new RecordHandle(host, table, data, previous, true, mutable, newRecord);
+    return new RecordHandle(host, table, data, previous, true, mutable, newRecord, false);
+  }
+
+  /** async BR의 current (P-12 §A.4): 최신 레코드. update()·deleteRecord()는 실행 사용자 권한으로 저장한다 */
+  public static RecordHandle async(
+      ScriptHost host, TableMeta table, RecordData data, RecordData previous) {
+    return new RecordHandle(host, table, data, previous, false, false, false, true);
   }
 
   /** 쿼리 BR의 current: 조건만 모은다 */
   public static RecordHandle queryBuilder(ScriptHost host, TableMeta table) {
-    return new RecordHandle(host, table, null, null, false, false, true);
+    return new RecordHandle(host, table, null, null, false, false, true, false);
   }
 
   private static RecordContext ctx() {
@@ -305,7 +318,7 @@ public final class RecordHandle {
   /** field가 null이면 아무 필드나 바뀌었는지 */
   @HostAccess.Export
   public boolean changes(String field) {
-    if (!bound) {
+    if (!bound && !async) {
       return field == null ? !pending.isEmpty() : pending.containsKey(field(field).element());
     }
     if (data == null) {
@@ -339,6 +352,13 @@ public final class RecordHandle {
 
   @HostAccess.Export
   public void setAbortAction(boolean abort) {
+    if (async) {
+      ScriptExecution.active()
+          .log(
+              SyslogWriter.Level.WARN,
+              "setAbortAction has no effect in an async Business Rule (the record is already saved)");
+      return;
+    }
     if (!bound || !mutable) {
       throw new ScriptApiException(
           "setAbortAction can only be used on current in a before Business Rule");

@@ -60,7 +60,7 @@
 - 2026-11-26: 초안
 - 2026-12-01 (승인·구현, 사용자 결정 4건):
   - Q1 엔진: GraalJS Community 25.0.5 + `SandboxPolicy.CONSTRAINED` (ADR-003 PoC 결과 ACCEPTED). 시간 제한은 감시 스케줄러의 `close(true)`, 보조로 문장 수 제한. 메모리 상한 없음(ADR-003 한계)
-  - Q2 BR 시점: before·after·query 실행, display는 엔진 훅(`BusinessRuleRunner.display`)까지만 (폼 전달 P-08), async는 저장만 하고 실행은 P-12(작업 큐) 이후
+  - Q2 BR 시점: before·after·query 실행, display는 엔진 훅(`BusinessRuleRunner.display`)까지만 (폼 전달 P-08), async는 저장만 하고 실행은 P-12(작업 큐) 이후 → M8.2에서 실행 (2026-12-08, P-12 §A.4)
   - Q3 syslog: 최소 `syslog` 테이블을 지금 만든다 (level, source, source_table, source_sys_id, message). SyslogWriter가 별도 트랜잭션(REQUIRES_NEW)으로 쓰므로 스크립트 오류로 롤백돼도 남는다. P-17에서 확장
   - Q4 after BR 오류도 롤백 (before와 같음)
 - 2026-12-01 (구현 세부 — 기본값으로 정함):

@@ -67,6 +67,11 @@ vulnops:
     active-key-version: ${VULNOPS_CREDENTIAL_KEY_VERSION:1}
     # 키 교체 중 이전 키 "버전:값" 쉼표 구분. rekey 후 제거
     previous-keys: ${VULNOPS_CREDENTIAL_PREVIOUS_KEYS:}
+  jobs:
+    # 작업 큐 실행기 (P-12 §A.2). 작업마다 DB 연결을 쓰므로 연결 풀(기본 10)보다 충분히 작게 둔다
+    enabled: true
+    concurrency: 4
+    tenant-concurrency: 2
   outbound:
     # Outbound REST SSRF 예외 (P-10 §6.5). 운영은 둘 다 false — 테넌트 admin은 바꿀 수 없다
     allow-private-networks: false

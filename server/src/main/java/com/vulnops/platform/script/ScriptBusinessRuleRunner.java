@@ -6,6 +6,7 @@ import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordContext.CaptureMode;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner;
@@ -30,7 +31,8 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>before에서 {@code current.setAbortAction(true)} → 409 RECORD_ABORTED, 저장 안 함
  *   <li>스크립트 오류 → {@link ScriptException} (트랜잭션 롤백, 응답은 일반 메시지, 상세는 syslog). after도 롤백 (결정 로그)
- *   <li>async는 저장만 하고 실행하지 않는다 (P-12). Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다
+ *   <li>async는 after 다음에 작업 큐에 등록하고 커밋 후 실행한다 (P-12 §A.4). Update Set Commit 중에는 등록하지 않는다
+ *   <li>Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다
  *   <li>query BR은 system 컨텍스트에서 실행하지 않는다 (로그인·캐시 적재 등 내부 조회 보호)
  * </ul>
  *
@@ -45,16 +47,19 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
   private final ScriptRunner runner;
   private final DictionaryService dictionary;
   private final ObjectProvider<RecordService> records;
+  private final ObjectProvider<AsyncRuleJob> asyncRules;
 
   public ScriptBusinessRuleRunner(
       ScriptCache cache,
       ScriptRunner runner,
       DictionaryService dictionary,
-      ObjectProvider<RecordService> records) {
+      ObjectProvider<RecordService> records,
+      ObjectProvider<AsyncRuleJob> asyncRules) {
     this.cache = cache;
     this.runner = runner;
     this.dictionary = dictionary;
     this.records = records;
+    this.asyncRules = asyncRules;
   }
 
   @Override
@@ -88,6 +93,16 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
                 ? Msg.of("server.script.aborted")
                 : Msg.text(String.join("\n", outcome.messages()));
         throw new ApiException(HttpStatus.CONFLICT, "RECORD_ABORTED", message);
+      }
+    }
+    // 캡처하지 않는 쓰기 = Update Set Commit·Back out (이관은 업무 자동화를 일으키지 않는다)
+    if (when == When.AFTER && ctx.captureMode() != CaptureMode.NONE) {
+      for (BusinessRule br : rules(ctx, table)) {
+        if (AsyncRuleJob.WHEN.equals(br.when())
+            && on(br, operation)
+            && conditionMatches(ctx, table, br, subject)) {
+          asyncRules.getObject().enqueue(ctx, table, br, action, subject.sysId(), previous);
+        }
       }
     }
   }

@@ -43,7 +43,7 @@ declare class Record {
   isValidRecord(): boolean;
   changes(field?: string): boolean;
   changesTo(field: string, value: RecordValue): boolean;
-  /** before BR의 current 전용 → 409 RECORD_ABORTED */
+  /** before BR의 current 전용 → 409 RECORD_ABORTED. async BR에서는 효과 없음 (syslog 경고) */
   setAbortAction(abort: boolean): void;
 }
 
