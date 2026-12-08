@@ -1,7 +1,7 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { fetchCurrentUser, fetchTimeZone } from '../../api/navigation';
+import { fetchCurrentUser } from '../../api/navigation';
 import { ApiError } from '../../api/http';
 import {
   createRecord,
@@ -13,7 +13,9 @@ import {
   type FieldValue,
 } from '../../api/table';
 import { fetchFormBundle, type FormBundle } from '../../api/ui';
+import { useDateSettings } from '../../app/shell/queries';
 import { usePage } from '../../app/shell/usePage';
+import { dateKind, DEFAULT_DATE_SETTINGS, formatDateValue, type DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { appPaths, isSysId } from '../../shared/url';
 import { FormSections } from './FormSections';
@@ -45,7 +47,7 @@ export function FormView({ table, sysId, view, query }: FormViewProps) {
     queryFn: () => getRecord(table, sysId ?? ''),
     enabled: sysId !== null,
   });
-  const timeZone = useQuery({ queryKey: ['ui', 'timeZone'], queryFn: fetchTimeZone, staleTime: Infinity });
+  const dateSettings = useDateSettings();
   // 다시 불러오면 FormEditor가 새로 만들어지므로 저장 안내는 여기서 들고 넘긴다
   const [notice, setNotice] = useState<Banner>(null);
   // 편집 상태는 명시적으로 다시 불러올 때(저장·충돌 해결)만 새로 만든다. 백그라운드 재조회(재연결 등)로
@@ -55,7 +57,7 @@ export function FormView({ table, sysId, view, query }: FormViewProps) {
   const error = bundle.error ?? record.error;
   if (error) return <LoadError error={error} />;
   // 날짜시간 입력을 UTC로 바꿀 TZ가 정해지기 전에는 편집 화면을 열지 않는다 (기본 UTC로 저장되는 것 방지)
-  if (!bundle.data || (sysId !== null && !record.data) || timeZone.isPending) return <p className={styles.muted}>{t('page.loading')}</p>;
+  if (!bundle.data || (sysId !== null && !record.data) || dateSettings.isPending) return <p className={styles.muted}>{t('page.loading')}</p>;
   return (
     <FormEditor
       key={`${table}/${sysId ?? 'new'}/${generation}`}
@@ -64,7 +66,7 @@ export function FormView({ table, sysId, view, query }: FormViewProps) {
       sysId={sysId}
       view={view}
       query={query}
-      timeZone={timeZone.data ?? 'UTC'}
+      dates={dateSettings.data ?? DEFAULT_DATE_SETTINGS}
       notice={notice}
       onNoticeShown={() => setNotice(null)}
       onReload={(next = null) => {
@@ -93,7 +95,7 @@ interface EditorProps {
   sysId: string | null;
   view: string;
   query: string | null;
-  timeZone: string;
+  dates: DateSettings;
   /** 다시 만들어질 때 처음 보여 줄 안내 (저장 완료) */
   notice: Banner;
   onNoticeShown: () => void;
@@ -102,7 +104,7 @@ interface EditorProps {
 
 type Banner = { kind: 'error' | 'info'; text: string; conflict?: boolean } | null;
 
-function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNoticeShown, onReload }: EditorProps) {
+function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNoticeShown, onReload }: EditorProps) {
   const isNew = sysId === null;
   const navigate = useNavigate();
   const location = useLocation();
@@ -170,13 +172,16 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   const modCount = typeof initial.values.sys_mod_count === 'number' ? initial.values.sys_mod_count : undefined;
   const canSave = isNew ? bundle.permissions.create : bundle.permissions.write;
 
-  const applyValue = useCallback((name: string, value: FieldValue, display?: string) => {
+  const applyValue = useCallback((name: string, value: FieldValue, given?: string) => {
     setValues((v) => ({ ...v, [name]: value }));
+    // 스크립트가 표시값 없이 넣은 날짜도 화면과 같은 형식으로 (client-script-api getDisplayValue)
+    const kind = dateKind(bundle.fields[name]?.type);
+    const display = given ?? (kind ? formatDateValue(kind, typeof value === 'string' ? value : '', dates) : undefined);
     if (display !== undefined) setDisplays((d) => ({ ...d, [name]: display }));
     // 원문을 고치면 이전 값의 번역은 더 이상 맞지 않는다 (P-19)
     else if (isTranslated(bundle.fields[name])) setDisplays((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== name)));
     setErrors((e) => (e[name] ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== name)) : e));
-  }, [bundle.fields]);
+  }, [bundle.fields, dates]);
   // 세션 동안 바뀌지 않는 현재 사용자 (셸과 같은 쿼리 키, P-09 §5)
   const me = useQuery({ queryKey: ['ui', 'me'], queryFn: fetchCurrentUser, staleTime: Infinity, gcTime: Infinity });
   const isAdmin = me.data?.roles.includes('admin') ?? false;
@@ -209,7 +214,7 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
   };
 
   async function save(close: boolean) {
-    const clientErrors = validate(bundle, names, values, timeZone, dyn.states);
+    const clientErrors = validate(bundle, names, values, dates, dyn.states);
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       const first = names.find((n) => clientErrors[n]);
@@ -227,7 +232,7 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
         return;
       }
       // 스크립트가 바꾼 값까지 반영하려고 onSubmit 뒤의 최신 값을 쓴다
-      const changes = changedValues(bundle, initial.values, dyn.currentValues(), timeZone, isNew);
+      const changes = changedValues(bundle, initial.values, dyn.currentValues(), dates, isNew);
       if (isNew) {
         const created = await createRecord(bundle.table, changes);
         invalidate();
@@ -375,7 +380,7 @@ function FormEditor({ bundle, record, sysId, view, query, timeZone, notice, onNo
           displays={shownDisplays}
           errors={errors}
           readOnlyForm={!canSave}
-          timeZone={timeZone}
+          dates={dates}
           onChange={setField}
           states={dyn.states}
           choicesOf={dyn.choicesOf}

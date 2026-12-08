@@ -260,11 +260,11 @@ public final class RecordHandle {
     if (data == null) {
       return null;
     }
-    return data.displayValue(f.element())
-        .orElseGet(() -> {
-          Object v = data.get(f.element());
-          return v == null ? null : JsValues.text(v);
-        });
+    Object value = data.get(f.element());
+    // 날짜는 항상 현재 값으로 만든다 (BR의 current·setValue 뒤에도 같은 형식)
+    return host.formatDate(value)
+        .or(() -> data.displayValue(f.element()))
+        .orElseGet(() -> value == null ? null : JsValues.text(value));
   }
 
   /** 참조 레코드 (없거나 ACL로 읽을 수 없으면 null) */

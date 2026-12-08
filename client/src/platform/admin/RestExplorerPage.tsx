@@ -13,6 +13,7 @@ import { createRecord, queryValues } from "../../api/table";
 import type { FieldInfo } from "../../api/ui";
 import { useCurrentUser } from "../../app/shell/queries";
 import { usePage } from "../../app/shell/usePage";
+import { DEFAULT_DATE_SETTINGS } from "../../shared/format/datetime";
 import { t } from "../../shared/i18n";
 import { CodeEditorField } from "../fields/CodeEditorField";
 import styles from "./admin.module.css";
@@ -360,7 +361,7 @@ export function RestExplorerPage() {
               mandatory={false}
               invalid={bodyInvalid}
               values={{}}
-              timeZone="UTC"
+              dates={DEFAULT_DATE_SETTINGS}
               onChange={(v) => setBody(typeof v === "string" ? v : "")}
             />
           </div>

@@ -32,7 +32,7 @@ async function onSubmit(action) {            // action: 'insert' | 'update'
 | 메서드 | 설명 |
 |---|---|
 | getValue(field) | Table API 값과 같은 타입: 숫자 → number, boolean → boolean, 그 밖(문자열·sys_id·날짜 ISO-8601 UTC·decimal) → string, 값 없음 → null |
-| getDisplayValue(field) | 표시값(reference·choice 라벨, 날짜는 사용자 TZ 문자열) |
+| getDisplayValue(field) | 표시값(reference·choice 라벨, 날짜는 사용자 TZ·테넌트 형식 문자열) |
 | setValue(field, value, [displayValue]) | 값 변경 → UI Policy 재평가 + 그 필드 onChange 실행(연쇄 깊이 5). reference는 displayValue 생략 시 메인 스레드가 조회. 읽기전용(ACL·딕셔너리) 필드는 무시하고 경고 |
 | clearValue(field) | `setValue(field, null)` |
 | isNewRecord() / getSysId() / getTableName() / getViewName() | sysId는 새 레코드면 null |

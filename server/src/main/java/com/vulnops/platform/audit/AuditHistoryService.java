@@ -3,6 +3,7 @@ package com.vulnops.platform.audit;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
@@ -11,6 +12,7 @@ import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.record.ValueConverter;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.AuditWriter;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -215,16 +217,16 @@ public class AuditHistoryService {
     return out;
   }
 
-  /** 표시값 계산용 한 필드짜리 행. 참조 값은 UUID로 바꿔야 resolver가 인식한다 */
+  /** 표시값 계산용 한 필드짜리 행. 참조·날짜는 저장 타입으로 바꿔야 resolver가 인식한다 */
   private static RecordData displayRow(TableMeta table, String field, String value) {
     Map<String, Object> values = new LinkedHashMap<>();
     FieldMeta f = table.field(field).orElse(null);
-    if (value != null && f != null && (f.isReference() || f.isChoice())) {
+    if (value != null && f != null && (f.isReference() || f.isChoice() || isDate(f))) {
       Object v = value;
-      if (f.isReference()) {
+      if (f.isReference() || isDate(f)) {
         try {
-          v = UUID.fromString(value);
-        } catch (IllegalArgumentException e) {
+          v = ValueConverter.convert(f, value);
+        } catch (ValueConverter.ConversionException e) {
           v = null;
         }
       }
@@ -233,6 +235,10 @@ public class AuditHistoryService {
       }
     }
     return new RecordData(table.name(), values);
+  }
+
+  private static boolean isDate(FieldMeta f) {
+    return f.type() == FieldType.DATE_TIME || f.type() == FieldType.DATE;
   }
 
   /** 요청 테이블과 그 하위 테이블 이름 (부모 테이블로 조회해도 실제 클래스로 남은 감사가 보이게) */

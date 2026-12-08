@@ -1,6 +1,6 @@
 import { displayText, type DisplayPair } from '../../api/table';
 import type { FilterField, ListColumn } from '../../api/ui';
-import { formatDateTime, queryDateTimeToLocal } from '../../shared/datetime';
+import { dateKind, DEFAULT_DATE_SETTINGS, formatDateValue, formatQueryValue, type DateSettings } from '../../shared/format/datetime';
 import { t, type MessageKey } from '../../shared/i18n';
 import { conditionsOf, isUnary, parseOrder, type Condition, type OrderBy, type ParsedQuery } from '../query/encodedQuery';
 
@@ -18,29 +18,31 @@ export function effectiveOrder(user: ParsedQuery, defaultOrder: string): OrderBy
 }
 
 /** breadcrumb 한 항목 문구 */
-export function conditionLabel(c: Condition, fields: FilterField[], timeZone = 'UTC'): string {
+export function conditionLabel(c: Condition, fields: FilterField[], dates: DateSettings = DEFAULT_DATE_SETTINGS): string {
   const meta = fields.find((f) => f.field === c.field);
   const label = meta?.label ?? c.field;
   const op = t(`op.${c.operator}` as MessageKey);
   if (isUnary(c.operator)) return `${label} ${op}`;
+  const kind = dateKind(meta?.type);
   const choice = meta?.choices?.find((x) => x.value === c.value)?.label;
   const value =
     meta?.type === 'boolean'
       ? t(c.value === 'true' ? 'common.true' : 'common.false')
-      : meta?.type === 'glide_date_time'
+      : kind
         ? c.value
             .split('@')
-            .map((v) => queryDateTimeToLocal(v, timeZone))
+            .map((v) => formatQueryValue(kind, v, dates))
             .join(' ~ ')
         : (choice ?? c.value);
   return `${c.or ? `${t('filter.or')} ` : ''}${label} ${op} ${value}`;
 }
 
 /** 셀 표시 문자열 */
-export function cellText(column: ListColumn, pair: DisplayPair | undefined, timeZone: string): string {
+export function cellText(column: ListColumn, pair: DisplayPair | undefined, dates: DateSettings): string {
   if (!pair) return '';
   if (column.type === 'boolean' && typeof pair.value === 'boolean') return t(pair.value ? 'common.true' : 'common.false');
-  if (column.type === 'glide_date_time' && typeof pair.value === 'string') return formatDateTime(pair.value, timeZone);
+  const kind = dateKind(column.type);
+  if (kind && typeof pair.value === 'string') return formatDateValue(kind, pair.value, dates);
   return displayText(pair);
 }
 

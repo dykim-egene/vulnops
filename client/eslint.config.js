@@ -18,7 +18,23 @@ export default tseslint.config(
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
+      // 날짜·시간 표시는 공통 포맷터만 (P-19 §4.1: 테넌트 형식·사용자 TZ)
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+          message: 'Use shared/format/datetime.ts to show dates and times.',
+        },
+        {
+          selector: "MemberExpression[object.name='Intl'][property.name='DateTimeFormat']",
+          message: 'Use shared/format/datetime.ts to show dates and times.',
+        },
+      ],
     },
+  },
+  {
+    files: ['src/shared/format/datetime.ts', 'src/**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     // Client Script 컴파일은 Worker 전용 파일에서만 (P-08 §8.1, Worker 응답 CSP만 unsafe-eval 허용)

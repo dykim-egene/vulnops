@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.9.0",
+    "version" : "1.10.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:baae5ce7aa51e8b357d47181f84c98f39256118254876be5e3fba9bdcbc593fc"
+    "checksum" : "sha256:4e74eff8eb038389b19dabf0eacce74b5d9dbf2268a7b91ab2686d3b41bb854b"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -1172,11 +1172,11 @@
       "name" : "sys_properties",
       "type" : "record",
       "operation" : "read",
-      "condition" : "nameSTARTSWITHvulnops.ui.^ORname=vulnops.sys.default_time_zone^private=false",
+      "condition" : "nameSTARTSWITHvulnops.ui.^ORnameINvulnops.sys.default_time_zone,vulnops.sys.date_format,vulnops.sys.time_format,vulnops.sys.first_day_of_week^private=false",
       "script" : null,
       "admin_overrides" : true,
       "active" : true,
-      "description" : "UI properties (vulnops.ui.*, default time zone; public): any user reads (P-08 §6.3, P-09 §2.4)"
+      "description" : "UI properties (vulnops.ui.*, default time zone, date and time formats; public): any user reads (P-08 §6.3, P-09 §2.4, P-19 §4.1)"
     }
   }, {
     "table" : "sys_security_acl",

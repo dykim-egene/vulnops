@@ -5,6 +5,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { FormPage, HomePage, HomeRedirect, ListPage, NotFoundPage, SearchPage } from './pages/pages';
 import { ProfilePage } from './pages/ProfilePage';
 import { BackgroundScriptPage } from '../platform/admin/BackgroundScriptPage';
+import { BasicSettingsPage } from '../platform/admin/BasicSettingsPage';
 import { ImportPage } from '../platform/admin/ImportPage';
 import { RestExplorerPage } from '../platform/admin/RestExplorerPage';
 import { FormDesignerPage } from '../platform/designer/FormDesigner';
@@ -26,6 +27,7 @@ export function App() {
           <Route path="home" element={<HomePage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="basic-settings" element={<BasicSettingsPage />} />
           <Route path="updateset-import" element={<ImportPage />} />
           <Route path="script-background" element={<BackgroundScriptPage />} />
           <Route path="rest-explorer" element={<RestExplorerPage />} />

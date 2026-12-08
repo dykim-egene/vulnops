@@ -1,7 +1,7 @@
 import { fetchMe } from './auth';
 import { apiFetch } from './http';
 import { createRecord, deleteRecord, queryValues, runSerialized, updateRecord } from './table';
-import { isValidTimeZone } from '../shared/datetime';
+import { browserTimeZone, DATE_FORMATS, isValidTimeZone, oneOf, TIME_FORMATS, WEEK_STARTS, type DateSettings } from '../shared/format/datetime';
 import { isSysId, isTableName } from '../shared/url';
 
 /** `GET /api/v1/ui/navigator`의 `result` 형식 (P-09 §4, snake_case). 서버가 Role 필터링·order 정렬을 마친 트리. */
@@ -163,16 +163,29 @@ export function savePreference(userSysId: string, name: string, value: string): 
   });
 }
 
+/** 날짜·시간 표시 설정이 들어 있는 시스템 속성 (P-19 §4.1). 모든 사용자가 읽을 수 있다 */
+export const DATE_PROPERTIES = {
+  dateFormat: 'vulnops.sys.date_format',
+  timeFormat: 'vulnops.sys.time_format',
+  firstDayOfWeek: 'vulnops.sys.first_day_of_week',
+} as const;
 const PROP_TIME_ZONE = 'vulnops.sys.default_time_zone';
 
-/** 화면 TZ (P-08 §6.3): `/auth/me` time_zone → `vulnops.sys.default_time_zone` → 브라우저 TZ */
-export async function fetchTimeZone(): Promise<string> {
-  // 사용자·속성 값은 자유 문자열이라 Intl이 모르는 이름이면 건너뛴다 (그대로 쓰면 날짜 표시가 RangeError)
-  const { user } = await fetchMe();
-  if (isValidTimeZone(user.time_zone)) return user.time_zone;
-  const prop = await queryValues('sys_properties', { query: `name=${PROP_TIME_ZONE}`, fields: ['value'], limit: 1 });
-  const property = str(prop.rows[0]?.value);
-  if (isValidTimeZone(property)) return property;
-  const browser = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return isValidTimeZone(browser) ? browser : 'UTC';
+/**
+ * 화면의 날짜·시간 설정. 형식은 테넌트 속성(P-19 §4.1), TZ는 `/auth/me` time_zone → `vulnops.sys.default_time_zone` →
+ * 브라우저 TZ (P-08 §6.3). 사용자·속성 값은 자유 문자열이라 모르는 값이면 건너뛴다.
+ */
+export async function fetchDateSettings(): Promise<DateSettings> {
+  const names = [...Object.values(DATE_PROPERTIES), PROP_TIME_ZONE];
+  const [{ user }, page] = await Promise.all([
+    fetchMe(),
+    queryValues('sys_properties', { query: `nameIN${names.join(',')}`, fields: ['name', 'value'], limit: names.length }),
+  ]);
+  const property = (name: string) => str(page.rows.find((r) => r.name === name)?.value);
+  return {
+    timeZone: [user.time_zone, property(PROP_TIME_ZONE), browserTimeZone()].find(isValidTimeZone) ?? 'UTC',
+    dateFormat: oneOf(DATE_FORMATS, property(DATE_PROPERTIES.dateFormat)),
+    timeFormat: oneOf(TIME_FORMATS, property(DATE_PROPERTIES.timeFormat)),
+    firstDayOfWeek: oneOf(WEEK_STARTS, property(DATE_PROPERTIES.firstDayOfWeek)),
+  };
 }

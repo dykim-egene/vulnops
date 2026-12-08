@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.9.0",
+    "version" : "1.10.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:0190dd14652554896e3adaa573e60143b2a8ec047c7731d06ee1bf25bed54e99"
+    "checksum" : "sha256:2913b511718a2ff24f53afa6a04adfdc4282c270f8c4c43810dbc2df4f18add4"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -920,6 +920,26 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253a5-2eec-77eb-a610-a8e01ebbaa6b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Basic Settings",
+      "application" : "01a2345f-11a7-767d-950b-f379cdb3683c",
+      "order" : 5,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/basic-settings",
+      "roles" : "admin",
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a24f4e-53ef-719b-9ded-74d09c01312d",
     "action" : "INSERT_OR_UPDATE",
@@ -961,7 +981,7 @@
       "name" : "vulnops.sys.date_format",
       "value" : "yyyy-MM-dd",
       "type" : "string",
-      "description" : "Default date format",
+      "description" : "Default date format (choose it in Basic Settings)",
       "private" : false
     }
   }, {
@@ -973,7 +993,7 @@
       "name" : "vulnops.sys.time_format",
       "value" : "HH:mm:ss",
       "type" : "string",
-      "description" : "Default time format",
+      "description" : "Default time format (choose it in Basic Settings)",
       "private" : false
     }
   }, {
@@ -1106,6 +1126,18 @@
       "value" : "30",
       "type" : "integer",
       "description" : "REST test result retention days — purged by scheduled job (P-12)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a253a5-2ee9-734b-adac-33aba0a1acda",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.sys.first_day_of_week",
+      "value" : "monday",
+      "type" : "string",
+      "description" : "First day of the week in calendars (monday or sunday)",
       "private" : false
     }
   }, {

@@ -13,6 +13,7 @@ import com.vulnops.tenant.TenantProvisioner;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -686,12 +687,18 @@ class UiTests extends AbstractIntegrationTest {
     assertThat(get("/api/v1/table/sys_user_preference/" + pref, itilUser()))
         .hasStatus(HttpStatus.NOT_FOUND);
 
-    // 홈 페이지 결정용 공개 UI 속성만 읽을 수 있다 (P-09 §2.4)
+    // 공개 UI 속성과 날짜·시간 설정만 읽을 수 있다 (P-09 §2.4, P-19 §4.1)
+    Set<String> dateSettings =
+        Set.of(
+            "vulnops.sys.default_time_zone",
+            "vulnops.sys.date_format",
+            "vulnops.sys.time_format",
+            "vulnops.sys.first_day_of_week");
     MvcTestResult props = get("/api/v1/table/sys_properties?limit=100", itil);
     List<String> names = JsonPath.read(body(props), "$.result[*].name");
     assertThat(names)
         .contains("vulnops.ui.home_page")
-        .allMatch(n -> n.startsWith("vulnops.ui.") || n.equals("vulnops.sys.default_time_zone"));
+        .allMatch(n -> n.startsWith("vulnops.ui.") || dateSettings.contains(n));
   }
 
   // ---------------------------------------------------------------- helpers

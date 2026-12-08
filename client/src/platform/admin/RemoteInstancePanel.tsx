@@ -8,6 +8,8 @@ import {
   testRemoteInstance,
   type RemoteSourceSet,
 } from "../../api/updateSet";
+import { useDateSettings } from "../../app/shell/queries";
+import { DEFAULT_DATE_SETTINGS, formatDateTime } from "../../shared/format/datetime";
 import { t } from "../../shared/i18n";
 import { appPaths, isSysId } from "../../shared/url";
 import styles from "./admin.module.css";
@@ -23,6 +25,7 @@ function message(e: unknown): string {
  */
 export function RemoteInstancePanel({ sysId, onChanged }: FormExtensionProps) {
   const navigate = useNavigate();
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const [listRequested, setListRequested] = useState(false);
 
   const sets = useQuery({
@@ -90,7 +93,7 @@ export function RemoteInstancePanel({ sysId, onChanged }: FormExtensionProps) {
               <tr key={s.sys_id}>
                 <td>{s.name}</td>
                 <td>{s.scope ?? ""}</td>
-                <td>{s.completed_on ?? ""}</td>
+                <td>{formatDateTime(s.completed_on, dates)}</td>
                 <td>{s.entries}</td>
                 <td>
                   <button

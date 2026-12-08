@@ -24,7 +24,7 @@
 | query | Encoded Query (`severity=CRITICAL^stateIN1,2^ORDERBYDESCsys_created_on`) |
 | fields | 반환 필드 목록 |
 | limit / offset | 기본 20 / 최대 1000 |
-| display_value | `false`(값) / `true`(표시값) / `all`(둘 다) |
+| display_value | `false`(값) / `true`(표시값) / `all`(둘 다). 날짜 표시값은 테넌트 형식·사용자 TZ(P-19 §4.1)이므로 연계에서는 값(ISO UTC)을 쓴다 |
 | exclude_reference_link | 참조 필드 링크 생략 |
 | view | 폼/리스트 뷰 기준 필드 |
 

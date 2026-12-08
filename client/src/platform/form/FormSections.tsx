@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import type { FieldValue } from '../../api/table';
 import type { FormBundle, LayoutElement } from '../../api/ui';
+import type { DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { HIDDEN_TYPES, widgetFor } from '../fields/registry';
 import type { Choice } from '../../api/ui';
@@ -16,7 +17,7 @@ interface Props {
   errors: Record<string, string>;
   /** 저장 권한이 없으면 모든 필드 읽기전용 */
   readOnlyForm: boolean;
-  timeZone: string;
+  dates: DateSettings;
   onChange: (name: string, value: FieldValue, display?: string) => void;
   /** UI Policy·Client Script 반영 상태 (없으면 딕셔너리·ACL 기준) */
   states?: Record<string, FieldState>;
@@ -59,7 +60,7 @@ function Element({
   displays,
   errors,
   readOnlyForm,
-  timeZone,
+  dates,
   onChange,
   states,
   choicesOf,
@@ -115,7 +116,7 @@ function Element({
             describedBy: message || scriptMessage ? messageId : undefined,
             message,
             values,
-            timeZone,
+            dates,
             onChange: (v: FieldValue, d?: string) => onChange(el.field, v, d),
           })
         )}

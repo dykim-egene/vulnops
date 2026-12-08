@@ -1,7 +1,9 @@
 package com.vulnops.platform.record;
 
 import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.DateTimeFormats;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.query.QuerySqlTranslator;
 import java.util.ArrayList;
@@ -18,7 +20,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * 참조·choice·번역 필드 표시값 (P-02 §6·§7, P-19). 페이지 단위로 대상 테이블마다 한 번씩 조회한다.
+ * 참조·choice·번역·날짜 필드 표시값 (P-02 §6·§7, P-19). 페이지 단위로 대상 테이블마다 한 번씩 조회한다.
  *
  * <p>choice·translated 필드는 사용자 언어 → 테넌트 기본 언어 → {@code en} → 값 그대로 (P-19).
  */
@@ -30,9 +32,11 @@ public class DisplayValueResolver {
       Set.of("translated_text", "translated_html");
 
   private final TranslationService translations;
+  private final DateTimeFormats dateTimeFormats;
 
-  public DisplayValueResolver(TranslationService translations) {
+  public DisplayValueResolver(TranslationService translations, DateTimeFormats dateTimeFormats) {
     this.translations = translations;
+    this.dateTimeFormats = dateTimeFormats;
   }
 
   public void resolve(
@@ -45,6 +49,7 @@ public class DisplayValueResolver {
       return;
     }
     List<String> chain = translations.chain(ctx);
+    DateTimeFormats.Formatter dates = dateTimeFormats.formatter(ctx);
     for (FieldMeta f : table.allFields()) {
       if (!f.active() || !f.type().hasColumn() || f.type().isSecret()) {
         continue;
@@ -57,6 +62,11 @@ public class DisplayValueResolver {
         resolveTranslatedField(ctx, table, f, rows);
       } else if (TRANSLATED_TEXT_TYPES.contains(f.internalType())) {
         resolveTranslatedText(jdbc, chain, f, rows);
+      } else if (f.type() == FieldType.DATE_TIME || f.type() == FieldType.DATE) {
+        rows.forEach(r ->
+            dates
+                .format(r.get(f.element()))
+                .ifPresent(text -> r.putDisplayValue(f.element(), text)));
       }
     }
   }

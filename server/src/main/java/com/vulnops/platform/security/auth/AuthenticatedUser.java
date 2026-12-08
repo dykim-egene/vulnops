@@ -18,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * @param sessionId 로그인 세션. OAuth 연계 주체는 null (P-10 §5.4)
  * @param oauthClient OAuth Client Credentials 토큰 주체면 그 클라이언트, 아니면 null (P-10 §5.4)
  * @param language 유효 사용자의 {@code sys_user.language}, 정하지 않았으면 null (P-19 §2)
+ * @param timeZone 유효 사용자의 {@code sys_user.time_zone}, 정하지 않았으면 null (P-19 §4.1)
  */
 public record AuthenticatedUser(
     TenantKey tenant,
@@ -28,7 +29,8 @@ public record AuthenticatedUser(
     Set<String> elevatedRoles,
     Impersonator impersonator,
     OAuthClientRef oauthClient,
-    String language) {
+    String language,
+    String timeZone) {
 
   /** Impersonate를 시작한 실제 사용자 */
   public record Impersonator(UUID userSysId, String userName) {}

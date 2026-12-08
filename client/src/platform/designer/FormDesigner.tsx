@@ -21,6 +21,7 @@ import { createRecord, queryValues, updateRecord, type FieldValue, type RecordVa
 import { fetchDesignerBundle, type FormBundle, type FormLayout } from '../../api/ui';
 import { NotFoundPage } from '../../app/pages/pages';
 import { usePage } from '../../app/shell/usePage';
+import { DEFAULT_DATE_SETTINGS } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { appPaths, isTableName } from '../../shared/url';
 import { asObject } from '../admin/jsonDiff';
@@ -595,7 +596,7 @@ function Preview({ bundle, state }: { bundle: FormBundle; state: DesignerState }
         displays={{}}
         errors={{}}
         readOnlyForm={false}
-        timeZone="UTC"
+        dates={DEFAULT_DATE_SETTINGS}
         onChange={(name, value) => setValues((v) => ({ ...v, [name]: value }))}
       />
     </div>

@@ -22,4 +22,7 @@ public interface ScriptHost {
 
   /** gs.getMessage — 호출한 스크립트의 스코프 → global 순, 실행 사용자 언어 (P-19 §4) */
   String message(String key, List<String> args);
+
+  /** 날짜·날짜시간 값의 표시 문자열 (실행 사용자 시간대·언어, P-19 §4.1). 다른 타입이면 empty */
+  Optional<String> formatDate(Object value);
 }

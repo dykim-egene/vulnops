@@ -156,6 +156,97 @@ class I18nTests extends AbstractIntegrationTest {
         .hasStatus(HttpStatus.FORBIDDEN);
   }
 
+  // ---------------------------------------------------------------- 날짜·시간 형식 (§4.1)
+
+  @Test
+  void datesFollowTenantFormatUserTimeZoneAndLanguage() {
+    field("due", "glide_date_time", "Due");
+    field("day", "glide_date", "Day");
+    String id =
+        create(table, Map.of("title", "t", "due", "2026-12-08T15:05:09Z", "day", "2026-12-08"));
+    allowRead();
+    String path = "/api/v1/table/" + table + "/" + id + "?display_value=all";
+    String seoul = user("ko");
+    String name = createUser("en");
+    assertThat(
+            patch(
+                "/api/v1/table/sys_user/" + userId(name),
+                admin,
+                Map.of("time_zone", "America/New_York")))
+        .hasStatusOk();
+    String newYork = TestLogin.bearer(mvc, tenant, name, PW);
+
+    // 사용자 시간대가 없으면 테넌트 기본 시간대(Asia/Seoul)
+    assertThat(display(ok(get(path, seoul)), "due")).isEqualTo("2026-12-09 00:05:09");
+    try {
+      property("vulnops.sys.date_format", "dd MMM yyyy");
+      property("vulnops.sys.time_format", "hh:mm a");
+      String ko = ok(get(path, seoul));
+      assertThat(display(ko, "due")).isEqualTo("09 12월 2026 12:05 오전");
+      // 날짜만 있는 값은 시간대를 바꾸지 않는다
+      assertThat(display(ko, "day")).isEqualTo("08 12월 2026");
+      // 원본 값은 항상 ISO UTC
+      assertThat((String) JsonPath.read(ko, "$.result.due.value"))
+          .isEqualTo("2026-12-08T15:05:09Z");
+      String en = ok(get(path, newYork));
+      assertThat(display(en, "due")).isEqualTo("08 Dec 2026 10:05 AM");
+      assertThat(display(en, "day")).isEqualTo("08 Dec 2026");
+
+      // 감사 이력의 이전·새 값도 같은 형식
+      assertThat(patch("/api/v1/table/" + table + "/" + id, admin, Map.of("day", "2026-12-25")))
+          .hasStatusOk();
+      String audit = ok(get("/api/v1/audit/" + table + "/" + id, newYork));
+      assertThat((List<?>) JsonPath.read(audit, "$.result[0].changes[*].new_display"))
+          .isEqualTo(List.of("25 Dec 2026"));
+
+      // 목록에 없는 형식은 기본 형식으로
+      property("vulnops.sys.date_format", "'x'");
+      property("vulnops.sys.time_format", "HH:mm:ss");
+      assertThat(display(ok(get(path, seoul)), "due")).isEqualTo("2026-12-09 00:05:09");
+    } finally {
+      property("vulnops.sys.date_format", "yyyy-MM-dd");
+      property("vulnops.sys.time_format", "HH:mm:ss");
+    }
+  }
+
+  @Test
+  void scriptDisplayValueUsesTheSameDateFormat() {
+    field("due", "glide_date_time", "Due");
+    String id = create(table, Map.of("title", "t", "due", "2026-12-08T15:05:09Z"));
+    String script =
+        "var r = new Record('"
+            + table
+            + "'); r.get('"
+            + id
+            + "'); var a = r.getDisplayValue('due'); r.setValue('due', '2026-12-31T00:00:00Z');"
+            + " a + '|' + r.getDisplayValue('due') + '|' + r.getValue('due')";
+    MvcTestResult r = post("/api/v1/script/background", admin, Map.of("script", script));
+    assertThat((String) JsonPath.read(ok(r), "$.result.result"))
+        .startsWith("2026-12-09 00:05:09|2026-12-31 09:00:00|2026-12-31T00:00");
+  }
+
+  @Test
+  void everyUserReadsDateSettings() {
+    String names =
+        "vulnops.sys.date_format,vulnops.sys.time_format,vulnops.sys.first_day_of_week,"
+            + "vulnops.sys.default_language";
+    String body =
+        ok(get("/api/v1/table/sys_properties?fields=name&query=nameIN" + names, user("en")));
+    assertThat((List<?>) JsonPath.read(body, "$.result[*].name"))
+        .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.list(String.class))
+        .containsExactlyInAnyOrder(
+            "vulnops.sys.date_format", "vulnops.sys.time_format", "vulnops.sys.first_day_of_week");
+  }
+
+  private void property(String name, String value) {
+    String id =
+        JsonPath.read(
+            ok(get("/api/v1/table/sys_properties?query=name=" + name, admin)),
+            "$.result[0].sys_id");
+    assertThat(patch("/api/v1/table/sys_properties/" + id, admin, Map.of("value", value)))
+        .hasStatusOk();
+  }
+
   // ---------------------------------------------------------------- 메뉴·폼 레이아웃
 
   @Test

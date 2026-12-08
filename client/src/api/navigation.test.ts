@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { authState, resetAuthState, server, user } from '../test/msw';
 import { setAccessToken } from './http';
-import { addBookmark, addHistory, fetchTimeZone } from './navigation';
+import { addBookmark, addHistory, fetchDateSettings } from './navigation';
 
 beforeAll(() => server.listen());
 beforeEach(() => {
@@ -22,20 +22,33 @@ function meWith(timeZone: string | null) {
   );
 }
 
-describe('fetchTimeZone', () => {
-  it('Intl이 모르는 사용자·속성 값은 건너뛴다', async () => {
+function properties(values: Record<string, string>) {
+  server.use(
+    http.get('/api/v1/table/sys_properties', () =>
+      HttpResponse.json({ result: Object.entries(values).map(([name, value]) => ({ name: `vulnops.sys.${name}`, value })) }),
+    ),
+  );
+}
+
+describe('fetchDateSettings', () => {
+  it('모르는 시간대·형식은 건너뛰고 기본값을 쓴다', async () => {
     meWith('KST');
-    server.use(http.get('/api/v1/table/sys_properties', () => HttpResponse.json({ result: [{ value: 'Seoul' }] })));
-    const tz = await fetchTimeZone();
-    expect(tz).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+    properties({ default_time_zone: 'Seoul', date_format: 'yy-M-d', time_format: '', first_day_of_week: 'friday' });
+    expect(await fetchDateSettings()).toEqual({
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      dateFormat: 'yyyy-MM-dd',
+      timeFormat: 'HH:mm:ss',
+      firstDayOfWeek: 'monday',
+    });
   });
 
-  it('유효한 사용자 TZ가 먼저, 다음은 속성', async () => {
+  it('유효한 사용자 TZ가 먼저, 다음은 속성. 형식은 속성을 따른다', async () => {
+    const values = { default_time_zone: 'Europe/Paris', date_format: 'dd/MM/yyyy', time_format: 'hh:mm a', first_day_of_week: 'sunday' };
     meWith('Asia/Seoul');
-    expect(await fetchTimeZone()).toBe('Asia/Seoul');
+    properties(values);
+    expect(await fetchDateSettings()).toEqual({ timeZone: 'Asia/Seoul', dateFormat: 'dd/MM/yyyy', timeFormat: 'hh:mm a', firstDayOfWeek: 'sunday' });
     meWith(null);
-    server.use(http.get('/api/v1/table/sys_properties', () => HttpResponse.json({ result: [{ value: 'Europe/Paris' }] })));
-    expect(await fetchTimeZone()).toBe('Europe/Paris');
+    expect((await fetchDateSettings()).timeZone).toBe('Europe/Paris');
   });
 });
 

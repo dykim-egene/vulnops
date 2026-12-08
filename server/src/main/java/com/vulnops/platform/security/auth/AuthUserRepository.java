@@ -148,10 +148,12 @@ public class AuthUserRepository {
     return jdbc.sql(
             """
             SELECT u.sys_id, u.user_name, u.active, u.locked_out, u.user_type, u.language,
+                   u.time_zone,
                    s.revoked_on, s.expires_on, s.elevated_roles,
                    i.sys_id AS imp_id, i.user_name AS imp_name, i.active AS imp_active,
                    i.locked_out AS imp_locked_out, i.user_type AS imp_user_type,
-                   coalesce(s.impersonation_language, i.language) AS imp_language
+                   coalesce(s.impersonation_language, i.language) AS imp_language,
+                   i.time_zone AS imp_time_zone
               FROM sys_user_session s
               JOIN sys_user u ON u.sys_id = s."user"
               LEFT JOIN sys_user i ON i.sys_id = s.impersonated_user
@@ -170,7 +172,8 @@ public class AuthUserRepository {
                           rs.getBoolean("imp_active"),
                           rs.getBoolean("imp_locked_out"),
                           rs.getString("imp_user_type")),
-                      rs.getString("imp_language"));
+                      rs.getString("imp_language"),
+                      rs.getString("imp_time_zone"));
           return new PrincipalState(
               rs.getObject("sys_id", UUID.class),
               rs.getString("user_name"),
@@ -182,7 +185,8 @@ public class AuthUserRepository {
               rs.getObject("expires_on", OffsetDateTime.class),
               splitRoles(rs.getString("elevated_roles")),
               imp,
-              rs.getString("language"));
+              rs.getString("language"),
+              rs.getString("time_zone"));
         })
         .optional();
   }
@@ -238,11 +242,13 @@ public class AuthUserRepository {
       OffsetDateTime expiresOn,
       Set<String> elevatedRoles,
       Impersonated impersonated,
-      String language) {}
+      String language,
+      String timeZone) {}
 
   /**
    * @param usable 대상 사용자 활성·미잠금·human
    * @param language 가장 중에 고른 언어, 없으면 대상 사용자의 언어 (P-19 §2.1)
    */
-  public record Impersonated(UUID userId, String userName, boolean usable, String language) {}
+  public record Impersonated(
+      UUID userId, String userName, boolean usable, String language, String timeZone) {}
 }

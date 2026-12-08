@@ -1,6 +1,6 @@
 import type { DisplayRecord, FieldValue, RecordValues } from '../../api/table';
 import type { FieldInfo, FormBundle, FormLayout } from '../../api/ui';
-import { isServerDateTime, isValidDate, parseDateTime } from '../../shared/datetime';
+import { dateKind, toDateValue, type DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { equalsValues } from '../query/encodedQuery';
 
@@ -67,7 +67,7 @@ export function validate(
   bundle: FormBundle,
   names: string[],
   values: Record<string, FieldValue>,
-  timeZone: string,
+  dates: DateSettings,
   mandatory: Record<string, { mandatory: boolean }> = {},
 ): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -91,10 +91,8 @@ export function validate(
         if (typeof v !== 'number' && !DECIMAL.test(text)) errors[name] = t('form.error.decimal');
         break;
       case 'glide_date_time':
-        if (!isServerDateTime(text) && parseDateTime(text, timeZone) === null) errors[name] = t('form.error.date');
-        break;
       case 'glide_date':
-        if (!isValidDate(text)) errors[name] = t('form.error.date');
+        if (toDateValue(dateKind(info.type) ?? 'date', text, dates) === null) errors[name] = t('form.error.date');
         break;
       case 'url':
         if (!/^https?:\/\/[^\s]+$/i.test(text)) errors[name] = t('form.error.url');
@@ -122,7 +120,7 @@ export function validate(
 const same = (a: FieldValue | undefined, b: FieldValue | undefined) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** 입력값 → API 값 */
-function toApi(info: FieldInfo | undefined, v: FieldValue, timeZone: string): FieldValue {
+function toApi(info: FieldInfo | undefined, v: FieldValue, dates: DateSettings): FieldValue {
   if (isEmpty(v)) return null;
   if (!info || typeof v !== 'string') return v;
   const text = v.trim();
@@ -131,7 +129,8 @@ function toApi(info: FieldInfo | undefined, v: FieldValue, timeZone: string): Fi
     case 'long':
       return Number(text);
     case 'glide_date_time':
-      return isServerDateTime(text) ? text : parseDateTime(text, timeZone);
+    case 'glide_date':
+      return toDateValue(dateKind(info.type) ?? 'date', text, dates);
     case 'json':
       return JSON.parse(text) as FieldValue;
     default:
@@ -144,7 +143,7 @@ export function changedValues(
   bundle: FormBundle,
   initial: Record<string, FieldValue>,
   values: Record<string, FieldValue>,
-  timeZone: string,
+  dates: DateSettings,
   isNew: boolean,
 ): RecordValues {
   const out: RecordValues = {};
@@ -152,7 +151,7 @@ export function changedValues(
     const info = bundle.fields[name];
     if (!info || !isWritable(info)) continue;
     if (isNew ? isEmpty(v) : same(v, initial[name])) continue;
-    out[name] = toApi(info, v, timeZone);
+    out[name] = toApi(info, v, dates);
   }
   return out;
 }

@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
-import { formatDateTime, isServerDateTime } from '../../shared/datetime';
+import { dateKind } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { SafeHtml } from '../../shared/SafeHtml';
 import { toSafeLink } from '../../shared/url';
+import { DateInput } from './DateInput';
 import styles from './fields.module.css';
 import { asText, inputProps, isTranslated, type FieldWidgetProps } from './types';
 
@@ -112,34 +113,16 @@ export function ChoiceField(p: FieldWidgetProps) {
   );
 }
 
-/** glide_date_time: 사용자 TZ로 표시·입력 (`YYYY-MM-DD HH:mm:ss`), UTC 변환은 폼 저장 시 */
-export function DateTimeField(p: FieldWidgetProps) {
-  // 폼 값은 서버 ISO(Z·오프셋 포함) 또는 사용자가 입력 중인 문자열. 서버 값이면 TZ로 표시
-  const raw = asText(p.value);
-  const shown = isServerDateTime(raw) ? formatDateTime(raw, p.timeZone) : raw;
-  return (
-    <input
-      {...inputProps(p)}
-      className={styles.input}
-      type="text"
-      placeholder="YYYY-MM-DD HH:mm:ss"
-      value={shown}
-      readOnly={p.readOnly}
-      onChange={(e) => p.onChange(e.target.value)}
-    />
-  );
-}
-
+/** 날짜·날짜시간: 사용자 TZ와 테넌트 형식으로 표시·입력하고 값은 API 형식으로 둔다 (P-19 §4.1) */
 export function DateField(p: FieldWidgetProps) {
   return (
-    <input
-      {...inputProps(p)}
-      className={styles.input}
-      type="text"
-      placeholder="YYYY-MM-DD"
+    <DateInput
+      kind={dateKind(p.info.type) ?? 'date'}
       value={asText(p.value)}
+      settings={p.dates}
       readOnly={p.readOnly}
-      onChange={(e) => p.onChange(e.target.value)}
+      input={inputProps(p)}
+      onChange={p.onChange}
     />
   );
 }

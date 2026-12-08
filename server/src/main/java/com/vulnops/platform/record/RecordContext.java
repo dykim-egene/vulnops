@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
  *
  * @param impersonatorName Impersonate 중이면 실제 사용자 이름 (감사 reason, P-04 §8.3), 아니면 null
  * @param language 사용자 언어 (P-19 §2). null이면 테넌트 기본 언어
+ * @param timeZone 사용자 시간대 (P-19 §4.1, 표시값에만 쓴다). null이면 테넌트 기본 시간대
  */
 public record RecordContext(
     TenantKey tenant,
@@ -26,7 +27,8 @@ public record RecordContext(
     CaptureMode captureMode,
     boolean packageApply,
     String impersonatorName,
-    String language) {
+    String language,
+    String timeZone) {
 
   public static final String SYSTEM_USER = "system";
 
@@ -57,7 +59,8 @@ public record RecordContext(
         CaptureMode.CURRENT,
         false,
         user.impersonating() ? user.impersonator().userName() : null,
-        user.language());
+        user.language(),
+        user.timeZone());
   }
 
   /** 서버 내부 작업용. 컨트롤러·스크립트 API에서 호출하지 않는다. */
@@ -68,7 +71,7 @@ public record RecordContext(
   /** 서버 내부 작업용 (작성자 이름 지정, 예: {@code system:provisioner}). */
   public static RecordContext system(TenantKey tenant, String actor) {
     return new RecordContext(
-        tenant, null, actor, Set.of(), true, CaptureMode.CURRENT, false, null, null);
+        tenant, null, actor, Set.of(), true, CaptureMode.CURRENT, false, null, null, null);
   }
 
   /**
@@ -77,7 +80,7 @@ public record RecordContext(
    */
   public static RecordContext packageLoader(TenantKey tenant) {
     return new RecordContext(
-        tenant, null, PACKAGE_USER, Set.of(), true, CaptureMode.NONE, true, null, null);
+        tenant, null, PACKAGE_USER, Set.of(), true, CaptureMode.NONE, true, null, null, null);
   }
 
   /**
@@ -94,13 +97,23 @@ public record RecordContext(
         captureMode,
         packageApply,
         impersonatorName,
-        language);
+        language,
+        timeZone);
   }
 
   /** 캡처 방식만 바꾼 컨텍스트 */
   public RecordContext withCaptureMode(CaptureMode mode) {
     return new RecordContext(
-        tenant, userSysId, userName, roles, system, mode, packageApply, impersonatorName, language);
+        tenant,
+        userSysId,
+        userName,
+        roles,
+        system,
+        mode,
+        packageApply,
+        impersonatorName,
+        language,
+        timeZone);
   }
 
   public boolean hasRole(String role) {

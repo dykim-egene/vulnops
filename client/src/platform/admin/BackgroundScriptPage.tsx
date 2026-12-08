@@ -4,6 +4,7 @@ import { runBackgroundScript, type BackgroundResult } from '../../api/script';
 import type { FieldInfo } from '../../api/ui';
 import { usePage } from '../../app/shell/usePage';
 import { useCurrentUser } from '../../app/shell/queries';
+import { DEFAULT_DATE_SETTINGS } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { CodeEditorField } from '../fields/CodeEditorField';
 import styles from './admin.module.css';
@@ -72,7 +73,7 @@ export function BackgroundScriptPage() {
           mandatory={false}
           invalid={false}
           values={{}}
-          timeZone="UTC"
+          dates={DEFAULT_DATE_SETTINGS}
           onChange={(v) => setScript(typeof v === 'string' ? v : '')}
         />
       </div>

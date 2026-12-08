@@ -1,12 +1,12 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/http';
-import { fetchTimeZone } from '../../api/navigation';
 import { deleteRecord, displayText, type DisplayRecord } from '../../api/table';
 import type { ListBundle, ListColumn } from '../../api/ui';
-import { useCurrentUser } from '../../app/shell/queries';
+import { useCurrentUser, useDateSettings } from '../../app/shell/queries';
 import { usePage } from '../../app/shell/usePage';
+import { DEFAULT_DATE_SETTINGS, type DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
 import { appPaths, isSysId } from '../../shared/url';
 import { FilterBuilder } from '../query/FilterBuilder';
@@ -66,7 +66,7 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = useCurrentUser().data;
-  const timeZone = useQuery({ queryKey: ['ui', 'timeZone'], queryFn: fetchTimeZone, staleTime: Infinity }).data ?? 'UTC';
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const [localQuery, setLocalQuery] = useState('');
   const currentQuery = embedded ? localQuery : query;
   const parsed = useMemo(() => tryParseQuery(currentQuery), [currentQuery]);
@@ -194,7 +194,7 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
           <span key={i}>
             {' > '}
             <button type="button" className={styles.crumb} onClick={() => applyQuery(truncateConditions(userQuery, i + 1))}>
-              {conditionLabel(c, bundle.filter_fields, timeZone)}
+              {conditionLabel(c, bundle.filter_fields, dates)}
             </button>
           </span>
         ))}
@@ -284,7 +284,7 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
                   )}
                   {bundle.columns.map((c, ci) => (
                     <td key={c.field}>
-                      <Cell column={c} row={row} first={ci === 0} table={table} sysId={id} view={view} timeZone={timeZone} />
+                      <Cell column={c} row={row} first={ci === 0} table={table} sysId={id} view={view} dates={dates} />
                     </td>
                   ))}
                 </tr>
@@ -349,7 +349,7 @@ function Cell({
   table,
   sysId,
   view,
-  timeZone,
+  dates,
 }: {
   column: ListColumn;
   row: DisplayRecord;
@@ -357,10 +357,10 @@ function Cell({
   table: string;
   sysId: string;
   view: string;
-  timeZone: string;
+  dates: DateSettings;
 }) {
   const pair = row[column.field];
-  const text = cellText(column, pair, timeZone);
+  const text = cellText(column, pair, dates);
   if (first && isSysId(sysId)) {
     return <Link to={appPaths.record(table, sysId, view)}>{text || sysId}</Link>;
   }
