@@ -9,6 +9,8 @@ export interface Choice {
 }
 
 export interface FieldInfo {
+  /** 필드를 정의한 테이블 (상속받은 필드면 부모). 화면에서 만든 가짜 필드에는 없다 */
+  table?: string;
   label: string;
   /** 딕셔너리 internal_type */
   type: string;

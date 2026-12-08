@@ -1,3 +1,4 @@
+import { isMandatory } from '../fields/types';
 import type { FieldValue } from '../../api/table';
 import type { FieldInfo, PolicyFlag, UiPolicy } from '../../api/ui';
 import { tryParseQuery } from '../query/encodedQuery';
@@ -74,7 +75,7 @@ export function fieldState(
 ): FieldState {
   const locked = readOnlyForm || !isWritable(info);
   const merged: FieldOverride = { ...policy, ...stripUndefined(script) };
-  let mandatory = info.mandatory || merged.mandatory === true;
+  let mandatory = isMandatory(info) || merged.mandatory === true;
   let visible = merged.visible ?? true;
   let readOnly = locked || merged.readOnly === true;
   if (locked) mandatory = false;

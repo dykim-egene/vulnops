@@ -3,7 +3,9 @@ import type { FieldValue } from '../../api/table';
 import type { FormBundle, LayoutElement } from '../../api/ui';
 import type { DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
+import { GlobeIcon } from '../../shared/icons';
 import { HIDDEN_TYPES, widgetFor } from '../fields/registry';
+import { isMandatory, isTranslated } from '../fields/types';
 import type { Choice } from '../../api/ui';
 import { isWritable } from './formState';
 import styles from './form.module.css';
@@ -25,6 +27,10 @@ interface Props {
   choicesOf?: (name: string) => Choice[] | null;
   /** Client Script `showFieldMsg` */
   fieldMessages?: Record<string, FieldMessage>;
+  /** 번역 필드의 언어별 값 편집 열기. 번역할 수 없는 사용자·새 레코드면 없음 (P-19 §7) */
+  onTranslate?: (name: string) => void;
+  /** 원문이 저장된 상태인지 (저장한 원문에만 번역을 붙인다) */
+  canTranslate?: (name: string) => boolean;
 }
 
 /** 섹션을 `form-schema.md` 순서대로 세로 배치. 2열은 폭 1024px 미만에서 1열 (CSS) */
@@ -65,6 +71,8 @@ function Element({
   states,
   choicesOf,
   fieldMessages,
+  onTranslate,
+  canTranslate,
 }: Props & { el: LayoutElement }) {
   const spanClass = el.span === 'full' ? styles.full : undefined;
   if (!('field' in el)) {
@@ -84,9 +92,11 @@ function Element({
   const message = errors[el.field];
   const scriptMessage = fieldMessages?.[el.field];
   const readOnly = state ? state.readOnly : readOnlyForm || !isWritable(info);
-  const mandatory = state ? state.mandatory : info.mandatory && !readOnly;
+  const mandatory = state ? state.mandatory : isMandatory(info) && !readOnly;
   const value = values[el.field] ?? null;
   const autoNumber = info.auto_number && (value === null || value === '');
+  const translatable = onTranslate && isTranslated(info) && !readOnly;
+  const ready = canTranslate?.(el.field) ?? false;
   return (
     <div className={`${styles.field} ${spanClass ?? ''}`}>
       <label htmlFor={id} className={styles.label}>
@@ -97,7 +107,7 @@ function Element({
         )}
         {info.label}
       </label>
-      <div>
+      <div className={translatable ? styles.translatable : undefined}>
         {autoNumber ? (
           <output id={id} className={styles.muted}>
             {t('form.autoNumber')}
@@ -119,6 +129,18 @@ function Element({
             dates,
             onChange: (v: FieldValue, d?: string) => onChange(el.field, v, d),
           })
+        )}
+        {translatable && (
+          <button
+            type="button"
+            className={styles.translateButton}
+            aria-label={t('translate.open', { field: info.label })}
+            title={ready ? t('translate.open', { field: info.label }) : t('translate.saveFirst')}
+            disabled={!ready}
+            onClick={() => onTranslate(el.field)}
+          >
+            <GlobeIcon />
+          </button>
         )}
         {message ? (
           <p id={messageId} className={styles.fieldError}>

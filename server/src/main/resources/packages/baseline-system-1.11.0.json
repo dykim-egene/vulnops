@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.10.0",
+    "version" : "1.11.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:2913b511718a2ff24f53afa6a04adfdc4282c270f8c4c43810dbc2df4f18add4"
+    "checksum" : "sha256:4dd07e96bec63875a72b547c8bcf3a0a02e18aa87bbae6ab68bfd2f45ce8f866"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -95,6 +95,19 @@
       "title" : "Scripts",
       "order" : 350,
       "roles" : "admin,script_admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "System Localization",
+      "order" : 320,
+      "roles" : "admin",
       "active" : true,
       "hint" : null,
       "description" : null
@@ -934,6 +947,106 @@
       "view_name" : null,
       "query" : "/app/basic-settings",
       "roles" : "admin",
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253c2-4df8-7cd1-a28f-9b9fd17d6fb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Languages",
+      "application" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_language",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253c2-4dfa-7965-a84b-8b4537218f56",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "UI Messages",
+      "application" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_ui_message",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253c2-4dfc-7f5f-b3df-7a3688c72fb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Field Labels",
+      "application" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_documentation",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253c2-4dff-794a-8c2e-7bb190249140",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Translated Values",
+      "application" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_translated",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a253c2-4e01-7d7d-a69b-df6278fa225c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Translated Text",
+      "application" : "01a253c2-4df5-74a8-8233-bc5c4bcade85",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_translated_text",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
       "active" : true,
@@ -2081,6 +2194,353 @@
         } ],
         "related_lists" : [ ]
       }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a253c2-4e03-7f94-85fb-18366747fff6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_language",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "id"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "native_name"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a253c2-4e08-7824-bb4d-954b388c4317",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_ui_message",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "To change a built-in text, edit its message. If there is none for the language, add one with the same key.",
+            "span" : "full"
+          }, {
+            "field" : "key"
+          }, {
+            "field" : "language"
+          }, {
+            "field" : "message",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a253c2-4e0c-70ee-af34-1ce04df7687b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_documentation",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "Leave Element empty to translate the table label. The table name * applies to the standard columns of every table.",
+            "span" : "full"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "element"
+          }, {
+            "field" : "language"
+          }, {
+            "field" : "label"
+          }, {
+            "field" : "plural"
+          }, {
+            "field" : "hint",
+            "span" : "full"
+          }, {
+            "field" : "help",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a253c2-4e11-70c4-be29-cf97be773243",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_translated",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "Applies to every record whose field has this original value.",
+            "span" : "full"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "element"
+          }, {
+            "field" : "value"
+          }, {
+            "field" : "language"
+          }, {
+            "field" : "label"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a253c2-4e15-730f-a3de-8febc69f4800",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_translated_text",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "To add a translation, use the translation button next to the field on the record form.",
+            "span" : "full"
+          }, {
+            "field" : "tablename"
+          }, {
+            "field" : "fieldname"
+          }, {
+            "field" : "documentkey"
+          }, {
+            "field" : "language"
+          }, {
+            "field" : "value",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_language",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "id"
+      }, {
+        "field" : "name"
+      }, {
+        "field" : "native_name"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYid",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a253c2-4e0a-7a9a-adb4-37ce4010bf43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_ui_message",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "key"
+      }, {
+        "field" : "language"
+      }, {
+        "field" : "message"
+      }, {
+        "field" : "sys_scope"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYkey",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a253c2-4e0e-7185-bd75-31643bc94638",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_documentation",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "element"
+      }, {
+        "field" : "language"
+      }, {
+        "field" : "label"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname^ORDERBYelement",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a253c2-4e13-7419-9dc4-3b5a7c71a9f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_translated",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "element"
+      }, {
+        "field" : "value"
+      }, {
+        "field" : "language"
+      }, {
+        "field" : "label"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname^ORDERBYvalue",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a253c2-4e17-79fd-8bd1-3768d33b1a5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_translated_text",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "tablename"
+      }, {
+        "field" : "fieldname"
+      }, {
+        "field" : "documentkey"
+      }, {
+        "field" : "language"
+      }, {
+        "field" : "value"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYtablename^ORDERBYfieldname",
+      "page_size" : 20
     }
   }, {
     "table" : "sys_ui_view",

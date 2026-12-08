@@ -204,3 +204,41 @@
 .headerLink {
   align-self: center;
 }
+
+/* 번역 (P-19 §7) */
+.translatable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  align-items: start;
+}
+
+.translatable > p {
+  grid-column: 1 / -1;
+}
+
+.translateButton {
+  display: inline-flex;
+  padding: var(--space-1);
+}
+
+.translations {
+  width: min(720px, 90vw);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+
+.translationRow {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-bottom: var(--space-3);
+}
+
+.original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

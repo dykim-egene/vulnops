@@ -2,6 +2,7 @@ import type { DisplayRecord, FieldValue, RecordValues } from '../../api/table';
 import type { FieldInfo, FormBundle, FormLayout } from '../../api/ui';
 import { dateKind, toDateValue, type DateSettings } from '../../shared/format/datetime';
 import { t } from '../../shared/i18n';
+import { isMandatory } from '../fields/types';
 import { equalsValues } from '../query/encodedQuery';
 
 /** 폼 값 상태: 원래 값 + 표시값 */
@@ -76,7 +77,7 @@ export function validate(
     if (!info || !isWritable(info)) continue;
     const v = values[name] ?? null;
     if (isEmpty(v)) {
-      if ((mandatory[name]?.mandatory ?? info.mandatory) && !info.auto_number && info.type !== 'boolean' && info.type !== 'password' && info.type !== 'password2') {
+      if ((mandatory[name]?.mandatory ?? isMandatory(info)) && !info.auto_number && info.type !== 'boolean' && info.type !== 'password' && info.type !== 'password2') {
         errors[name] = t('form.error.mandatory');
       }
       continue;

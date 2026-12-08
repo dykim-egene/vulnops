@@ -43,6 +43,12 @@ export const SearchIcon = createIcon(
   </>,
 );
 export const PinIcon = createIcon(<path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6" />);
+export const GlobeIcon = createIcon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+  </>,
+);
 export const CalendarIcon = createIcon(<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />);
 export const ChevronLeftIcon = createIcon(<path d="m15 6-6 6 6 6" />);
 export const ChevronRightIcon = createIcon(<path d="m9 6 6 6-6 6" />);

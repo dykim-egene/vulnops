@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.3.0",
+    "version" : "1.4.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:0914e72a6c9dce011b10c28b1beb7aa697a9a483f1e430ec06580374a71c1634"
+    "checksum" : "sha256:be7d0ccff02d8f2b9181ccc593606616e76f87b6c982e14a76f1046fa16a9601"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -8070,6 +8070,78 @@
       "label" : "기본 설정"
     }
   }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e42-7643-b7a6-2e550b53a74a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_application",
+      "element" : "title",
+      "value" : "System Localization",
+      "language" : "ko",
+      "label" : "시스템 다국어"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e45-79d3-aff4-595288c5df9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Languages",
+      "language" : "ko",
+      "label" : "언어"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e47-76c9-8b00-49790a5cad87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "UI Messages",
+      "language" : "ko",
+      "label" : "UI 메시지"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e49-720a-a812-ca042d9dafb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Field Labels",
+      "language" : "ko",
+      "label" : "필드 라벨"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e4b-70de-a226-ebb21272f057",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Translated Values",
+      "language" : "ko",
+      "label" : "번역된 값"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a253c2-4e4e-78d3-8fcf-07bb8690bee3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Translated Text",
+      "language" : "ko",
+      "label" : "번역된 텍스트"
+    }
+  }, {
     "table" : "sys_ui_message",
     "sysId" : "01a25060-0601-7258-9d4d-b4139f63ce0d",
     "action" : "INSERT_OR_UPDATE",
@@ -15978,6 +16050,156 @@
       "key" : "filter.valueTo",
       "language" : "ko",
       "message" : "끝 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e20-78bb-a996-3a9f00e45108",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.open",
+      "language" : "ko",
+      "message" : "{field} 번역"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e22-7b0d-af46-aa3453727ec2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.title",
+      "language" : "ko",
+      "message" : "번역: {field}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e25-7096-af31-f1acaea8f9db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.original",
+      "language" : "ko",
+      "message" : "원문"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e27-7d5f-a016-58a5a5ac9ca0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.sharedHelp",
+      "language" : "ko",
+      "message" : "이 필드에서 같은 원문을 쓰는 모든 레코드에 적용됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e29-7c29-922a-c75993389c9c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.emptyHelp",
+      "language" : "ko",
+      "message" : "비워 두면 번역을 지우고 기본 언어나 원문을 보여 줍니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e2c-700e-ac28-e0663e79b5a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.save",
+      "language" : "ko",
+      "message" : "저장"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e2e-729b-9211-bc4181dae997",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.saving",
+      "language" : "ko",
+      "message" : "저장 중…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e30-7ecd-a3d0-bb19107ae556",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.cancel",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e32-78da-821e-d92fcefa6c13",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.saved",
+      "language" : "ko",
+      "message" : "번역을 저장했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e35-7b34-bbbd-a5d376e435fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.loadFailed",
+      "language" : "ko",
+      "message" : "번역을 불러오지 못했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e37-70db-b6f5-d90310f92aa1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "translate.saveFirst",
+      "language" : "ko",
+      "message" : "원문을 먼저 저장하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e39-75ed-98c5-5dc08f7b314d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "To change a built-in text, edit its message. If there is none for the language, add one with the same key.",
+      "language" : "ko",
+      "message" : "기본 문구를 바꾸려면 해당 메시지를 고치세요. 그 언어의 메시지가 없으면 같은 키로 추가하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e3b-7375-8bba-35013792483c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Leave Element empty to translate the table label. The table name * applies to the standard columns of every table.",
+      "language" : "ko",
+      "message" : "필드 이름을 비우면 테이블 라벨을 번역합니다. 테이블 이름 *는 모든 테이블의 표준 컬럼에 적용됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e3e-77b7-9443-d0afa20c5054",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Applies to every record whose field has this original value.",
+      "language" : "ko",
+      "message" : "이 원문을 값으로 가진 모든 레코드에 적용됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a253c2-4e40-763c-97ec-49bbe11e309c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "To add a translation, use the translation button next to the field on the record form.",
+      "language" : "ko",
+      "message" : "번역을 추가하려면 레코드 폼에서 필드 옆의 번역 버튼을 사용하세요."
     }
   } ]
 }
