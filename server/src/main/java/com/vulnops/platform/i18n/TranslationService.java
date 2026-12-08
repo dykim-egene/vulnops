@@ -56,6 +56,11 @@ public class TranslationService implements RecordCommitListener {
   public static final String TRANSLATED_TEXT = "sys_translated_text";
   private static final String SCOPE = "sys_scope";
 
+  /** 모든 테이블에 있는 표준 컬럼의 라벨을 한 번만 번역하는 {@code sys_documentation.name} */
+  public static final String ANY_TABLE = "*";
+
+  private static final String STANDARD_PREFIX = "sys_";
+
   private static final Set<String> TABLES =
       Set.of(LANGUAGE, MESSAGE, DOCUMENTATION, TRANSLATED, SCOPE);
   private static final int PAGE = RecordService.MAX_LIMIT;
@@ -214,9 +219,13 @@ public class TranslationService implements RecordCommitListener {
     return label(ctx, List.of(table.name()), "", table.label());
   }
 
-  /** 필드 라벨. 상속 필드는 자식 테이블의 번역이 소유 테이블의 번역보다 우선한다 */
+  /** 필드 라벨. 자식 테이블 → 소유 테이블 → (표준 컬럼이면) 모든 테이블 공통 번역 순 */
   public String fieldLabel(RecordContext ctx, TableMeta table, FieldMeta field) {
-    return label(ctx, owners(table, field), field.element(), field.label());
+    Set<String> tables = owners(table, field);
+    if (field.element().startsWith(STANDARD_PREFIX)) {
+      tables.add(ANY_TABLE);
+    }
+    return label(ctx, tables, field.element(), field.label());
   }
 
   private String label(RecordContext ctx, Collection<String> tables, String element, String base) {

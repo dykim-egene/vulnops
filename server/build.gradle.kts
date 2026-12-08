@@ -87,10 +87,11 @@ tasks.register("newSysId") {
 // 패키지 JSON 정렬(entries: table → sysId) + manifest.checksum 재계산: ./gradlew packageChecksum
 tasks.register<JavaExec>("packageChecksum") {
     group = "vulnops"
-    description = "Sorts package entries and rewrites manifest.checksum in src/main/resources/packages."
+    description = "Sorts package entries and rewrites manifest.checksum in src/main/resources/packages and apps/*."
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.vulnops.platform.updateset.pkg.PackageChecksumTool"
     args(layout.projectDirectory.dir("src/main/resources/packages").asFile.absolutePath)
+    args(rootDir.resolve("../apps").listFiles { f -> f.isDirectory }.orEmpty().sorted().map { it.absolutePath })
 }
 
 spotless {

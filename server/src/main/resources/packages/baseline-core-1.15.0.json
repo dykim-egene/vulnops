@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.14.0",
+    "version" : "1.15.0",
     "type" : "baseline",
     "dependsOn" : [ ],
-    "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:fc82da2e652a77af86b0d9bba66d849df17bbcfbef9cc510c13c77900bfa5322"
+    "createdOn" : "2026-12-08T00:00:00Z",
+    "checksum" : "sha256:d0c8b33f712b9613955a53d75629f056968f397285abe84a06cc1431a699832a"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -3046,7 +3046,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "로그인 세션 (refresh token 해시)"
+      "description" : "Login sessions (refresh token hashes)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3062,7 +3062,7 @@
       "update_synch" : false,
       "no_audit" : false,
       "access" : "public",
-      "description" : "사용자 기본설정 (sys_update_set = 현재 Update Set)"
+      "description" : "User preferences (sys_update_set is the current Update Set)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3078,7 +3078,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "레코드별 버전 이력 (Update Set 캡처 시 변경마다 1건)"
+      "description" : "Version history per record (one per change captured in an Update Set)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3094,7 +3094,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "필드 단위 감사 이력 (P-11)"
+      "description" : "Field-level audit history (P-11)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3142,7 +3142,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "스크립트·플랫폼 로그 (P-06, P-17에서 확장)"
+      "description" : "Script and platform log (P-06, extended in P-17)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3158,7 +3158,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "가져온 Update Set (P-07 §4). Import → Preview → Commit → Back out"
+      "description" : "Imported Update Sets (P-07 §4). Import → Preview → Commit → Back out"
     }
   }, {
     "table" : "sys_db_object",
@@ -3174,7 +3174,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "Remote Update Set의 엔트리"
+      "description" : "Entries of a Remote Update Set"
     }
   }, {
     "table" : "sys_db_object",
@@ -3190,7 +3190,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "Preview 검사 문제와 해결 선택"
+      "description" : "Problems found by Preview and their resolutions"
     }
   }, {
     "table" : "sys_db_object",
@@ -3206,7 +3206,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "Commit 직전 대상 레코드 상태 (Back out 복원용)"
+      "description" : "State of target records before a commit (used by Back out)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3222,7 +3222,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "폼·리스트 뷰 (P-08 §4)"
+      "description" : "Form and list views (P-08 §4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3238,7 +3238,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "폼 레이아웃 (P-08 §4, form-schema.md)"
+      "description" : "Form layouts (P-08 §4, form-schema.md)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3254,7 +3254,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "리스트 레이아웃 (P-09 §7.1)"
+      "description" : "List layouts (P-09 §7.1)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3270,7 +3270,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "사용자 리스트 설정 (P-09 §7.1, 사용자 데이터)"
+      "description" : "Personal list settings (P-09 §7.1, user data)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3286,7 +3286,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "내비게이터 애플리케이션 메뉴 (P-09 §3)"
+      "description" : "Navigator application menus (P-09 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3302,7 +3302,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "내비게이터 모듈 (P-09 §3)"
+      "description" : "Navigator modules (P-09 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3318,7 +3318,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "내비게이터 즐겨찾기 (P-09 §3, 사용자 데이터)"
+      "description" : "Navigator bookmarks (P-09 §3, user data)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3334,7 +3334,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "내비게이터 히스토리 (P-09 §3, 사용자 데이터, 사용자당 100개)"
+      "description" : "Navigator history (P-09 §3, user data, 100 per user)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3350,7 +3350,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "UI Policy: 조건부 필드 표시/필수/읽기전용 (P-08 §7)"
+      "description" : "UI Policy: conditional visibility, mandatory and read-only state of fields (P-08 §7)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3366,7 +3366,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "UI Policy 필드별 액션 (P-08 §7)"
+      "description" : "UI Policy actions per field (P-08 §7)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3382,7 +3382,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Client Script: 폼 Web Worker 샌드박스에서 실행 (P-08 §8)"
+      "description" : "Client Script: runs in the Web Worker sandbox of a form (P-08 §8)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3398,7 +3398,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "전역 UI Script: Client Script 공통 함수 (P-08 §8.4)"
+      "description" : "Global UI Script: shared functions for Client Scripts (P-08 §8.4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3414,7 +3414,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Scripted REST API 정의 (P-10 §3)"
+      "description" : "Scripted REST API definitions (P-10 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3430,7 +3430,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Scripted REST operation: 메서드·경로·스크립트 (P-10 §3)"
+      "description" : "Scripted REST operations: method, path and script (P-10 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3446,7 +3446,7 @@
       "update_synch" : false,
       "no_audit" : false,
       "access" : "public",
-      "description" : "OAuth 2.0 Client Credentials 클라이언트 (P-10 §5)",
+      "description" : "OAuth 2.0 client credentials clients (P-10 §5)",
       "ws_access" : false
     }
   }, {
@@ -3463,7 +3463,7 @@
       "update_synch" : false,
       "no_audit" : true,
       "access" : "public",
-      "description" : "OAuth 연계 API 호출 로그 — 본문·쿼리스트링 저장 안 함 (P-10 §5.6)",
+      "description" : "API call log of OAuth integrations; bodies and query strings are not stored (P-10 §5.6)",
       "ws_access" : false
     }
   }, {
@@ -3480,7 +3480,7 @@
       "update_synch" : false,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Outbound 자격증명 (P-10 §6.3). 운영 데이터 — 환경마다 따로 등록",
+      "description" : "Outbound credentials (P-10 §6.3). Operational data, registered separately in each environment",
       "ws_access" : false
     }
   }, {
@@ -3497,7 +3497,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Outbound REST 메시지 (P-10 §6.4)"
+      "description" : "Outbound REST messages (P-10 §6.4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3513,7 +3513,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "Outbound REST 메시지 함수: 메서드·경로·템플릿 (P-10 §6.4)"
+      "description" : "Outbound REST message functions: method, path and templates (P-10 §6.4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3529,7 +3529,7 @@
       "update_synch" : false,
       "no_audit" : false,
       "access" : "public",
-      "description" : "원격 Update Set 원본 환경 (P-10 §6.7). 운영 데이터",
+      "description" : "Source environments of remote Update Sets (P-10 §6.7). Operational data",
       "ws_access" : false
     }
   }, {
@@ -3546,7 +3546,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "REST API Explorer 테스트 컬렉션 (P-10 §4.4)"
+      "description" : "REST API Explorer test collections (P-10 §4.4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3562,7 +3562,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "REST API Explorer 테스트 케이스: 요청·기대 결과·변수 추출 (P-10 §4.4)"
+      "description" : "REST API Explorer test cases: request, expected result and variable extraction (P-10 §4.4)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3578,7 +3578,7 @@
       "update_synch" : false,
       "no_audit" : false,
       "access" : "public",
-      "description" : "REST 테스트 실행 결과 (P-10 §4.4). 운영 데이터, 응답 본문 저장 안 함"
+      "description" : "REST test results (P-10 §4.4). Operational data; response bodies are not stored"
     }
   }, {
     "table" : "sys_db_object",
@@ -3594,7 +3594,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "설치된 언어 (P-19 §3)"
+      "description" : "Installed languages (P-19 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3610,7 +3610,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "화면·스크립트 메시지 번역 (P-19 §3)"
+      "description" : "Translations of UI and script messages (P-19 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3626,7 +3626,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "테이블·필드 라벨 번역. element 빈 값 = 테이블 라벨 (P-19 §3)"
+      "description" : "Translations of table and field labels. An empty element is the table label; name * is every table (P-19 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3642,7 +3642,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "translated_field 값 번역 (P-19 §3)"
+      "description" : "Translations of translated_field values (P-19 §3)"
     }
   }, {
     "table" : "sys_db_object",
@@ -3658,7 +3658,7 @@
       "update_synch" : true,
       "no_audit" : false,
       "access" : "public",
-      "description" : "translated_text·translated_html 레코드별 번역 (P-19 §3)"
+      "description" : "Translations of translated_text and translated_html per record (P-19 §3)"
     }
   }, {
     "table" : "sys_dictionary",

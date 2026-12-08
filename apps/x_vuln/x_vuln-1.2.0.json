@@ -1,0 +1,2829 @@
+{
+  "manifest" : {
+    "name" : "x_vuln",
+    "scope" : "x_vuln",
+    "version" : "1.2.0",
+    "type" : "update_set",
+    "dependsOn" : [ ],
+    "createdOn" : "2026-12-08T00:00:00Z",
+    "originEnv" : null,
+    "description" : "Vulnerability Management app x_vuln 1.2.0 (A-01). Install with Update Set Import → Preview → Commit",
+    "checksum" : "sha256:7a313c90546b47fbd24bca0364e75e0ea04f0fc0a63c037f1865e8c3fb8a8675"
+  },
+  "entries" : [ {
+    "table" : "sys_app_application",
+    "sysId" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Vulnerability Management",
+      "order" : 100,
+      "roles" : "x_vuln.viewer",
+      "active" : true,
+      "hint" : null,
+      "description" : "Vulnerability Management (x_vuln)"
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-7147-98ad-830da0fced44",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Assigned to Me",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "x_vuln_finding",
+      "filter" : "assigned_to=javascript:gs.getUserID()^active=true",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-728d-b068-2972e103a692",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "New Finding",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 40,
+      "link_type" : "NEW",
+      "name" : "x_vuln_finding",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-73fa-a556-36fc972f0a8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "CVE",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 60,
+      "link_type" : "LIST",
+      "name" : "x_vuln_cve",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-7511-91a5-8dfea9250412",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Overdue",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "x_vuln_finding",
+      "filter" : "due_date<javascript:gs.nowDateTime()^active=true",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-7616-9795-6f027b19f558",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "All Open Findings",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "x_vuln_finding",
+      "filter" : "active=true",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "019ae6a8-9800-7c90-9915-0516f9e822a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Assets",
+      "application" : "019ae6a8-9800-7476-92bc-97a8a43327af",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "x_vuln_asset",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-708b-93c2-23b479f80925",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "MEDIUM",
+      "label" : "Medium",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7106-aa2a-7f1a37a53878",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "5",
+      "label" : "Closed",
+      "sequence" : 50,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7177-9e90-64ba8d42b8b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "INFO",
+      "label" : "Info",
+      "sequence" : 50,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-719c-af4a-3a89a294b754",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "value" : "IMPORT",
+      "label" : "Import",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-741b-baf7-3017ba395d92",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "dev",
+      "label" : "Development",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7494-841d-3671eeacc5d2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "LOW",
+      "label" : "Low",
+      "sequence" : 40,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-75d8-8e75-4c61a4971e18",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "2",
+      "label" : "In Progress",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-770d-85bf-c611ceca1ba0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "prod",
+      "label" : "Production",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-78b2-b1cf-0e72a6f9183b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "7",
+      "label" : "Reopened",
+      "sequence" : 70,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-796b-8e03-a90606e9f350",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "3",
+      "label" : "Resolved",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7b48-9bec-233e60bf0fa5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "application",
+      "label" : "Application",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7be3-adc1-4eebde2cc541",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "cloud",
+      "label" : "Cloud resource",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7cae-bce7-eb7e2133bbff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "1",
+      "label" : "Open",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7cd9-8189-7b6a6d9d6cc0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "host",
+      "label" : "Host",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7d58-9d13-e86db6a3a054",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "CRITICAL",
+      "label" : "Critical",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7d6c-a015-f65436b3251a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "4",
+      "label" : "Verified",
+      "sequence" : 40,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7dc3-bd6e-6bd0c2fd5fe4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "HIGH",
+      "label" : "High",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7e87-88ce-ffaeac911a83",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "6",
+      "label" : "Accepted",
+      "sequence" : 60,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7e88-a7b8-6c4003759ccb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "value" : "MANUAL",
+      "label" : "Manual",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "019ae6a8-9800-7fe3-835e-0bbc554bc1f2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "stg",
+      "label" : "Staging",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97a7-799d-b856-c1f615c293de",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "MEDIUM",
+      "label" : "중간",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97a8-7d66-acd8-2e7d4f8ccd10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "5",
+      "label" : "종료",
+      "sequence" : 50,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97a9-7ddf-9745-da8eea153cc6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "INFO",
+      "label" : "정보",
+      "sequence" : 50,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97aa-765e-bafd-950457cb756d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "value" : "IMPORT",
+      "label" : "가져오기",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97ab-730f-83a5-b46cecd6e768",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "dev",
+      "label" : "개발",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97ac-7647-b536-1d1956434dbe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "LOW",
+      "label" : "낮음",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97ad-7889-9541-ffd830732f2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "2",
+      "label" : "진행 중",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97ae-7b97-beff-928dae86a088",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "prod",
+      "label" : "운영",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97af-705b-a9e9-b1e9e64fe76c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "7",
+      "label" : "재개됨",
+      "sequence" : 70,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b0-79c1-8c6e-154304d15dcc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "3",
+      "label" : "해결됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b1-7b9a-aae4-0eb3d2a56f25",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "application",
+      "label" : "애플리케이션",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b2-7dfb-800d-f9201b05feb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "cloud",
+      "label" : "클라우드 리소스",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b3-7965-83a7-b6fba46c6561",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "1",
+      "label" : "열림",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b4-76e9-b4ff-a584383103b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "value" : "host",
+      "label" : "호스트",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b5-7416-bf44-a36392937113",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "CRITICAL",
+      "label" : "심각",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b6-70ae-881a-b9667497b739",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "4",
+      "label" : "검증됨",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b7-75a0-b4f0-5b5e9a7dfe70",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "value" : "HIGH",
+      "label" : "높음",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b8-7607-9b45-6466bc8f8c3e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "state",
+      "value" : "6",
+      "label" : "위험 수용",
+      "sequence" : 60,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97b9-7376-b022-5da9d71c3d9c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "value" : "MANUAL",
+      "label" : "수동 등록",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25362-97ba-74c5-a71f-56a34d424e6b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "value" : "stg",
+      "label" : "스테이징",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "019ae6a8-9800-7259-8dc7-16d74eeb9a15",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "label" : "CVE",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : false,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "CVE reference data (NVD integration to follow)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "019ae6a8-9800-7999-bf47-58c24804f9ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "label" : "Asset",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : "AST",
+      "update_synch" : false,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Hosts, applications and cloud resources"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "019ae6a8-9800-7d56-aa30-c976703f1415",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "label" : "Finding",
+      "super_class" : "01a22bc4-4c44-780e-afee-f1131d90f2ee",
+      "is_extendable" : false,
+      "number_prefix" : "VUL",
+      "update_synch" : false,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Vulnerabilities found on assets"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-706b-b6b5-1aa55c0cb103",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "column_label" : "Source",
+      "internal_type" : "choice",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "MANUAL",
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-71f0-8b74-0e28238e0f7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "ip_address",
+      "column_label" : "IP address",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7252-9764-05ce5948d413",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "column_label" : "Environment",
+      "internal_type" : "choice",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "prod",
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7255-9be4-2daad33955d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "cve_id",
+      "column_label" : "CVE ID",
+      "internal_type" : "string",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : true,
+      "display" : true,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-730d-be57-1fe99b286017",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "asset",
+      "column_label" : "Asset",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "x_vuln_asset",
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-73fd-8ef8-11bbfa1f2404",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "owner",
+      "column_label" : "Owner",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-783f-9d7a-2ecd2e39fe18",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "cve",
+      "column_label" : "CVE",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "x_vuln_cve",
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7876-95b8-7100c4bd91eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "accept_reason",
+      "column_label" : "Risk acceptance reason",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7984-abd1-43222cc8bafd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-79a6-91f7-718ae3f65787",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "hostname",
+      "column_label" : "Hostname",
+      "internal_type" : "string",
+      "max_length" : 255,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-79af-8696-b228682b9e1b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "name",
+      "column_label" : "Name",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7a5a-9ec6-e1db9696ca47",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "column_label" : "Type",
+      "internal_type" : "choice",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "host",
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7a6b-92de-d8b7d812ce62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7b03-8d67-9e3ea9a51ea9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7b91-8350-df781787eb80",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "published_on",
+      "column_label" : "Published on",
+      "internal_type" : "glide_date",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7c0b-a6ff-aaf33f3f95dd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "remediation",
+      "column_label" : "Remediation",
+      "internal_type" : "html",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7c35-8137-2c1f12b6acc0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "cvss_score",
+      "column_label" : "CVSS score",
+      "internal_type" : "decimal",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7c73-b631-5b5ac510ec7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "cvss_score",
+      "column_label" : "CVSS score",
+      "internal_type" : "decimal",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7d6d-9621-82df8f6665a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "title",
+      "column_label" : "Title",
+      "internal_type" : "string",
+      "max_length" : 255,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "019ae6a8-9800-7d85-bda2-229137be5c7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "column_label" : "Severity",
+      "internal_type" : "choice",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : null
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97bb-7926-b7fb-73380847af68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "",
+      "language" : "ko",
+      "label" : "CVE"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97bc-7531-8c4b-89a80edcd528",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "",
+      "language" : "ko",
+      "label" : "자산"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97bd-73bd-9c65-13969cf59c0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "",
+      "language" : "ko",
+      "label" : "취약점"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97be-77e5-8a1b-6d6f100a34e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "source",
+      "language" : "ko",
+      "label" : "출처"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97bf-78ab-b50f-ef426ccaa83b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "ip_address",
+      "language" : "ko",
+      "label" : "IP 주소"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c0-72de-b072-c3e7db912ce1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "environment",
+      "language" : "ko",
+      "label" : "환경"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c1-79f1-b2c8-7255dee3c088",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "cve_id",
+      "language" : "ko",
+      "label" : "CVE ID"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c2-74c3-90f8-5d921a3626b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "asset",
+      "language" : "ko",
+      "label" : "자산"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c3-7eac-bbb2-e5b2790411b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "owner",
+      "language" : "ko",
+      "label" : "담당자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c4-7acd-9bc4-3819edffd700",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "cve",
+      "language" : "ko",
+      "label" : "CVE"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c5-7493-90c8-54c0c7acae7d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "accept_reason",
+      "language" : "ko",
+      "label" : "위험 수용 사유"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c6-7ce2-9658-4493e5a6726c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "사용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c7-7a6d-9be7-a395129233af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "hostname",
+      "language" : "ko",
+      "label" : "호스트명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c8-7064-9fe7-9cbc2f6e7e2e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97c9-7737-8350-846a25f18dcc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "asset_type",
+      "language" : "ko",
+      "label" : "유형"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97ca-7dbe-825e-89c7f95cd539",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97cb-7723-8f3d-38f54b0004f7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97cc-7f6e-bfe0-084c6c94fa64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "published_on",
+      "language" : "ko",
+      "label" : "공개일"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97cd-7a7c-a915-185a0a47e4a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "remediation",
+      "language" : "ko",
+      "label" : "조치 방법"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97ce-73df-9c3d-fe7c2d39ebad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "cvss_score",
+      "language" : "ko",
+      "label" : "CVSS 점수"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97cf-737c-ad41-8388b8a94fb0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "cvss_score",
+      "language" : "ko",
+      "label" : "CVSS 점수"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97d0-7276-84c3-3d9fc5b26e31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97d1-7c6f-827f-bc74d6b063d2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "element" : "severity",
+      "language" : "ko",
+      "label" : "심각도"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25362-97d2-76c6-883a-b84d8a4dcf98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "element" : "number",
+      "language" : "ko",
+      "label" : "번호"
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "019ae6a8-9800-7284-9ba8-560fbbfd6da6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.sla.days.low",
+      "value" : "180",
+      "type" : "integer",
+      "description" : "Default remediation period for LOW findings (days)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "019ae6a8-9800-7c14-9dfa-f8e6d9bbc210",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.sla.days.medium",
+      "value" : "90",
+      "type" : "integer",
+      "description" : "Default remediation period for MEDIUM findings (days)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "019ae6a8-9800-7eb5-9283-398aeaf7c768",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.sla.days.critical",
+      "value" : "7",
+      "type" : "integer",
+      "description" : "Default remediation period for CRITICAL findings (days)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "019ae6a8-9800-7f5b-ac0e-13b441a40435",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.sla.days.high",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "Default remediation period for HIGH findings (days)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_scope",
+    "sysId" : "019ae6a8-9800-7a13-b5a4-41ddfe6c4739",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "scope" : "x_vuln",
+      "name" : "Vulnerability Management",
+      "version" : "1.2.0",
+      "vendor" : "VulnOps",
+      "short_description" : "Register, assess, assign, remediate and verify vulnerabilities (A-01)",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_script",
+    "sysId" : "019ae6a8-9800-757d-94fc-29f12fa1406a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Dedupe on import",
+      "collection" : "x_vuln_finding",
+      "when" : "before",
+      "order" : 50,
+      "action_insert" : true,
+      "action_update" : false,
+      "action_delete" : false,
+      "action_query" : false,
+      "condition" : "source=IMPORT",
+      "script" : "const asset = current.getValue('asset');\nconst cve = current.getValue('cve');\nif (!asset || !cve) {\n  return;\n}\nconst existing = new Record('x_vuln_finding');\nexisting.addQuery('asset', asset);\nexisting.addQuery('cve', cve);\nexisting.addQuery('active', true);\nexisting.setLimit(1);\nexisting.query();\nif (!existing.next()) {\n  return;\n}\ngs.addErrorMessage(gs.getMessage('Not created because open finding {0} already exists for the same asset and CVE', [existing.getValue('number')]));\ncurrent.setAbortAction(true);\n",
+      "active" : true,
+      "description" : "Imported findings: abort when an open finding with the same asset and CVE exists. Updating the existing one is done by Transform Map coalesce (P-14)"
+    }
+  }, {
+    "table" : "sys_script",
+    "sysId" : "019ae6a8-9800-75d7-bf69-7c5dac975b84",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Require accept reason",
+      "collection" : "x_vuln_finding",
+      "when" : "before",
+      "order" : 300,
+      "action_insert" : true,
+      "action_update" : true,
+      "action_delete" : false,
+      "action_query" : false,
+      "condition" : "state=6",
+      "script" : "const reason = current.getValue('accept_reason');\nif (reason === null || String(reason).trim() === '') {\n  gs.addErrorMessage(gs.getMessage('A risk acceptance reason is required for the Accepted state'));\n  current.setAbortAction(true);\n}\n",
+      "active" : true,
+      "description" : "accept_reason is mandatory in the Accepted state (replaces a Data Policy, checked in addition to the UI Policy)"
+    }
+  }, {
+    "table" : "sys_script",
+    "sysId" : "019ae6a8-9800-7618-9aad-6050853d7656",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Set severity & due date",
+      "collection" : "x_vuln_finding",
+      "when" : "before",
+      "order" : 200,
+      "action_insert" : true,
+      "action_update" : true,
+      "action_delete" : false,
+      "action_query" : false,
+      "condition" : null,
+      "script" : "const VulnUtils = include('VulnUtils');\nconst score = current.getValue('cvss_score');\nif (!VulnUtils.isValidCvss(score)) {\n  gs.addErrorMessage(gs.getMessage('CVSS score must be between 0.0 and 10.0'));\n  current.setAbortAction(true);\n  return;\n}\nif (score !== null && (action === 'insert' || current.changes('cvss_score'))) {\n  current.setValue('severity', VulnUtils.severityFromCvss(score));\n}\nconst severity = current.getValue('severity');\nif (action === 'insert') {\n  if (!current.getValue('due_date')) {\n    current.setValue('due_date', VulnUtils.defaultDueDate(severity, null));\n  }\n} else if (current.changes('severity')) {\n  current.setValue('due_date', VulnUtils.defaultDueDate(severity, current.getValue('sys_created_on')));\n}\n",
+      "active" : true,
+      "description" : "cvss_score → severity, severity → default due_date (VulnUtils)"
+    }
+  }, {
+    "table" : "sys_script",
+    "sysId" : "019ae6a8-9800-76e9-9683-37c4e0aa5cda",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Enforce state transition",
+      "collection" : "x_vuln_finding",
+      "when" : "before",
+      "order" : 100,
+      "action_insert" : false,
+      "action_update" : true,
+      "action_delete" : false,
+      "action_query" : false,
+      "condition" : null,
+      "script" : "const SM = include('FindingStateMachine');\nconst from = previous.getValue('state');\nconst to = current.getValue('state');\nif (current.changes('state')) {\n  const r = SM.check(from, to);\n  if (!r.ok) {\n    gs.addErrorMessage(r.message);\n    current.setAbortAction(true);\n    return;\n  }\n  const active = SM.isActive(to);\n  current.setValue('active', active);\n  current.setValue('closed_at', active ? null : gs.nowDateTime());\n}\n",
+      "active" : true,
+      "description" : "Abort when FindingStateMachine rules are violated. Final states set active=false and closed_at"
+    }
+  }, {
+    "table" : "sys_script_include",
+    "sysId" : "019ae6a8-9800-7184-8efb-cf5c6deda406",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "VulnUtils",
+      "api_name" : "x_vuln.VulnUtils",
+      "script" : "class VulnUtils {\n  /** CVSS v3 score → severity. null without a score */\n  static severityFromCvss(score) {\n    if (score === null || score === undefined || score === '') return null;\n    const s = Number(score);\n    if (s >= 9.0) return 'CRITICAL';\n    if (s >= 7.0) return 'HIGH';\n    if (s >= 4.0) return 'MEDIUM';\n    if (s > 0) return 'LOW';\n    return 'INFO';\n  }\n\n  static isValidCvss(score) {\n    if (score === null || score === undefined || score === '') return true;\n    const s = Number(score);\n    return !Number.isNaN(s) && s >= 0 && s <= 10;\n  }\n\n  /** Default remediation period in days per severity (System Property x_vuln.sla.days.*). null if not set (INFO) */\n  static slaDays(severity) {\n    if (!severity) return null;\n    const v = gs.getProperty('x_vuln.sla.days.' + String(severity).toLowerCase(), '');\n    if (v === null || v === '') return null;\n    const n = parseInt(v, 10);\n    return Number.isNaN(n) ? null : n;\n  }\n\n  /** Base time (ISO-8601 UTC, now if empty) + default period. null for severities without a period */\n  static defaultDueDate(severity, from) {\n    const days = VulnUtils.slaDays(severity);\n    if (days === null) return null;\n    const base = new Date(from || gs.nowDateTime());\n    base.setUTCDate(base.getUTCDate() + days);\n    return base.toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n  }\n}\nVulnUtils;\n",
+      "client_callable" : false,
+      "access" : "public",
+      "active" : true,
+      "description" : "Severity calculation (severityFromCvss) and default remediation period (defaultDueDate)"
+    }
+  }, {
+    "table" : "sys_script_include",
+    "sysId" : "019ae6a8-9800-7784-9fdf-387b91235c7b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "FindingStateMachine",
+      "api_name" : "x_vuln.FindingStateMachine",
+      "script" : "class FindingStateMachine {\n  static get STATES() {\n    return { OPEN: 1, IN_PROGRESS: 2, RESOLVED: 3, VERIFIED: 4, CLOSED: 5, ACCEPTED: 6, REOPENED: 7 };\n  }\n\n  static get TRANSITIONS() {\n    return { 1: [2, 6], 2: [3, 6], 3: [4, 7], 4: [5], 5: [], 6: [], 7: [2] };\n  }\n\n  static label(state) {\n    const names = { 1: 'Open', 2: 'In Progress', 3: 'Resolved', 4: 'Verified', 5: 'Closed', 6: 'Accepted', 7: 'Reopened' };\n    const name = names[Number(state)];\n    return name ? gs.getMessage(name) : String(state);\n  }\n\n  /** Open states (all except closed and accepted) */\n  static isActive(state) {\n    const s = Number(state);\n    return s !== 5 && s !== 6;\n  }\n\n  /** Whether from → to is allowed, and why not. Only x_vuln.admin can accept */\n  static check(from, to) {\n    const f = Number(from);\n    const t = Number(to);\n    if (f === t) return { ok: true };\n    const allowed = FindingStateMachine.TRANSITIONS[f] || [];\n    if (allowed.indexOf(t) < 0) {\n      return { ok: false, message: gs.getMessage('State transition is not allowed: {0} → {1}', [FindingStateMachine.label(f), FindingStateMachine.label(t)]) };\n    }\n    if (t === 6 && !gs.hasRole('x_vuln.admin')) {\n      return { ok: false, message: gs.getMessage('Only the x_vuln.admin role can accept a risk') };\n    }\n    return { ok: true };\n  }\n\n  static canTransition(from, to) {\n    return FindingStateMachine.check(from, to).ok;\n  }\n}\nFindingStateMachine;\n",
+      "client_callable" : false,
+      "access" : "public",
+      "active" : true,
+      "description" : "State transition rules of findings (canTransition/check)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-708a-95a4-26a55e8fe092",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst create"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-724f-8625-489d5dabe9a4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding.*",
+      "type" : "field",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field input"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-72fc-87f0-24e7e698fc94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-735d-ba96-4f8546c7ebdf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: admin delete"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-738f-a7b9-811b0165be5f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-74ec-96ef-f48a165f1687",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-75e7-b7e4-6d330248b08e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding.state",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : "assigned_to=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analysts change the state of their own assignments only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-786b-8875-71dda5db0358",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: admin delete"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7a19-8db0-869623af5f3a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: admin delete"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7af8-84f4-4fe2214c70aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7b2a-9ef6-138e54ca62a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7b9f-8b83-cb87babe711b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve.*",
+      "type" : "field",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field input"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7bff-b613-2fb4184e1e92",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: field read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7c5d-8bb0-288672ff18bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset.*",
+      "type" : "field",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field input"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7c6d-8cea-2af6a618bb1b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7d07-a09e-f64d8d71bf2b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: field read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7d7d-9261-9d0af4ade476",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst create"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7d82-a79d-9f7408f873b6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst create"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7e37-9e06-817f78d35b49",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst field write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7e4f-b35e-15bf00c8cf23",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_cve",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: analyst write"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7f60-8bcb-a4eb79500d29",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding.state",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: admin state change"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7f7c-806c-85156cefd17a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_asset",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "019ae6a8-9800-7ffc-a908-e8c3b17a78c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln_finding.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "x_vuln: field read"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7003-aa57-09844de33075",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-75e7-b7e4-6d330248b08e",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7078-8b58-5155bee72d5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7d07-a09e-f64d8d71bf2b",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7190-aed7-790cee271b54",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7af8-84f4-4fe2214c70aa",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-71e0-998f-d1a387479f4e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7d7d-9261-9d0af4ade476",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7248-8ba4-5d5586a3e193",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7e37-9e06-817f78d35b49",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7256-8ca8-d3eabe0188c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-738f-a7b9-811b0165be5f",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7284-9ade-ae3f29076735",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7bff-b613-2fb4184e1e92",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-72e1-a502-a52930281819",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7c5d-8bb0-288672ff18bd",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-733e-b0cf-a4b58b650b70",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7b9f-8b83-cb87babe711b",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7490-a697-06730b34162c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-735d-ba96-4f8546c7ebdf",
+      "role" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-75f4-912b-1095a0735c01",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7e4f-b35e-15bf00c8cf23",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7673-b050-5c1d3c6f8755",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7f7c-806c-85156cefd17a",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-77e0-9861-f0508b82f738",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7c6d-8cea-2af6a618bb1b",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-77f4-8cfa-ba423b02ff43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7b2a-9ef6-138e54ca62a8",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-77f9-9bf0-3210eb5a100f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7ffc-a908-e8c3b17a78c1",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7861-8571-41566434379b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7d82-a79d-9f7408f873b6",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-789c-884b-6cd411e9a071",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-74ec-96ef-f48a165f1687",
+      "role" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7afd-a125-f6dc5cd8b45e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7f60-8bcb-a4eb79500d29",
+      "role" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7c55-b457-9fd2484b8d2b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-724f-8625-489d5dabe9a4",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7cb0-8510-62a27bdac840",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-7a19-8db0-869623af5f3a",
+      "role" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7cc8-ab1c-1f99a46a7b6e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-786b-8875-71dda5db0358",
+      "role" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7d3a-b5c4-5eb7000dbe88",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-72fc-87f0-24e7e698fc94",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "019ae6a8-9800-7fba-8593-d6ed02c07657",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "019ae6a8-9800-708a-95a4-26a55e8fe092",
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a0-7fdd-814c-dabb77a8ea2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_application",
+      "element" : "title",
+      "value" : "Vulnerability Management",
+      "language" : "ko",
+      "label" : "취약점 관리"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a1-78c0-952b-25d6950b17be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Assigned to Me",
+      "language" : "ko",
+      "label" : "내 할당"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a2-7fb4-80c3-c9b430c6b347",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "New Finding",
+      "language" : "ko",
+      "label" : "새 취약점"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a3-715f-8d01-5101a41fa24e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "CVE",
+      "language" : "ko",
+      "label" : "CVE"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a4-7d67-be69-4f620d11b347",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Overdue",
+      "language" : "ko",
+      "label" : "기한 초과"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a5-79cf-92c6-d4c58dcc38a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "All Open Findings",
+      "language" : "ko",
+      "label" : "전체 열린 취약점"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25362-97a6-7398-973b-dcaeb8c19be3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Assets",
+      "language" : "ko",
+      "label" : "자산"
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "019ae6a8-9800-71bf-9e29-f2031ff6c64a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_asset",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "number"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "asset_type"
+          }, {
+            "field" : "environment"
+          }, {
+            "field" : "hostname"
+          }, {
+            "field" : "ip_address"
+          }, {
+            "field" : "owner"
+          }, {
+            "field" : "active"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "x_vuln_finding",
+          "field" : "asset",
+          "label" : "Findings",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "019ae6a8-9800-7adc-93ce-f663092a5697",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_finding",
+      "view" : "019ae6a8-9800-75a6-b811-f40ad2576da4",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "summary",
+          "title" : "Summary",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "number"
+          }, {
+            "field" : "severity"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "due_date"
+          }, {
+            "field" : "asset"
+          }, {
+            "field" : "assigned_to"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "short_description"
+          }, {
+            "field" : "accept_reason"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "019ae6a8-9800-7cd3-8643-029b3faac7e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_finding",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "number"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "asset"
+          }, {
+            "field" : "severity"
+          }, {
+            "field" : "cve"
+          }, {
+            "field" : "cvss_score"
+          }, {
+            "field" : "assigned_to"
+          }, {
+            "field" : "due_date"
+          }, {
+            "field" : "assignment_group"
+          }, {
+            "field" : "source"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : "Details",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "short_description"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "remediation"
+          }, {
+            "field" : "accept_reason"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "019ae6a8-9800-7f3b-a0ab-1def861f0e8b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_cve",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "cve_id"
+          }, {
+            "field" : "cvss_score"
+          }, {
+            "field" : "title"
+          }, {
+            "field" : "published_on"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "x_vuln_finding",
+          "field" : "cve",
+          "label" : "Findings",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "019ae6a8-9800-722b-a230-b02e3281941b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_finding",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "number"
+      }, {
+        "field" : "severity"
+      }, {
+        "field" : "short_description"
+      }, {
+        "field" : "asset"
+      }, {
+        "field" : "cve"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "assigned_to"
+      }, {
+        "field" : "due_date"
+      } ],
+      "default_order" : "ORDERBYdue_date",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "019ae6a8-9800-7376-bbf1-e2cd60d06a37",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_cve",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "cve_id"
+      }, {
+        "field" : "title"
+      }, {
+        "field" : "cvss_score"
+      }, {
+        "field" : "published_on"
+      } ],
+      "default_order" : "ORDERBYDESCpublished_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "019ae6a8-9800-78a3-b6e1-2aea80766ed7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_asset",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "number"
+      }, {
+        "field" : "name"
+      }, {
+        "field" : "asset_type"
+      }, {
+        "field" : "environment"
+      }, {
+        "field" : "hostname"
+      }, {
+        "field" : "ip_address"
+      }, {
+        "field" : "owner"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d3-741f-900d-abd9b1af70c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Findings",
+      "language" : "ko",
+      "message" : "취약점"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d4-76e5-8ffd-ac9ee6fc76e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Summary",
+      "language" : "ko",
+      "message" : "요약"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d5-7e81-985f-7204358b382b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Details",
+      "language" : "ko",
+      "message" : "상세"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d6-7035-a504-6cfdd1bd4e1c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Open",
+      "language" : "ko",
+      "message" : "열림"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d7-7541-8a5d-a99875c80828",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "In Progress",
+      "language" : "ko",
+      "message" : "진행 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d8-7f62-b9e3-ff354e54bfde",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Resolved",
+      "language" : "ko",
+      "message" : "해결됨"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97d9-7372-b153-3af64be51c65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Verified",
+      "language" : "ko",
+      "message" : "검증됨"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97da-731e-bc55-8edf4f8bd463",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Closed",
+      "language" : "ko",
+      "message" : "종료"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97db-7cfb-ba92-1a21d7104016",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Accepted",
+      "language" : "ko",
+      "message" : "위험 수용"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97dc-70ff-a80c-ec40a6626cd3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Reopened",
+      "language" : "ko",
+      "message" : "재개됨"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97dd-7d25-9586-6cd631faa5e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Not created because open finding {0} already exists for the same asset and CVE",
+      "language" : "ko",
+      "message" : "같은 자산·CVE의 열린 취약점 {0}이(가) 이미 있어 새로 만들지 않았습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97de-7f0a-bd67-6f3a1b920cd7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "A risk acceptance reason is required for the Accepted state",
+      "language" : "ko",
+      "message" : "위험 수용 상태에는 위험 수용 사유가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97df-755c-8a17-95bc26af681e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "CVSS score must be between 0.0 and 10.0",
+      "language" : "ko",
+      "message" : "CVSS 점수는 0.0~10.0 사이여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97e0-7a94-9cea-94c878621cae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "State transition is not allowed: {0} → {1}",
+      "language" : "ko",
+      "message" : "허용되지 않는 상태 전이입니다: {0} → {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97e1-7d94-9167-efa1d98400b7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Only the x_vuln.admin role can accept a risk",
+      "language" : "ko",
+      "message" : "위험 수용은 x_vuln.admin 역할만 할 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97e2-7a62-b14c-ecb274e01180",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "state (integer) is required",
+      "language" : "ko",
+      "message" : "state(정수)가 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25362-97e3-7135-b2d0-49a7dad3d693",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Finding not found",
+      "language" : "ko",
+      "message" : "취약점을 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "019ae6a8-9800-7103-87be-a013f72b1f8c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_finding",
+      "short_description" : "Severity is calculated (read-only) when a CVSS score is set",
+      "conditions" : "cvss_scoreISNOTEMPTY",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 200,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "019ae6a8-9800-7c4d-893a-ab9d8d7d67ce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "x_vuln_finding",
+      "short_description" : "Show and require the risk acceptance reason when Accepted",
+      "conditions" : "state=6",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 100,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "019ae6a8-9800-776f-90d5-c3787981a96a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "019ae6a8-9800-7103-87be-a013f72b1f8c",
+      "field" : "severity",
+      "visible" : "leave",
+      "mandatory" : "leave",
+      "read_only" : "true"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "019ae6a8-9800-7d26-b8f6-a6726547ec10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "019ae6a8-9800-7c4d-893a-ab9d8d7d67ce",
+      "field" : "accept_reason",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_view",
+    "sysId" : "019ae6a8-9800-75a6-b811-f40ad2576da4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "executive",
+      "title" : "Executive"
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "019ae6a8-9800-7703-87f5-623cd34bde10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.analyst",
+      "description" : "Vulnerability analyst: create and edit findings, change the state of own assignments",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "019ae6a8-9800-790f-b152-e9daf392b968",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.viewer",
+      "description" : "Read vulnerabilities",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "x_vuln.admin",
+      "description" : "Vulnerability Management admin: full access, transition to Accepted",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "019ae6a8-9800-7111-a57f-9fc48d11b85b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "019ae6a8-9800-7e1b-b871-2df0555bc6e6",
+      "contains" : "019ae6a8-9800-7703-87f5-623cd34bde10"
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "019ae6a8-9800-7f96-9659-f0f1d49880f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "019ae6a8-9800-7703-87f5-623cd34bde10",
+      "contains" : "019ae6a8-9800-790f-b152-e9daf392b968"
+    }
+  }, {
+    "table" : "sys_ws_definition",
+    "sysId" : "019ae6a8-9800-7162-b4ec-2b7021f107c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Findings API",
+      "api_id" : "findings",
+      "default_version" : "v1",
+      "active" : true,
+      "description" : "Vulnerability integration API (external ticket systems)"
+    }
+  }, {
+    "table" : "sys_ws_operation",
+    "sysId" : "019ae6a8-9800-7657-b6ef-cc1c8495dfe9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "web_service_definition" : "019ae6a8-9800-7162-b4ec-2b7021f107c8",
+      "name" : "Transition",
+      "http_method" : "POST",
+      "relative_path" : "/{id}/transition",
+      "version" : "v1",
+      "script" : "const body = request.body || {};\nconst target = Number(body.state);\nif (body.state === undefined || body.state === null || !Number.isInteger(target)) {\n  response.setError(400, gs.getMessage('state (integer) is required'));\n  return;\n}\nconst r = Record.get('x_vuln_finding', request.pathParams.id);\nif (!r) {\n  response.setError(404, gs.getMessage('Finding not found'));\n  return;\n}\nr.setValue('state', target);\nif (body.accept_reason !== undefined) {\n  r.setValue('accept_reason', body.accept_reason === null ? null : String(body.accept_reason));\n}\n// Transition rules and permissions are checked by the same Business Rules and ACLs as forms and the Table API (409 RECORD_ABORTED / 403)\nr.update();\nresponse.setBody({\n  sys_id: r.getUniqueValue(),\n  number: r.getValue('number'),\n  state: r.getValue('state'),\n  active: r.getValue('active'),\n});\n",
+      "roles" : "x_vuln.analyst",
+      "active" : true,
+      "description" : "State transition only: body {state, accept_reason?}"
+    }
+  } ]
+}

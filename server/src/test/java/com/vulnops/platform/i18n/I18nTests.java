@@ -525,6 +525,83 @@ class I18nTests extends AbstractIntegrationTest {
         .containsExactly("en", "ko");
   }
 
+  /** 언어팩의 선택 항목이 관리자가 만든 항목과 겹치면 건너뛴다 */
+  @Test
+  void languagePackKeepsChoicesTheTenantAlreadyMade() {
+    TenantKey key = TenantKey.of(newTenant());
+    tenantJdbc.inTenant(
+        key,
+        j -> {
+          j.sql(
+                  "UPDATE sys_choice SET sys_id = gen_random_uuid(), label = '새 작업'"
+                      + " WHERE name = 'task' AND element = 'state' AND value = '1'"
+                      + " AND language = 'ko'")
+              .update();
+          return j.sql("DELETE FROM sys_package_history WHERE package = 'lang-ko'").update();
+        });
+    PackageApplyResult pack =
+        provisioner.upgrade(key).stream()
+            .filter(r -> r.packageName().equals("lang-ko"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(pack.skipped()).hasSize(1);
+    List<String> labels =
+        tenantJdbc.inTenant(
+            key,
+            j ->
+                j.sql(
+                        "SELECT label FROM sys_choice WHERE name = 'task' AND element = 'state'"
+                            + " AND value = '1' AND language = 'ko'")
+                    .query(String.class)
+                    .list());
+    assertThat(labels).containsExactly("새 작업");
+  }
+
+  /** 관리자가 영어 항목을 끄면 한국어 항목이 켜져 있어도 쓸 수 없다 */
+  @Test
+  void choiceIsInactiveWhenAnyLanguageRowIsInactive() {
+    field("level", "choice", "Level");
+    String en = create("sys_choice", choice("a", "en", "A"));
+    create("sys_choice", choice("a", "ko", "가"));
+    create("sys_choice", choice("b", "en", "B"));
+    create("sys_choice", choice("b", "ko", "나"));
+    assertThat(post("/api/v1/table/" + table, admin, Map.of("level", "a")))
+        .hasStatus(HttpStatus.CREATED);
+    assertThat(patch("/api/v1/table/sys_choice/" + en, admin, Map.of("inactive", true)))
+        .hasStatusOk();
+    assertThat(post("/api/v1/table/" + table, admin, Map.of("level", "a")))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(post("/api/v1/table/" + table, admin, Map.of("level", "b")))
+        .hasStatus(HttpStatus.CREATED);
+    String form = ok(get("/api/v1/ui/form/" + table, admin));
+    assertThat(
+            (List<Boolean>)
+                JsonPath.read(form, "$.result.fields.level.choices[?(@.value=='a')].inactive"))
+        .containsExactly(true);
+  }
+
+  /** 고객이 만든 테이블에도 표준 컬럼 번역이 적용되고, 그 테이블 전용 번역이 우선한다 */
+  @Test
+  void standardColumnsAreTranslatedOnEveryTable() {
+    allowRead();
+    String ko = user("ko");
+    String url = "/api/v1/ui/form/" + table;
+    assertThat((String) JsonPath.read(ok(get(url, ko)), "$.result.fields.sys_created_on.label"))
+        .isEqualTo("생성 일시");
+    assertThat(
+            (String)
+                JsonPath.read(ok(get(url, user("en"))), "$.result.fields.sys_created_on.label"))
+        .isEqualTo("Created");
+    create("sys_documentation", doc("sys_created_on", "접수 일시"));
+    assertThat((String) JsonPath.read(ok(get(url, ko)), "$.result.fields.sys_created_on.label"))
+        .isEqualTo("접수 일시");
+  }
+
+  private Map<String, Object> choice(String value, String language, String label) {
+    return Map.of(
+        "name", table, "element", "level", "value", value, "language", language, "label", label);
+  }
+
   // ---------------------------------------------------------------- 서버 오류 문구
 
   @Test

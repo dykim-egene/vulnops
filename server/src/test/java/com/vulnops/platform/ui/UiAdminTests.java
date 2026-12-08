@@ -64,7 +64,9 @@ class UiAdminTests extends AbstractIntegrationTest {
   void adminMenusFollowSpecRoles() {
     String forAdmin = body(get("/api/v1/ui/navigator", admin));
     List<String> apps = JsonPath.read(forAdmin, "$.result.applications[*].title");
-    assertThat(apps).contains("시스템 정의", "시스템 보안", "시스템 UI", "스크립트", "시스템 업데이트 세트");
+    assertThat(apps)
+        .contains(
+            "System Definition", "System Security", "System UI", "Scripts", "System Update Sets");
     List<String> urls = JsonPath.read(forAdmin, "$.result.applications[*].modules[*].url");
     assertThat(urls).contains("/app/script-background", "/app/updateset-import");
 
@@ -72,12 +74,12 @@ class UiAdminTests extends AbstractIntegrationTest {
     String scriptAdmin = userWithRole("script_admin");
     String forScriptAdmin = body(get("/api/v1/ui/navigator", scriptAdmin));
     List<String> scriptApps = JsonPath.read(forScriptAdmin, "$.result.applications[*].title");
-    assertThat(scriptApps).contains("스크립트").doesNotContain("시스템 UI", "시스템 정의");
+    assertThat(scriptApps).contains("Scripts").doesNotContain("System UI", "System Definition");
     List<String> scriptTitles =
         JsonPath.read(forScriptAdmin, "$.result.applications[*].modules[*].title");
     assertThat(scriptTitles)
         .contains("Business Rule", "Script Include")
-        .doesNotContain("백그라운드 스크립트");
+        .doesNotContain("Background Scripts");
   }
 
   @Test

@@ -52,9 +52,13 @@ public class DictionaryService {
   }
 
   public Map<String, TableMeta> tables(TenantKey tenant) {
-    if (isDirtyInCurrentTransaction(tenant)) {
-      // 이 트랜잭션이 딕셔너리를 바꿨다: 미커밋 상태를 읽되 캐시에 넣지 않는다 (롤백 대비)
-      return tenantJdbc.inTenant(tenant, DictionaryService::load);
+    Uncommitted uncommitted = uncommitted(tenant);
+    if (uncommitted != null) {
+      // 이 트랜잭션이 딕셔너리를 바꿨다: 미커밋 상태를 읽되 공용 캐시에 넣지 않는다 (롤백 대비)
+      if (uncommitted.tables == null) {
+        uncommitted.tables = tenantJdbc.inTenant(tenant, DictionaryService::load);
+      }
+      return uncommitted.tables;
     }
     Map<String, TableMeta> tables = cache.get(tenant);
     if (tables == null) {
@@ -68,14 +72,23 @@ public class DictionaryService {
     cache.remove(tenant);
   }
 
-  /** 현재 트랜잭션이 딕셔너리를 바꿨음을 표시한다. 트랜잭션 안의 이후 조회는 캐시를 쓰지 않고, 커밋되면 캐시를 비운다. 트랜잭션 밖이면 즉시 비운다. */
+  /** 딕셔너리를 바꾼 트랜잭션이 보는 미커밋 상태. 다음 변경 전까지만 재사용한다 (패키지 적용은 한 트랜잭션에서 수천 번 조회한다) */
+  private static final class Uncommitted {
+    Map<String, TableMeta> tables;
+  }
+
+  /**
+   * 현재 트랜잭션이 딕셔너리를 바꿨음을 표시한다. <b>딕셔너리 레코드를 쓸 때마다</b> 호출해야 이후 조회가 그 변경을 본다. 커밋되면 공용 캐시를 비운다. 트랜잭션
+   * 밖이면 즉시 비운다.
+   */
   public void evictAfterCommit(TenantKey tenant) {
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
       Object key = dirtyKey(tenant);
-      if (TransactionSynchronizationManager.hasResource(key)) {
+      if (TransactionSynchronizationManager.getResource(key) instanceof Uncommitted u) {
+        u.tables = null;
         return;
       }
-      TransactionSynchronizationManager.bindResource(key, Boolean.TRUE);
+      TransactionSynchronizationManager.bindResource(key, new Uncommitted());
       TransactionSynchronizationManager.registerSynchronization(
           new TransactionSynchronization() {
             @Override
@@ -116,9 +129,11 @@ public class DictionaryService {
     return null;
   }
 
-  private static boolean isDirtyInCurrentTransaction(TenantKey tenant) {
+  /** 이 트랜잭션이 딕셔너리를 바꾸지 않았으면 null */
+  private static Uncommitted uncommitted(TenantKey tenant) {
     return TransactionSynchronizationManager.isSynchronizationActive()
-        && TransactionSynchronizationManager.hasResource(dirtyKey(tenant));
+        ? (Uncommitted) TransactionSynchronizationManager.getResource(dirtyKey(tenant))
+        : null;
   }
 
   private static String dirtyKey(TenantKey tenant) {

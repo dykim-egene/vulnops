@@ -186,8 +186,9 @@ public class RecordValidator {
     List<String> values =
         jdbc.sql(
                 """
-                SELECT DISTINCT value FROM sys_choice
-                 WHERE name = ? AND element = ? AND inactive = false
+                SELECT value FROM sys_choice
+                 WHERE name = ? AND element = ?
+                 GROUP BY value HAVING NOT bool_or(inactive)
                 """)
             .param(f.choiceSource())
             .param(f.element())

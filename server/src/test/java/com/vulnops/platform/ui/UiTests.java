@@ -546,13 +546,13 @@ class UiTests extends AbstractIntegrationTest {
     List<String> moduleIds = JsonPath.read(forItil, "$.result.applications[*].modules[*].sys_id");
     assertThat(moduleIds).contains(overrideId);
     List<String> titles = JsonPath.read(forItil, "$.result.applications[*].modules[*].title");
-    assertThat(titles).doesNotContain("Admin only", "Inactive", "테이블");
+    assertThat(titles).doesNotContain("Admin only", "Inactive", "Tables");
     List<String> apps = JsonPath.read(forItil, "$.result.applications[*].title");
-    assertThat(apps).doesNotContain("Open app", "시스템 정의");
+    assertThat(apps).doesNotContain("Open app", "System Definition");
 
     String forAdmin = body(get("/api/v1/ui/navigator", admin));
     List<String> adminTitles = JsonPath.read(forAdmin, "$.result.applications[*].modules[*].title");
-    assertThat(adminTitles).contains("Admin only", "For itil", "테이블");
+    assertThat(adminTitles).contains("Admin only", "For itil", "Tables");
   }
 
   @Test
@@ -583,7 +583,7 @@ class UiTests extends AbstractIntegrationTest {
     assertThat(body(get("/api/v1/ui/navigator", admin))).contains("Demo only menu");
     assertThat(body(get("/api/v1/ui/navigator", otherAdmin)))
         .doesNotContain("Demo only menu")
-        .contains("시스템 정의");
+        .contains("System Definition");
   }
 
   // ---------------------------------------------------------------- 사용자 데이터
