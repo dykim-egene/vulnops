@@ -111,7 +111,7 @@ class AuditTests extends AbstractIntegrationTest {
     assertThat(audit(id)).isEmpty();
 
     // 새 테넌트: baseline 패키지 적용으로 생긴 메타데이터 레코드는 감사가 없다
-    String key = "auda_" + UUID.randomUUID().toString().substring(0, 6);
+    String key = "auda" + UUID.randomUUID().toString().substring(0, 6);
     provisioner.provision(TenantKey.of(key), "Audit A", "aud-a-admin-pw-1");
     long packaged =
         tenantJdbc.inTenant(
@@ -288,7 +288,7 @@ class AuditTests extends AbstractIntegrationTest {
     String id = create(admin(), table, Map.of("title", "a"));
     assertThat(audit(id)).isNotEmpty();
 
-    String key = "audb_" + UUID.randomUUID().toString().substring(0, 6);
+    String key = "audb" + UUID.randomUUID().toString().substring(0, 6);
     provisioner.provision(TenantKey.of(key), "Audit B", "aud-b-admin-pw-1");
     admins.put(key, TestLogin.bearer(mvc, key, "admin", "aud-b-admin-pw-1"));
     tenant = key;

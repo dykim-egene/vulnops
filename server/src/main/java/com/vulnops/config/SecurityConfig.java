@@ -3,10 +3,12 @@ package com.vulnops.config;
 import com.vulnops.common.MessageResolver;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
+import com.vulnops.platform.security.auth.CustomerAddressFilter;
 import com.vulnops.platform.security.auth.JwtPrincipalConverter;
 import com.vulnops.platform.security.oauth.ApiLogWriter;
 import com.vulnops.platform.security.oauth.ApiRateLimiter;
 import com.vulnops.platform.security.oauth.IntegrationApiFilter;
+import com.vulnops.tenant.TenantSite;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -41,6 +43,8 @@ public class SecurityConfig {
     "/actuator/info",
     // P-04 §4: 로그인·refresh·logout (refresh·logout은 쿠키 + Origin 검사)
     "/api/v1/auth/login",
+    // P-04 §11.6: 주소의 고객 이름 (DB 조회 없음)
+    "/api/v1/auth/site",
     "/api/v1/auth/refresh",
     "/api/v1/auth/logout",
     "/api/platform/auth/login",
@@ -56,7 +60,8 @@ public class SecurityConfig {
       ApiLogWriter apiLogWriter,
       SystemPropertyService systemProperties,
       WsAccessService wsAccess,
-      MessageResolver messages)
+      MessageResolver messages,
+      TenantSite site)
       throws Exception {
     http.authorizeHttpRequests(auth ->
             auth.requestMatchers(PUBLIC_PATHS)
@@ -80,6 +85,9 @@ public class SecurityConfig {
         .formLogin(f -> f.disable())
         .exceptionHandling(
             e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        // P-04 §11.3: 고객 주소가 아니면 인증 전에 거부
+        .addFilterBefore(
+            new CustomerAddressFilter(site, messages), BearerTokenAuthenticationFilter.class)
         // P-10 §5.4~§5.6: OAuth 연계 토큰의 허용 경로·IP·rate limit·호출 로그 (인증 직후)
         .addFilterAfter(
             new IntegrationApiFilter(

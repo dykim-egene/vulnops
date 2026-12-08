@@ -1,10 +1,14 @@
 package com.vulnops.tenant;
 
+import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.updateset.pkg.PackageApplyResult;
 import com.vulnops.platform.updateset.pkg.PackageLoader;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
@@ -38,8 +42,15 @@ public class TenantProvisioner {
   }
 
   public TenantRecord provision(TenantKey key, String name, String adminPassword) {
-    tenants
-        .find(key)
+    Optional<TenantRecord> existing = tenants.find(key);
+    // 이미 등록된 키(실패 후 재시도)는 이전 규칙을 따른다 (P-04 §11.5)
+    if (existing.isEmpty() && !TenantKey.usableInAddress(key.value())) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "INVALID_TENANT_KEY",
+          Msg.of("server.tenant.invalidKey", key.value()));
+    }
+    existing
         .filter(t -> t.status() == TenantStatus.ACTIVE || t.status() == TenantStatus.SUSPENDED)
         .ifPresent(t -> {
           throw new TenantAlreadyExistsException(key);

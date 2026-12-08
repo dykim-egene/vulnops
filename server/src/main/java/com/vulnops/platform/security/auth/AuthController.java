@@ -6,6 +6,7 @@ import com.vulnops.common.ApiResult;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantSite;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -44,6 +45,7 @@ public class AuthController {
   private final RoleResolver roleResolver;
   private final TenantJdbc tenantJdbc;
   private final AuthProperties props;
+  private final TenantSite site;
   private final List<String> allowedOrigins;
 
   public AuthController(
@@ -52,13 +54,21 @@ public class AuthController {
       RoleResolver roleResolver,
       TenantJdbc tenantJdbc,
       AuthProperties props,
+      TenantSite site,
       @Value("${vulnops.cors.allowed-origins:}") List<String> allowedOrigins) {
     this.loginService = loginService;
     this.privileges = privileges;
     this.roleResolver = roleResolver;
     this.tenantJdbc = tenantJdbc;
     this.props = props;
+    this.site = site;
     this.allowedOrigins = allowedOrigins.stream().map(String::trim).toList();
+  }
+
+  /** 이 주소의 고객 (P-04 §11.6). 주소만 해석하므로 그 테넌트가 있는지는 드러나지 않는다 */
+  @GetMapping("/site")
+  ApiResult<SiteResponse> site(HttpServletRequest request) {
+    return ApiResult.of(new SiteResponse(site.tenantOf(request).orElse(null)));
   }
 
   @PostMapping("/login")
@@ -203,6 +213,11 @@ public class AuthController {
         .maxAge(maxAge)
         .build();
   }
+
+  /**
+   * @param tenant 환경 도메인이 없으면 null (로그인 화면에서 입력)
+   */
+  record SiteResponse(String tenant) {}
 
   /** 길이 제한: 지나치게 긴 비밀번호로 해시 비용을 키우는 요청 방지. */
   record LoginRequest(

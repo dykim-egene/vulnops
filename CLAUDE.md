@@ -88,7 +88,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-01 | 코어 스키마 + 기본 레코드(Seed/Package Loader) | `docs/specs/platform/P-01-core-schema.md` | DONE |
 | P-02 | 테이블/딕셔너리 관리 (상속·Choice·Reference·자동번호) | `docs/specs/platform/P-02-dictionary.md` | APPROVED |
 | P-03 | 레코드 엔진 + Encoded Query + Table API | `docs/specs/platform/P-03-record-engine.md` | APPROVED |
-| P-04 | 인증·사용자·Role·작업그룹 (Impersonate 포함) | `docs/specs/platform/P-04-user-role-group.md` | APPROVED |
+| P-04 | 인증·사용자·Role·작업그룹 (Impersonate 포함) | `docs/specs/platform/P-04-user-role-group.md` | APPROVED · M7.6 고객 주소 DONE |
 | P-05 | ACL (테이블/필드/조건/스크립트) | `docs/specs/platform/P-05-acl.md` | DONE |
 | P-06 | 스크립트 엔진: Business Rule, Script Include, System Property | `docs/specs/platform/P-06-script-engine.md` | DONE |
 | P-07 | Update Set + 앱 패키지 + 환경 간 이관 | `docs/specs/platform/P-07-update-set.md` | DONE (원격 가져오기 M7.3 DONE) |

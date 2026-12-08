@@ -46,6 +46,12 @@
   outline-offset: 1px;
 }
 
+.field strong {
+  font-size: 16px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
 .submit {
   padding: var(--space-2) var(--space-3);
   font: inherit;

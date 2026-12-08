@@ -29,7 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class UiAdminTests extends AbstractIntegrationTest {
 
-  private static final String TARGET = "ui_adm_tgt";
+  private static final String TARGET = "uiadmtgt";
   private static final String TARGET_PASSWORD = "ui-admin-target-pw-1";
   private static final String PASSWORD = "ui-admin-user-pw-1";
   private static final JsonMapper JSON = JsonMapper.builder().build();

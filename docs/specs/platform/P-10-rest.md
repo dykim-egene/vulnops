@@ -98,7 +98,7 @@
 
 ### 4.3 Explorer 실행기 (2026-12-04 결정: 서버 실행)
 - `POST /api/v1/rest-explorer/execute` `{method, path, query{}, headers{}, body, runAs}` → `{status, headers, body, durationMs}`. 권한: `rest_api_explorer` (admin 포함)
-- 대상 경로는 `/api/v1/table/**`, `/api/v1/x/**`만. 서버가 자기 자신(`http://127.0.0.1:{server.port}`, 고정·사용자 지정 불가)으로 HTTP 요청 → 보안 필터·ACL·rate limit·호출 로그가 실제와 같게 적용된다. Outbound SSRF 설정과 무관
+- 대상 경로는 `/api/v1/table/**`, `/api/v1/x/**`만. 서버가 자기 자신(`http://127.0.0.1:{server.port}`, 고정·사용자 지정 불가)으로 HTTP 요청 → 보안 필터·ACL·rate limit·호출 로그가 실제와 같게 적용된다. Outbound SSRF 설정과 무관. 환경 도메인이 있으면 `Host`는 호출자 테넌트의 고객 주소 (P-04 §11.4)
 - `runAs`: 빈 값 = 현재 사용자(요청의 access token을 그대로 전달). `oauth_client:{sys_id}` = 그 client로 발급한 것과 같은 access token을 서버가 만들어 실행 — **admin + security_admin(elevated)** 필요, syslog에 기록. 이 경우 요청 IP는 127.0.0.1이라 allowed_ips가 있는 client는 거부될 수 있다(그대로 둔다)
 - 금지 헤더: Authorization·Cookie·Host (인증은 runAs로만). 요청 본문 1MB, 응답 본문은 1MB까지 돌려주고 넘으면 잘라서 `truncated: true`
 - 쓰기 메서드(POST/PUT/PATCH/DELETE)는 화면에서 항상 확인 모달 (환경 구분 없이)

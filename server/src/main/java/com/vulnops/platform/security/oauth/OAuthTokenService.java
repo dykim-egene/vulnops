@@ -8,6 +8,7 @@ import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantRecord;
+import com.vulnops.tenant.TenantSite;
 import com.vulnops.tenant.TenantStatus;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -39,6 +40,7 @@ public class OAuthTokenService {
   private final TokenService tokens;
   private final RecordService records;
   private final SyslogWriter syslog;
+  private final TenantSite site;
   private final String dummyHash;
 
   public OAuthTokenService(
@@ -48,7 +50,8 @@ public class OAuthTokenService {
       PasswordEncoder passwordEncoder,
       TokenService tokens,
       RecordService records,
-      SyslogWriter syslog) {
+      SyslogWriter syslog,
+      TenantSite site) {
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.clients = clients;
@@ -56,6 +59,7 @@ public class OAuthTokenService {
     this.tokens = tokens;
     this.records = records;
     this.syslog = syslog;
+    this.site = site;
     this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
   }
 
@@ -73,6 +77,10 @@ public class OAuthTokenService {
 
   public Outcome issue(String clientId, String secret, String clientIp) {
     TenantKey tenant = TokenService.tenantOf(clientId);
+    // 다른 고객의 주소로 보낸 자격증명은 검증하지 않는다 (P-04 §11.3)
+    if (tenant != null && !site.allowsCurrentRequest(tenant.value())) {
+      return failed(null, null);
+    }
     Optional<TenantRecord> record = tenant == null ? Optional.empty() : tenants.find(tenant);
     if (record.isEmpty()) {
       dummyVerify(secret);

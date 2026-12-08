@@ -45,7 +45,9 @@ services:
       VULNOPS_BOOTSTRAP_ADMIN_PASSWORD: ${VULNOPS_BOOTSTRAP_ADMIN_PASSWORD:-}
       # 플랫폼 운영자(operator) 계정이 없을 때만 생성. 비워 두면 건너뜀 (12자 이상)
       VULNOPS_BOOTSTRAP_OPERATOR_PASSWORD: ${VULNOPS_BOOTSTRAP_OPERATOR_PASSWORD:-}
-      VULNOPS_CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      # 고객 주소 시험용 (P-04 §11.1). 비우면 로그인 화면에서 테넌트를 입력한다
+      VULNOPS_BASE_DOMAIN: ${VULNOPS_BASE_DOMAIN:-}
+      VULNOPS_CORS_ALLOWED_ORIGINS: ${VULNOPS_CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
     ports:
       - "127.0.0.1:8080:8080"
 

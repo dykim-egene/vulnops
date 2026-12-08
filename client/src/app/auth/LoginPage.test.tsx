@@ -93,6 +93,37 @@ describe('로그인 흐름', () => {
   });
 });
 
+describe('고객 주소 (P-04 §11.6)', () => {
+  it('주소에 고객이 있으면 테넌트를 묻지 않고 그 이름으로 로그인한다', async () => {
+    server.use(http.get('/api/v1/auth/site', () => HttpResponse.json({ result: { tenant: 'demo' } })));
+    renderApp('/login');
+    expect(await screen.findByText('demo')).toBeInTheDocument();
+    expect(screen.queryByLabelText('테넌트')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('사용자 ID'), { target: { value: 'admin' } });
+    fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'pw' } });
+    fireEvent.click(screen.getByRole('button', { name: '로그인' }));
+    expect(await screen.findByText('시스템 관리자', { selector: 'span' })).toBeInTheDocument();
+  });
+
+  it('고객 주소가 아니면 로그인 폼 대신 안내를 보여 준다', async () => {
+    server.use(
+      http.get('/api/v1/auth/site', () => HttpResponse.json({ status: 404, code: 'UNKNOWN_HOST' }, { status: 404 })),
+    );
+    renderApp('/login');
+    expect(await screen.findByRole('alert')).toHaveTextContent('주소를 확인하세요.');
+    expect(screen.queryByLabelText('비밀번호')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument();
+  });
+
+  it('주소를 확인하지 못하면 다시 시도할 수 있다', async () => {
+    server.use(http.get('/api/v1/auth/site', () => new HttpResponse(null, { status: 502 }), { once: true }));
+    renderApp('/login');
+    expect(await screen.findByRole('alert')).toHaveTextContent('서버에 연결할 수 없습니다.');
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByLabelText('테넌트')).toBeInTheDocument();
+  });
+});
+
 describe('safeNext', () => {
   it('같은 출처의 절대 경로만 허용한다', () => {
     expect(safeNext('/app/home')).toBe('/app/home');

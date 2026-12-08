@@ -12,6 +12,12 @@ export interface Me {
   impersonator?: { sys_id: string; user_name: string } | null;
 }
 
+/** 이 주소의 고객 이름 (P-04 §11.6). 환경 도메인이 없는 서버면 null이고 사용자가 테넌트를 입력한다 */
+export async function fetchSiteTenant(): Promise<string | null> {
+  const { tenant } = await publicFetch<{ tenant: string | null }>('/api/v1/auth/site');
+  return tenant ?? null;
+}
+
 /** @param language 로그인 화면에서 직접 고른 언어. 고르지 않았으면 보내지 않아 저장된 언어를 유지한다 (P-19 §2.1) */
 export async function login(tenant: string, userName: string, password: string, language?: string): Promise<AuthUser> {
   const result = await publicFetch<TokenResult>('/api/v1/auth/login', {

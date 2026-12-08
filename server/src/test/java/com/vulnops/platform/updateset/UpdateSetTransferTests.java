@@ -26,11 +26,11 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** P-07 §4·§5·§8 인수 조건 (M4): 테넌트 demo(원본) → us_tgt(대상) 이관. */
+/** P-07 §4·§5·§8 인수 조건 (M4): 테넌트 demo(원본) → ustgt(대상) 이관. */
 class UpdateSetTransferTests extends AbstractIntegrationTest {
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
-  private static final String TARGET = "us_tgt";
+  private static final String TARGET = "ustgt";
   private static final String TARGET_PASSWORD = "us-target-password-1";
   private static boolean provisioned;
 

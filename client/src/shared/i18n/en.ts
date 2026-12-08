@@ -60,6 +60,8 @@ export const en = {
   'login.tooMany': 'Too many login attempts. Try again later.',
   'login.unavailable': 'Cannot reach the server. Check that it is running and try again.',
   'login.error': 'Something went wrong while logging in. Try again later.',
+  'login.unknownHost': 'You cannot log in at this address. Check the address.',
+  'login.retry': 'Try again',
 
   'favorites.empty': 'You have no favorites.',
   'favorites.manage': 'Manage in the navigator',

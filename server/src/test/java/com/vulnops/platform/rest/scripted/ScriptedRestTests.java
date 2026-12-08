@@ -30,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class ScriptedRestTests extends AbstractIntegrationTest {
 
-  private static final String OTHER = "rest_iso";
+  private static final String OTHER = "restiso";
   private static final String OTHER_PASSWORD = "rest-iso-admin-pw-1";
   private static final String PASSWORD = "scripted-rest-user-pw-1";
   private static final JsonMapper JSON = JsonMapper.builder().build();

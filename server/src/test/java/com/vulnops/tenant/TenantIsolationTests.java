@@ -15,8 +15,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TenantIsolationTests extends AbstractIntegrationTest {
 
-  private static final TenantKey A = TenantKey.of("iso_a");
-  private static final TenantKey B = TenantKey.of("iso_b");
+  private static final TenantKey A = TenantKey.of("isoa");
+  private static final TenantKey B = TenantKey.of("isob");
 
   @Autowired TenantProvisioner provisioner;
   @Autowired TenantJdbc tenantJdbc;
@@ -40,7 +40,7 @@ class TenantIsolationTests extends AbstractIntegrationTest {
   void tenantCannotReadAnotherTenantSchema() {
     assertThatThrownBy(() ->
             tenantJdbc.inTenant(
-                A, j -> j.sql("SELECT count(*) FROM t_iso_b.sys_user").query(Long.class).single()))
+                A, j -> j.sql("SELECT count(*) FROM t_isob.sys_user").query(Long.class).single()))
         .isInstanceOf(DataAccessException.class)
         .rootCause()
         .hasMessageContaining("permission denied");
@@ -69,7 +69,7 @@ class TenantIsolationTests extends AbstractIntegrationTest {
       assertThat(jdbc.sql("SELECT current_user").query(String.class).single())
           .doesNotStartWith("t_");
       assertThat(jdbc.sql("SHOW search_path").query(String.class).single())
-          .doesNotContain("t_iso_a");
+          .doesNotContain("t_isoa");
     }
   }
 }
