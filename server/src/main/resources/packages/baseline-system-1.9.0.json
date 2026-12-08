@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.8.0",
+    "version" : "1.9.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-11-30T00:00:00Z",
-    "checksum" : "sha256:75a3db9705f508b504e1b9bd6f6aef09fdcb6bf09df595cb0db3a50437ce8d38"
+    "createdOn" : "2026-12-08T00:00:00Z",
+    "checksum" : "sha256:0190dd14652554896e3adaa573e60143b2a8ec047c7731d06ee1bf25bed54e99"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -14,7 +14,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "홈",
+      "title" : "Home",
       "order" : 10,
       "roles" : null,
       "active" : true,
@@ -27,7 +27,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 정의",
+      "title" : "System Definition",
       "order" : 100,
       "roles" : "admin",
       "active" : true,
@@ -40,7 +40,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 보안",
+      "title" : "System Security",
       "order" : 200,
       "roles" : "admin",
       "active" : true,
@@ -53,7 +53,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 속성",
+      "title" : "System Properties",
       "order" : 300,
       "roles" : "admin",
       "active" : true,
@@ -66,7 +66,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 업데이트 세트",
+      "title" : "System Update Sets",
       "order" : 400,
       "roles" : "admin",
       "active" : true,
@@ -79,7 +79,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 UI",
+      "title" : "System UI",
       "order" : 250,
       "roles" : "admin",
       "active" : true,
@@ -92,7 +92,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "스크립트",
+      "title" : "Scripts",
       "order" : 350,
       "roles" : "admin,script_admin",
       "active" : true,
@@ -105,7 +105,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "홈",
+      "title" : "Home",
       "application" : "01a2345f-1193-785b-a1e4-7fbadd004666",
       "order" : 10,
       "link_type" : "HOMEPAGE",
@@ -125,7 +125,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "테이블",
+      "title" : "Tables",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 10,
       "link_type" : "LIST",
@@ -145,7 +145,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "딕셔너리",
+      "title" : "Dictionary",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 20,
       "link_type" : "LIST",
@@ -165,7 +165,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "선택 목록",
+      "title" : "Choice Lists",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 30,
       "link_type" : "LIST",
@@ -185,7 +185,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "필드 타입",
+      "title" : "Field Types",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 40,
       "link_type" : "LIST",
@@ -205,7 +205,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "번호 규칙",
+      "title" : "Number Maintenance",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 50,
       "link_type" : "LIST",
@@ -225,7 +225,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "애플리케이션 스코프",
+      "title" : "Application Scopes",
       "application" : "01a2345f-1195-7778-b43f-db549dac7435",
       "order" : 60,
       "link_type" : "LIST",
@@ -245,7 +245,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "사용자 관리",
+      "title" : "User Administration",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 10,
       "link_type" : "SEPARATOR",
@@ -265,7 +265,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "사용자",
+      "title" : "Users",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 20,
       "link_type" : "LIST",
@@ -285,7 +285,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "잠긴 사용자",
+      "title" : "Locked Users",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 30,
       "link_type" : "LIST",
@@ -305,7 +305,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "그룹",
+      "title" : "Groups",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 40,
       "link_type" : "LIST",
@@ -325,7 +325,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "역할",
+      "title" : "Roles",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 50,
       "link_type" : "LIST",
@@ -345,7 +345,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "접근 제어",
+      "title" : "Access Control",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 60,
       "link_type" : "SEPARATOR",
@@ -365,7 +365,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "접근 제어(ACL)",
+      "title" : "Access Control (ACL)",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 70,
       "link_type" : "LIST",
@@ -385,7 +385,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "모든 속성",
+      "title" : "All Properties",
       "application" : "01a2345f-11a7-767d-950b-f379cdb3683c",
       "order" : 10,
       "link_type" : "LIST",
@@ -405,7 +405,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "새 속성",
+      "title" : "New Property",
       "application" : "01a2345f-11a7-767d-950b-f379cdb3683c",
       "order" : 20,
       "link_type" : "NEW",
@@ -425,7 +425,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "로컬 업데이트 세트",
+      "title" : "Local Update Sets",
       "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
       "order" : 10,
       "link_type" : "LIST",
@@ -445,7 +445,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "가져온 업데이트 세트",
+      "title" : "Retrieved Update Sets",
       "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
       "order" : 20,
       "link_type" : "LIST",
@@ -465,7 +465,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "패키지 적용 이력",
+      "title" : "Package History",
       "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
       "order" : 30,
       "link_type" : "LIST",
@@ -485,7 +485,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "뷰",
+      "title" : "Views",
       "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
       "order" : 10,
       "link_type" : "LIST",
@@ -505,7 +505,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "폼",
+      "title" : "Forms",
       "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
       "order" : 20,
       "link_type" : "LIST",
@@ -525,7 +525,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "리스트 레이아웃",
+      "title" : "List Layouts",
       "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
       "order" : 30,
       "link_type" : "LIST",
@@ -605,7 +605,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "애플리케이션 메뉴",
+      "title" : "Application Menus",
       "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
       "order" : 70,
       "link_type" : "LIST",
@@ -625,7 +625,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "모듈",
+      "title" : "Modules",
       "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
       "order" : 80,
       "link_type" : "LIST",
@@ -685,7 +685,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "시스템 로그",
+      "title" : "System Log",
       "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
       "order" : 30,
       "link_type" : "LIST",
@@ -705,7 +705,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "백그라운드 스크립트",
+      "title" : "Background Scripts",
       "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
       "order" : 40,
       "link_type" : "URL",
@@ -725,7 +725,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "업데이트 세트 가져오기",
+      "title" : "Import Update Set",
       "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
       "order" : 25,
       "link_type" : "URL",
@@ -765,7 +765,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "연계",
+      "title" : "Integration",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 80,
       "link_type" : "SEPARATOR",
@@ -785,7 +785,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "OAuth 클라이언트",
+      "title" : "OAuth Clients",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 90,
       "link_type" : "LIST",
@@ -805,7 +805,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "API 호출 로그",
+      "title" : "API Call Log",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 100,
       "link_type" : "LIST",
@@ -825,7 +825,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "자격증명",
+      "title" : "Credentials",
       "application" : "01a2345f-119e-7cf4-b96b-e9fb482f0325",
       "order" : 95,
       "link_type" : "LIST",
@@ -845,7 +845,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "Outbound REST 메시지",
+      "title" : "Outbound REST Messages",
       "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
       "order" : 27,
       "link_type" : "LIST",
@@ -865,7 +865,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "원격 인스턴스",
+      "title" : "Remote Instances",
       "application" : "01a2345f-11ab-7e4e-bad5-f4e7c205f383",
       "order" : 27,
       "link_type" : "LIST",
@@ -905,7 +905,7 @@
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
     "payload" : {
-      "title" : "REST 테스트 컬렉션",
+      "title" : "REST Test Collections",
       "application" : "01a23904-90d2-7b45-8899-bb82cca92ef3",
       "order" : 29,
       "link_type" : "LIST",
@@ -1162,12 +1162,12 @@
         "related_lists" : [ {
           "table" : "sys_user_has_role",
           "field" : "user",
-          "label" : "역할",
+          "label" : "Roles",
           "view" : ""
         }, {
           "table" : "sys_user_grmember",
           "field" : "user",
-          "label" : "그룹",
+          "label" : "Groups",
           "view" : ""
         } ]
       },
@@ -1217,12 +1217,12 @@
         "related_lists" : [ {
           "table" : "sys_user_grmember",
           "field" : "group",
-          "label" : "멤버",
+          "label" : "Members",
           "view" : ""
         }, {
           "table" : "sys_group_has_role",
           "field" : "group",
-          "label" : "역할",
+          "label" : "Roles",
           "view" : ""
         } ]
       },
@@ -1276,7 +1276,7 @@
         "related_lists" : [ {
           "table" : "sys_security_acl_role",
           "field" : "acl",
-          "label" : "필요 역할",
+          "label" : "Required Roles",
           "view" : ""
         } ]
       },
@@ -1332,7 +1332,7 @@
         "related_lists" : [ {
           "table" : "sys_ui_policy_action",
           "field" : "ui_policy",
-          "label" : "액션",
+          "label" : "Actions",
           "view" : ""
         } ]
       },
@@ -1382,7 +1382,7 @@
         "related_lists" : [ {
           "table" : "sys_app_module",
           "field" : "application",
-          "label" : "모듈",
+          "label" : "Modules",
           "view" : ""
         } ]
       },
@@ -1432,7 +1432,7 @@
         "related_lists" : [ {
           "table" : "sys_update_entry",
           "field" : "update_set",
-          "label" : "엔트리",
+          "label" : "Entries",
           "view" : ""
         } ]
       },
@@ -1488,7 +1488,7 @@
         "related_lists" : [ {
           "table" : "sys_remote_update_entry",
           "field" : "remote_update_set",
-          "label" : "엔트리",
+          "label" : "Entries",
           "view" : ""
         } ]
       },
@@ -1544,7 +1544,7 @@
         "related_lists" : [ {
           "table" : "sys_ws_operation",
           "field" : "web_service_definition",
-          "label" : "리소스",
+          "label" : "Resources",
           "view" : ""
         } ]
       }
@@ -1823,7 +1823,7 @@
         "related_lists" : [ {
           "table" : "sys_rest_message_fn",
           "field" : "rest_message",
-          "label" : "함수",
+          "label" : "Functions",
           "view" : ""
         } ]
       }
@@ -1978,7 +1978,7 @@
         "related_lists" : [ {
           "table" : "sys_rest_test",
           "field" : "collection",
-          "label" : "테스트",
+          "label" : "Tests",
           "view" : ""
         } ]
       }

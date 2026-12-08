@@ -26,12 +26,12 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.1.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.2.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.1.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.2.0.json");
   private static final String TENANT = "xvuln_app";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
   private static final String USER_PW = "xvuln-user-pw-1";
@@ -78,7 +78,7 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     String viewer = userWithRoles("x_vuln.viewer");
     String nav = body(get("/api/v1/ui/navigator", viewer));
     List<String> titles = JsonPath.read(nav, "$.result.applications[*].title");
-    assertThat(titles).contains("취약점 관리");
+    assertThat(titles).contains("Vulnerability Management");
     List<String> tables = JsonPath.read(nav, "$.result.applications[*].modules[*].table");
     assertThat(tables).contains(F, "x_vuln_asset", "x_vuln_cve");
 
@@ -135,7 +135,7 @@ class XVulnPackageTests extends AbstractIntegrationTest {
   @Test
   void cvssOutOfRangeIsRejected() {
     MvcTestResult r = post(admin, F, base(asset(), Map.of("cvss_score", 10.5)));
-    assertAborted(r, "CVSS 점수는 0.0~10.0 사이여야 합니다");
+    assertAborted(r, "CVSS score must be between 0.0 and 10.0");
   }
 
   // ---------------------------------------------------------------- 상태 전이
@@ -143,7 +143,8 @@ class XVulnPackageTests extends AbstractIntegrationTest {
   @Test
   void invalidTransitionIsRejectedWithMessage() {
     String id = finding(admin, asset(), Map.of("severity", "LOW"));
-    assertAborted(patch(admin, id, Map.of("state", 4)), "허용되지 않는 상태 전이입니다: Open → Verified");
+    assertAborted(
+        patch(admin, id, Map.of("state", 4)), "State transition is not allowed: Open → Verified");
     assertThat(value(admin, F, id, "state")).isEqualTo("1");
   }
 
@@ -165,10 +166,12 @@ class XVulnPackageTests extends AbstractIntegrationTest {
 
     assertAborted(
         patch(analyst, id, Map.of("state", 6, "accept_reason", "risk ok")),
-        "위험 수용(Accepted)은 x_vuln.admin 역할만 할 수 있습니다");
+        "Only the x_vuln.admin role can accept a risk");
 
     String vulnAdmin = userWithRoles("x_vuln.admin");
-    assertAborted(patch(vulnAdmin, id, Map.of("state", 6)), "위험 수용(Accepted) 상태에는 위험 수용 사유가 필요합니다");
+    assertAborted(
+        patch(vulnAdmin, id, Map.of("state", 6)),
+        "A risk acceptance reason is required for the Accepted state");
     assertThat(patch(vulnAdmin, id, Map.of("state", 6, "accept_reason", "보상 통제 적용"))).hasStatusOk();
     assertThat(value(admin, F, id, "active")).isEqualTo("false");
   }
@@ -217,7 +220,9 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     String number = value(admin, F, first, "number");
     assertAborted(
         post(admin, F, base(asset, extra)),
-        "같은 자산·CVE의 열린 취약점 " + number + "이(가) 이미 있어 새로 만들지 않았습니다");
+        "Not created because open finding "
+            + number
+            + " already exists for the same asset and CVE");
     assertThat(count("asset=" + asset)).isEqualTo(1);
 
     // 수동 등록은 중복 검사 대상이 아니다
@@ -284,11 +289,12 @@ class XVulnPackageTests extends AbstractIntegrationTest {
 
     // 전이 규칙 위반: BR abort가 그대로 409
     assertAborted(
-        call(analyst, "POST", url, Map.of("state", 5)), "허용되지 않는 상태 전이입니다: In Progress → Closed");
+        call(analyst, "POST", url, Map.of("state", 5)),
+        "State transition is not allowed: In Progress → Closed");
     // accepted는 x_vuln.admin만
     assertAborted(
         call(analyst, "POST", url, Map.of("state", 6, "accept_reason", "x")),
-        "위험 수용(Accepted)은 x_vuln.admin 역할만 할 수 있습니다");
+        "Only the x_vuln.admin role can accept a risk");
     // 본문 검사
     MvcTestResult missing = call(analyst, "POST", url, Map.of());
     assertThat(missing).hasStatus(HttpStatus.BAD_REQUEST);
@@ -313,6 +319,35 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     assertThat(call(userWithRoles("x_vuln.analyst"), "POST", url, Map.of("state", 2)))
         .hasStatus(HttpStatus.FORBIDDEN);
     assertThat(value(admin, F, id, "state")).isEqualTo("1");
+  }
+
+  // ---------------------------------------------------------------- 다국어 (P-19)
+
+  @Test
+  void koreanUserSeesTheAppInKorean() {
+    String id = finding(admin, asset(), Map.of("severity", "LOW"));
+    String ko = userWithRoles("x_vuln.admin");
+    assertThat(call(ko, "PATCH", "/api/v1/auth/me", Map.of("language", "ko"))).hasStatusOk();
+
+    String nav = body(get("/api/v1/ui/navigator", ko));
+    assertThat((List<String>) JsonPath.read(nav, "$.result.applications[*].title"))
+        .contains("취약점 관리");
+    assertThat((List<String>) JsonPath.read(nav, "$.result.applications[*].modules[*].title"))
+        .contains("내 할당", "기한 초과", "자산");
+
+    String form = body(get("/api/v1/ui/form/" + F, ko));
+    assertThat((String) JsonPath.read(form, "$.result.label")).isEqualTo("취약점");
+    // 앱 필드, task에서 상속한 필드, 표준 컬럼
+    assertThat((String) JsonPath.read(form, "$.result.fields.severity.label")).isEqualTo("심각도");
+    assertThat((String) JsonPath.read(form, "$.result.fields.number.label")).isEqualTo("번호");
+    assertThat((String) JsonPath.read(form, "$.result.fields.sys_created_on.label"))
+        .isEqualTo("생성 일시");
+    assertThat((List<String>) JsonPath.read(form, "$.result.fields.state.choices[*].label"))
+        .containsExactly("열림", "진행 중", "해결됨", "검증됨", "종료", "위험 수용", "재개됨");
+    assertThat((List<String>) JsonPath.read(form, "$.result.layout.sections[*].title"))
+        .contains("상세");
+
+    assertAborted(patch(ko, id, Map.of("state", 4)), "허용되지 않는 상태 전이입니다: 열림 → 검증됨");
   }
 
   // ---------------------------------------------------------------- helpers

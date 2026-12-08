@@ -50,7 +50,7 @@
 - 표준 컬럼·코어 테이블(baseline) 필드는 삭제·타입 변경 불가
 
 ## 6. Choice
-- `internal_type=choice` 필드의 값은 해당 (table, element)의 `sys_choice` 중 `inactive=false`인 value만 허용 (400)
+- `internal_type=choice` 필드의 값은 해당 (table, element)의 `sys_choice` 중 `inactive=false`인 value만 허용 (400). 언어별 행 중 하나라도 `inactive`면 허용하지 않는다 (P-19)
 - 상속 테이블은 자기 테이블 choice가 없으면 조상 테이블의 choice 사용
 - language: M2는 `en`/`ko` 저장만, 표시값은 사용자 language → 없으면 `en`
 

@@ -58,6 +58,7 @@ public class PackageLoader {
   private static final Map<String, List<String>> TRANSLATION_KEYS =
       Map.of(
           "sys_language", List.of("id"),
+          "sys_choice", List.of("name", "element", "value", "language"),
           "sys_ui_message", List.of("key", "language"),
           "sys_documentation", List.of("name", "element", "language"),
           "sys_translated", List.of("name", "element", "value", "language"));

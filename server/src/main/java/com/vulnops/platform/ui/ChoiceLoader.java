@@ -48,7 +48,8 @@ public class ChoiceLoader {
                 0,
                 DisplayMode.FALSE)
             .rows();
-    // 같은 값의 여러 언어 행 중 사용자 언어 → 기본 언어 → en 순으로 라벨을 고른다. 활성 행이 하나라도 있으면 활성
+    // 같은 값의 여러 언어 행 중 사용자 언어 → 기본 언어 → en 순으로 라벨을 고른다. 어느 언어든 비활성 행이 있으면 비활성 (관리자가 끈 값이 언어팩의 행으로
+    // 되살아나지 않게)
     Map<String, Choice> byValue = new LinkedHashMap<>();
     Map<String, Integer> rankOf = new LinkedHashMap<>();
     for (RecordData r : rows) {
@@ -64,7 +65,7 @@ public class ChoiceLoader {
         rankOf.put(value, rank);
         continue;
       }
-      boolean mergedInactive = cur.inactive() && inactive;
+      boolean mergedInactive = cur.inactive() || inactive;
       boolean better = rank < rankOf.get(value);
       byValue.put(value, new Choice(value, better ? label : cur.label(), mergedInactive));
       if (better) {
