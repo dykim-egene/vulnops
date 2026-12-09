@@ -73,6 +73,7 @@ public class RecordService {
           "sys_number_counter",
           "syslog",
           "sysauto_run",
+          "sysevent",
           // Update Set 이관 상태 (P-07 §4): 상태 전이는 Update Set API로만
           "sys_remote_update_set",
           "sys_remote_update_entry",

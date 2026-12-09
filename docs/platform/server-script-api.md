@@ -88,6 +88,8 @@ current.setValue('severity', VulnUtils.severityFromCvss(current.getValue('cvss_s
   - 제한 시간 60초(`vulnops.script.async-timeout`). 실패해도 자동 재시도하지 않는다 (`sys_job.state=failed`).
   - async BR이 다시 async BR을 일으키는 깊이는 5까지. 넘으면 등록하지 않고 syslog에 남긴다.
   - Update Set Commit·Back out과 Package Loader 적용 중에는 등록하지 않는다.
+- `gs.eventQueue(name, record, parm1, parm2)`: 등록부(`sysevent_register`)에 있는 이벤트를 발생시킨다 (P-12 §A.7). `record`는 Record 객체 또는 null, parm은 각각 4,000자까지다. 현재 트랜잭션에 들어가므로 저장이 롤백되면 이벤트도 없다. 등록하지 않은 이름이나 등록부와 다른 테이블의 레코드는 오류다. Update Set Commit·Back out 중에는 발생하지 않는다.
+- 스크립트 액션(`sysevent_script_action`)의 스크립트는 `event`(name, table, document, parm1, parm2 — 읽기 전용)와 `current`(대상 레코드의 최신 값, 없으면 null)를 받는 함수 본문이다. 권한·제한 시간·재시도 규칙은 async BR과 같다.
 - 예약 작업(`sysauto_script`)의 스크립트는 인자 없는 함수 본문이다 (P-12 §A.5). 정의의 `run_as` 사용자 권한으로 실행하고 레코드 저장은 호출마다 커밋된다. 제한 시간은 정의에서 정한다(기본 60초, 최대 300초). `gs.info` 등의 로그는 syslog와 실행 기록(`sysauto_run.log`, 4,000자)에 남는다.
 - Package Loader 적용 중에는 스크립트 BR을 실행하지 않는다.
 

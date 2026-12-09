@@ -180,6 +180,13 @@
       const list = args === undefined || args === null ? [] : Array.isArray(args) ? args : [args];
       return vo.getMessage(String(key), JSON.stringify(list.map((a) => str(a))));
     },
+    // 등록된 이벤트를 발생시킨다. record는 Record 객체 또는 null
+    eventQueue: (name, record, parm1, parm2) => {
+      const h = handleOf(record);
+      if (record !== null && record !== undefined && !h) throw new Error('eventQueue: record must be a Record or null');
+      const parm = (v) => (v === undefined || v === null ? null : String(plain(v)));
+      vo.eventQueue(String(name), h, parm(parm1), parm(parm2));
+    },
     nowDateTime: () => vo.nowDateTime(),
     addErrorMessage: (message) => vo.addErrorMessage(String(message)),
   });
@@ -272,5 +279,6 @@
     newObject: () => ({}),
     stringify: (v) => (v === undefined ? null : JSON.stringify(v)),
     parse: (s) => JSON.parse(s),
+    frozen: (s) => deepFreeze(JSON.parse(s)),
   });
 });

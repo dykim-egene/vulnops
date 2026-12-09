@@ -39,12 +39,21 @@ public class JobQueue {
    * @return 깊이 상한을 넘어 등록하지 않았으면 false (syslog에 남긴다. 호출자의 저장은 막지 않는다)
    */
   public boolean enqueue(RecordContext ctx, JobRequest request) {
+    Integer parent = RUNNING_DEPTH.get();
+    return enqueue(ctx, request, parent == null ? 0 : parent + 1);
+  }
+
+  /** 실행 중인 작업을 나눈 작업. 나누기만 하는 단계는 깊이에 세지 않는다. */
+  public boolean enqueueDerived(RecordContext ctx, JobRequest request) {
+    Integer parent = RUNNING_DEPTH.get();
+    return enqueue(ctx, request, parent == null ? 0 : parent);
+  }
+
+  private boolean enqueue(RecordContext ctx, JobRequest request, int depth) {
     JobHandler handler = worker.getObject().handler(request.type());
     if (handler == null) {
       throw new IllegalArgumentException("unknown job type: " + request.type());
     }
-    Integer parent = RUNNING_DEPTH.get();
-    int depth = parent == null ? 0 : parent + 1;
     if (depth > MAX_DEPTH) {
       syslog.write(
           ctx.tenant(),
@@ -77,6 +86,17 @@ public class JobQueue {
           @Override
           public void afterCommit() {
             worker.getObject().wake(tenant);
+          }
+        });
+  }
+
+  /** 현재 트랜잭션이 커밋되면 예약을 큐에 다시 맞춘다. */
+  void planAfterCommit(TenantKey tenant) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            worker.getObject().schedulesChanged(tenant);
           }
         });
   }

@@ -2,17 +2,13 @@ package com.vulnops.platform.script;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
-import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.TableMeta;
-import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordContext.CaptureMode;
 import com.vulnops.platform.record.RecordData;
-import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner;
 import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.query.EncodedQuery;
-import com.vulnops.platform.record.query.RecordMatcher;
 import com.vulnops.platform.script.ScriptCache.BusinessRule;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,20 +41,17 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
 
   private final ScriptCache cache;
   private final ScriptRunner runner;
-  private final DictionaryService dictionary;
-  private final ObjectProvider<RecordService> records;
+  private final ScriptConditions conditions;
   private final ObjectProvider<AsyncRuleJob> asyncRules;
 
   public ScriptBusinessRuleRunner(
       ScriptCache cache,
       ScriptRunner runner,
-      DictionaryService dictionary,
-      ObjectProvider<RecordService> records,
+      ScriptConditions conditions,
       ObjectProvider<AsyncRuleJob> asyncRules) {
     this.cache = cache;
     this.runner = runner;
-    this.dictionary = dictionary;
-    this.records = records;
+    this.conditions = conditions;
     this.asyncRules = asyncRules;
   }
 
@@ -179,25 +172,8 @@ public class ScriptBusinessRuleRunner implements BusinessRuleRunner {
 
   private boolean conditionMatches(
       RecordContext ctx, TableMeta table, BusinessRule br, RecordData record) {
-    if (br.condition() == null || br.condition().isBlank() || record == null) {
-      return true;
-    }
-    String resolved = runner.resolveDynamicValues(ctx, br.condition());
-    RecordContext system = RecordContext.system(ctx.tenant());
-    Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
-    RecordMatcher matcher =
-        new RecordMatcher(
-            tables::get, (t, id) -> records.getObject().get(system, t, id, DisplayMode.FALSE));
-    try {
-      return matcher.matches(table, record, EncodedQuery.parse(resolved));
-    } catch (ApiException e) {
-      throw new ScriptException(
-          ScriptException.Kind.RUNTIME,
-          ScriptRunner.GENERIC_ERROR,
-          "Business Rule " + br.name() + " condition error: " + e.getMessage(),
-          null,
-          null);
-    }
+    return record == null
+        || conditions.matches(ctx, table, br.condition(), record, "Business Rule " + br.name());
   }
 
   private void assignApiName(RecordContext ctx, RecordData current) {

@@ -56,6 +56,8 @@ declare const gs: {
   getUserName(): string;
   hasRole(role: string): boolean;
   getProperty(name: string, defaultValue?: string): string | null;
+  /** 등록된 이벤트를 발생시킨다 (P-12 §A.7). 저장이 롤백되면 이벤트도 없다. parm은 각각 4,000자까지 */
+  eventQueue(name: string, record: Record | null, parm1?: string | null, parm2?: string | null): void;
   /** 현재 UTC ISO-8601 (초 단위) */
   nowDateTime(): string;
   /** abort 시 응답 메시지 */

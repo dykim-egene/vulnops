@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react';
 import type { DisplayRecord } from '../../api/table';
+import { JobPanel } from './JobPanel';
 import { OAuthClientPanel } from './OAuthClientPanel';
 import { RemoteInstancePanel } from './RemoteInstancePanel';
 import { RemoteUpdateSetPanel } from './RemoteUpdateSetPanel';
 import { RestTestCollectionPanel } from './RestTestCollectionPanel';
+import { ScheduledJobPanel } from './ScheduledJobPanel';
 import { ScriptUsagesPanel } from './ScriptUsagesPanel';
 import { TableFieldsPanel } from './TableFieldsPanel';
 import { UpdateSetPanel } from './UpdateSetPanel';
@@ -18,7 +20,7 @@ export interface FormExtensionProps {
 }
 
 /**
- * 플랫폼 `sys_` 테이블 전용 폼 확장 패널 (P-08 §9.2). 앱(`x_`) 테이블은 등록할 수 없다 — 업무 화면은 메타데이터로만 만든다
+ * 플랫폼 `sys` 테이블 전용 폼 확장 패널 (P-08 §9.2). 앱(`x_`) 테이블은 등록할 수 없다 — 업무 화면은 메타데이터로만 만든다
  * (client/CLAUDE.md). 테이블 이름 분기는 이 레지스트리에만 둔다.
  */
 const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProps>[]>> = {
@@ -29,9 +31,11 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sys_oauth_client: [OAuthClientPanel],
   sys_remote_instance: [RemoteInstancePanel],
   sys_rest_test_collection: [RestTestCollectionPanel],
+  sys_job: [JobPanel],
+  sysauto_script: [ScheduledJobPanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<FormExtensionProps>[] {
-  if (!table.startsWith('sys_') || !Object.hasOwn(REGISTRY, table)) return [];
+  if (!table.startsWith('sys') || !Object.hasOwn(REGISTRY, table)) return [];
   return REGISTRY[table] ?? [];
 }

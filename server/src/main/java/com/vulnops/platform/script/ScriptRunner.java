@@ -3,6 +3,7 @@ package com.vulnops.platform.script;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.event.EventService;
 import com.vulnops.platform.i18n.DateTimeFormats;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.RecordContext;
@@ -62,6 +63,7 @@ public class ScriptRunner implements ScriptHost {
   private final ScriptProperties config;
   private final ObjectProvider<RecordService> records;
   private final ObjectProvider<RestMessageService> restMessages;
+  private final ObjectProvider<EventService> events;
   private final TranslationService translations;
   private final DateTimeFormats dateTimeFormats;
 
@@ -73,6 +75,7 @@ public class ScriptRunner implements ScriptHost {
       ScriptProperties config,
       ObjectProvider<RecordService> records,
       ObjectProvider<RestMessageService> restMessages,
+      ObjectProvider<EventService> events,
       TranslationService translations,
       DateTimeFormats dateTimeFormats) {
     this.dateTimeFormats = dateTimeFormats;
@@ -84,6 +87,7 @@ public class ScriptRunner implements ScriptHost {
     this.config = config;
     this.records = records;
     this.restMessages = restMessages;
+    this.events = events;
   }
 
   @Override
@@ -103,6 +107,11 @@ public class ScriptRunner implements ScriptHost {
   @Override
   public RecordService records() {
     return records.getObject();
+  }
+
+  @Override
+  public void eventQueue(String name, TableMeta table, UUID document, String parm1, String parm2) {
+    events.getObject().fire(ScriptExecution.active().ctx(), name, table, document, parm1, parm2);
   }
 
   @Override
@@ -453,6 +462,40 @@ public class ScriptRunner implements ScriptHost {
     } finally {
       logs.addAll(lines(sink));
     }
+  }
+
+  /**
+   * 이벤트 스크립트 액션 (P-12 §A.7).
+   *
+   * @param eventJson 스크립트의 {@code event} (읽기 전용)
+   * @param current 대상 레코드의 최신 값. 없으면 null
+   */
+  public void runScriptAction(
+      RecordContext ctx,
+      UUID sysId,
+      int modCount,
+      String name,
+      UUID scope,
+      String script,
+      String eventJson,
+      TableMeta table,
+      RecordData current) {
+    String source = "sysevent_script_action";
+    run(
+        ctx,
+        new FrameSpec(source + ":" + name, source, sysId, cache.scopeName(ctx.tenant(), scope)),
+        false,
+        null,
+        config.asyncTimeout(),
+        ex -> {
+          Value fn =
+              eval(ex, ScriptKind.SCRIPT_ACTION, script, sourceName(source, sysId, modCount));
+          // 변경 비교의 기준이 없으므로 changes()는 false
+          RecordHandle cur =
+              current == null ? null : RecordHandle.async(this, table, current, current.copy());
+          fn.execute(ex.api().getMember("frozen").execute(eventJson), wrap(ex, cur));
+          return null;
+        });
   }
 
   /**

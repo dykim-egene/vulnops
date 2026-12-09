@@ -121,6 +121,10 @@ public final class RecordHandle {
     return ScriptExecution.active().ctx();
   }
 
+  TableMeta table() {
+    return table;
+  }
+
   public boolean aborted() {
     return abort;
   }

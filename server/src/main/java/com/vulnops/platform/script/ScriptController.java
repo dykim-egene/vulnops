@@ -88,7 +88,7 @@ public class ScriptController {
 
   /**
    * @param type business_rule(기본) / script_include / acl / background / expression / client /
-   *     rest_operation / scheduled_job
+   *     rest_operation / scheduled_job / script_action
    */
   public record ValidateRequest(String script, String type) {}
 

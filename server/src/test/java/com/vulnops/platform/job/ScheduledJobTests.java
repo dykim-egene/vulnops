@@ -148,7 +148,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
     String id = create(daily("03:00"));
     schedules.reconcile(TENANT);
     String planned = jobs(id).getFirst();
-    assertThat(runNow(admin, id)).hasStatus(HttpStatus.ACCEPTED);
+    assertThat(runNow(admin, id)).hasStatus(HttpStatus.NO_CONTENT);
     assertThat(runNow(admin, id)).hasStatus(HttpStatus.CONFLICT);
     // 큐를 맞춰도 앞당긴 실행은 취소되지 않는다
     schedules.reconcile(TENANT);
@@ -168,7 +168,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
     Map<String, Object> v = daily("03:00");
     v.put("active", false);
     String off = create(v);
-    assertThat(runNow(admin, off)).hasStatus(HttpStatus.ACCEPTED);
+    assertThat(runNow(admin, off)).hasStatus(HttpStatus.NO_CONTENT);
     await(() -> runs(off).size() == 1 && jobs(off).getFirst().startsWith("done"));
     schedules.reconcile(TENANT);
     assertThat(jobs(off)).hasSize(1);
@@ -189,7 +189,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
         """);
     String id = create(v);
     startWorker();
-    assertThat(runNow(admin, id)).hasStatus(HttpStatus.ACCEPTED);
+    assertThat(runNow(admin, id)).hasStatus(HttpStatus.NO_CONTENT);
     await(() -> runs(id).size() == 1 && "error".equals(runs(id).getFirst().get("state")));
     assertThat((String) runs(id).getFirst().get("log")).contains("ran as " + user + " false");
     assertThat(count("sys_properties WHERE name = 'sched.escalation'")).isZero();
@@ -198,7 +198,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
     Map<String, Object> ghost = daily("03:00");
     String g = create(ghost);
     sql("UPDATE sysauto_script SET run_as = 'no-such-user' WHERE sys_id = '" + g + "'");
-    assertThat(runNow(admin, g)).hasStatus(HttpStatus.ACCEPTED);
+    assertThat(runNow(admin, g)).hasStatus(HttpStatus.NO_CONTENT);
     await(() -> runs(g).size() == 1 && "error".equals(runs(g).getFirst().get("state")));
     assertThat((String) runs(g).getFirst().get("error")).contains("missing or inactive");
     assertThat(runs(g).getFirst().get("log")).isNull();
@@ -238,7 +238,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
   void definitionsAreCapturedButRunsAreNot() {
     String id = create(daily("03:00"));
     startWorker();
-    assertThat(runNow(admin, id)).hasStatus(HttpStatus.ACCEPTED);
+    assertThat(runNow(admin, id)).hasStatus(HttpStatus.NO_CONTENT);
     await(() -> runs(id).size() == 1 && "success".equals(runs(id).getFirst().get("state")));
     assertThat(count("sys_update_entry WHERE name = 'sysauto_script_" + id + "'")).isEqualTo(1);
     assertThat(count("sys_update_entry WHERE name LIKE 'sysauto_run%' OR name LIKE 'sys_job%'"))

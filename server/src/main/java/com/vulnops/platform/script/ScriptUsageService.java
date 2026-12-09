@@ -31,6 +31,7 @@ public class ScriptUsageService {
           new Target("sys_script", "include("),
           new Target("sys_script_include", "include("),
           new Target("sys_security_acl", "include("),
+          new Target("sysevent_script_action", "include("),
           new Target("sys_client_script", "callInclude("),
           new Target("sys_ui_script", "callInclude("));
 

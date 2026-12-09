@@ -20,7 +20,7 @@ public final class FieldAttributes {
 
   private static final Pattern ELEMENT = Pattern.compile("^[a-z][a-z0-9_]{0,79}$");
   private static final Set<String> WIDGETS = Set.of("table_name", "field_name");
-  private static final Set<String> SCRIPT_APIS = Set.of("server", "client");
+  private static final Set<String> SCRIPT_APIS = Set.of("server", "client", "rest", "event");
 
   private FieldAttributes() {}
 

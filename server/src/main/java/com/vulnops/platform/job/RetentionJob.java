@@ -51,6 +51,9 @@ public class RetentionJob implements JobHandler {
               "\"state\" IN ('failed', 'needs_check') AND " + FINISHED,
               FAILED_JOB_DAYS),
           new Target("sysauto_run", JOB_DAYS, "\"state\" <> 'running' AND " + CREATED, 0),
+          new Target("sysevent", JOB_DAYS, "\"state\" = 'processed' AND " + CREATED, 0),
+          new Target(
+              "sysevent", JOB_DAYS, "\"state\" <> 'processed' AND " + CREATED, FAILED_JOB_DAYS),
           new Target("sys_audit", "vulnops.audit.retention_days", CREATED, 0));
 
   private final TenantJdbc tenantJdbc;
