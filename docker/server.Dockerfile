@@ -17,6 +17,10 @@ FROM eclipse-temurin:21.0.13.1_2-jre-noble
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+# 베이스 이미지가 갱신되기 전 나온 OS 보안 패치 (Trivy HIGH: glibc CVE-2026-136270). 베이스 이미지를 올리면 다시 확인한다
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade libc-bin libc6 locales \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 vulnops \
  && useradd --system --uid 10001 --gid vulnops --no-create-home --shell /usr/sbin/nologin vulnops
 WORKDIR /app
