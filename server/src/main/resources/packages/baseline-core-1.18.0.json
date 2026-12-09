@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.17.0",
+    "version" : "1.18.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:c2f540aa3770fa5c78c186ee9e338ff74ad390407a65428cbc20270cfab7f518"
+    "checksum" : "sha256:9f506df4609d5413ceca7ecbb05dd7a6694b44e58773fc625cb9b0ff2a94ec18"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -2991,6 +2991,146 @@
       "inactive" : false
     }
   }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-ccaa-751e-a69f-28b07d239ef9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-ccac-7f7f-899d-41b35a973bf3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-ccb0-765f-84bd-c2568b2f4af4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-ccdf-79ff-a5d6-0dd8682f575d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cce0-76a0-9e9a-0af15f4ea53b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cce6-7d61-878f-373d9f0d42da",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cd28-764e-bdf2-a93b08c9903d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "state",
+      "value" : "ready",
+      "label" : "Ready",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cd2a-7e2c-b614-7a8ba40f5b37",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "state",
+      "value" : "processed",
+      "label" : "Processed",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cd2d-7e85-8a1e-9796fabd8413",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "type",
+      "value" : "event",
+      "label" : "Event",
+      "sequence" : 40,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25809-cd30-73e0-9346-685e4b5e3e1c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "type",
+      "value" : "script_action",
+      "label" : "Script action",
+      "sequence" : 50,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
     "table" : "sys_db_object",
     "sysId" : "01a22bc4-4c30-7df9-a771-ffd3cfe07e53",
     "action" : "INSERT_OR_UPDATE",
@@ -4002,6 +4142,55 @@
       "no_audit" : true,
       "access" : "public",
       "description" : "Scheduled job run history; written only by the job worker (P-12 §A.5)",
+      "ws_access" : false
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a25809-cc8c-76a5-8b8b-966ce7e0e481",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "label" : "Event Registration",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Events that scripts can fire (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a25809-ccc1-7b31-b72a-e3b30ad01f03",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "label" : "Script Action",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Scripts that run when an event is fired (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a25809-cd03-71be-a843-2b329ab78f61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "label" : "Event",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : false,
+      "no_audit" : true,
+      "access" : "public",
+      "description" : "Fired events; written only by the event service (P-12 §A.7)",
       "ws_access" : false
     }
   }, {
@@ -22850,6 +23039,865 @@
       "column_label" : "Log",
       "internal_type" : "string",
       "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc90-72e5-be4d-fa4453537c61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "",
+      "column_label" : "Event Registration",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc93-7616-8e1f-253081b4e626",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc94-79da-91f2-86217015cb5f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc96-78ea-a3e5-575d518cabc7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc9a-76f0-85a9-276c42d280c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cc9f-742c-bada-d765d8afa341",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cca2-7145-95e8-9204631adc2e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cca3-79f4-96b8-42185697def1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cca5-7a63-ac56-be3ccca57b9a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cca7-7dcf-be19-de1c541fb078",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccb3-76ec-8755-b7cfb14a868d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "name",
+      "column_label" : "Event name",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : true,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccb8-795e-a098-ef759a099eb7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "table_name",
+      "column_label" : "Table",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "widget=table_name"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccbd-7dee-aecb-8fe01f722a50",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "string",
+      "max_length" : 1000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccc4-7a61-bad2-9102f4e5f334",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "",
+      "column_label" : "Script Action",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccc8-7b6a-a9b8-0d8911d28f4b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccca-7006-ba6f-c7db17fff657",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cccc-7cda-b618-cb1a1704dd67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccce-7eba-8d5c-a5464224bfc9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cccf-79ca-afb9-c67ed860fe12",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccd3-7d0c-b581-5eb3440b5984",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccd7-7f2f-96ab-87f04f875589",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccd9-7619-9a78-21bf692d553c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccdd-782a-8ede-35c25f6a44b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cced-7663-b2fd-a238c76ef2ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "name",
+      "column_label" : "Name",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccf0-7f68-ac75-5df25d903dc4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "event_name",
+      "column_label" : "Event name",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccf3-728e-a00d-6b321b5ba893",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "table_name",
+      "column_label" : "Table",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "widget=table_name"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccf7-781c-89c7-124985cd4c57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "condition",
+      "column_label" : "Condition",
+      "internal_type" : "conditions",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "dependent=table_name"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccfa-766f-87c0-a809876c0f70",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "order",
+      "column_label" : "Order",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "100",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-ccfd-78a1-a599-ba89a1d6e780",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd00-7374-ad53-462d1c98b632",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "element" : "script",
+      "column_label" : "Script",
+      "internal_type" : "script",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "script_api=event"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd05-75d2-a9cc-241a7bcd16f2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "",
+      "column_label" : "Event",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd07-75ec-bfa3-6ff33cec2be2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd09-750a-9d18-6a25c9ac8409",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd0a-7710-83a2-14aae5a910a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd0c-70ee-851d-de7c8d7f70aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd0d-7dcc-8836-b503c06caad5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd0e-74c8-a9a7-148c83f1c920",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd0f-7d25-82df-e4b0d3a543b7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "name",
+      "column_label" : "Event name",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd12-72eb-8a2f-709fd66d68b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "table_name",
+      "column_label" : "Table",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd15-7f54-b870-446cb17b82ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "document",
+      "column_label" : "Record",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd18-70f6-a499-51d76ca539d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "parm1",
+      "column_label" : "Parameter 1",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd1a-732d-94a4-5d888143237f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "parm2",
+      "column_label" : "Parameter 2",
+      "internal_type" : "string",
+      "max_length" : 4000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd1d-705e-9899-dc137acb7856",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "user",
+      "column_label" : "User",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd22-7929-903d-f6f54abb1f24",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "state",
+      "column_label" : "State",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "ready",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25809-cd25-72a6-8c44-aa2d362957ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "element" : "processed_at",
+      "column_label" : "Processed at",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
       "reference" : null,
       "mandatory" : false,
       "read_only" : true,

@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.graalvm.polyglot.HostAccess;
 import org.graalvm.polyglot.Value;
 import tools.jackson.databind.JsonNode;
@@ -107,6 +108,22 @@ public final class HostBridge {
   public boolean hasRole(String role) {
     RecordContext ctx = execution().ctx();
     return ctx.system() || ctx.hasRole(role);
+  }
+
+  /**
+   * @param record 대상 레코드 (없으면 null)
+   */
+  @HostAccess.Export
+  public void eventQueue(String name, RecordHandle record, String parm1, String parm2) {
+    if (record != null && record.getUniqueValue() == null) {
+      throw new ScriptApiException("eventQueue: the record is empty");
+    }
+    host.eventQueue(
+        name,
+        record == null ? null : record.table(),
+        record == null ? null : UUID.fromString(record.getUniqueValue()),
+        parm1,
+        parm2);
   }
 
   @HostAccess.Export

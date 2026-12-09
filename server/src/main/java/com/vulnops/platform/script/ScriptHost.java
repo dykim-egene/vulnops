@@ -1,9 +1,11 @@
 package com.vulnops.platform.script;
 
+import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.rest.outbound.RestMessageService;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.graalvm.polyglot.Value;
 
 /** 스크립트 API 객체({@code platform/script/api})가 쓰는 플랫폼 기능 */
@@ -16,6 +18,9 @@ public interface ScriptHost {
 
   /** Outbound REST 메시지 실행 (P-10 §6.6). 실패는 예외가 아니라 결과의 errorCode */
   RestMessageService.Result restMessage(RestMessageService.Call call);
+
+  /** gs.eventQueue — 등록된 이벤트를 현재 트랜잭션에 넣는다 (P-12 §A.7) */
+  void eventQueue(String name, TableMeta table, UUID document, String parm1, String parm2);
 
   /** System Property 값 (없으면 empty) */
   Optional<String> property(String name);

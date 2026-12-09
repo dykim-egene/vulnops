@@ -129,7 +129,7 @@
 - [x] spec 승인: P-12 §A (2026-12-08)
 - [x] M8.2 1단계: 작업 큐, async BR (baseline-core 1.16.0 / baseline-security 1.11.0 / lang-ko 1.6.0, `V202612111000__job_queue.sql`) (2026-12-08)
 - [x] M8.2 2단계: 예약 작업, 보존 기간 정리 (baseline-core 1.17.0 / baseline-security 1.12.0 / baseline-system 1.12.0 / lang-ko 1.7.0, `V202612121000__scheduled_job.sql`) (2026-12-08)
-- [ ] M8.2 3단계: 이벤트, 스크립트 액션, 관리 화면
+- [x] M8.2 3단계: 이벤트, 스크립트 액션, 관리 화면 (baseline-core 1.18.0 / baseline-security 1.13.0 / baseline-system 1.13.0 / lang-ko 1.8.0, `V202612131000__event.sql`) (2026-12-09)
 - [ ] M8.3 알림 메일 (P-12)
 - [ ] M8.3a 결재 (P-23)
 - [ ] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API 트리거, 실행 기록

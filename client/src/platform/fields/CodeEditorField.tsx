@@ -13,12 +13,12 @@ type Editor = ReturnType<Monaco['editor']['create']>;
 
 /**
  * script·json 필드: Monaco 편집기 (P-08 §6.3, 지연 로드). 불러오기 전이나 실패하면 고정폭 textarea.
- * script는 `attributes.script_api`(server/client/rest)로 자동완성 정의를 고르고, 422 줄·열은 편집기 마커로도 표시한다.
+ * script는 `attributes.script_api`(server/client/rest/event)로 자동완성 정의를 고르고, 422 줄·열은 편집기 마커로도 표시한다.
  */
 export function CodeEditorField(p: FieldWidgetProps) {
   const language = p.info.type === 'json' ? 'json' : 'javascript';
   const declared = p.info.attributes.script_api;
-  const api: ScriptApi = declared === 'client' || declared === 'rest' ? declared : 'server';
+  const api: ScriptApi = declared === 'client' || declared === 'rest' || declared === 'event' ? declared : 'server';
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<Editor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);

@@ -21,7 +21,9 @@ public enum ScriptKind {
   /** Scripted REST operation (P-10 §3.3): 함수 본문, 인자 request·response */
   REST_OPERATION("(function (request, response) {", "\n})"),
   /** 예약 작업 (P-12 §A.5): 인자 없는 함수 본문 */
-  SCHEDULED_JOB("(function () {", "\n})");
+  SCHEDULED_JOB("(function () {", "\n})"),
+  /** 이벤트 스크립트 액션 (P-12 §A.7): 함수 본문, 인자 event·current */
+  SCRIPT_ACTION("(function (event, current) {", "\n})");
 
   private final String prefix;
   private final String suffix;
@@ -47,6 +49,7 @@ public enum ScriptKind {
       case "sys_client_script", "sys_ui_script" -> CLIENT;
       case "sys_ws_operation" -> REST_OPERATION;
       case "sysauto_script" -> SCHEDULED_JOB;
+      case "sysevent_script_action" -> SCRIPT_ACTION;
       default -> BUSINESS_RULE;
     };
   }

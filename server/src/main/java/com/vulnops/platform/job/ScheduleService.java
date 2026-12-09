@@ -93,6 +93,11 @@ public class ScheduleService {
       return payload.path("manual").asBoolean(false);
     }
 
+    /** 앞당긴 실행을 취소한 것이면 원래 회차는 남긴다. */
+    boolean skipped() {
+      return payload.path("cancelled_by_admin").asBoolean(false) && !manual();
+    }
+
     boolean matches(Planned p) {
       return p != null && p.schedule().fingerprint().equals(payload.path("schedule").asString(""));
     }
@@ -136,6 +141,11 @@ public class ScheduleService {
         && last.matches(p)
         && !"cancelled".equals(last.state())) {
       return p.schedule().next(last.finishedAt(), plannedAt(last.payload()));
+    }
+    if (last != null && last.skipped() && last.matches(p)) {
+      // 관리자가 이번 회차를 취소했다
+      Instant planned = plannedAt(last.payload());
+      return p.schedule().next(planned.isAfter(now) ? planned : now, planned);
     }
     if (p.schedule() instanceof Schedule.Once) {
       Instant oldest = now.minus(ONCE_GRACE);
