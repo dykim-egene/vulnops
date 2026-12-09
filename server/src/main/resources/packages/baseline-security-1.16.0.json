@@ -1,0 +1,5132 @@
+{
+  "manifest" : {
+    "name" : "baseline-security",
+    "scope" : "global",
+    "version" : "1.16.0",
+    "type" : "baseline",
+    "dependsOn" : [ "baseline-core" ],
+    "createdOn" : "2026-12-09T00:00:00Z",
+    "checksum" : "sha256:52dc8d90c0feb2f349720eafd0848f222aeaefbd6fefddd541ad1e76cd4f49d1"
+  },
+  "entries" : [ {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dc9-7bb4-b408-2a98d6941fab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dcb-70d8-9e95-a9a474d6d9e5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dcd-72cf-87f5-c105392528d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dcf-7445-8a71-353de4c001e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dd1-762c-a3e3-14618d34e5aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : false,
+      "description" : "Superseded in baseline-security 1.1.0 by open *.* default"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dd3-71c7-a190-86c849ad3fab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : false,
+      "description" : "Superseded in baseline-security 1.1.0 by open *.* default"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dd5-7e57-b780-f6b6ef36645f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_scope",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dd7-77f1-ba65-5e64a445eb64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_scope",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dd9-7dda-b3f6-79007bc7743c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_scope",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4ddb-7617-b034-54a198ce1cb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_glide_object",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4ddd-7eff-9a56-21916b2314c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_glide_object",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4ddf-7f8b-bec9-4761fc00aa61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_glide_object",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4de1-7101-bb71-4314bd9fd65e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_db_object",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4de3-7939-91a1-146d359470f7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_db_object",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4de5-7a7c-b461-348484c60014",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_db_object",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4de7-71a6-8725-4240b9448a14",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_dictionary",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4de9-7a29-945b-4c9213381a62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_dictionary",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4deb-7116-946b-1f6be687569d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_dictionary",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4ded-77a7-9d58-ac9054eaf0c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_choice",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4def-72af-857a-e0d196f0c568",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_choice",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4df1-73d4-b290-8f0aef5f82d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_choice",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4df3-78e0-aa7a-e2f732990b4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_number",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4df5-7313-b109-283b47888832",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_number",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4df7-7994-9462-b5331511dd19",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_number",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4df9-7d2b-876f-86bbecdbe84a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_properties",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dfb-7ed2-bbee-e3daa093768c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_properties",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dfd-771d-b2e5-17f900ce2c89",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_properties",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4dff-7b29-9cbd-c5b7532bc394",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e01-7d7d-a6e3-24c4eadb769a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e03-7166-86f2-ee98d45eaef4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e05-7159-9197-8237c1843f27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role_contains",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e07-7562-980d-8dc3bbe763c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role_contains",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e09-7eb3-b4d7-521448f9eae1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_role_contains",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Core metadata: admin only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e0b-7232-928e-8882bf3a603b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e0d-7cf8-b66b-43802e6d65cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e0f-78a0-890f-53c18bb3d7d9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e11-793a-8cd5-e033d610f1ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl_role",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e13-726b-8248-b33ac43b260c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl_role",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22bc4-4e15-7600-8676-42ac9dcd1d4d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl_role",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Security config: security_admin (elevated) only"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b001-7c74-83c1-eed279f2cfea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: field access follows record ACL"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b002-7669-847c-08ecf15856d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: field access follows record ACL"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b003-7a69-8f22-54e0cb9d1268",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Security config: admin read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b005-7fd8-be5d-8fec701c84a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl_role",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Security config: admin read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b007-73c1-b60e-4f6e09521f7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "sys_id=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Users read their own record"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a22ee6-b008-70a4-9636-3527a35ba928",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User records: admin read"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2305c-71ee-7229-877e-6ff80fc8c41f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_audit",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Audit history: admin read (P-11)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-302f-7f90-b51a-36ad816e0044",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3033-73e8-8ac0-32a1380c13bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3037-7f0a-a9aa-d165846c6b07",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-303b-7595-bc99-7da168858e94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-303f-744d-8a6b-e897f222f37a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3043-7512-8fa9-39ff157d2222",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3047-7393-ad57-ae4699ea2f23",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-304c-74d2-937a-754cf3d3edb0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3050-7e15-aecd-14ce1dab0337",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3054-74e1-967c-5c6438039259",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3058-7f99-a9c9-8b45cda449f2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-305c-7b69-886b-d5eba0bb2ab7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_script_include.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripts: admin, script_admin (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3060-72bd-8bb0-d4aa7e96b3db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "syslog",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "System log: admin, script_admin read (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3064-78af-bce0-db1a3a1579a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "syslog.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "System log: admin, script_admin read (P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23071-3068-79ff-951f-e9f880564f6b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "script_include",
+      "operation" : "execute",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: only admin can call client_callable Script Includes (apps add an execute ACL per Include, P-06)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117b-70a9-924c-31160761e623",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117c-7615-ae56-71eac26b180d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117e-766b-9a55-0931dfb2e38c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-117f-7a35-b016-7d97f1940f32",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_bookmark",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1180-7804-9642-3bc1f98a764d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1182-70a9-b468-7b7ef2484183",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1183-74b9-b11c-fb805f2ecab4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1184-7de6-9652-5178ea1fd841",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_navigator_history",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1186-7a41-800e-a61668d35ffb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1187-7026-8e1a-6c3e60acdc6d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-1188-77ad-ba11-91ef131183e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118a-7d0b-92e2-8a5e209d1712",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_list_user",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118b-7b31-9565-a0c47b40ed01",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: any user creates own (user forced by platform, P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118c-77db-8750-7e4e18bdae87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118d-7da2-b716-894f3e3291cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-118f-713d-a15b-666ef15590f7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_preference",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "User data: own records only (P-09 §7.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2345f-11af-75cf-bca4-1ebd8574c11e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_properties",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "nameSTARTSWITHvulnops.ui.^ORnameINvulnops.sys.default_time_zone,vulnops.sys.date_format,vulnops.sys.time_format,vulnops.sys.first_day_of_week^private=false",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "UI properties (vulnops.ui.*, default time zone, date and time formats; public): any user reads (P-08 §6.3, P-09 §2.4, P-19 §4.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-020d-79d0-8afd-78bcf33973f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0213-7bb2-8a78-55ce28fe0890",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-021a-7ccf-b8fb-90bc0e0f05a4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0221-76aa-86ce-50853eec345f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0228-70a3-b7cb-7633f4a223c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-022e-7b6b-9ad1-e509a6f7e6ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_definition.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0235-7ec3-a5d5-e3cbe004f193",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-023c-7a5b-bd20-17b5b067de0c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0243-7b30-a3de-1ac7fd58f00d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-024a-7cb5-a8e8-ffad32e50262",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0250-7326-a6d2-92bce384bc46",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-0257-70d7-a6dc-0b7dbc18000d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ws_operation.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scripted REST: admin, script_admin"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23f22-025d-7c66-9b96-97788c631215",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "*",
+      "type" : "rest_endpoint",
+      "operation" : "execute",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Default: all authenticated users (restricted by operation roles and per-API ACLs, P-10 §3.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68ee-7cef-9479-8d2755ec6bca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f0-7c74-a545-28a6b653fa74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f2-7263-a196-907f09128d43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f5-7cb1-9d84-3dad997e4aa9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68f7-7224-9227-f3580c92b3c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68fa-7b50-a1eb-858c254244e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_oauth_client.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "OAuth client: admin (P-10 §5.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-68fd-7dda-9486-80f7e575f4b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_api_log",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "API log: admin read only (P-10 §5.6)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a23fb2-6900-7d67-9aef-ebb3a6384d8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_api_log.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "API log: admin read only (P-10 §5.6)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1410-7457-8822-f13d68b99f0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1414-79e9-b720-f8643f54cc06",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1418-7f86-8812-f91f0443ae2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-141c-73a7-8dad-6d077dd41bd7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1420-76dc-8afa-fd739991f8f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1424-7485-84d4-70cc87f3cfe9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Credential: admin (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1428-73e8-a0de-3dd1f2e57a5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-142e-731d-82d2-cefd508171cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1434-7ce4-b99b-76e46b26ef0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-143a-75aa-bcfb-07568510b6b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1440-7dda-80c0-0ecc03e4e7be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1446-7121-84f0-41945f102229",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-144c-73e4-97d5-1364929fc66b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1452-782b-ada7-3fb191f9f14c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1458-7eb5-93c1-3cf7896efabe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-145e-7360-9be7-bdf96869f94a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1464-73e4-aba9-a8c1f052a77e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-146a-7c60-ad78-a59ac68fae5a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_message_fn.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST message: admin, script_admin (P-10 §6.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1470-7d7e-bb4e-ae35a289a8c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1474-77ba-a803-a88565bc0b58",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1478-7b45-820a-45f4ad6a9e31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-147c-78e8-ac9b-03b5e6723baa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1480-7d25-8c20-9c71e254eb5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1484-75b2-9e92-f54b2983ea9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_remote_instance.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Remote instance: admin (P-10 §6.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24006-1488-713a-90b8-be212d23e85d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_credential.secret",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : false,
+      "active" : true,
+      "description" : "Credential secret: security_admin (elevated) only (P-10 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a02-7805-bf95-c75951808e55",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a0a-787b-b08a-7e96922ef29e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a12-7d0a-9ced-794f25eca384",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a18-723f-950b-2a23409485a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a1e-79e6-8393-b122f26f65c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a24-7a21-836f-ca3967e92cf5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_collection.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a2a-78d6-b21a-bf33611c8b1c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a32-75f4-a8fc-07949720994d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a3a-7447-ae24-db9f18c73b1c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a40-7485-9bf4-2c6cdd53db09",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a46-7065-ba5b-037db586169a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a4c-7ebf-bb54-630e279dfcfc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test: read admin·script_admin·rest_api_explorer, write admin·script_admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a52-7ef8-bf87-179b1ce36f0d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_result",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test result: read admin·rest_api_explorer, delete admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a58-734f-9ff8-6b60e9b83561",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_result.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test result: read admin·rest_api_explorer, delete admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a24037-4a5e-7b3f-90e2-edfdc561f2f1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_rest_test_result",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "REST test result: read admin·rest_api_explorer, delete admin (P-10 §4.4)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254a8-542b-739e-81e3-9ee3578d2a7d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Job queue: admin read only (P-12 §A.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254a8-542d-71b6-bae6-4f6a1fcb1e4e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Job queue: admin read only (P-12 §A.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6a-79e7-9fb5-8b228442df9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6d-7b6b-9186-7baebe44ea95",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c6f-7a1e-9d47-0a2fb034b82e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c71-78e1-a42f-b8b2d55c9219",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c74-79cd-a962-fb77e6d9bda6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c76-71d0-be62-0aeba63d5563",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_script.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled jobs can run as another user: admin only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c78-7677-8d0b-4167693edc6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_run",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled job runs: admin read only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a254d0-6c7b-748f-b975-8859689db891",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysauto_run.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Scheduled job runs: admin read only (P-12 §A.5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd33-7e11-9310-4a7b853e7382",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd37-7f34-a86b-37ff9eaec07e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd3b-7fdd-901a-5c5ebbf80e66",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd3f-7703-ade5-f8e8d3ea1cf6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd44-7d1d-91db-651c6b2cbc5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd49-7856-b13b-28dd4679550c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_register.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd4d-7581-bb0c-618844155ed9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd51-7e8b-80c9-9ec12866d4c4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd55-7d29-9f72-58e2f7ff1f11",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd59-7644-8f38-d0be79539c9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd5e-70d4-ab33-9a49dfe4dfce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd62-712b-b6aa-0a839d2f99d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_script_action.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Events and script actions (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd66-796c-80d5-0065dedbfe60",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Fired events: admin read only (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25809-cd69-7cbf-85ba-b621814b0aba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Fired events: admin read only (P-12 §A.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9532-79e4-b5d1-4ec68ddb2421",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9534-7b89-a8e3-fa81d4e381a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9537-7de8-b19f-e611c8bebfef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953a-7de1-84b4-0e2e5d85f683",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953c-77de-b98d-0d1008095db1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953f-7a64-bb36-5bdab019df03",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9542-75af-926b-31bf7f7cebe4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_log",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9544-787d-aa7a-5042b8f7776c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_log.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9efe-7c3c-9cf4-b8df29e313e3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f01-7737-8a97-99c66b11094b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f03-7779-ba05-12b97820c223",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f05-7b58-9931-2e9e15d1cc6f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f08-7606-94d3-cfc97b131d7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f0a-7b3c-89a7-eb4a4f58a197",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f0c-738e-97a0-3b0c1d298bbc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f0f-7c1e-9ca4-2fd11f6b1ba7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f11-7aa8-851a-48aea0e14a23",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f14-7a8a-948b-8ea69bd61ab1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f16-7f79-9735-f050488a96f8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f18-7ab8-95a3-3e98af090202",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_template.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f1b-7b3d-849b-b6477592008b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f1d-7601-95ca-2885dbe4f246",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f20-7fa9-9b5d-132b03030a1d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f22-79e5-9d66-763b1b79887e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f24-7f93-8b28-cbdbc01d769c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2592f-9f27-76ea-866c-96ffdfdd8dab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_layout.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25963-0b41-721d-820a-a35e95359483",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notification preferences: admin read; users change their own through My notifications (P-12 §B.6)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25963-0b44-7096-9ce1-ded962eb42a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notification preferences: admin read; users change their own through My notifications (P-12 §B.6)"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dc9-7bb4-b408-2a98d6941fab",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dcc-7964-afd5-74cb558c96c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dcb-70d8-9e95-a9a474d6d9e5",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dce-7880-afb3-08730e68e308",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dcd-72cf-87f5-c105392528d7",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dd0-71bb-9830-354b0e14069c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dcf-7445-8a71-353de4c001e8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dd2-749e-8ad6-bfb332a3569b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dd1-762c-a3e3-14618d34e5aa",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dd4-7497-a810-f5723e7d3c4c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dd3-71c7-a190-86c849ad3fab",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dd6-729c-85c1-002e45301cf8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dd5-7e57-b780-f6b6ef36645f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dd8-778d-905e-14917da7e99d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dd7-77f1-ba65-5e64a445eb64",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dda-7e36-b337-c94571b71d57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dd9-7dda-b3f6-79007bc7743c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4ddc-79ed-a55a-e9094bf091cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4ddb-7617-b034-54a198ce1cb4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dde-7d5a-8c3d-6d6e77e3cda3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4ddd-7eff-9a56-21916b2314c0",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4de0-7729-99e8-5cda6ec6ee96",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4ddf-7f8b-bec9-4761fc00aa61",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4de2-7506-baf3-59cc9e31ce7c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4de1-7101-bb71-4314bd9fd65e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4de4-75e2-a155-641f18512980",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4de3-7939-91a1-146d359470f7",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4de6-7a59-af35-c10002b2a939",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4de5-7a7c-b461-348484c60014",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4de8-7abc-bb5f-c15197939edb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4de7-71a6-8725-4240b9448a14",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dea-748f-9f25-839571911274",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4de9-7a29-945b-4c9213381a62",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dec-760e-8268-cb78df91300a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4deb-7116-946b-1f6be687569d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dee-7fea-8a2a-13d94afc7e94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4ded-77a7-9d58-ac9054eaf0c3",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4df0-7f1c-b1b5-7a72884b9a5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4def-72af-857a-e0d196f0c568",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4df2-7547-86e8-cb2cac3ed479",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4df1-73d4-b290-8f0aef5f82d5",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4df4-7dbd-bc7f-b7360faa1e40",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4df3-78e0-aa7a-e2f732990b4f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4df6-7048-8d14-72fe5961dd0f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4df5-7313-b109-283b47888832",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4df8-78fb-802a-05cc697e5d16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4df7-7994-9462-b5331511dd19",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dfa-7590-a1ab-149f98f67d84",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4df9-7d2b-876f-86bbecdbe84a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dfc-79ce-a243-3663544338c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dfb-7ed2-bbee-e3daa093768c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4dfe-73fa-8742-417ccf109077",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dfd-771d-b2e5-17f900ce2c89",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e00-7b66-a5af-839ac44db593",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4dff-7b29-9cbd-c5b7532bc394",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e02-7cee-ba1a-5453a7251bb8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e01-7d7d-a6e3-24c4eadb769a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e04-7115-8755-6346ce8c9930",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e03-7166-86f2-ee98d45eaef4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e06-7a96-917d-04eb1d081faf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e05-7159-9197-8237c1843f27",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e08-78ab-8f6b-dc274e51b263",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e07-7562-980d-8dc3bbe763c9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e0a-7599-8786-8ca0856fabd0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e09-7eb3-b4d7-521448f9eae1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e0c-7839-ab1f-53ba7f835e3e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e0b-7232-928e-8882bf3a603b",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e0e-7f88-9876-f414a3b425b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e0d-7cf8-b66b-43802e6d65cf",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e10-7a04-846f-464fd03fa690",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e0f-78a0-890f-53c18bb3d7d9",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e12-76a2-af63-48969c8171c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e11-793a-8cd5-e033d610f1ac",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e14-7582-9ff6-064259b76a2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e13-726b-8248-b33ac43b260c",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22bc4-4e16-7f9b-8dd1-9522dbc5e435",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22bc4-4e15-7600-8676-42ac9dcd1d4d",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b004-73e4-9f05-47036687c11f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b003-7a69-8f22-54e0cb9d1268",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b006-7f38-b6ef-2debbd33d593",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b005-7fd8-be5d-8fec701c84a2",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a22ee6-b009-7298-ac0b-9e2431c69d31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a22ee6-b008-70a4-9636-3527a35ba928",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2305c-71f0-7353-9648-70b3471d8520",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2305c-71ee-7229-877e-6ff80fc8c41f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3030-703c-a0a7-32ef34b92bd5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-302f-7f90-b51a-36ad816e0044",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3031-7130-9999-b29b4b841e05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-302f-7f90-b51a-36ad816e0044",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3034-76d9-a411-2b6d487ce345",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3033-73e8-8ac0-32a1380c13bd",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3036-75f1-80d8-3d634e39fa93",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3033-73e8-8ac0-32a1380c13bd",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3039-7aac-8968-a096049cc56b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3037-7f0a-a9aa-d165846c6b07",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-303a-7519-acff-7ada509e470b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3037-7f0a-a9aa-d165846c6b07",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-303d-7e00-8137-f571856e6dac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-303b-7595-bc99-7da168858e94",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-303e-75f0-9962-1fe6c1cfc38f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-303b-7595-bc99-7da168858e94",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3041-7c98-9a66-a48b039f855a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-303f-744d-8a6b-e897f222f37a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3042-7650-bb3b-27b9b006dc51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-303f-744d-8a6b-e897f222f37a",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3045-7c19-b353-aaa91cee552c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3043-7512-8fa9-39ff157d2222",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3046-77ca-b612-74d6fc21bb5a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3043-7512-8fa9-39ff157d2222",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3049-77df-bd74-5e25062feddf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3047-7393-ad57-ae4699ea2f23",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-304a-76fc-978c-ad965ccec447",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3047-7393-ad57-ae4699ea2f23",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-304d-7d5b-b408-44e6093be229",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-304c-74d2-937a-754cf3d3edb0",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-304f-79d3-9149-e4ba717c0b9e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-304c-74d2-937a-754cf3d3edb0",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3051-7044-8970-142a4b79db7a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3050-7e15-aecd-14ce1dab0337",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3052-7827-8024-964a44ec64f1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3050-7e15-aecd-14ce1dab0337",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3055-7dae-a922-5b2abb423c8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3054-74e1-967c-5c6438039259",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3056-73a4-9f81-904d56c41602",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3054-74e1-967c-5c6438039259",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3059-7190-8092-4235c8843860",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3058-7f99-a9c9-8b45cda449f2",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-305a-7e84-bfd8-defeeeb9a43f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3058-7f99-a9c9-8b45cda449f2",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-305d-7192-bb4b-3f673ab1166b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-305c-7b69-886b-d5eba0bb2ab7",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-305f-78e4-a078-0514a4ae744a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-305c-7b69-886b-d5eba0bb2ab7",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3061-768a-9c1a-02561dba65f6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3060-72bd-8bb0-d4aa7e96b3db",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3063-7f41-ae71-1cbe34325d20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3060-72bd-8bb0-d4aa7e96b3db",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3065-701d-938c-d9a357a7a575",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3064-78af-bce0-db1a3a1579a5",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3067-749c-9130-b7a4e0cf662d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3064-78af-bce0-db1a3a1579a5",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23071-3069-77b5-b60c-afcd597a91fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23071-3068-79ff-951f-e9f880564f6b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-020f-7d61-8c94-b07933e20c2f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-020d-79d0-8afd-78bcf33973f3",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0211-7a62-8ca7-a1d3188d6a0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-020d-79d0-8afd-78bcf33973f3",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0216-7621-84eb-9ed46812946c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0213-7bb2-8a78-55ce28fe0890",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0218-7934-8ec2-735319d8b84c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0213-7bb2-8a78-55ce28fe0890",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-021c-708e-81eb-88077b8484e3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-021a-7ccf-b8fb-90bc0e0f05a4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-021f-7748-9e96-2afbae007414",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-021a-7ccf-b8fb-90bc0e0f05a4",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0223-700a-a959-7b0323fe4fa5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0221-76aa-86ce-50853eec345f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0226-7047-9c30-17e3274e0d15",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0221-76aa-86ce-50853eec345f",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-022a-7634-963f-af5617883e53",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0228-70a3-b7cb-7633f4a223c9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-022c-7c53-8e7a-1fc6606206fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0228-70a3-b7cb-7633f4a223c9",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0231-761e-8587-ffacddbee787",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-022e-7b6b-9ad1-e509a6f7e6ff",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0233-742e-9151-56f2844495b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-022e-7b6b-9ad1-e509a6f7e6ff",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0237-78af-97b7-bb4aa025e371",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0235-7ec3-a5d5-e3cbe004f193",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-023a-7565-8c78-c8b0bc0fe238",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0235-7ec3-a5d5-e3cbe004f193",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-023e-7789-ac33-56a4071eedd6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-023c-7a5b-bd20-17b5b067de0c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0241-7802-8ca7-5824c035e732",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-023c-7a5b-bd20-17b5b067de0c",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0245-7467-9b9b-d926141dea40",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0243-7b30-a3de-1ac7fd58f00d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0248-7674-a77c-cd8568478ecc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0243-7b30-a3de-1ac7fd58f00d",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-024c-74e3-831b-c3f3feb3423b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-024a-7cb5-a8e8-ffad32e50262",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-024e-74dc-88d0-b34f44787511",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-024a-7cb5-a8e8-ffad32e50262",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0252-7add-ba20-5a6f92772160",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0250-7326-a6d2-92bce384bc46",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0255-7bb6-b4b4-a624cfa54a4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0250-7326-a6d2-92bce384bc46",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-0259-7c05-8b4f-6d4539845fb3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0257-70d7-a6dc-0b7dbc18000d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23f22-025b-74c6-9b30-9f68d0261605",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23f22-0257-70d7-a6dc-0b7dbc18000d",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68ef-7c2e-8da0-824a36f62a62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68ee-7cef-9479-8d2755ec6bca",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f1-7ffe-8d18-357e0010c1fc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f0-7c74-a545-28a6b653fa74",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f4-78a2-ba32-f5b271fa0da5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f2-7263-a196-907f09128d43",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f6-7b0d-88e5-a850fcf6d14c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f5-7cb1-9d84-3dad997e4aa9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68f9-7685-8fc2-4f5e97ae624d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68f7-7224-9227-f3580c92b3c3",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68fc-7ac0-9b19-ad190f396609",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68fa-7b50-a1eb-858c254244e0",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-68ff-7f20-8eca-d3007ad7551b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-68fd-7dda-9486-80f7e575f4b1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a23fb2-6901-734a-be5e-a06bd13e763c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a23fb2-6900-7d67-9aef-ebb3a6384d8d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1412-7c18-a844-6bf086450b77",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1410-7457-8822-f13d68b99f0a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1416-7c9e-9029-ed6f244c8519",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1414-79e9-b720-f8643f54cc06",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-141a-7be8-8c39-a81ab1454f7c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1418-7f86-8812-f91f0443ae2c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-141e-7b4d-958b-cd94098e9baf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-141c-73a7-8dad-6d077dd41bd7",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1422-7145-bad0-3ff58e37af17",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1420-76dc-8afa-fd739991f8f5",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1426-786c-84f4-f950185f9b22",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1424-7485-84d4-70cc87f3cfe9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-142a-7833-b2dc-80a651b4eaf3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1428-73e8-a0de-3dd1f2e57a5d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-142c-7d42-a7d0-b481e8f4f343",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1428-73e8-a0de-3dd1f2e57a5d",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1430-76cf-ba86-fdfc86767132",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-142e-731d-82d2-cefd508171cb",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1432-739b-8afb-c3e209ad5129",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-142e-731d-82d2-cefd508171cb",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1436-7099-b17c-ff3d28bf1757",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1434-7ce4-b99b-76e46b26ef0a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1438-78a1-beeb-b34891843eb6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1434-7ce4-b99b-76e46b26ef0a",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-143c-777c-9816-04d1ba0ee825",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-143a-75aa-bcfb-07568510b6b8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-143e-7718-a25c-68bc08c42784",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-143a-75aa-bcfb-07568510b6b8",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1442-7d39-bc81-b8f0d05229b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1440-7dda-80c0-0ecc03e4e7be",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1444-76a0-808b-e0d49baaa851",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1440-7dda-80c0-0ecc03e4e7be",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1448-7e17-9f51-258c53d46a7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1446-7121-84f0-41945f102229",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-144a-7c58-ba6d-b9869b370146",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1446-7121-84f0-41945f102229",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-144e-7b14-a9a3-560a5c6a4b46",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-144c-73e4-97d5-1364929fc66b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1450-795f-acdb-c2ef0d0cce2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-144c-73e4-97d5-1364929fc66b",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1454-7c55-89bc-64816da4b0e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1452-782b-ada7-3fb191f9f14c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1456-70e5-8a87-d030267a174f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1452-782b-ada7-3fb191f9f14c",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-145a-7315-9b00-806dbd1327f6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1458-7eb5-93c1-3cf7896efabe",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-145c-74cd-9e98-6db722560e4a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1458-7eb5-93c1-3cf7896efabe",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1460-726d-b5ef-e02a3d1efcdd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-145e-7360-9be7-bdf96869f94a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1462-78c9-a367-8193a0eaf83a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-145e-7360-9be7-bdf96869f94a",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1466-7064-9045-a0c95b7ea0de",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1464-73e4-aba9-a8c1f052a77e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1468-7b29-ba01-7d96540b2400",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1464-73e4-aba9-a8c1f052a77e",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-146c-7e9c-8bfa-06ffbf383305",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-146a-7c60-ad78-a59ac68fae5a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-146e-7e2c-b888-96809dbf24f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-146a-7c60-ad78-a59ac68fae5a",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1472-7893-8162-a949730f3293",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1470-7d7e-bb4e-ae35a289a8c0",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1476-7eca-8d5f-310118681f60",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1474-77ba-a803-a88565bc0b58",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-147a-7719-a870-52a5a1de58b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1478-7b45-820a-45f4ad6a9e31",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-147e-752e-8c2c-982dd8dcdd61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-147c-78e8-ac9b-03b5e6723baa",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1482-7002-a67a-cc39c23a4a3d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1480-7d25-8c20-9c71e254eb5d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-1486-761b-bc8e-f523d635e797",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1484-75b2-9e92-f54b2983ea9f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24006-148a-77db-9503-81dd289ac516",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24006-1488-713a-90b8-be212d23e85d",
+      "role" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a04-7447-a1f7-251ee084eb82",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a02-7805-bf95-c75951808e55",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a06-7ab7-a2a1-391ea721ccce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a02-7805-bf95-c75951808e55",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a08-743d-a13c-7a3e37efc1cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a02-7805-bf95-c75951808e55",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a0c-7b4e-9f60-91fb98fcc632",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a0a-787b-b08a-7e96922ef29e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a0e-78b6-a72c-8414e30df93d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a0a-787b-b08a-7e96922ef29e",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a10-73a4-9a6d-0a77edbb17f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a0a-787b-b08a-7e96922ef29e",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a14-7736-95b9-25824116beae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a12-7d0a-9ced-794f25eca384",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a16-70f6-b8fc-32c7f9e047a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a12-7d0a-9ced-794f25eca384",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a1a-76e3-9a54-e3e7a2660d56",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a18-723f-950b-2a23409485a6",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a1c-7410-a102-fbd8d4404784",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a18-723f-950b-2a23409485a6",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a20-75bc-9dbf-079dcc7544cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a1e-79e6-8393-b122f26f65c8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a22-7a0b-812e-48898d433f27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a1e-79e6-8393-b122f26f65c8",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a26-71d9-aff1-d08ef770a91c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a24-7a21-836f-ca3967e92cf5",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a28-7a73-9231-34a5f6df46c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a24-7a21-836f-ca3967e92cf5",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a2c-7798-873a-e8f48a115b0c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a2a-78d6-b21a-bf33611c8b1c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a2e-71fa-a77c-2c4ee97e1068",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a2a-78d6-b21a-bf33611c8b1c",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a30-7240-b43b-f37b4297bd05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a2a-78d6-b21a-bf33611c8b1c",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a34-78a5-af71-449b119221d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a32-75f4-a8fc-07949720994d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a36-7d55-a862-084900fe6ac2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a32-75f4-a8fc-07949720994d",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a38-7321-b6d8-f4edda54e2a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a32-75f4-a8fc-07949720994d",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a3c-72d7-aa6a-57510275eb1e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a3a-7447-ae24-db9f18c73b1c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a3e-7c4f-9e7d-cd80a128008d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a3a-7447-ae24-db9f18c73b1c",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a42-7939-aa76-b49927a43ccc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a40-7485-9bf4-2c6cdd53db09",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a44-7518-a32c-e0f74e77d49c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a40-7485-9bf4-2c6cdd53db09",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a48-7376-9409-3c59a1a264cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a46-7065-ba5b-037db586169a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a4a-7c47-9a5f-09ef6e62786e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a46-7065-ba5b-037db586169a",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a4e-7de3-b048-b7b3dbe22068",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a4c-7ebf-bb54-630e279dfcfc",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a50-709b-a63a-d60157beb825",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a4c-7ebf-bb54-630e279dfcfc",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a54-78e7-a22e-935ce5dae679",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a52-7ef8-bf87-179b1ce36f0d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a56-742d-a1d8-2ad42c61f82d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a52-7ef8-bf87-179b1ce36f0d",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a5a-7b68-9521-84f7f4617f71",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a58-734f-9ff8-6b60e9b83561",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a5c-7f7d-9745-17113a95e87a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a58-734f-9ff8-6b60e9b83561",
+      "role" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a24037-4a60-71eb-b0e3-ada2b0c3613e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a24037-4a5e-7b3f-90e2-edfdc561f2f1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254a8-542c-79b0-b0cc-2037d9cf0f38",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254a8-542b-739e-81e3-9ee3578d2a7d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254a8-542f-779e-a6f3-b69418a2bceb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254a8-542d-71b6-bae6-4f6a1fcb1e4e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c6b-7f81-ba65-3ccf503195ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6a-79e7-9fb5-8b228442df9f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c6e-785f-b779-aa6b102fffec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6d-7b6b-9186-7baebe44ea95",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c70-7b75-8b87-92f80d662955",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c6f-7a1e-9d47-0a2fb034b82e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c73-7768-a583-cf4bf897267e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c71-78e1-a42f-b8b2d55c9219",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c75-7d3c-bbb7-36604404f0ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c74-79cd-a962-fb77e6d9bda6",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c77-75ec-b0d5-853cf48e2545",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c76-71d0-be62-0aeba63d5563",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c7a-767f-b0ea-0e392aadb168",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c78-7677-8d0b-4167693edc6a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a254d0-6c7c-7b96-b5f7-d2826fe962c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a254d0-6c7b-748f-b975-8859689db891",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd34-7eb3-b18d-8e5e5639f55b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd33-7e11-9310-4a7b853e7382",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd36-7db6-b77f-67dfce36b01b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd33-7e11-9310-4a7b853e7382",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd39-7309-a05b-224bbcd481aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd37-7f34-a86b-37ff9eaec07e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd3a-7cb9-b94b-c1dc2eedefb8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd37-7f34-a86b-37ff9eaec07e",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd3d-75c0-9536-002b5e3737fe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd3b-7fdd-901a-5c5ebbf80e66",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd3e-7a52-922c-4c1c69e7962d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd3b-7fdd-901a-5c5ebbf80e66",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd41-7b7f-b18d-b95c5f8698c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd3f-7703-ade5-f8e8d3ea1cf6",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd42-74d4-8773-338bf8e4a48d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd3f-7703-ade5-f8e8d3ea1cf6",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd46-7fa5-bd50-c4138b7f80af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd44-7d1d-91db-651c6b2cbc5b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd47-7305-96fc-304b4498f46c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd44-7d1d-91db-651c6b2cbc5b",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd4a-7ebe-8b63-b85187cb0efc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd49-7856-b13b-28dd4679550c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd4b-7e0b-9d6c-3a632cc433d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd49-7856-b13b-28dd4679550c",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd4e-709b-9bb7-f523ca2e9207",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd4d-7581-bb0c-618844155ed9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd4f-7c0f-910e-3c6ff0bf850c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd4d-7581-bb0c-618844155ed9",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd52-77bf-bbfe-84036c8d3191",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd51-7e8b-80c9-9ec12866d4c4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd53-7f23-a2fd-3d365ad7771a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd51-7e8b-80c9-9ec12866d4c4",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd56-75d4-ada2-b0d6236817d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd55-7d29-9f72-58e2f7ff1f11",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd58-77de-a9e5-189d6049ab70",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd55-7d29-9f72-58e2f7ff1f11",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd5b-79c5-b808-bf4cc69807ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd59-7644-8f38-d0be79539c9b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd5c-7ed2-98f4-70bfedaabdda",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd59-7644-8f38-d0be79539c9b",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd5f-725f-ac85-78fc5e49dc55",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd5e-70d4-ab33-9a49dfe4dfce",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd61-7705-be5b-1e27363fcca7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd5e-70d4-ab33-9a49dfe4dfce",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd63-7e96-a356-be4dcde55cb8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd62-712b-b6aa-0a839d2f99d6",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd65-737e-892f-8236b9a75c62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd62-712b-b6aa-0a839d2f99d6",
+      "role" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd68-7ce7-85f7-d99fd8148c0f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd66-796c-80d5-0065dedbfe60",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25809-cd6b-7cd8-9226-f039ec80b547",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25809-cd69-7cbf-85ba-b621814b0aba",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9533-7da6-a476-19bbac5f29c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9532-79e4-b5d1-4ec68ddb2421",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9536-7002-bf24-75c1320f0f9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9534-7b89-a8e3-fa81d4e381a8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9538-774d-8d81-35452bef6789",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9537-7de8-b19f-e611c8bebfef",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-953b-7194-b532-516142672c5f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953a-7de1-84b4-0e2e5d85f683",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-953e-7230-98ce-ccbabc763f98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953c-77de-b98d-0d1008095db1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9540-75da-b6af-bc9e41ebbad1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953f-7a64-bb36-5bdab019df03",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9543-773e-ae5f-20538de596fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9542-75af-926b-31bf7f7cebe4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9546-7a3f-aed1-8129ce2a4fef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9544-787d-aa7a-5042b8f7776c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9eff-7a21-b03a-12e02bc97164",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9efe-7c3c-9cf4-b8df29e313e3",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f02-787c-916e-20c0e3c0199b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f01-7737-8a97-99c66b11094b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f04-79e9-a94d-6f9c7f672dd0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f03-7779-ba05-12b97820c223",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f06-761c-8260-c39aa0b9cb6d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f05-7b58-9931-2e9e15d1cc6f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f09-7d04-9cfc-4cc0a4f0a750",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f08-7606-94d3-cfc97b131d7e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f0b-76e0-b45c-ce6a2f8dfe96",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f0a-7b3c-89a7-eb4a4f58a197",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f0e-7512-89b7-fd90ab2dabda",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f0c-738e-97a0-3b0c1d298bbc",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f10-77f0-8203-06cfb484591f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f0f-7c1e-9ca4-2fd11f6b1ba7",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f12-7f4b-b2aa-d54ec4e3f088",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f11-7aa8-851a-48aea0e14a23",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f15-799b-9c95-206da95cf2e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f14-7a8a-948b-8ea69bd61ab1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f17-73ce-a50a-998358cd6720",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f16-7f79-9735-f050488a96f8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f1a-7339-9233-9f2ae2c71599",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f18-7ab8-95a3-3e98af090202",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f1c-706e-b50f-78229f1335a0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f1b-7b3d-849b-b6477592008b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f1e-765a-93bc-725e7225db96",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f1d-7601-95ca-2885dbe4f246",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f21-73c6-be72-add97d29ef67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f20-7fa9-9b5d-132b03030a1d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f23-774b-8a26-67a055f7ca1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f22-79e5-9d66-763b1b79887e",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f25-7d35-86fa-1503c95bbcd6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f24-7f93-8b28-cbdbc01d769c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2592f-9f28-730c-a69c-237f122caec8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2592f-9f27-76ea-866c-96ffdfdd8dab",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25963-0b43-7e6c-b33c-8f98c9db261d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25963-0b41-721d-820a-a35e95359483",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25963-0b45-7ea9-a600-3ce5ff87affb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25963-0b44-7096-9ce1-ded962eb42a9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "admin",
+      "description" : "Platform administrator",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dc0-74a7-b45f-262dcc24bdc0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "security_admin",
+      "description" : "Elevated role for security configuration (ACL)",
+      "elevated_privilege" : true,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dc1-7989-973c-6dd16c856c7b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "itil",
+      "description" : "Business user (task fulfiller)",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "rest_api_explorer",
+      "description" : "Use the REST API Explorer",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dc3-747e-8930-d91b42d8474e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "import_admin",
+      "description" : "Manage import sets and transform maps",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a22bc4-4dc4-7920-84b9-01060e447d6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "script_admin",
+      "description" : "Edit server and client scripts, run background scripts",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role",
+    "sysId" : "01a24006-140e-76aa-a0a8-83d523b2ce91",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "update_set_source",
+      "description" : "Read complete update sets from this instance for remote retrieval (P-10 §6.7)",
+      "elevated_privilege" : false,
+      "assignable_by" : null
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "01a22bc4-4dc5-7384-8680-6cd68e3ddec3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8",
+      "contains" : "01a22bc4-4dc1-7989-973c-6dd16c856c7b"
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "01a22bc4-4dc6-7aa5-bf7e-031696050ef6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8",
+      "contains" : "01a22bc4-4dc2-75a0-9e17-2d948a3d5ba8"
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "01a22bc4-4dc7-728b-9561-8901d8909e02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8",
+      "contains" : "01a22bc4-4dc3-747e-8930-d91b42d8474e"
+    }
+  }, {
+    "table" : "sys_user_role_contains",
+    "sysId" : "01a22bc4-4dc8-7294-8940-773716b4349c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8",
+      "contains" : "01a22bc4-4dc4-7920-84b9-01060e447d6a"
+    }
+  } ]
+}
