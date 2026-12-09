@@ -2,6 +2,7 @@ package com.vulnops.platform.job;
 
 import com.vulnops.platform.record.RecordContext;
 import java.time.Duration;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** 작업 종류 하나의 처리 (P-12 §A.2). 서버 코드만 등록한다 — 스크립트나 API로 종류를 추가할 수 없다. */
 public interface JobHandler {
@@ -35,4 +36,11 @@ public interface JobHandler {
    * @param ctx 실행 사용자 (Role은 실행 직전에 계산). 테넌트는 작업이 들어 있던 스키마다
    */
   void run(RecordContext ctx, Job job);
+
+  /**
+   * 실행기가 작업을 확인할 때마다 호출한다. 서버가 꺼지거나 관리자가 취소해 {@link #run}이 마무리하지 못한 일을 작업 상태에 맞춘다.
+   *
+   * @param jdbc 중단된 작업을 정리한 트랜잭션
+   */
+  default void reconcile(JdbcClient jdbc) {}
 }

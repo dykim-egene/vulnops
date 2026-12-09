@@ -41,6 +41,10 @@ dependencies {
     implementation("org.jsoup:jsoup:1.24.1")
     // P-10 §6.5 Outbound REST: DnsResolver로 검사한 IP에만 연결 (SSRF·DNS rebinding, 사용자 승인 2026-12-04, 버전은 Spring Boot 관리)
     implementation("org.apache.httpcomponents.client5:httpclient5")
+    // P-12 §B 알림 메일 SMTP 발송 (사용자 승인 2026-12-09, 버전은 Spring Boot 관리)
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+    // 위 starter에 든 SMTP 구현. 응답 코드로 재시도 여부를 정하려고 직접 쓴다
+    implementation("org.eclipse.angus:angus-mail")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")

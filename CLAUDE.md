@@ -96,7 +96,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-09 | 리스트 레이아웃, 메뉴/모듈, 내비게이션(앱 셸) | `docs/specs/platform/P-09-list-menu.md` | M1.5 셸·M5.1 DONE |
 | P-10 | Scripted REST, REST API Explorer, Outbound REST, 연계 인증 | `docs/specs/platform/P-10-rest.md` | APPROVED · M7.1 Scripted REST DONE · M7.2 OAuth DONE · M7.3 Outbound·자격증명·원격 Update Set DONE · M7.4 Explorer·OpenAPI·ws_access DONE |
 | P-11 | 감사 이력, Journal(작업노트/댓글), 첨부파일 | `docs/specs/platform/P-11-audit-journal-attachment.md` | §A 감사 DONE · §B Journal·§C 첨부 DRAFT (M8.1, M14 뒤) |
-| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | §A 작업 큐·async BR·예약 작업·이벤트 DONE (M8.2) · §B 알림 TODO (M8.3) |
+| P-12 | 이벤트, 알림(Email), 예약 작업(Scheduled Job) | `docs/specs/platform/P-12-event-notification-job.md` | §A 작업 큐·async BR·예약 작업·이벤트 DONE (M8.2) · §B 메일 설정·발송·발송 로그 DONE, 알림·템플릿 APPROVED (M8.3) |
 | P-13 | 워크플로우 (트리거·단계·액션·흐름 설계·게시·시험) | `docs/specs/platform/P-13-workflow.md` | APPROVED (M8.4) |
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | TODO |
 | P-15 | 포털 + 요청 카탈로그(Record Producer) + 고객별 브랜딩(로그인 화면·포털) | `docs/specs/platform/P-15-portal.md` | TODO |

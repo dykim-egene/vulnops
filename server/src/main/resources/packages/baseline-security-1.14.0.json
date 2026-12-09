@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.13.0",
+    "version" : "1.14.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:420dd3f14db046b65a6a3ad49f930ab258dec382f5789bd9c2e1f8a20f3aabf8"
+    "createdOn" : "2026-12-09T00:00:00Z",
+    "checksum" : "sha256:fff460f434ea857e18b963d94fd49e50c9fc7dcfdeb19fe1a4699814d6c70ae2"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -2454,6 +2454,126 @@
       "description" : "Fired events: admin read only (P-12 §A.7)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9532-79e4-b5d1-4ec68ddb2421",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9534-7b89-a8e3-fa81d4e381a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9537-7de8-b19f-e611c8bebfef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953a-7de1-84b4-0e2e5d85f683",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_account.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Mail settings: admin (P-12 §B.1)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953c-77de-b98d-0d1008095db1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-953f-7a64-bb36-5bdab019df03",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9542-75af-926b-31bf7f7cebe4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_log",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25885-9544-787d-aa7a-5042b8f7776c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_email_log.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Emails and delivery log: admin read only (P-12 §B.7)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -4341,6 +4461,78 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a25809-cd69-7cbf-85ba-b621814b0aba",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9533-7da6-a476-19bbac5f29c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9532-79e4-b5d1-4ec68ddb2421",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9536-7002-bf24-75c1320f0f9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9534-7b89-a8e3-fa81d4e381a8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9538-774d-8d81-35452bef6789",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9537-7de8-b19f-e611c8bebfef",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-953b-7194-b532-516142672c5f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953a-7de1-84b4-0e2e5d85f683",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-953e-7230-98ce-ccbabc763f98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953c-77de-b98d-0d1008095db1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9540-75da-b6af-bc9e41ebbad1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-953f-7a64-bb36-5bdab019df03",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9543-773e-ae5f-20538de596fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9542-75af-926b-31bf7f7cebe4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25885-9546-7a3f-aed1-8129ce2a4fef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25885-9544-787d-aa7a-5042b8f7776c",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {

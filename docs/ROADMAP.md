@@ -130,7 +130,10 @@
 - [x] M8.2 1단계: 작업 큐, async BR (baseline-core 1.16.0 / baseline-security 1.11.0 / lang-ko 1.6.0, `V202612111000__job_queue.sql`) (2026-12-08)
 - [x] M8.2 2단계: 예약 작업, 보존 기간 정리 (baseline-core 1.17.0 / baseline-security 1.12.0 / baseline-system 1.12.0 / lang-ko 1.7.0, `V202612121000__scheduled_job.sql`) (2026-12-08)
 - [x] M8.2 3단계: 이벤트, 스크립트 액션, 관리 화면 (baseline-core 1.18.0 / baseline-security 1.13.0 / baseline-system 1.13.0 / lang-ko 1.8.0, `V202612131000__event.sql`) (2026-12-09)
-- [ ] M8.3 알림 메일 (P-12)
+- [x] spec 승인: P-12 §B (2026-12-09)
+- [x] M8.3 1단계: 메일 설정, 발송, 발송 로그, 시험 메일 (baseline-core 1.19.0 / baseline-security 1.14.0 / baseline-system 1.14.0 / lang-ko 1.9.0, `V202612141000__email.sql`) (2026-12-09)
+- [ ] M8.3 2단계: 알림·템플릿·레이아웃, 발송 조건, 수신자, 변수, 이벤트 연결
+- [ ] M8.3 3단계: 변수 선택기, 미리보기, 내 알림 설정
 - [ ] M8.3a 결재 (P-23)
 - [ ] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API 트리거, 실행 기록
 - [ ] M8.4b 설계 화면, 검사, 게시, 모의 실행

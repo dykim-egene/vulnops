@@ -54,6 +54,12 @@ public class RetentionJob implements JobHandler {
           new Target("sysevent", JOB_DAYS, "\"state\" = 'processed' AND " + CREATED, 0),
           new Target(
               "sysevent", JOB_DAYS, "\"state\" <> 'processed' AND " + CREATED, FAILED_JOB_DAYS),
+          new Target(
+              "sys_email",
+              "vulnops.mail.retention_days",
+              "\"state\" NOT IN ('ready', 'sending') AND " + CREATED,
+              0),
+          new Target("sys_email_log", "vulnops.mail.log.retention_days", CREATED, 0),
           new Target("sys_audit", "vulnops.audit.retention_days", CREATED, 0));
 
   private final TenantJdbc tenantJdbc;

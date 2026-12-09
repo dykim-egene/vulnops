@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.13.0",
+    "version" : "1.14.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:a133ada85d1a5b5914ef08122b6898a9b55bdaf47f3e02ae98b767b9aedf27a2"
+    "createdOn" : "2026-12-09T00:00:00Z",
+    "checksum" : "sha256:d0008378906a0e0c6a73bc1adf6085425219a047a405e9f87bc1b15bbe7281b7"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -121,6 +121,19 @@
       "title" : "Automation",
       "order" : 360,
       "roles" : "admin,script_admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Notifications",
+      "order" : 370,
+      "roles" : "admin",
       "active" : true,
       "hint" : null,
       "description" : null
@@ -1186,6 +1199,66 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25885-954a-786a-b2e9-a418a7aa80a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Mail Settings",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_email_account",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25885-954c-76a9-9664-b1e17618ade3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Emails",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_email",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25885-954f-7482-8088-9cfa019100a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Email Log",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_email_log",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a24f4e-53ef-719b-9ded-74d09c01312d",
     "action" : "INSERT_OR_UPDATE",
@@ -1420,6 +1493,30 @@
       "value" : "0",
       "type" : "integer",
       "description" : "Audit history retention days (0 = keep forever)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a25885-9564-7452-9ba4-52f985fceab3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.mail.retention_days",
+      "value" : "90",
+      "type" : "integer",
+      "description" : "Email retention days; the delivery log is kept separately (0 = keep forever)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a25885-9566-7a0d-98d0-5c23c56b3edb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.mail.log.retention_days",
+      "value" : "365",
+      "type" : "integer",
+      "description" : "Email delivery log retention days (0 = keep forever)",
       "private" : false
     }
   }, {
@@ -2931,6 +3028,193 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25885-9551-7548-950b-66caf2b20465",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_account",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "mode"
+          }, {
+            "field" : "from_name"
+          }, {
+            "field" : "test_address"
+          }, {
+            "field" : "reply_to"
+          }, {
+            "field" : "server"
+          } ]
+        }, {
+          "id" : "server",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "host"
+          }, {
+            "field" : "port"
+          }, {
+            "field" : "security"
+          }, {
+            "field" : "from_address"
+          }, {
+            "field" : "username"
+          }, {
+            "field" : "password"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25885-9554-7971-af25-56484c7095cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "state"
+          }, {
+            "field" : "reason"
+          }, {
+            "field" : "recipient"
+          }, {
+            "field" : "address"
+          }, {
+            "field" : "sent_at"
+          }, {
+            "field" : "delivered_to"
+          }, {
+            "field" : "source"
+          }, {
+            "field" : "server"
+          }, {
+            "field" : "attempts"
+          }, {
+            "field" : "smtp_code"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "document"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "subject"
+          }, {
+            "field" : "message_id"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_email_log",
+          "field" : "email",
+          "label" : "Delivery log",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25885-9556-75dd-838a-ad45d9aa60a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_log",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "event"
+          }, {
+            "field" : "reason"
+          }, {
+            "field" : "recipient"
+          }, {
+            "field" : "address"
+          }, {
+            "field" : "attempt"
+          }, {
+            "field" : "delivered_to"
+          }, {
+            "field" : "source"
+          }, {
+            "field" : "server"
+          }, {
+            "field" : "duration_ms"
+          }, {
+            "field" : "smtp_code"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "document"
+          } ]
+        }, {
+          "id" : "details",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "subject"
+          }, {
+            "field" : "email"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -3191,6 +3475,88 @@
       "page_size" : 20
     }
   }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25885-9552-76ca-9d17-c16dbbcd9af0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_account",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "mode"
+      }, {
+        "field" : "server"
+      }, {
+        "field" : "host"
+      }, {
+        "field" : "from_address"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25885-9555-76b7-825d-e12ca7d9ecd2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "subject"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "reason"
+      }, {
+        "field" : "recipient"
+      }, {
+        "field" : "address"
+      }, {
+        "field" : "source"
+      }, {
+        "field" : "sent_at"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25885-9558-7155-9309-458efecb36b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_log",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "sys_created_on"
+      }, {
+        "field" : "event"
+      }, {
+        "field" : "reason"
+      }, {
+        "field" : "subject"
+      }, {
+        "field" : "recipient"
+      }, {
+        "field" : "address"
+      }, {
+        "field" : "source"
+      }, {
+        "field" : "attempt"
+      }, {
+        "field" : "smtp_code"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
     "table" : "sys_ui_policy",
     "sysId" : "01a25809-cd96-7fc3-8a4b-3de846659927",
     "action" : "INSERT_OR_UPDATE",
@@ -3271,6 +3637,38 @@
       "active" : true
     }
   }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a25885-9559-762a-afc5-6f1140963e8e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_account",
+      "short_description" : "Show the server fields for an own mail server",
+      "conditions" : "server=own",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 10,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a25885-9562-77b0-9110-9d6d17d31572",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_account",
+      "short_description" : "Show the test address in test mode",
+      "conditions" : "mode=test",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 20,
+      "active" : true
+    }
+  }, {
     "table" : "sys_ui_policy_action",
     "sysId" : "01a25809-cd97-7d09-8f49-fc688cec659b",
     "action" : "INSERT_OR_UPDATE",
@@ -3328,6 +3726,90 @@
       "field" : "run_at",
       "visible" : "true",
       "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-955a-75a4-a2e6-9f9976142312",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "host",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-955b-7042-8b94-299801e0b09c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "port",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-955d-77d2-b6cb-efed515c6a22",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "from_address",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-955e-75cc-8128-d93414d7ffeb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "security",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-955f-74a4-beb6-41c7904f839f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "username",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-9561-73ef-a34f-05ab6ceb8025",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9559-762a-afc5-6f1140963e8e",
+      "field" : "password",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25885-9563-776e-a92f-8da25c2fb66c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25885-9562-77b0-9110-9d6d17d31572",
+      "field" : "test_address",
+      "visible" : "true",
+      "mandatory" : "leave",
       "read_only" : "leave"
     }
   }, {

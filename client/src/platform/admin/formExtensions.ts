@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
 import type { DisplayRecord } from '../../api/table';
+import { EmailPanel } from './EmailPanel';
 import { JobPanel } from './JobPanel';
+import { MailAccountPanel } from './MailAccountPanel';
 import { OAuthClientPanel } from './OAuthClientPanel';
 import { RemoteInstancePanel } from './RemoteInstancePanel';
 import { RemoteUpdateSetPanel } from './RemoteUpdateSetPanel';
@@ -33,6 +35,8 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sys_rest_test_collection: [RestTestCollectionPanel],
   sys_job: [JobPanel],
   sysauto_script: [ScheduledJobPanel],
+  sys_email: [EmailPanel],
+  sys_email_account: [MailAccountPanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<FormExtensionProps>[] {

@@ -49,7 +49,7 @@
       { "id": "assign", "type": "action", "action": "assign",
         "inputs": { "method": "rule", "fallback_group": "Service Desk" } },
       { "id": "notify", "type": "action", "action": "send_notification",
-        "inputs": { "template": "incident.assigned", "to": ["{{trigger.record.assignment_group}}"] } }
+        "inputs": { "notification": "incident.assigned", "to": ["{{record.assignment_group}}"] } }
     ] },
     { "id": "accepted", "label": "Accepted", "enter_values": { "state": 2 }, "steps": [
       { "id": "accept", "type": "user_task", "assignee": { "type": "field", "value": "assignment_group" },
@@ -147,7 +147,7 @@
 | 분류 | 액션 |
 |---|---|
 | 레코드 | 조회(한 건·목록), 생성, 변경, 삭제, 하위 작업 생성 |
-| 담당·알림 | 담당자 지정, 알림 전송(P-12 템플릿, 수신자 언어), 작업노트 추가(M8.1 이후) |
+| 담당·알림 | 담당자 지정, 알림 전송(따로 관리하는 알림을 골라 호출, P-12 §B.5), 작업노트 추가(M8.1 이후) |
 | 연동 | REST 호출(`sys_rest_message` 함수), 이벤트 발생, Script Include 호출 |
 | 로직 | 스크립트, 변수 설정, 로그 |
 
@@ -301,6 +301,7 @@
 - 2026-12-08: 첫 초안(승인 중심) 작성·승인
 - 2026-12-08: 전면 개정 (사용자 요청). 트리거·액션·흐름 정의·게시·시험·관리 기능을 갖춘 서비스나우 수준의 워크플로우로 범위를 넓힘. 첫 초안의 승인 규칙은 P-23 §5와 §15.1에 유지
 - 2026-12-08: 승인 (사용자). 승인·반려는 별도 결재 기능(P-23)으로 분리해 연결한다. 작업 큐(M8.2)와 알림(M8.3)을 M8.4 앞으로 옮기고 Journal·첨부(M8.1)는 M14 뒤에 둔다. 설계 화면은 단계별 카드 방식(새 라이브러리 없음), 게시는 admin만
+- 2026-12-09: 알림 전송 액션은 템플릿과 수신자를 직접 지정하지 않고 P-12 §B의 알림을 골라 호출한다. 추가 수신자와 변수만 넘긴다 (사용자 승인, P-12 §B)
 
 ## 20. 비교에 쓴 자료 (2026-12-08 확인)
 - [Workflow Studio flow logic](https://www.servicenow.com/docs/r/build-workflows/workflow-studio/flow-logic.html)
