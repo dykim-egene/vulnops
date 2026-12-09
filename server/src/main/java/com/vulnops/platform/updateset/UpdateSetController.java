@@ -65,7 +65,8 @@ public class UpdateSetController {
 
   @PostMapping("/{id}/complete")
   Map<String, Object> complete(@PathVariable String id) {
-    return result(exports.complete(RecordContext.currentUser(), uuid("id", id)));
+    RecordContext ctx = RecordContext.currentUser();
+    return result(exports.complete(ctx, uuid("id", id)), ctx);
   }
 
   @GetMapping("/{id}/export")
@@ -222,7 +223,43 @@ public class UpdateSetController {
   @GetMapping("/current")
   Map<String, Object> current() {
     RecordContext ctx = RecordContext.currentUser();
-    return result(updateSets.current(ctx).orElse(null));
+    return result(updateSets.current(ctx).orElse(null), ctx);
+  }
+
+  record SetScopeRequest(String sysId) {}
+
+  /** 선택기: 고를 수 있는 스코프 (fulfiller) */
+  @GetMapping("/scopes")
+  Map<String, Object> scopes() {
+    return Map.of("result", updateSets.scopes(RecordContext.currentUser()));
+  }
+
+  /** 선택기: 현재 스코프의 진행 중인 세트 (fulfiller) */
+  @GetMapping("/in-progress")
+  Map<String, Object> inProgress() {
+    return Map.of("result", updateSets.inProgressSets(RecordContext.currentUser()));
+  }
+
+  /** 현재 스코프(Application). 기본은 global */
+  @GetMapping("/scope")
+  Map<String, Object> currentScope() {
+    return Map.of("result", updateSets.currentScope(RecordContext.currentUser()));
+  }
+
+  @PutMapping("/scope")
+  Map<String, Object> setCurrentScope(@RequestBody SetScopeRequest body) {
+    RecordContext ctx = RecordContext.currentUser();
+    UUID sysId;
+    try {
+      sysId = UUID.fromString(body == null || body.sysId() == null ? "" : body.sysId());
+    } catch (IllegalArgumentException e) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "VALIDATION_FAILED",
+          Msg.of("server.request.invalidParam", "sysId"),
+          List.of(new ApiException.FieldError("sysId", Msg.of("server.request.uuid"))));
+    }
+    return Map.of("result", updateSets.setCurrentScope(ctx, sysId));
   }
 
   @PutMapping("/current")
@@ -238,15 +275,17 @@ public class UpdateSetController {
           Msg.of("server.request.invalidParam", "sysId"),
           List.of(new ApiException.FieldError("sysId", Msg.of("server.request.uuid"))));
     }
-    return result(updateSets.setCurrent(ctx, sysId));
+    return result(updateSets.setCurrent(ctx, sysId), ctx);
   }
 
-  private static Map<String, Object> result(UpdateSetRef set) {
+  /** {@code scope}: 세트의 스코프 이름 (같은 이름의 Default가 스코프마다 있어 구분용) */
+  private Map<String, Object> result(UpdateSetRef set, RecordContext ctx) {
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("sysId", set == null ? null : set.sysId().toString());
     out.put("name", set == null ? null : set.name());
     out.put("state", set == null ? null : set.state());
     out.put("application", set == null ? null : set.application().toString());
+    out.put("scope", set == null ? null : updateSets.scopeName(ctx, set.application()));
     return Map.of("result", out);
   }
 }

@@ -52,7 +52,10 @@ class RestExplorerTests extends AbstractIntegrationTest {
   void clearCurrentSet() {
     tenantJdbc.inTenant(
         TenantKey.of(DEMO),
-        j -> j.sql("DELETE FROM sys_user_preference WHERE name = 'sys_update_set'").update());
+        j ->
+            j.sql(
+                    "DELETE FROM sys_user_preference WHERE name LIKE 'sys_update_set%' OR name = 'vulnops.current_scope'")
+                .update());
   }
 
   // ---------------------------------------------------------------- ws_access

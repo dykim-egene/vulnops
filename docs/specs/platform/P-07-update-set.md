@@ -14,7 +14,8 @@
 ## 3. 캡처 (M2)
 - 대상: `sys_db_object.update_synch=true`인 테이블의 레코드 insert/update/delete. 업무 데이터는 대상 아님.
 - 위치: 레코드 엔진 쓰기 경로의 **같은 트랜잭션** 안에서 기록 (누락 방지)
-- 현재 Update Set: 사용자 기본설정 `sys_update_set`. 없으면 스코프별 `Default`. 상태가 complete인 세트에는 기록 불가.
+- 현재 스코프: 사용자 기본설정 `vulnops.current_scope`, 없으면 global. 새 메타데이터 레코드는 현재 스코프로 만들고, 다른 스코프의 레코드는 바꿀 수 없다 (400, 스코프 전환 안내).
+- 현재 Update Set: 스코프별 사용자 기본설정 `sys_update_set.{스코프 sys_id}`(예전 `sys_update_set`도 그 세트의 스코프에서 인정). 없으면 그 스코프의 `Default`. 상태가 complete인 세트에는 기록 불가.
 - 같은 세트 안에서 같은 레코드(`sys_update_name`)를 여러 번 바꾸면 엔트리 1개로 덮어쓰고 `sequence` 갱신 (최종 상태만 이관)
 - 엔트리 payload = 변경 후 레코드 전체(JSON). 삭제는 action=DELETE + 삭제 직전 payload
 - 모든 변경은 `sys_update_version`에도 쌓아서 레코드별 버전 비교·특정 버전 복원 지원
@@ -93,3 +94,6 @@
 - 2026-12-02: Back out — Commit 직전 상태를 `sys_update_backout`에 저장(적용 전 일괄 스냅샷 + Commit 후 mod_count). 복원: Commit이 만든 레코드 역순 삭제(필드는 비활성, 테이블은 DROP — 그 테이블의 부속 메타데이터는 테이블 삭제가 정리) → 바뀐·지운 레코드 정순 복원. Commit 이후 다시 바뀐 레코드가 있으면 409 BACKOUT_SUPERSEDED, Commit이 만든 테이블에 데이터가 있으면 409 BACKOUT_DATA_EXISTS (전체 거부)
 - 2026-12-02: 테이블 생성 시 자동으로 만드는 표준 필드 딕셔너리·번호 규칙의 sys_id를 테이블 sys_id에서 정해지는 이름 기반 UUID로 바꾼다(`SysIds.derived`). 대상 환경에서 sys_db_object Commit이 만든 레코드와 패키지의 같은 레코드가 일치해야 이관이 충돌 없이 된다. 이 변경 전에 만든 테이블은 이관 시 표준 필드가 중복될 수 있다 (로컬 개발 데이터만 해당)
 - 2026-12-02: 이관 상태 테이블(`sys_remote_update_set`, `sys_remote_update_entry`, `sys_update_preview_problem`, `sys_update_backout`)은 Update Set 엔진 내부 쓰기(캡처와 같은 취급), 레코드 엔진에는 system 관리 테이블로 등록해 Table API는 조회만. 이관·버전 API는 admin 전용
+- 2026-12-09: 스코프별 Default 세트를 처음 기록할 때가 아니라 미리 만든다. 테넌트를 만들거나 올릴 때 모든 스코프에, 새 스코프를 만들면 같은 트랜잭션에서 만든다 (`DefaultUpdateSets`). 아무것도 기록하지 않은 테넌트에서는 진행 중인 세트가 없어 상단바에서 고를 세트가 없었다 (사용자 보고)
+- 2026-12-09: 상단바에 현재 스코프 선택기를 둔다 (사용자 결정). 기본은 global이고 마지막으로 고른 스코프가 남는다. Update Set 선택기는 현재 스코프의 진행 중인 세트만 보여 주고, 스코프를 바꾸면 그 스코프에서 마지막으로 고른 세트(없으면 Default)가 현재 세트가 된다. 세트를 고르면 세트의 스코프가 현재 스코프가 된다. 새 메타데이터 레코드는 현재 스코프로 만들고, 현재 스코프가 아닌 레코드를 바꾸면 400으로 막는다 (서비스나우와 같은 방식, 사용자 결정). 사용자가 없는 서버 작업은 레코드 스코프의 Default에 기록한다. API: `GET/PUT /api/v1/updateset/scope`, `/current` 응답에 `scope`
+- 2026-12-09: 스코프와 Update Set은 Role이 하나 이상 있는 사용자(fulfiller)면 누구나 고른다 (사용자 결정). Role이 없는 사용자는 403. `sys_scope`·`sys_update_set` 테이블 읽기 권한은 그대로 admin이고, 선택기는 필요한 값만 주는 전용 API(`GET /api/v1/updateset/scopes`, `/in-progress`)를 쓴다

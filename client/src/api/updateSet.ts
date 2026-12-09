@@ -6,12 +6,21 @@ export interface CurrentUpdateSet {
   name: string | null;
   state: string | null;
   application: string | null;
+  /** 세트의 스코프 이름 (Default는 스코프마다 하나씩 있다) */
+  scope: string | null;
 }
 
-/** 선택 가능한 Update Set (Table API `sys_update_set`, 진행 중만) */
+/** 선택기의 세트 (`GET /api/v1/updateset/in-progress`): 현재 스코프의 진행 중인 세트 */
 export interface UpdateSetOption {
-  sys_id: string;
+  sysId: string;
   name: string;
+}
+
+/** 현재 스코프 (P-07 §2). 기본은 global */
+export interface CurrentScope {
+  sysId: string;
+  scope: string;
+  name: string | null;
 }
 
 export function fetchCurrentUpdateSet(): Promise<CurrentUpdateSet> {
@@ -19,14 +28,24 @@ export function fetchCurrentUpdateSet(): Promise<CurrentUpdateSet> {
 }
 
 export function fetchInProgressUpdateSets(): Promise<UpdateSetOption[]> {
-  const params = new URLSearchParams({
-    query: "state=in_progress^ORDERBYname",
-    fields: "sys_id,name",
-    limit: "100",
+  return apiFetch<UpdateSetOption[]>("/api/v1/updateset/in-progress");
+}
+
+export function fetchCurrentScope(): Promise<CurrentScope> {
+  return apiFetch<CurrentScope>("/api/v1/updateset/scope");
+}
+
+/** 고를 수 있는 스코프. 테이블 권한이 없는 fulfiller도 쓸 수 있는 선택기 전용 API */
+export function fetchScopes(): Promise<CurrentScope[]> {
+  return apiFetch<CurrentScope[]>("/api/v1/updateset/scopes");
+}
+
+export function setCurrentScope(sysId: string): Promise<CurrentScope> {
+  return apiFetch<CurrentScope>("/api/v1/updateset/scope", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sysId }),
   });
-  return apiFetch<UpdateSetOption[]>(
-    `/api/v1/table/sys_update_set?${params.toString()}`,
-  );
 }
 
 export function setCurrentUpdateSet(sysId: string): Promise<CurrentUpdateSet> {

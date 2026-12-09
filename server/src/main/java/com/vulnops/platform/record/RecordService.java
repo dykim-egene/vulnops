@@ -92,7 +92,6 @@ public class RecordService {
   private static final Set<String> STORE_ONLY_TABLES =
       Set.of(AuditWriter.TABLE, JobStore.TABLE, EmailStore.TABLE, EmailStore.LOG_TABLE);
 
-  private static final String GLOBAL_SCOPE = "global";
   private static final String SQLSTATE_UNIQUE = "23505";
 
   /** sys_prevent_protected_delete 트리거 (P-01) */
@@ -384,7 +383,7 @@ public class RecordService {
         jdbc -> {
           TableMeta table = writableTable(ctx, tableName);
           Map<String, Object> changes = validator.convertInput(ctx, table, input, true);
-          RecordData record = new RecordData(table.name(), defaults(jdbc, table));
+          RecordData record = new RecordData(table.name(), defaults(jdbc, table, ctx));
           changes.forEach(record::put);
           if (record.sysId() == null) {
             record.put("sys_id", SysIds.newId());
@@ -679,7 +678,7 @@ public class RecordService {
   }
 
   /** insert 기본값: 딕셔너리 default_value, 메타데이터 테이블의 sys_scope=global */
-  private static Map<String, Object> defaults(JdbcClient jdbc, TableMeta table) {
+  private Map<String, Object> defaults(JdbcClient jdbc, TableMeta table, RecordContext ctx) {
     Map<String, Object> values = new LinkedHashMap<>();
     for (FieldMeta f : table.allFields()) {
       if (!f.active() || !f.type().hasColumn() || f.isSystem() || f.defaultValue() == null) {
@@ -695,11 +694,11 @@ public class RecordService {
       }
     }
     if (table.isMetadata()) {
-      jdbc.sql("SELECT sys_id FROM sys_scope WHERE scope = ?")
-          .param(GLOBAL_SCOPE)
-          .query(UUID.class)
-          .optional()
-          .ifPresent(id -> values.put("sys_scope", id));
+      // 사용자의 현재 스코프 (P-07 §2). 패키지 적용처럼 사용자가 없으면 global
+      UUID scope = capture.newRecordScope(jdbc, ctx);
+      if (scope != null) {
+        values.put("sys_scope", scope);
+      }
     }
     return values;
   }

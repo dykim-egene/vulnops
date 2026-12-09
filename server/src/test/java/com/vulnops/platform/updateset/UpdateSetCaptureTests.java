@@ -43,7 +43,10 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
   void clearCurrentSet() {
     tenantJdbc.inTenant(
         TenantKey.of(DEMO),
-        j -> j.sql("DELETE FROM sys_user_preference WHERE name = 'sys_update_set'").update());
+        j ->
+            j.sql(
+                    "DELETE FROM sys_user_preference WHERE name LIKE 'sys_update_set%' OR name = 'vulnops.current_scope'")
+                .update());
   }
 
   @Test
@@ -99,6 +102,7 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
         mvc.get().uri("/api/v1/updateset/current").header("Authorization", admin).exchange();
     assertThat(current).hasStatusOk();
     assertThat((String) JsonPath.read(body(current), "$.result.name")).isEqualTo("Default");
+    assertThat((String) JsonPath.read(body(current), "$.result.scope")).isEqualTo("global");
     assertThat(
             querySingle(
                 "SELECT update_set::text FROM sys_update_entry WHERE name = ?",
@@ -267,6 +271,119 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void everyScopeHasADefaultSetFromTheStart() {
+    // 테넌트를 만들 때 모든 스코프에 진행 중인 Default가 있다
+    assertThat(
+            count(
+                "SELECT count(*) FROM sys_scope sc WHERE NOT EXISTS (SELECT 1 FROM sys_update_set s"
+                    + " WHERE s.name = 'Default' AND s.state = 'in_progress' AND COALESCE(s.application,"
+                    + " (SELECT g.sys_id FROM sys_scope g WHERE g.scope = 'global')) = sc.sys_id)"))
+        .isZero();
+    // 새 스코프를 만들면 그 스코프의 Default도 생긴다
+    String scope = "x_df" + suffix();
+    String scopeId =
+        JsonPath.read(
+            body(post("sys_scope", Map.of("scope", scope, "name", "DF " + scope))),
+            "$.result.sys_id");
+    assertThat(
+            count(
+                "SELECT count(*) FROM sys_update_set WHERE name = 'Default' AND state ="
+                    + " 'in_progress' AND application = ?::uuid",
+                scopeId))
+        .isEqualTo(1);
+  }
+
+  @Test
+  void currentScopeDecidesNewRecordsTheSetAndWhatCanBeChanged() {
+    MvcTestResult scope = api("GET", "/api/v1/updateset/scope", null);
+    assertThat((String) JsonPath.read(body(scope), "$.result.scope")).isEqualTo("global");
+    // global에서 고른 세트
+    String globalSet =
+        JsonPath.read(
+            body(post("sys_update_set", Map.of("name", "us global pick " + suffix()))),
+            "$.result.sys_id");
+    assertThat(putCurrent(globalSet)).hasStatusOk();
+    String globalProp =
+        JsonPath.read(
+            body(post("sys_properties", Map.of("name", "us.g." + suffix(), "value", "1"))),
+            "$.result.sys_id");
+
+    // 스코프를 바꾸면 새 레코드는 그 스코프로, 그 스코프의 Default에 기록된다
+    String name = "x_sc" + suffix();
+    String scopeId =
+        JsonPath.read(
+            body(post("sys_scope", Map.of("scope", name, "name", "SC " + name))),
+            "$.result.sys_id");
+    assertThat(api("PUT", "/api/v1/updateset/scope", Map.of("sysId", scopeId))).hasStatusOk();
+    MvcTestResult current = api("GET", "/api/v1/updateset/current", null);
+    assertThat((String) JsonPath.read(body(current), "$.result.name")).isEqualTo("Default");
+    assertThat((String) JsonPath.read(body(current), "$.result.application")).isEqualTo(scopeId);
+    String scopedProp =
+        JsonPath.read(
+            body(post("sys_properties", Map.of("name", name + ".p", "value", "1"))),
+            "$.result.sys_id");
+    assertThat(
+            querySingle(
+                "SELECT sys_scope::text FROM sys_properties WHERE sys_id = ?::uuid",
+                String.class,
+                scopedProp))
+        .isEqualTo(scopeId);
+    assertThat(
+            count(
+                "SELECT count(*) FROM sys_update_entry e JOIN sys_update_set s ON s.sys_id ="
+                    + " e.update_set WHERE e.target_sys_id = ?::uuid AND s.name = 'Default' AND"
+                    + " s.application = ?::uuid",
+                scopedProp,
+                scopeId))
+        .isEqualTo(1);
+
+    // 다른 스코프의 레코드는 바꿀 수 없다
+    MvcTestResult other = patch("sys_properties/" + globalProp, Map.of("value", "2"));
+    assertThat(other).hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(body(other)).contains("UPDATE_SET_SCOPE_MISMATCH").contains("global");
+
+    // global로 돌아가면 global에서 마지막으로 고른 세트가 현재 세트다
+    String globalId =
+        querySingle("SELECT sys_id::text FROM sys_scope WHERE scope = 'global'", String.class);
+    assertThat(api("PUT", "/api/v1/updateset/scope", Map.of("sysId", globalId))).hasStatusOk();
+    current = api("GET", "/api/v1/updateset/current", null);
+    assertThat((String) JsonPath.read(body(current), "$.result.sysId")).isEqualTo(globalSet);
+    assertThat(patch("sys_properties/" + globalProp, Map.of("value", "2"))).hasStatusOk();
+  }
+
+  @Test
+  void fulfillersChooseScopeAndSetButUsersWithoutRolesCannot() {
+    String scopeName = "x_ful" + suffix();
+    post("sys_scope", Map.of("scope", scopeName, "name", "F " + scopeName));
+    String itil = login(user("us-itil", "itil"));
+    String plain = login(user("us-plain", null));
+    MvcTestResult scopes = api("GET", "/api/v1/updateset/scopes", null, itil);
+    assertThat(scopes).hasStatusOk();
+    assertThat(JsonPath.<List<String>>read(body(scopes), "$.result[*].scope"))
+        .contains("global", scopeName);
+    String vuln =
+        JsonPath.<List<String>>read(
+                body(scopes), "$.result[?(@.scope == '" + scopeName + "')].sysId")
+            .get(0);
+    assertThat(api("PUT", "/api/v1/updateset/scope", Map.of("sysId", vuln), itil)).hasStatusOk();
+    MvcTestResult sets = api("GET", "/api/v1/updateset/in-progress", null, itil);
+    assertThat(JsonPath.<List<String>>read(body(sets), "$.result[*].name"))
+        .containsExactly("Default");
+    String set = JsonPath.read(body(sets), "$.result[0].sysId");
+    assertThat(api("PUT", "/api/v1/updateset/current", Map.of("sysId", set), itil)).hasStatusOk();
+
+    for (String uri :
+        List.of(
+            "/api/v1/updateset/scopes",
+            "/api/v1/updateset/in-progress",
+            "/api/v1/updateset/scope")) {
+      assertThat(api("GET", uri, null, plain)).hasStatus(HttpStatus.FORBIDDEN);
+    }
+    assertThat(api("PUT", "/api/v1/updateset/scope", Map.of("sysId", vuln), plain))
+        .hasStatus(HttpStatus.FORBIDDEN);
+  }
+
+  @Test
   void scopeMismatchRejectsWriteAndRollsBackRecord() {
     String scope = "x_us" + suffix();
     String scopeId =
@@ -345,6 +462,44 @@ class UpdateSetCaptureTests extends AbstractIntegrationTest {
           }
           return spec.query(type).optional().orElse(null);
         });
+  }
+
+  private MvcTestResult api(String method, String uri, Object payload) {
+    return api(method, uri, payload, admin);
+  }
+
+  private MvcTestResult api(String method, String uri, Object payload, String token) {
+    return mvc.method(org.springframework.http.HttpMethod.valueOf(method))
+        .uri(uri)
+        .header("Authorization", token)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(payload == null ? "" : JSON.writeValueAsString(payload))
+        .exchange();
+  }
+
+  private static final String PASSWORD = "update-set-user-pw-1";
+
+  /** Table API로 사용자와 Role을 만든다 (admin) */
+  private String user(String prefix, String role) {
+    String name = prefix + suffix();
+    String id =
+        JsonPath.read(
+            body(
+                post(
+                    "sys_user",
+                    Map.of("user_name", name, "name", name, "password_hash", PASSWORD))),
+            "$.result.sys_id");
+    if (role != null) {
+      String roleId =
+          querySingle("SELECT sys_id::text FROM sys_user_role WHERE name = ?", String.class, role);
+      assertThat(post("sys_user_has_role", Map.of("user", id, "role", roleId)))
+          .hasStatus(HttpStatus.CREATED);
+    }
+    return name;
+  }
+
+  private String login(String userName) {
+    return TestLogin.bearer(mvc, DEMO, userName, PASSWORD);
   }
 
   private MvcTestResult putCurrent(String sysId) {

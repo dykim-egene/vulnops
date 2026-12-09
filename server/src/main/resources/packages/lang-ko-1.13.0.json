@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.12.0",
+    "version" : "1.13.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:310f1ffaefab4a2a1cbcd2fcd3a9535dadf41aa2d45822bd33b6b4043109aa54"
+    "checksum" : "sha256:8360a67927fa10c77aab2763327683dcb891aea30193f5a7984dbc4ab3b61ab8"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -20220,7 +20220,7 @@
     "payload" : {
       "key" : "server.updateset.scopeMismatch",
       "language" : "ko",
-      "message" : "레코드 스코프와 현재 Update Set '{0}'의 스코프가 다릅니다. 현재 Update Set의 스코프를 전환하세요"
+      "message" : "이 레코드는 {0} 스코프입니다. 바꾸려면 현재 스코프를 {0}(으)로 바꾸세요"
     }
   }, {
     "table" : "sys_ui_message",
@@ -22531,6 +22531,66 @@
       "key" : "server.approval.unknownFields",
       "language" : "ko",
       "message" : "테이블의 필드가 아닙니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-601a-73a5-9ee3-0a71442845df",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.scopeNotFound",
+      "language" : "ko",
+      "message" : "스코프가 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-601d-7d4a-8dad-4b12fe7aebf7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "scope.label",
+      "language" : "ko",
+      "message" : "스코프"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-6020-71af-86e8-ef6c64ef29a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "scope.choose",
+      "language" : "ko",
+      "message" : "현재 스코프 선택"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-6025-7a8b-9d5a-1ae41e5d47ec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "scope.loadFailed",
+      "language" : "ko",
+      "message" : "스코프를 불러오지 못했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-6027-7c0b-9f94-70ebfb7ede83",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "scope.switchFailed",
+      "language" : "ko",
+      "message" : "스코프를 바꾸지 못했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259b2-6029-7698-8637-b4a88a48b6d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.updateset.fulfillerOnly",
+      "language" : "ko",
+      "message" : "Role이 있는 사용자만 스코프와 Update Set을 고를 수 있습니다"
     }
   } ]
 }

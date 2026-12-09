@@ -44,6 +44,18 @@ public class UpdateSetCaptureService implements UpdateSetCapture {
   }
 
   @Override
+  public UUID newRecordScope(JdbcClient jdbc, RecordContext ctx) {
+    if (ctx.userSysId() == null) {
+      // 패키지 적용 초기에는 global 스코프가 아직 없을 수 있다
+      return jdbc.sql("SELECT sys_id FROM sys_scope WHERE scope = 'global'")
+          .query(UUID.class)
+          .optional()
+          .orElse(null);
+    }
+    return resolver.currentScope(jdbc, ctx.userSysId());
+  }
+
+  @Override
   public void capture(
       RecordContext ctx,
       TableMeta table,

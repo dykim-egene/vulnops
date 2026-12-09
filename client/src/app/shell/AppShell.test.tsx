@@ -28,6 +28,9 @@ vi.mock('../../api/updateSet', () => ({
   fetchCurrentUpdateSet: vi.fn().mockResolvedValue({ sysId: null, name: null, state: null, application: null }),
   fetchInProgressUpdateSets: vi.fn().mockResolvedValue([]),
   setCurrentUpdateSet: vi.fn(),
+  fetchCurrentScope: vi.fn().mockResolvedValue({ sysId: 'g', scope: 'global', name: 'Global' }),
+  fetchScopes: vi.fn().mockResolvedValue([]),
+  setCurrentScope: vi.fn(),
 }));
 
 vi.mock('../../api/navigation', async (importOriginal) => ({

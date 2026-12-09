@@ -635,7 +635,30 @@ class ScriptEngineTests extends AbstractIntegrationTest {
             j.sql("UPDATE \"" + table + "\" SET sys_scope = ? WHERE sys_id = ?")
                 .params(UUID.fromString(scopeId), UUID.fromString(id))
                 .update());
-    assertThat(patch(table + "/" + id, admin, Map.of("description", "scoped"))).hasStatusOk();
+    // 현재 스코프의 레코드만 바꿀 수 있다 (P-07 §2): 그 스코프로 바꿔 수정한 뒤 global로 돌아온다
+    switchScope(scopeId);
+    try {
+      assertThat(patch(table + "/" + id, admin, Map.of("description", "scoped"))).hasStatusOk();
+    } finally {
+      switchScope(
+          tenantJdbc.inTenant(
+              TenantKey.of(DEMO),
+              j ->
+                  j.sql("SELECT sys_id::text FROM sys_scope WHERE scope = 'global'")
+                      .query(String.class)
+                      .single()));
+    }
+  }
+
+  private void switchScope(String scopeId) {
+    assertThat(
+            mvc.put()
+                .uri("/api/v1/updateset/scope")
+                .header("Authorization", admin)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"sysId\":\"" + scopeId + "\"}")
+                .exchange())
+        .hasStatusOk();
   }
 
   private void executeAcl(String apiName, String role) {

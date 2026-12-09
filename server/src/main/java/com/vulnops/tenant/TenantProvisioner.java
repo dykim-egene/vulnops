@@ -2,6 +2,7 @@ package com.vulnops.tenant;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.updateset.DefaultUpdateSets;
 import com.vulnops.platform.updateset.pkg.PackageApplyResult;
 import com.vulnops.platform.updateset.pkg.PackageLoader;
 import java.util.List;
@@ -27,18 +28,21 @@ public class TenantProvisioner {
   private final TenantSchemaMigrator migrator;
   private final PackageLoader packageLoader;
   private final TenantAdminInitializer adminInitializer;
+  private final DefaultUpdateSets defaultUpdateSets;
 
   public TenantProvisioner(
       PlatformTenantRepository tenants,
       TenantDatabase database,
       TenantSchemaMigrator migrator,
       PackageLoader packageLoader,
-      TenantAdminInitializer adminInitializer) {
+      TenantAdminInitializer adminInitializer,
+      DefaultUpdateSets defaultUpdateSets) {
     this.tenants = tenants;
     this.database = database;
     this.migrator = migrator;
     this.packageLoader = packageLoader;
     this.adminInitializer = adminInitializer;
+    this.defaultUpdateSets = defaultUpdateSets;
   }
 
   public TenantRecord provision(TenantKey key, String name, String adminPassword) {
@@ -61,6 +65,7 @@ public class TenantProvisioner {
       database.ensureRoleAndSchema(key);
       migrator.migrate(key);
       packageLoader.applyAll(key);
+      defaultUpdateSets.ensure(key);
       adminInitializer.ensureAdmin(key, adminPassword);
       tenants.updateStatus(key, TenantStatus.ACTIVE, null);
     } catch (RuntimeException e) {
@@ -80,6 +85,7 @@ public class TenantProvisioner {
     }
     migrator.migrate(key);
     List<PackageApplyResult> results = packageLoader.applyAll(key);
+    defaultUpdateSets.ensure(key);
     results.stream()
         .filter(r -> !r.skipped().isEmpty())
         .forEach(r ->
