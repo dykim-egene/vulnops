@@ -275,7 +275,14 @@ public class JobWorker {
               .filter(h -> h.mode() == JobHandler.Mode.TRANSACTIONAL || h.retrySafe())
               .map(JobHandler::type)
               .toList();
-      int n = tenantJdbc.inTenant(tenant, jdbc -> store.recoverExpired(jdbc, repeatable));
+      int n =
+          tenantJdbc.inTenant(
+              tenant,
+              jdbc -> {
+                int recovered = store.recoverExpired(jdbc, repeatable);
+                handlers().values().forEach(h -> h.reconcile(jdbc));
+                return recovered;
+              });
       if (n > 0) {
         log.warn("Recovered {} interrupted jobs of {}", n, tenant);
       }
@@ -339,6 +346,10 @@ public class JobWorker {
   }
 
   private void fail(TenantKey tenant, JobHandler handler, Job job, Throwable cause) {
+    if (cause instanceof JobRetryException r && r.postpone() != null) {
+      postpone(tenant, job, r);
+      return;
+    }
     log.warn(
         "Job {} ({}) of {} failed: {}",
         job.sysId(),
@@ -362,6 +373,15 @@ public class JobWorker {
     }
   }
 
+  private void postpone(TenantKey tenant, Job job, JobRetryException cause) {
+    try {
+      tenantJdbc.inTenant(
+          tenant, jdbc -> store.postpone(jdbc, job, cause.getMessage(), cause.postpone()));
+    } catch (RuntimeException e) {
+      log.warn("Cannot postpone job {} of {}", job.sysId(), tenant);
+    }
+  }
+
   /** 1분부터 2배씩, 최대 1시간 */
   static Duration backoff(int attempts) {
     Duration d = Duration.ofMinutes(1L << Math.min(Math.max(attempts, 1) - 1, 10));
@@ -372,6 +392,7 @@ public class JobWorker {
   static String describe(Throwable e) {
     return switch (e) {
       case JobFailedException f -> f.getMessage();
+      case JobRetryException r -> r.getMessage();
       case ScriptException s -> s.detail();
       case ApiException a -> a.code() + ": " + a.getMessage();
       default -> "Internal error: " + e.getClass().getSimpleName();

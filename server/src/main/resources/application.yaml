@@ -72,6 +72,19 @@ vulnops:
     enabled: true
     concurrency: 4
     tenant-concurrency: 2
+  mail:
+    # 알림 메일 (P-12 §B). off=보내지 않음, test=시험 주소로만, on=실제 수신자. on은 PROD에만 쓴다
+    mode: ${VULNOPS_MAIL_MODE:off}
+    test-address: ${VULNOPS_MAIL_TEST_ADDRESS:}
+    # 플랫폼 공통 발송 서버. host가 비어 있으면 고객이 등록한 서버로만 보낸다
+    host: ${VULNOPS_MAIL_HOST:}
+    port: ${VULNOPS_MAIL_PORT:587}
+    security: ${VULNOPS_MAIL_SECURITY:starttls}
+    username: ${VULNOPS_MAIL_USERNAME:}
+    password: ${VULNOPS_MAIL_PASSWORD:}
+    from: ${VULNOPS_MAIL_FROM:}
+    hourly-limit: 1000
+    allow-private-networks: false
   outbound:
     # Outbound REST SSRF 예외 (P-10 §6.5). 운영은 둘 다 false — 테넌트 admin은 바꿀 수 없다
     allow-private-networks: false

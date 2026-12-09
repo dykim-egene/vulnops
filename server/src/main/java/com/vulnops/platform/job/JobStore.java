@@ -156,16 +156,28 @@ public class JobStore {
 
   /** 자동 재시도: {@code delay} 뒤에 다시 꺼낼 수 있게 한다. */
   boolean retry(JdbcClient jdbc, Job job, String error, Duration delay) {
+    return requeue(jdbc, job, error, delay, 0);
+  }
+
+  /** 시도하지 않고 미룬다. 꺼낼 때 늘린 횟수를 되돌린다. */
+  boolean postpone(JdbcClient jdbc, Job job, String reason, Duration delay) {
+    return requeue(jdbc, job, reason, delay, 1);
+  }
+
+  private static boolean requeue(
+      JdbcClient jdbc, Job job, String error, Duration delay, int uncounted) {
     return jdbc.sql(
                 """
                 UPDATE "sys_job"
                    SET "state" = 'ready', "last_error" = :error,
+                       "attempts" = "attempts" - :uncounted,
                        "run_at" = now() + make_interval(secs => :delay),
                        "lease_until" = NULL, "lease_token" = NULL, "sys_updated_on" = now(),
                        "sys_updated_by" = :worker, "sys_mod_count" = "sys_mod_count" + 1
                  WHERE "sys_id" = :id AND "lease_token" = :token AND "state" = 'running'
                 """)
             .param("error", truncate(error, MAX_ERROR), java.sql.Types.VARCHAR)
+            .param("uncounted", uncounted)
             .param("delay", (double) delay.toSeconds())
             .param("worker", WORKER)
             .param("id", job.sysId())

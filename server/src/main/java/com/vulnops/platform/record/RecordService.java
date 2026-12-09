@@ -11,6 +11,7 @@ import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.FieldType;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.job.JobStore;
+import com.vulnops.platform.mail.EmailStore;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.AccessEvaluator.ReadFilter;
 import com.vulnops.platform.record.pipeline.AuditWriter;
@@ -79,6 +80,10 @@ public class RecordService {
           "sys_remote_update_entry",
           "sys_update_preview_problem",
           "sys_update_backout");
+
+  /** 전용 저장 코드만 쓰는 테이블. system 컨텍스트도 레코드 엔진으로는 쓸 수 없다. */
+  private static final Set<String> STORE_ONLY_TABLES =
+      Set.of(AuditWriter.TABLE, JobStore.TABLE, EmailStore.TABLE, EmailStore.LOG_TABLE);
 
   private static final String GLOBAL_SCOPE = "global";
   private static final String SQLSTATE_UNIQUE = "23505";
@@ -615,7 +620,8 @@ public class RecordService {
     TableMeta table = table(ctx, tableName);
     // 감사 이력은 AuditWriter만 쓴다. system 컨텍스트도 엔진 경로로는 바꿀 수 없다 (P-11 §A.3)
     // 작업 큐도 JobStore만 쓴다. 실행 사용자를 바꿔 권한을 얻을 수 없게 한다 (P-12 §A.1)
-    if (AuditWriter.TABLE.equals(table.name()) || JobStore.TABLE.equals(table.name())) {
+    // 메일과 발송 로그도 EmailStore만 쓴다. 수신자를 바꾸거나 로그를 지울 수 없게 한다 (P-12 §B.7)
+    if (STORE_ONLY_TABLES.contains(table.name())) {
       throw RecordErrors.forbidden();
     }
     if (!ctx.system() && SYSTEM_MANAGED_TABLES.contains(table.name())) {

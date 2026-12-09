@@ -34,5 +34,13 @@ vulnops:
     # 로컬에서 원격 Update Set·Outbound REST를 localhost로 시험할 수 있게 (운영 금지)
     allow-private-networks: true
     allow-http: true
+  mail:
+    # 받은 메일을 밖으로 보내지 않는 Mailpit (docker compose up -d mail, http://localhost:8025)
+    mode: ${VULNOPS_MAIL_MODE:on}
+    host: ${VULNOPS_MAIL_HOST:localhost}
+    port: ${VULNOPS_MAIL_PORT:1025}
+    security: ${VULNOPS_MAIL_SECURITY:none}
+    from: ${VULNOPS_MAIL_FROM:no-reply@vulnops.localhost}
+    allow-private-networks: true
   cors:
     allowed-origins: ${VULNOPS_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
