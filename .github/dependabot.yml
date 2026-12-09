@@ -12,6 +12,11 @@ updates:
     directory: /server
     schedule:
       interval: weekly
+    groups:
+      # GraalJS: 엔진(polyglot)과 언어(js-community) 버전이 같아야 기동한다 (ADR-003)
+      graalvm-polyglot:
+        patterns:
+          - "org.graalvm.polyglot:*"
   - package-ecosystem: npm
     directory: /client
     schedule:
