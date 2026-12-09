@@ -1,0 +1,649 @@
+package com.vulnops.platform.approval;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.jayway.jsonpath.JsonPath;
+import com.vulnops.AbstractIntegrationTest;
+import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordContext.CaptureMode;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.support.TestLogin;
+import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
+
+/** P-23 결재 엔진 (M8.3a 1단계): 결재선 진행, 규칙, 결정 권한, 필드 잠금, 동시 결정, 결과 전달 */
+@Import(ApprovalTests.Listener.class)
+class ApprovalTests extends AbstractIntegrationTest {
+
+  private static final TenantKey TENANT = TenantKey.of(DEMO);
+  private static final RecordContext SYSTEM = RecordContext.system(TENANT);
+  private static final JsonMapper JSON = JsonMapper.builder().build();
+  private static final String PASSWORD = "approval-user-pw-1";
+
+  /** 워크플로우 대신 결과를 받는 쪽 */
+  @TestConfiguration
+  static class Listener {
+    static final List<ApprovalResult> RESULTS = Collections.synchronizedList(new ArrayList<>());
+    static volatile boolean fail;
+
+    @Bean
+    ApprovalListener testWorkflowListener() {
+      return new ApprovalListener() {
+        @Override
+        public String source() {
+          return ApprovalService.SOURCE_WORKFLOW;
+        }
+
+        @Override
+        public void onResult(RecordContext ctx, ApprovalResult result) {
+          if (fail) {
+            throw new ApiException(
+                HttpStatus.BAD_REQUEST, "TEST_LISTENER", Msg.of("server.approval.closed"));
+          }
+          RESULTS.add(result);
+        }
+      };
+    }
+  }
+
+  @Autowired MockMvcTester mvc;
+  @Autowired TenantJdbc tenantJdbc;
+  @Autowired RecordService records;
+  @Autowired ApprovalService approvals;
+
+  private String admin;
+
+  @BeforeEach
+  void setUp() {
+    admin = TestLogin.bearer(mvc, DEMO, "admin", ADMIN_PASSWORD);
+    Listener.fail = false;
+  }
+
+  @Test
+  void stepsRunInOrderAndFollowTheirRules() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    UUID c = user("c", "admin");
+    UUID d = user("d", "admin");
+    UUID e = user("e", "admin");
+    String group = group(c, d);
+    String template = template("description");
+    line(template, 1, "approve", "user", userName(a) + "," + userName(b), "all", null);
+    line(template, 2, "approve", "group", group, "one", null);
+    line(template, 3, "cc", "user", userName(e), "one", null);
+    UUID doc = document("desc");
+
+    String token = login(requester);
+    String request = request(template, doc, token);
+    Map<String, Object> view = document(request, token);
+    assertThat((String) JsonPath.read(view, "$.number")).startsWith("APR");
+    assertThat((String) JsonPath.read(view, "$.snapshot.description.value")).isEqualTo("desc");
+    assertThat(states(request)).containsExactly("requested", "requested");
+
+    decide(a, request, true, null);
+    assertThat(lineState(request, 1)).isEqualTo("pending"); // 모두 승인해야 한다
+    decide(b, request, true, null);
+    assertThat(lineState(request, 1)).isEqualTo("approved");
+    assertThat(approverStates(request, 2)).containsOnly("requested").hasSize(2);
+    // 내 결재함
+    MvcTestResult todo = send("GET", "/api/v1/approval/inbox?box=todo", null, login(c));
+    assertThat(JsonPath.<List<String>>read(body(todo), "$.result.items[*].request"))
+        .contains(request);
+
+    decide(c, request, true, "ok");
+    assertThat(approverStates(request, 2))
+        .containsExactlyInAnyOrder("approved", "no_longer_required");
+    assertThat(approverStates(request, 3)).containsExactly("cc");
+    assertThat(requestState(request)).isEqualTo("approved");
+    MvcTestResult cc = send("GET", "/api/v1/approval/inbox?box=cc", null, login(e));
+    assertThat(JsonPath.<List<String>>read(body(cc), "$.result.items[*].request"))
+        .contains(request);
+  }
+
+  @Test
+  void rejectionFollowsTheRejectRuleAndNeedsAComment() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    UUID c = user("c", "admin");
+    String template = template(null);
+    String line =
+        line(
+            template,
+            1,
+            "approve",
+            "user",
+            userName(a) + "," + userName(b) + "," + userName(c),
+            "count",
+            2);
+    patch("sys_approval_template_line/" + line, Map.of("reject_rule", "impossible"));
+    String request = request(template, document("x"), login(requester));
+
+    MvcTestResult noComment =
+        send("POST", "/api/v1/approval/" + mine(a, request) + "/reject", Map.of(), login(a));
+    assertThat(noComment.getResponse().getStatus()).isEqualTo(400);
+    decide(a, request, false, "no");
+    assertThat(requestState(request)).isEqualTo("pending"); // 아직 2명이 승인할 수 있다
+    decide(b, request, false, "no");
+    assertThat(requestState(request)).isEqualTo("rejected");
+    assertThat(approverStates(request, 1))
+        .containsExactlyInAnyOrder("rejected", "rejected", "no_longer_required");
+  }
+
+  @Test
+  void onlyTheApproverDecidesAndOnlyWhenTheyCanReadTheRecord() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID plain = user("plain", null);
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(requester) + "," + userName(a), "all", null);
+    String request = request(template, document("x"), login(requester));
+    // 요청자는 명단에서 빠진다
+    assertThat(approverStates(request, 1)).hasSize(1);
+    String approval = mine(a, request);
+
+    // admin도 대신 결재할 수 없다
+    assertThat(
+            send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), admin)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    // 가장 중에는 결재할 수 없다
+    MvcTestResult imp =
+        send("POST", "/api/v1/auth/impersonate", Map.of("user", a.toString()), admin);
+    assertThat(imp).hasStatusOk();
+    String impersonated = "Bearer " + JsonPath.read(body(imp), "$.result.access_token");
+    assertThat(
+            send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), impersonated)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    admin = TestLogin.bearer(mvc, DEMO, "admin", ADMIN_PASSWORD); // 가장하면 admin 세션이 바뀐다
+    // 결정은 Table API로 바꿀 수 없다
+    assertThat(
+            send(
+                    "PATCH",
+                    "/api/v1/table/sys_approval/" + approval,
+                    Map.of("state", "approved"),
+                    admin)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    assertThat(
+            send("POST", "/api/v1/table/sys_approval_request", Map.of("template", template), admin)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+
+    // 읽을 수 없는 사람은 결재자가 되지 않는다: 첫 차수가 비면 요청 거부
+    String other = template(null);
+    line(other, 1, "approve", "user", userName(plain), "one", null);
+    MvcTestResult refused =
+        send(
+            "POST",
+            "/api/v1/approval",
+            Map.of("template", other, "table", "sys_user_group", "document", document("y")),
+            login(requester));
+    assertThat(refused.getResponse().getStatus()).as(body(refused)).isEqualTo(400);
+    assertThat(body(refused)).contains("APPROVAL_NO_APPROVERS");
+
+    // 결정할 때 읽을 수 없으면 거부
+    removeRoles(a);
+    assertThat(
+            send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), login(a))
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    assertThat(requestState(request)).isEqualTo("pending");
+  }
+
+  @Test
+  void fieldsUnderApprovalAreLockedUntilWithdrawn() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    String template = template("description");
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    UUID doc = document("before");
+    String token = login(requester);
+    String request = request(template, doc, token);
+
+    MvcTestResult locked =
+        send("PATCH", "/api/v1/table/sys_user_group/" + doc, Map.of("description", "after"), admin);
+    assertThat(locked.getResponse().getStatus()).as(body(locked)).isEqualTo(409);
+    assertThat(body(locked)).contains("APPROVAL_LOCKED").contains("description");
+    patch("sys_user_group/" + doc, Map.of("name", unique("renamed"))); // 보이지 않는 필드는 바꿀 수 있다
+
+    // 같은 양식으로 두 번 요청할 수 없다
+    MvcTestResult again =
+        send(
+            "POST",
+            "/api/v1/approval",
+            Map.of("template", template, "table", "sys_user_group", "document", doc),
+            token);
+    assertThat(again.getResponse().getStatus()).isEqualTo(409);
+
+    assertThat(
+            send("POST", "/api/v1/approval/" + request + "/withdraw", null, login(a))
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    assertThat(
+            send("POST", "/api/v1/approval/" + request + "/withdraw", null, token)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(204);
+    assertThat(requestState(request)).isEqualTo("withdrawn");
+    assertThat(approverStates(request, 1)).containsExactly("cancelled");
+    patch("sys_user_group/" + doc, Map.of("description", "after"));
+  }
+
+  @Test
+  void onlyTheFirstOfConcurrentDecisionsCounts() throws Exception {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a) + "," + userName(b), "one", null);
+    String request = request(template, document("x"), login(requester));
+    UUID approvalA = UUID.fromString(mine(a, request));
+    UUID approvalB = UUID.fromString(mine(b, request));
+
+    CountDownLatch start = new CountDownLatch(1);
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      List<Future<Integer>> results = new ArrayList<>();
+      for (var pair : List.of(Map.entry(a, approvalA), Map.entry(b, approvalB))) {
+        results.add(
+            pool.submit(() -> {
+              start.await();
+              try {
+                approvals.decide(context(pair.getKey()), pair.getValue(), true, null);
+                return 204;
+              } catch (ApiException ex) {
+                return ex.status().value();
+              }
+            }));
+      }
+      start.countDown();
+      List<Integer> codes = new ArrayList<>();
+      for (Future<Integer> f : results) {
+        codes.add(f.get());
+      }
+      assertThat(codes).containsExactlyInAnyOrder(204, 409);
+    } finally {
+      pool.shutdownNow();
+    }
+    assertThat(approverStates(request, 1))
+        .containsExactlyInAnyOrder("approved", "no_longer_required");
+    assertThat(requestState(request)).isEqualTo("approved");
+  }
+
+  @Test
+  void resultIsPassedInTheSameTransaction() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    String template = template(null);
+    patch("sys_approval_template/" + template, Map.of("manual", false));
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    UUID doc = document("x");
+    // 워크플로우 전용 양식은 화면에서 요청할 수 없다
+    MvcTestResult manual =
+        send(
+            "POST",
+            "/api/v1/approval",
+            Map.of("template", template, "table", "sys_user_group", "document", doc),
+            login(requester));
+    assertThat(manual.getResponse().getStatus()).isEqualTo(400);
+
+    UUID ref = UUID.randomUUID();
+    UUID request =
+        approvals.request(
+            context(requester),
+            new ApprovalService.NewRequest(
+                UUID.fromString(template),
+                "sys_user_group",
+                doc,
+                null,
+                ApprovalService.SOURCE_WORKFLOW,
+                ref));
+    Listener.fail = true;
+    MvcTestResult failed =
+        send(
+            "POST",
+            "/api/v1/approval/" + mine(a, request.toString()) + "/approve",
+            Map.of(),
+            login(a));
+    assertThat(failed.getResponse().getStatus()).isEqualTo(400);
+    assertThat(approverStates(request.toString(), 1)).containsExactly("requested");
+    assertThat(requestState(request.toString())).isEqualTo("pending");
+
+    Listener.fail = false;
+    decide(a, request.toString(), true, "fine");
+    ApprovalResult result =
+        Listener.RESULTS.stream()
+            .filter(r -> r.request().equals(request))
+            .findFirst()
+            .orElseThrow();
+    assertThat(result.state()).isEqualTo("approved");
+    assertThat(result.sourceRef()).isEqualTo(ref);
+    assertThat(result.lastApprover()).isEqualTo(a);
+    assertThat(result.comments()).isEqualTo("fine");
+  }
+
+  @Test
+  void emptyLaterStepWaitsForAdminAndDeletingTheRecordCancels() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    line(template, 2, "approve", "field", "manager", "one", null);
+    UUID doc = document("x");
+    String request = request(template, doc, login(requester));
+    decide(a, request, true, null);
+    assertThat(lineState(request, 2)).isEqualTo("no_approvers");
+    assertThat(requestState(request)).isEqualTo("pending");
+
+    String line2 = lineId(request, 2);
+    MvcTestResult assigned =
+        send(
+            "POST",
+            "/api/v1/approval/line/" + line2 + "/assign",
+            Map.of("approvers", List.of(b.toString())),
+            admin);
+    assertThat(assigned.getResponse().getStatus()).as(body(assigned)).isEqualTo(204);
+    assertThat(approverStates(request, 2)).containsExactly("requested");
+
+    records.delete(SYSTEM, "sys_user_group", doc, null);
+    assertThat(requestState(request)).isEqualTo("cancelled");
+    assertThat(approverStates(request, 2)).containsExactly("cancelled");
+  }
+
+  @Test
+  void templatesAreValidatedCapturedAndProtected() {
+    String template = template(null);
+    MvcTestResult bad =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_template_line",
+            Map.of(
+                "template",
+                template,
+                "order",
+                1,
+                "approver_type",
+                "user",
+                "approvers",
+                "nobody-" + unique("x")),
+            admin);
+    assertThat(bad.getResponse().getStatus()).isEqualTo(400);
+    assertThat(body(bad)).contains("approvers");
+    MvcTestResult badField =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_template",
+            Map.of("name", unique("t"), "table_name", "sys_user_group", "fields", "nope"),
+            admin);
+    assertThat(badField.getResponse().getStatus()).isEqualTo(400);
+    assertThat(count("sys_update_entry WHERE target_sys_id = '" + template + "'")).isPositive();
+
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    request(template, document("x"), login(requester));
+    assertThat(
+            send("DELETE", "/api/v1/table/sys_approval_template/" + template, null, admin)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(409);
+  }
+
+  // ---------------------------------------------------------------- 도우미
+
+  private String template(String fields) {
+    Map<String, Object> v = new HashMap<>();
+    v.put("name", unique("tpl"));
+    v.put("table_name", "sys_user_group");
+    v.put("subject", "Approve ${name}");
+    if (fields != null) {
+      v.put("fields", fields);
+    }
+    return create("sys_approval_template", v);
+  }
+
+  private String line(
+      String template,
+      int order,
+      String kind,
+      String type,
+      String approvers,
+      String rule,
+      Integer value) {
+    Map<String, Object> v = new HashMap<>();
+    v.put("template", template);
+    v.put("order", order);
+    v.put("kind", kind);
+    v.put("approver_type", type);
+    v.put("approvers", approvers);
+    v.put("rule", rule);
+    if (value != null) {
+      v.put("rule_value", value);
+    }
+    return create("sys_approval_template_line", v);
+  }
+
+  private String group(UUID... members) {
+    String name = unique("grp");
+    UUID g = records.insert(SYSTEM, "sys_user_group", Map.of("name", name)).sysId();
+    for (UUID m : members) {
+      records.insert(SYSTEM, "sys_user_grmember", Map.of("user", m, "group", g));
+    }
+    return name;
+  }
+
+  private UUID document(String description) {
+    return records
+        .insert(SYSTEM, "sys_user_group", Map.of("name", unique("doc"), "description", description))
+        .sysId();
+  }
+
+  private String request(String template, UUID doc, String token) {
+    MvcTestResult r =
+        send(
+            "POST",
+            "/api/v1/approval",
+            Map.of("template", template, "table", "sys_user_group", "document", doc),
+            token);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(201);
+    return JsonPath.read(body(r), "$.result.sysId");
+  }
+
+  private Map<String, Object> document(String request, String token) {
+    MvcTestResult r = send("GET", "/api/v1/approval/" + request, null, token);
+    assertThat(r).as(body(r)).hasStatusOk();
+    return JsonPath.read(body(r), "$.result");
+  }
+
+  private void decide(UUID who, String request, boolean approve, String comments) {
+    Map<String, Object> in = new HashMap<>();
+    in.put("comments", comments);
+    MvcTestResult r =
+        send(
+            "POST",
+            "/api/v1/approval/" + mine(who, request) + (approve ? "/approve" : "/reject"),
+            in,
+            login(who));
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(204);
+  }
+
+  /** 이 사람의 결정 대기 요청 */
+  private String mine(UUID who, String request) {
+    return text(
+        "SELECT sys_id::text FROM sys_approval WHERE request = '"
+            + request
+            + "' AND approver = '"
+            + who
+            + "' AND state = 'requested'");
+  }
+
+  private List<String> states(String request) {
+    return list(
+        "SELECT state FROM sys_approval WHERE request = '" + request + "' ORDER BY sys_created_on");
+  }
+
+  private List<String> approverStates(String request, int order) {
+    return list(
+        "SELECT a.state FROM sys_approval a JOIN sys_approval_line l ON l.sys_id = a.line"
+            + " WHERE a.request = '"
+            + request
+            + "' AND l.\"order\" = "
+            + order);
+  }
+
+  private String lineState(String request, int order) {
+    return text(
+        "SELECT state FROM sys_approval_line WHERE request = '"
+            + request
+            + "' AND \"order\" = "
+            + order);
+  }
+
+  private String lineId(String request, int order) {
+    return text(
+        "SELECT sys_id::text FROM sys_approval_line WHERE request = '"
+            + request
+            + "' AND \"order\" = "
+            + order);
+  }
+
+  private String requestState(String request) {
+    return text("SELECT state FROM sys_approval_request WHERE sys_id = '" + request + "'");
+  }
+
+  private UUID user(String prefix, String role) {
+    String name = prefix + "-" + unique("u");
+    Map<String, Object> v = new HashMap<>();
+    v.put("user_name", name);
+    v.put("name", prefix + "-user");
+    v.put("password_hash", PASSWORD);
+    UUID id = records.insert(SYSTEM, "sys_user", v).sysId();
+    if (role != null) {
+      UUID roleId =
+          tenantJdbc.inTenant(
+              TENANT,
+              j ->
+                  j.sql("SELECT sys_id FROM sys_user_role WHERE name = ?")
+                      .param(role)
+                      .query(UUID.class)
+                      .single());
+      records.insert(SYSTEM, "sys_user_has_role", Map.of("user", id, "role", roleId));
+    }
+    return id;
+  }
+
+  private void removeRoles(UUID user) {
+    for (RecordData r :
+        records
+            .query(
+                SYSTEM,
+                "sys_user_has_role",
+                com.vulnops.platform.record.query.EncodedQuery.parse("user=" + user),
+                100,
+                0,
+                com.vulnops.platform.record.DisplayMode.FALSE)
+            .rows()) {
+      records.delete(SYSTEM, "sys_user_has_role", r.sysId(), null);
+    }
+  }
+
+  private RecordContext context(UUID user) {
+    return new RecordContext(
+        TENANT,
+        user,
+        userName(user),
+        Set.of("admin"),
+        false,
+        CaptureMode.CURRENT,
+        false,
+        null,
+        "en",
+        null);
+  }
+
+  private String login(UUID user) {
+    return TestLogin.bearer(mvc, DEMO, userName(user), PASSWORD);
+  }
+
+  private String userName(UUID id) {
+    return text("SELECT user_name FROM sys_user WHERE sys_id = '" + id + "'");
+  }
+
+  private String create(String table, Map<String, Object> values) {
+    MvcTestResult r = send("POST", "/api/v1/table/" + table, values, admin);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(201);
+    return JsonPath.read(body(r), "$.result.sys_id");
+  }
+
+  private void patch(String path, Map<String, Object> values) {
+    MvcTestResult r = send("PATCH", "/api/v1/table/" + path, values, admin);
+    assertThat(r).as(body(r)).hasStatusOk();
+  }
+
+  private MvcTestResult send(String method, String uri, Object payload, String token) {
+    return mvc.method(HttpMethod.valueOf(method))
+        .uri(uri)
+        .header("Authorization", token)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(payload == null ? "" : JSON.writeValueAsString(payload))
+        .exchange();
+  }
+
+  private long count(String from) {
+    return tenantJdbc.inTenant(
+        TENANT, j -> j.sql("SELECT count(*) FROM " + from).query(Long.class).single());
+  }
+
+  private String text(String sql) {
+    return tenantJdbc.inTenant(TENANT, j -> j.sql(sql).query(String.class).single());
+  }
+
+  private List<String> list(String sql) {
+    return tenantJdbc.inTenant(TENANT, j -> j.sql(sql).query(String.class).list());
+  }
+
+  private static String unique(String prefix) {
+    return prefix + UUID.randomUUID().toString().substring(0, 8);
+  }
+
+  private static String body(MvcTestResult r) {
+    return new String(r.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+  }
+}

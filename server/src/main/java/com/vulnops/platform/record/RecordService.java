@@ -78,6 +78,10 @@ public class RecordService {
           "sysevent",
           // 내 알림 설정 (P-12 §B.6): 본인 설정 API로만
           "sys_user_notification",
+          // 결재 (P-23 §3): 결재 엔진만
+          "sys_approval_request",
+          "sys_approval_line",
+          "sys_approval",
           // Update Set 이관 상태 (P-07 §4): 상태 전이는 Update Set API로만
           "sys_remote_update_set",
           "sys_remote_update_entry",
