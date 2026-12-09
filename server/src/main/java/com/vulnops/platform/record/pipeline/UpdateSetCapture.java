@@ -18,4 +18,8 @@ public interface UpdateSetCapture {
       Operation operation,
       RecordData previous,
       RecordData current);
+
+  /** 새 메타데이터 레코드의 스코프: 사용자의 현재 스코프, 사용자가 없으면 global (P-07 §2) */
+  java.util.UUID newRecordScope(
+      org.springframework.jdbc.core.simple.JdbcClient jdbc, RecordContext ctx);
 }

@@ -98,7 +98,8 @@ public class UpdateSetExportService {
               null,
               false);
           EncodedQuery prefs =
-              EncodedQuery.parse("name=" + CurrentUpdateSetResolver.PREFERENCE + "^value=" + id);
+              EncodedQuery.parse(
+                  "nameSTARTSWITH" + CurrentUpdateSetResolver.PREFERENCE + "^value=" + id);
           for (RecordData pref :
               records
                   .query(system, "sys_user_preference", prefs, 1000, 0, DisplayMode.FALSE)

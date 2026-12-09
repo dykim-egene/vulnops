@@ -9,7 +9,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useCurrentUser } from './queries';
 import { NAVIGATOR_ID, useShell, type PageLink } from './ShellContext';
 import { ShellLink } from './ShellLink';
-import { UpdateSetPicker } from './UpdateSetPicker';
+import { ScopePicker, UpdateSetPicker } from './UpdateSetPicker';
 import styles from './TopBar.module.css';
 
 function LinkList({ links, empty, onNavigate }: { links: PageLink[]; empty: string; onNavigate: () => void }) {
@@ -204,6 +204,7 @@ export function TopBar() {
       <div className={styles.spacer} />
       <ImpersonationBanner />
       <GlobalSearch />
+      <ScopePicker />
       <UpdateSetPicker />
       <UserMenu />
     </header>

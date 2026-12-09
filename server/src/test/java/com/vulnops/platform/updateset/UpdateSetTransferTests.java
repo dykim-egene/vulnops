@@ -59,7 +59,10 @@ class UpdateSetTransferTests extends AbstractIntegrationTest {
     for (String t : List.of(DEMO, TARGET)) {
       tenantJdbc.inTenant(
           TenantKey.of(t),
-          j -> j.sql("DELETE FROM sys_user_preference WHERE name = 'sys_update_set'").update());
+          j ->
+              j.sql(
+                      "DELETE FROM sys_user_preference WHERE name LIKE 'sys_update_set%' OR name = 'vulnops.current_scope'")
+                  .update());
     }
   }
 

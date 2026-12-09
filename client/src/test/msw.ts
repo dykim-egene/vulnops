@@ -62,7 +62,10 @@ export const handlers = [
   ),
   // admin 셸의 Update Set 선택기 (P-07 §6)
   http.get('/api/v1/updateset/current', () =>
-    HttpResponse.json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null } }),
+    HttpResponse.json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null, scope: 'global' } }),
+  ),
+  http.get('/api/v1/updateset/scope', () =>
+    HttpResponse.json({ result: { sysId: 'scope-global', scope: 'global', name: 'Global' } }),
   ),
   // 화면 테스트는 한국어 사용자로 검증한다 (P-19)
   http.get('/api/v1/i18n/messages', () => HttpResponse.json({ result: koResult })),

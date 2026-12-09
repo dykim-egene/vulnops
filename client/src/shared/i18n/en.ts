@@ -15,6 +15,10 @@ export const en = {
   'topbar.history': 'History',
   'topbar.user': 'User menu',
 
+  'scope.label': 'Scope',
+  'scope.choose': 'Select the current scope',
+  'scope.loadFailed': 'Could not load the scopes',
+  'scope.switchFailed': 'Could not switch the scope',
   'updateSet.label': 'Update Set',
   'updateSet.none': '(none)',
   'updateSet.choose': 'Select the current Update Set',
