@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.13.0",
+    "version" : "1.14.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:8360a67927fa10c77aab2763327683dcb891aea30193f5a7984dbc4ab3b61ab8"
+    "checksum" : "sha256:e961fb4a2786732bf6b7b9b0d7b123334d2b1080cca0db5d2264811e81387cef"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -11926,6 +11926,17 @@
       "label" : "결정한 사람"
     }
   }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a259f5-cb1d-7297-8bda-ee73a2b9d46d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_line",
+      "element" : "overdue_on",
+      "language" : "ko",
+      "label" : "기한 지남 알림"
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a25060-0600-751d-b9bc-fd4378ecd87f",
     "action" : "INSERT_OR_UPDATE",
@@ -12811,6 +12822,186 @@
       "value" : "Approvals",
       "language" : "ko",
       "label" : "결재자별 요청"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb1f-778b-8685-75db8c37bcbf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "My Approvals",
+      "language" : "ko",
+      "label" : "결재함"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb20-7016-b0d5-8f60a080d962",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Approval requested: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "결재 요청: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb21-7255-9576-d64b9c60a681",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>${var.requester} requested your approval.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>${var.requester} 님이 결재를 요청했습니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb23-7fda-b97e-26f2eff77e78",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Approved: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "승인됨: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb24-7059-b707-a46052a8891c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>Your approval request was approved.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>${var.comments}</p>",
+      "language" : "ko",
+      "label" : "<p>결재 요청이 승인되었습니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>${var.comments}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb25-7483-8ee8-b06473cc06bf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Rejected: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "반려됨: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb26-7679-9546-8e40a2961c50",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>Your approval request was rejected.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>Comments: ${var.comments}</p>",
+      "language" : "ko",
+      "label" : "<p>결재 요청이 반려되었습니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>의견: ${var.comments}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb28-7ea9-9e71-2e59709bef18",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Withdrawn: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "회수됨: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb29-705c-90a6-73fe449250ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>${var.requester} withdrew the approval request. No decision is needed.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>${var.requester} 님이 결재 요청을 회수했습니다. 결재하지 않아도 됩니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb2a-7088-8b30-62d2d458ef64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Approval overdue: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "결재 기한 지남: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb2c-76cf-aaf2-29191abf9040",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>The due time for your approval has passed. Please approve or reject.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>결재 기한이 지났습니다. 승인하거나 반려해 주세요.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb2d-7142-8f78-dca2662b994b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "For your information: ${var.number} ${var.subject}",
+      "language" : "ko",
+      "label" : "참조: ${var.number} ${var.subject}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb2e-72ff-8ba3-5e94355d868f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>${var.requester} shared an approval document with you.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>${var.requester} 님이 결재 문서를 참조로 보냈습니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb2f-75f6-858c-6349465d51cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Approval stopped: ${var.number} has no approvers",
+      "language" : "ko",
+      "label" : "결재 멈춤: ${var.number}에 결재자가 없습니다"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a259f5-cb31-7862-9343-e02ec0e24ab4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>Step ${var.order} of ${var.number} has no approvers. Assign approvers to continue.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>${var.number}의 ${var.order}차에 결재자가 없습니다. 결재자를 지정하면 이어서 진행합니다.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>"
     }
   }, {
     "table" : "sys_ui_message",
@@ -22591,6 +22782,666 @@
       "key" : "server.updateset.fulfillerOnly",
       "language" : "ko",
       "message" : "Role이 있는 사용자만 스코프와 Update Set을 고를 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf3-7a9c-81a0-0a5c7a5afb88",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.inbox",
+      "language" : "ko",
+      "message" : "결재함"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf5-78b1-b79a-34df6e946bed",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.tab",
+      "language" : "ko",
+      "message" : "결재"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf6-7f8a-a5ec-e9c5895c7384",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.box.todo",
+      "language" : "ko",
+      "message" : "결재할 문서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf7-78dc-a83b-f2aba1e69907",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.box.requested",
+      "language" : "ko",
+      "message" : "내가 요청한 문서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf8-7ede-a603-3c7349f844df",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.box.done",
+      "language" : "ko",
+      "message" : "처리한 문서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcf9-7e27-8f29-7d3e76d574c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.box.cc",
+      "language" : "ko",
+      "message" : "참조 문서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcfb-7ff9-8630-6f53cbe70103",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.waiting",
+      "language" : "ko",
+      "message" : "결재할 문서 {n}건"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcfc-7c5c-a8c8-5739e4599dad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.empty",
+      "language" : "ko",
+      "message" : "문서가 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcfd-70f7-9db7-98147d5b4a35",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.noDocuments",
+      "language" : "ko",
+      "message" : "이 레코드에 볼 수 있는 결재 문서가 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fcfe-7494-af0c-f2d4118886c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.number",
+      "language" : "ko",
+      "message" : "번호"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd00-7d2f-aca7-5296f735df7a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.subject",
+      "language" : "ko",
+      "message" : "제목"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd01-7f50-b906-f84edf1359ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.requestedBy",
+      "language" : "ko",
+      "message" : "요청자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd02-7b39-a138-f3960be21c43",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.requestedOn",
+      "language" : "ko",
+      "message" : "요청 시각"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd03-787d-a035-092709babe47",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.decidedOn",
+      "language" : "ko",
+      "message" : "결정 시각"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd04-7e60-afcb-203c60248f80",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state",
+      "language" : "ko",
+      "message" : "상태"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd06-7152-bd73-7279218c61f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.template",
+      "language" : "ko",
+      "message" : "결재 양식"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd07-7d6e-a964-a2cb9107dc18",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.overdue",
+      "language" : "ko",
+      "message" : "기한 지남"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd08-72a4-98ef-5085f6ae16e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.document",
+      "language" : "ko",
+      "message" : "결재 문서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd09-741d-8bf0-bb4ca51bf03b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.notFound",
+      "language" : "ko",
+      "message" : "결재 문서가 없거나 볼 수 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd0a-7734-ac75-a944ad8a171e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.record",
+      "language" : "ko",
+      "message" : "대상 레코드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd0b-7e41-a18b-cff29aa7334a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.openRecord",
+      "language" : "ko",
+      "message" : "레코드 열기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd0d-777d-b72e-3572db6d9558",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.recordUnavailable",
+      "language" : "ko",
+      "message" : "레코드를 읽을 수 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd0e-7e47-828b-7489427f407f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.fields",
+      "language" : "ko",
+      "message" : "요청 내용"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd0f-7490-950d-b171fca08940",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.field",
+      "language" : "ko",
+      "message" : "필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd10-7664-8476-134eb4e525ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.atRequest",
+      "language" : "ko",
+      "message" : "요청할 때"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd11-7415-be48-57854e27f11a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.now",
+      "language" : "ko",
+      "message" : "지금"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd12-7b32-9163-b59d97bcc527",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.notReadable",
+      "language" : "ko",
+      "message" : "읽을 수 없음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd14-744d-8b38-d660348996eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.changed",
+      "language" : "ko",
+      "message" : "바뀜"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd15-77e7-a7ee-6898eea9bc93",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.line",
+      "language" : "ko",
+      "message" : "결재선"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd16-7069-85d6-c03fa8d8c925",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.order",
+      "language" : "ko",
+      "message" : "{n}차"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd17-7652-91e8-2e2b7141c66a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.due",
+      "language" : "ko",
+      "message" : "기한 {at}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd18-74c1-83b2-b96d6b7d2704",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.actions",
+      "language" : "ko",
+      "message" : "결정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd19-70c2-a686-91c87cb671a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.comments",
+      "language" : "ko",
+      "message" : "의견"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd1b-71b0-a376-5a651fe2499d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.commentRequired",
+      "language" : "ko",
+      "message" : "반려하려면 의견을 입력하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd1c-7ac6-82e8-bdd9b0fe2b07",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.approve",
+      "language" : "ko",
+      "message" : "승인"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd1d-7955-98a8-3320598105d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.reject",
+      "language" : "ko",
+      "message" : "반려"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd1e-7acd-98e4-ce58e6ce770b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.withdraw",
+      "language" : "ko",
+      "message" : "회수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd20-7762-b179-54ad2408849b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.withdrawConfirm",
+      "language" : "ko",
+      "message" : "결재 요청을 회수할까요?"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd21-75dd-b5f4-e4f73a603129",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.print",
+      "language" : "ko",
+      "message" : "인쇄"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd22-7ebf-aaab-837f1b1c02a3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.backToInbox",
+      "language" : "ko",
+      "message" : "결재함으로"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd23-7a1d-9939-596231e7eaa9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.request",
+      "language" : "ko",
+      "message" : "결재 요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd24-72ef-bf30-bb1270564e6c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.inProgress",
+      "language" : "ko",
+      "message" : "결재 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd26-79cc-9e5f-d2af411358cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.submit",
+      "language" : "ko",
+      "message" : "요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd27-7c62-b12a-01c6a9094cec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.cancel",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd28-74c7-a8bb-5fb88eba93e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.chooseApprovers",
+      "language" : "ko",
+      "message" : "{n}차 결재자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd29-7758-b610-33d6bf091699",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.removeApprover",
+      "language" : "ko",
+      "message" : "{name} 빼기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd2b-7452-a97b-b941912136c4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.pending",
+      "language" : "ko",
+      "message" : "진행 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd2c-7f5d-8d19-5f730adca2ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.approved",
+      "language" : "ko",
+      "message" : "승인"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd2d-72f4-b3e7-3512e4f78cef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.rejected",
+      "language" : "ko",
+      "message" : "반려"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd2e-7228-b83f-87e479576818",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.withdrawn",
+      "language" : "ko",
+      "message" : "회수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd30-7c2a-a569-3ee34fc26630",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.cancelled",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd31-70a6-91ab-810a745f60b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.requested",
+      "language" : "ko",
+      "message" : "대기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd32-7ed9-ba1a-19aed15ceb3c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.no_longer_required",
+      "language" : "ko",
+      "message" : "결정 불필요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd33-759b-8d04-f71cc73381ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.reassigned",
+      "language" : "ko",
+      "message" : "결재자 변경"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd35-7f2c-8fb2-e3b1df49839d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.cc",
+      "language" : "ko",
+      "message" : "참조"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd36-7632-9da9-abcb581da076",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.waiting",
+      "language" : "ko",
+      "message" : "시작 전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd37-70da-9398-d13a3b803446",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.skipped",
+      "language" : "ko",
+      "message" : "건너뜀"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd38-7631-af31-a11589877a9a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.notified",
+      "language" : "ko",
+      "message" : "알림"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd39-72a5-be4e-66766b230a91",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.state.no_approvers",
+      "language" : "ko",
+      "message" : "결재자 없음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd3b-73b7-8629-89a56b5529d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.kind.approve",
+      "language" : "ko",
+      "message" : "결재"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd3c-7789-b4fe-b6fde2e2f576",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.kind.agree",
+      "language" : "ko",
+      "message" : "합의"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd3d-76ef-8f6f-722d7f37d518",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.kind.cc",
+      "language" : "ko",
+      "message" : "참조"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd3f-75f9-97e0-439a5d6cdf67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.rule.one",
+      "language" : "ko",
+      "message" : "한 명"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd40-7881-9285-da971e3cd4c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.rule.all",
+      "language" : "ko",
+      "message" : "모두"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd41-7244-b234-7852f23f8018",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.rule.count",
+      "language" : "ko",
+      "message" : "{n}명"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a259ff-fd43-75da-bf1e-3b8a66f37977",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.rule.percent",
+      "language" : "ko",
+      "message" : "{n}%"
     }
   } ]
 }

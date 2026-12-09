@@ -3,6 +3,7 @@ package com.vulnops.platform.job;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.approval.ApprovalDueJob;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -164,6 +165,14 @@ public class ScheduleService {
             "Retention cleanup",
             null,
             new Schedule.Daily(CLEANUP_TIME, zone),
+            Instant.EPOCH));
+    out.put(
+        GROUP_PREFIX + ApprovalDueJob.TYPE,
+        new Planned(
+            ApprovalDueJob.TYPE,
+            "Approval due check",
+            null,
+            new Schedule.Interval(ApprovalDueJob.EVERY),
             Instant.EPOCH));
     for (RecordData r : activeDefinitions(tenant)) {
       List<FieldError> errors = new ArrayList<>();

@@ -74,6 +74,13 @@ class ApprovalController {
     return ApiResult.of(new Count(inbox.todoCount(RecordContext.currentUser())));
   }
 
+  /** 업무 폼의 결재 탭: 요청할 수 있는 양식과 이 레코드의 결재 문서 */
+  @GetMapping("/api/v1/approval/record/{table}/{document}")
+  ApiResult<ApprovalInbox.RecordApprovals> forRecord(
+      @PathVariable String table, @PathVariable UUID document) {
+    return ApiResult.of(inbox.forRecord(RecordContext.currentUser(), table, document));
+  }
+
   @GetMapping("/api/v1/approval/{request}")
   ApiResult<ApprovalInbox.Document> document(@PathVariable UUID request) {
     return ApiResult.of(inbox.document(RecordContext.currentUser(), request));

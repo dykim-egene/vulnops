@@ -1,6 +1,7 @@
 package com.vulnops.platform.ui;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.vulnops.platform.approval.ApprovalService;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -61,7 +62,10 @@ public class FormBundleService {
 
   public record RelatedList(String table, String field, String label, String view) {}
 
-  public record Tabs(boolean history, boolean versions) {}
+  /**
+   * @param approval 결재 탭 (P-23 §7: 양식이 있는 테이블이거나 결재 문서가 있는 레코드)
+   */
+  public record Tabs(boolean history, boolean versions, boolean approval) {}
 
   /** P-08 §7: 액션 값은 {@code true}/{@code false}/{@code leave} */
   public record PolicyAction(
@@ -114,6 +118,8 @@ public class FormBundleService {
   private final UiMetadataCache cache;
   private final TranslationService translations;
 
+  private final ApprovalService approvals;
+
   public FormBundleService(
       RecordService records,
       DictionaryService dictionary,
@@ -121,7 +127,9 @@ public class FormBundleService {
       UiLayoutResolver layouts,
       ChoiceLoader choices,
       UiMetadataCache cache,
-      TranslationService translations) {
+      TranslationService translations,
+      ApprovalService approvals) {
+    this.approvals = approvals;
     this.translations = translations;
     this.cache = cache;
     this.records = records;
@@ -207,7 +215,8 @@ public class FormBundleService {
     Tabs tabs =
         new Tabs(
             existing && !table.noAudit(),
-            existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")));
+            existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")),
+            existing && sysId != null && approvals.showTab(ctx, table, sysId));
     return new FormBundle(
         table.name(),
         translations.tableLabel(ctx, table),

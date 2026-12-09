@@ -230,3 +230,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 결재함 링크와 결재할 문서 수 (P-23 §7) */
+.approvalLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-2);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.approvalLink:hover {
+  background: var(--color-topbar-hover);
+}
+
+.approvalCount {
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: var(--color-danger, #b42318);
+  border-radius: 999px;
+}

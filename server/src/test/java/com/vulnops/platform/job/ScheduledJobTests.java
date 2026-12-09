@@ -270,7 +270,9 @@ class ScheduledJobTests extends AbstractIntegrationTest {
     List<String> types =
         tenantJdbc.inTenant(
             OTHER, j -> j.sql("SELECT type FROM sys_job").query(String.class).list());
-    assertThat(types).containsOnly(RetentionJob.TYPE);
+    // 시스템 예약 작업만 있고 다른 테넌트의 예약 작업은 없다
+    assertThat(types)
+        .containsOnly(RetentionJob.TYPE, com.vulnops.platform.approval.ApprovalDueJob.TYPE);
   }
 
   @Test

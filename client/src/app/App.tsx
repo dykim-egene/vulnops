@@ -9,6 +9,8 @@ import { BackgroundScriptPage } from '../platform/admin/BackgroundScriptPage';
 import { BasicSettingsPage } from '../platform/admin/BasicSettingsPage';
 import { ImportPage } from '../platform/admin/ImportPage';
 import { RestExplorerPage } from '../platform/admin/RestExplorerPage';
+import { DocumentPage } from '../platform/approval/DocumentPage';
+import { InboxPage } from '../platform/approval/InboxPage';
 import { FormDesignerPage } from '../platform/designer/FormDesigner';
 import { AppShell } from './shell/AppShell';
 
@@ -34,6 +36,8 @@ export function App() {
           <Route path="script-background" element={<BackgroundScriptPage />} />
           <Route path="rest-explorer" element={<RestExplorerPage />} />
           <Route path="form-designer" element={<FormDesignerPage />} />
+          <Route path="approvals" element={<InboxPage />} />
+          <Route path="approvals/:id" element={<DocumentPage />} />
           <Route path=":table/list" element={<ListPage />} />
           <Route path=":table/new" element={<FormPage isNew />} />
           <Route path=":table/:sysId" element={<FormPage />} />

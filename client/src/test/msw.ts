@@ -64,6 +64,7 @@ export const handlers = [
   http.get('/api/v1/updateset/current', () =>
     HttpResponse.json({ result: { sysId: null, name: 'Default', state: 'in_progress', application: null, scope: 'global' } }),
   ),
+  http.get('/api/v1/approval/inbox/count', () => HttpResponse.json({ result: { todo: 0 } })),
   http.get('/api/v1/updateset/scope', () =>
     HttpResponse.json({ result: { sysId: 'scope-global', scope: 'global', name: 'Global' } }),
   ),
