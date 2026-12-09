@@ -401,6 +401,7 @@ class EmailTests extends AbstractIntegrationTest {
             null,
             null,
             null,
+            null,
             to,
             "Subject\r\nBcc: x",
             "<p>secret-body</p>",

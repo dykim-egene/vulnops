@@ -17,6 +17,7 @@ com.vulnops
     ├── job/           # 작업 큐: JobQueue(등록), JobWorker(실행), JobHandler(작업 종류)
     ├── event/         # 이벤트: EventService(발생), 스크립트 액션
     ├── mail/          # 메일: EmailService(등록), EmailSendJob·SmtpClient(발송), EmailStore(상태·발송 로그)
+    ├── notification/  # 알림: NotificationTrigger(저장 시 조건), NotificationJob·NotificationSender(수신자·내용), NotificationService(called 호출)
     ├── audit/ ui/ ...
 ```
 - 앱(`x_*`) 전용 Java 패키지를 만들지 않는다. 앱 로직은 메타데이터와 스크립트로 구현한다. 플랫폼에 기능이 부족하면 플랫폼 기능으로 추가하고 보고한다.
@@ -28,7 +29,7 @@ com.vulnops
 - 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록, 작업 큐 상태(`JobStore`)·이벤트 발생 기록·메일과 발송 로그(`EmailStore`).
 
 ## 쓰기 경로 순서 (변경 금지, 바꿀 때는 ADR)
-`ACL 검사 → BR before → 딕셔너리 검증(Data Policy) → 저장(sys_mod_count 증가) → sys_audit → Update Set 캡처 → BR after → (커밋 후) BR async`
+`ACL 검사 → BR before → 딕셔너리 검증(Data Policy) → 저장(sys_mod_count 증가) → sys_audit → Update Set 캡처 → BR after → 쓰기 리스너(알림 조건, 작업 등록만) → (커밋 후) BR async·알림`
 
 ## 마이그레이션
 - `db/migration/platform/`, `db/migration/tenant/` 분리. 코어 sys_ 테이블 DDL만. 머지된 파일 수정 금지.

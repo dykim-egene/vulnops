@@ -14,7 +14,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 /** P-04 §11.1·§11.2: 환경 도메인 형식과 주소 해석 */
 class TenantSiteTest {
 
-  private final TenantSite site = new TenantSite(new SiteProperties("vulnops.example"));
+  private final TenantSite site = new TenantSite(new SiteProperties("vulnops.example", null));
 
   @AfterEach
   void clear() {
@@ -61,7 +61,7 @@ class TenantSiteTest {
   @Test
   void withoutBaseDomainNothingIsChecked() {
     for (String empty : new String[] {null, "", " "}) {
-      TenantSite off = new TenantSite(new SiteProperties(empty));
+      TenantSite off = new TenantSite(new SiteProperties(empty, null));
       assertThat(off.enabled()).isFalse();
       assertThat(off.tenantOf("acme.vulnops.example")).isEmpty();
       assertThat(off.hostOf(TenantKey.of("acme"))).isEmpty();
@@ -72,7 +72,7 @@ class TenantSiteTest {
   @ParameterizedTest
   @ValueSource(strings = {"localhost", "vulnops.example", "dev.vulnops.example", "my-site.co.kr"})
   void validBaseDomains(String domain) {
-    assertThat(new SiteProperties(domain).baseDomain()).isEqualTo(domain);
+    assertThat(new SiteProperties(domain, null).baseDomain()).isEqualTo(domain);
   }
 
   @ParameterizedTest
@@ -89,7 +89,7 @@ class TenantSiteTest {
         "a..b"
       })
   void invalidBaseDomainsStopStartup(String domain) {
-    assertThatThrownBy(() -> new SiteProperties(domain))
+    assertThatThrownBy(() -> new SiteProperties(domain, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

@@ -36,15 +36,16 @@ public class EmailStore {
     jdbc.sql(
             """
             INSERT INTO "sys_email" ("sys_id", "sys_created_by", "sys_updated_by", "subject",
-                   "source", "table_name", "document", "recipient", "address", "body_html",
-                   "body_text")
-            VALUES (:id, :actor, :actor, :subject, :source, :table, :document, :recipient,
-                    :address, :html, :text)
+                   "source", "notification", "table_name", "document", "recipient", "address",
+                   "body_html", "body_text")
+            VALUES (:id, :actor, :actor, :subject, :source, :notification, :table, :document,
+                    :recipient, :address, :html, :text)
             """)
         .param("id", id)
         .param("actor", actor)
         .param("subject", subject)
         .param("source", r.source())
+        .param("notification", r.notification(), Types.OTHER)
         .param("table", r.tableName(), Types.VARCHAR)
         .param("document", r.document(), Types.OTHER)
         .param("recipient", r.recipient(), Types.OTHER)
@@ -53,6 +54,34 @@ public class EmailStore {
         .param("text", r.text())
         .update();
     log(jdbc, id, "queued", actor, null);
+    return id;
+  }
+
+  /** 만들 때 보내지 않기로 정한 메일 (예: 수신자가 레코드를 읽을 수 없음). 본문을 저장하지 않는다. */
+  UUID insertSkipped(
+      JdbcClient jdbc,
+      String actor,
+      EmailRequest r,
+      String subject,
+      String address,
+      String reason) {
+    UUID id =
+        insert(
+            jdbc,
+            actor,
+            new EmailRequest(
+                r.source(),
+                r.notification(),
+                r.tableName(),
+                r.document(),
+                r.recipient(),
+                r.address(),
+                r.subject(),
+                null,
+                null),
+            subject,
+            address);
+    change(jdbc, id, "skipped", "skipped", reason, null, actor, null);
     return id;
   }
 
@@ -155,10 +184,10 @@ public class EmailStore {
             """
             INSERT INTO "sys_email_log" ("sys_id", "sys_created_on", "sys_updated_on",
                    "sys_created_by", "sys_updated_by", "email", "event", "reason", "attempt",
-                   "source", "table_name", "document", "recipient", "address", "delivered_to",
+                   "source", "notification", "table_name", "document", "recipient", "address", "delivered_to",
                    "subject", "server", "smtp_code", "duration_ms")
             SELECT :id, clock_timestamp(), clock_timestamp(), :actor, :actor, "sys_id", :event,
-                   "reason", "attempts", "source", "table_name", "document", "recipient", "address",
+                   "reason", "attempts", "source", "notification", "table_name", "document", "recipient", "address",
                    "delivered_to", "subject", "server", "smtp_code", :took
               FROM "sys_email" WHERE "sys_id" = :email
             """)

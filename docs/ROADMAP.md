@@ -132,7 +132,7 @@
 - [x] M8.2 3단계: 이벤트, 스크립트 액션, 관리 화면 (baseline-core 1.18.0 / baseline-security 1.13.0 / baseline-system 1.13.0 / lang-ko 1.8.0, `V202612131000__event.sql`) (2026-12-09)
 - [x] spec 승인: P-12 §B (2026-12-09)
 - [x] M8.3 1단계: 메일 설정, 발송, 발송 로그, 시험 메일 (baseline-core 1.19.0 / baseline-security 1.14.0 / baseline-system 1.14.0 / lang-ko 1.9.0, `V202612141000__email.sql`) (2026-12-09)
-- [ ] M8.3 2단계: 알림·템플릿·레이아웃, 발송 조건, 수신자, 변수, 이벤트 연결
+- [x] M8.3 2단계: 알림·템플릿·레이아웃, 발송 조건, 수신자, 변수, 이벤트 연결, called 호출 (baseline-core 1.20.0 / baseline-security 1.15.0 / baseline-system 1.15.0 / lang-ko 1.10.0, `V202612151000__notification.sql`) (2026-12-09)
 - [ ] M8.3 3단계: 변수 선택기, 미리보기, 내 알림 설정
 - [ ] M8.3a 결재 (P-23)
 - [ ] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API 트리거, 실행 기록

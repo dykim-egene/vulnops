@@ -16,9 +16,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 public class TenantSite {
 
   private final String baseDomain;
+  private final String publicUrl;
 
   public TenantSite(SiteProperties props) {
     this.baseDomain = props.baseDomain();
+    this.publicUrl = props.publicUrl();
   }
 
   /** 환경 도메인이 있어 주소를 검사하는지 */
@@ -56,5 +58,15 @@ public class TenantSite {
   /** 테넌트의 고객 주소 (호스트 이름). 환경 도메인이 없으면 빈 값 */
   public Optional<String> hostOf(TenantKey tenant) {
     return enabled() ? Optional.of(tenant.value() + "." + baseDomain) : Optional.empty();
+  }
+
+  /**
+   * 메일 등 화면 밖에서 쓸 테넌트 주소 ({@code https://고객.환경 도메인}). 환경 도메인이 없으면 {@code public-url}, 그것도 없으면 빈 값
+   */
+  public Optional<String> baseUrlOf(TenantKey tenant) {
+    if (enabled()) {
+      return hostOf(tenant).map(h -> "https://" + h);
+    }
+    return publicUrl.isEmpty() ? Optional.empty() : Optional.of(publicUrl);
   }
 }
