@@ -4,6 +4,7 @@ import { LoginPage } from './auth/LoginPage';
 import { RequireAuth } from './auth/RequireAuth';
 import { FormPage, HomePage, HomeRedirect, ListPage, NotFoundPage, SearchPage } from './pages/pages';
 import { ProfilePage } from './pages/ProfilePage';
+import { MyNotificationsPage } from './pages/MyNotificationsPage';
 import { BackgroundScriptPage } from '../platform/admin/BackgroundScriptPage';
 import { BasicSettingsPage } from '../platform/admin/BasicSettingsPage';
 import { ImportPage } from '../platform/admin/ImportPage';
@@ -26,6 +27,7 @@ export function App() {
         <Route path="app">
           <Route path="home" element={<HomePage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="my-notifications" element={<MyNotificationsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="basic-settings" element={<BasicSettingsPage />} />
           <Route path="updateset-import" element={<ImportPage />} />

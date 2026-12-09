@@ -3,6 +3,7 @@ import type { DisplayRecord } from '../../api/table';
 import { EmailPanel } from './EmailPanel';
 import { JobPanel } from './JobPanel';
 import { MailAccountPanel } from './MailAccountPanel';
+import { NotificationPanel } from './NotificationPanel';
 import { OAuthClientPanel } from './OAuthClientPanel';
 import { RemoteInstancePanel } from './RemoteInstancePanel';
 import { RemoteUpdateSetPanel } from './RemoteUpdateSetPanel';
@@ -37,6 +38,9 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sysauto_script: [ScheduledJobPanel],
   sys_email: [EmailPanel],
   sys_email_account: [MailAccountPanel],
+  sysevent_email_action: [NotificationPanel],
+  sysevent_email_template: [NotificationPanel],
+  sys_email_layout: [NotificationPanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<FormExtensionProps>[] {

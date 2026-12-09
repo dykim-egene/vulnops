@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.20.0",
+    "version" : "1.21.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:d15401a2ac7ac8b6f101298a82439abb0e56ec481c04485c468edbea8666ddb7"
+    "checksum" : "sha256:cb0f625e58545820ad490b9bfb021649214f20273d3be7111c0fbbc843f855db"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -5327,6 +5327,22 @@
       "no_audit" : false,
       "access" : "public",
       "description" : "When, to whom and what to email; workflows and approvals call notifications (P-12 §B.3)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a25963-0b31-7bfa-a418-d1d8e98f466e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "label" : "Notification Preference",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : false,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Notifications a user turned off; written only through My notifications (P-12 §B.6)"
     }
   }, {
     "table" : "sys_dictionary",
@@ -27150,7 +27166,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=name_list,dependent=table_name"
     }
   }, {
     "table" : "sys_dictionary",
@@ -27246,7 +27263,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=name_list,list_table=sys_user,list_field=user_name"
     }
   }, {
     "table" : "sys_dictionary",
@@ -27265,7 +27283,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=name_list,list_table=sys_user_group,list_field=name"
     }
   }, {
     "table" : "sys_dictionary",
@@ -27284,7 +27303,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=name_list,dependent=table_name"
     }
   }, {
     "table" : "sys_dictionary",
@@ -27451,6 +27471,177 @@
       "max_length" : null,
       "reference" : "sysevent_email_action",
       "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b32-7238-9436-e09bed1e3e0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "",
+      "column_label" : "Notification Preference",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b35-726b-bb8f-ed0cf570494b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b36-7269-82f5-dd335c4ef9b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b37-75a4-b244-7e0c838b3dfd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b38-782e-b9b5-e5ebf2f7ee16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b3a-7418-b853-8d7c4b62f11c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b3b-7cad-bfa3-91fafe2163c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b3c-7c4b-99f0-a0f8b5dea395",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "user",
+      "column_label" : "User",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a25963-0b3f-7dfe-ae15-0ecfec43388f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "notification",
+      "column_label" : "Notification",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sysevent_email_action",
+      "mandatory" : true,
       "read_only" : true,
       "unique" : false,
       "display" : false,

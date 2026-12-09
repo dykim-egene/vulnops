@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { FieldInfo } from '../../api/ui';
 import { CodeEditorField } from './CodeEditorField';
-import { ConditionsField, FieldNameField, TableNameField } from './MetaFields';
+import { ConditionsField, FieldNameField, NameListField, TableNameField } from './MetaFields';
 import { ReferenceField } from './ReferenceField';
 import type { FieldWidgetProps } from './types';
 import {
@@ -51,6 +51,7 @@ const BY_TYPE: Record<string, Widget> = {
 const BY_WIDGET: Record<string, Widget> = {
   table_name: TableNameField,
   field_name: FieldNameField,
+  name_list: NameListField,
 };
 
 /** 렌더링하지 않는 타입 */
