@@ -96,7 +96,22 @@ class MailRenderer {
             : content
                 .layout()
                 .render(v -> "body".equals(v.path()) ? body : values.value(v, true), s -> s);
+    html = html + footer(source, to.context());
     return Optional.of(new Rendered(subject, html, toText(html)));
+  }
+
+  /** 모든 알림 메일 아래의 내 알림 설정 링크 (P-12 §B.6). 로그인 없이 끄는 링크는 두지 않는다 */
+  private String footer(Source source, RecordContext reader) {
+    if (source.baseUrl() == null) {
+      return "";
+    }
+    String url = HtmlUtils.htmlEscape(source.baseUrl() + SETTINGS_PATH);
+    return "<hr><p><a href=\""
+        + url
+        + "\">"
+        + HtmlUtils.htmlEscape(
+            translations.message(reader, Msg.of("server.notification.settingsLink")))
+        + "</a></p>";
   }
 
   /** 일반 텍스트 본문. 링크 주소는 글자 뒤에 괄호로 적는다 */

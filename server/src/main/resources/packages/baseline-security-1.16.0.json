@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.15.0",
+    "version" : "1.16.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:c6e461dd0328e59181a5ffde06d310b2895feb4c8165fb594a5f0755f29c57aa"
+    "checksum" : "sha256:52dc8d90c0feb2f349720eafd0848f222aeaefbd6fefddd541ad1e76cd4f49d1"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -2844,6 +2844,36 @@
       "description" : "Notifications, templates and layouts: admin (P-12 §B.3)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25963-0b41-721d-820a-a35e95359483",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notification preferences: admin read; users change their own through My notifications (P-12 §B.6)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25963-0b44-7096-9ce1-ded962eb42a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Notification preferences: admin read; users change their own through My notifications (P-12 §B.6)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -4965,6 +4995,24 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a2592f-9f27-76ea-866c-96ffdfdd8dab",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25963-0b43-7e6c-b33c-8f98c9db261d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25963-0b41-721d-820a-a35e95359483",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25963-0b45-7ea9-a600-3ce5ff87affb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25963-0b44-7096-9ce1-ded962eb42a9",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {

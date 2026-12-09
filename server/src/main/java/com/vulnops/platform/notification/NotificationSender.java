@@ -115,8 +115,12 @@ class NotificationSender {
         list.stream().sorted(Comparator.comparing(Notification::name)).toList();
     for (Notification n : sorted) {
       try {
-        List<NotificationRecipients.Recipient> to =
-            recipients.load(tenant, recipients.resolve(system, n, table, current, trigger));
+        Set<UUID> ids =
+            new java.util.LinkedHashSet<>(recipients.resolve(system, n, table, current, trigger));
+        if (!n.mandatory()) {
+          ids.removeAll(recipients.optedOut(tenant, n.sysId()));
+        }
+        List<NotificationRecipients.Recipient> to = recipients.load(tenant, ids);
         if (to.size() > max) {
           error(
               tenant, actorName, n, "Notification was not sent: more than " + max + " recipients");
@@ -173,6 +177,54 @@ class NotificationSender {
     return out;
   }
 
+  /** 미리보기 결과. 보내지 않는다 */
+  record Preview(String subject, String html, String text, String skipped) {}
+
+  /**
+   * 한 사람이 받을 내용을 만든다 (P-12 §B.8). 메일을 저장하지 않는다. 수정 전 값과 바뀐 필드는 비어 있고, 호출 변수는 선언의 예시 값을 쓴다.
+   *
+   * @param n 알림 (템플릿 미리보기면 null)
+   * @param template 템플릿 미리보기의 템플릿 (알림이면 null)
+   */
+  Preview preview(
+      TenantKey tenant,
+      Notification n,
+      UUID template,
+      String tableName,
+      UUID document,
+      NotificationRecipients.Recipient to) {
+    RecordContext system = RecordContext.system(tenant);
+    TableMeta table = tableName == null ? null : dictionary.table(tenant, tableName).orElse(null);
+    RecordData current = null;
+    if (table != null && document != null) {
+      current = records.get(system, table.name(), document, DisplayMode.FALSE).orElse(null);
+    }
+    Map<String, String> variables = new LinkedHashMap<>();
+    Event event = null;
+    if (n != null) {
+      for (Notification.Variable v : n.variables()) {
+        String value = v.example() != null ? v.example() : v.defaultValue();
+        if (value != null) {
+          variables.put(v.name(), value);
+        }
+      }
+      if (n.eventName() != null) {
+        event = new Event(null, n.eventName(), null, null);
+      }
+    }
+    MailRenderer.Content content =
+        n != null
+            ? content(tenant, n, to.context())
+            : templateContent(tenant, template, to.context());
+    MailRenderer.Source source =
+        new MailRenderer.Source(
+            table, current, null, null, event, variables, site.baseUrlOf(tenant).orElse(null));
+    return renderer
+        .render(content, source, to)
+        .map(r -> new Preview(r.subject(), r.html(), r.text(), null))
+        .orElse(new Preview(null, null, null, "no_access"));
+  }
+
   /** 한 사람에게 {@code weight}가 1 이상인 알림이 여럿이면 가장 큰 것 하나만 남긴다. 값이 같으면 이름 순으로 앞선 것이다. 0인 알림은 그대로 둔다. */
   static void applyWeight(Map<Notification, List<NotificationRecipients.Recipient>> targets) {
     Map<UUID, Notification> best = new HashMap<>();
@@ -197,18 +249,7 @@ class NotificationSender {
 
   /** 수신자 언어로 읽은 제목·본문. 알림에 쓴 것이 템플릿보다 우선한다 */
   private MailRenderer.Content content(TenantKey tenant, Notification n, RecordContext reader) {
-    RecordContext language =
-        new RecordContext(
-            tenant,
-            null,
-            RecordContext.SYSTEM_USER,
-            Set.of(),
-            true,
-            CaptureMode.CURRENT,
-            false,
-            null,
-            reader.language(),
-            reader.timeZone());
+    RecordContext language = reading(tenant, reader);
     RecordData def =
         records
             .get(language, Notification.TABLE, n.sysId(), DisplayMode.ALL)
@@ -232,6 +273,39 @@ class NotificationSender {
       }
     }
     return new MailRenderer.Content(parse(subject), parse(body), parse(layout));
+  }
+
+  private MailRenderer.Content templateContent(TenantKey tenant, UUID id, RecordContext reader) {
+    RecordContext language = reading(tenant, reader);
+    RecordData template =
+        records
+            .get(language, TEMPLATE_TABLE, id, DisplayMode.ALL)
+            .orElseThrow(() -> new MailTemplateException("template was deleted"));
+    String layout = null;
+    if (template.get("layout") instanceof UUID l) {
+      layout =
+          records
+              .get(language, LAYOUT_TABLE, l, DisplayMode.ALL)
+              .map(r -> translated(r, "body"))
+              .orElse(null);
+    }
+    return new MailRenderer.Content(
+        parse(translated(template, "subject")), parse(translated(template, "body")), parse(layout));
+  }
+
+  /** 수신자 언어로 정의를 읽는 플랫폼 컨텍스트 */
+  private static RecordContext reading(TenantKey tenant, RecordContext reader) {
+    return new RecordContext(
+        tenant,
+        null,
+        RecordContext.SYSTEM_USER,
+        Set.of(),
+        true,
+        CaptureMode.CURRENT,
+        false,
+        null,
+        reader.language(),
+        reader.timeZone());
   }
 
   private static String translated(RecordData r, String element) {

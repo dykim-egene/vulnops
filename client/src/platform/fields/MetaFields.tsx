@@ -107,3 +107,95 @@ export function FieldNameField(p: FieldWidgetProps) {
     </>
   );
 }
+
+/** 쉼표로 나눈 값 → 목록 (빈 값 제외) */
+export const splitNames = (text: string): string[] =>
+  text
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s !== '');
+
+/**
+ * `widget=name_list`: 쉼표로 구분한 이름 목록을 하나씩 더하고 뺀다 (P-12 §B.3.2). 제안은
+ * `list_table`·`list_field` 속성이 있으면 그 테이블의 값(읽기 ACL은 서버가 적용), 없으면 `dependent` 테이블의 필드 이름.
+ * 값은 이름 그대로 저장한다 (이관을 위해 sys_id를 쓰지 않는다).
+ */
+export function NameListField(p: FieldWidgetProps) {
+  const listId = useId();
+  const [text, setText] = useState('');
+  const items = splitNames(asText(p.value));
+  const listTable = p.info.attributes.list_table;
+  const listField = p.info.attributes.list_field;
+  const fieldsOf = listTable ? null : dependentTable(p);
+  const search = text.replaceAll('^', '').trim();
+  const values = useQuery({
+    queryKey: ['table', listTable, `${listField}STARTSWITH${search}^ORDERBY${listField}`, [listField], 20, 0],
+    queryFn: () =>
+      queryValues(listTable ?? '', {
+        query: `${listField}STARTSWITH${search}^ORDERBY${listField}`,
+        fields: [listField ?? ''],
+        limit: 20,
+      }),
+    enabled: !p.readOnly && !!listTable && !!listField,
+    staleTime: 30_000,
+  });
+  const bundle = useListBundle(!p.readOnly && fieldsOf ? fieldsOf : null);
+  if (p.readOnly) return <ReadOnlyText {...p} display={items.join(', ')} />;
+  const options: { value: string; label?: string }[] = listTable
+    ? (values.data?.rows ?? []).map((r) => ({ value: asText(r[listField ?? ''] ?? null) }))
+    : (bundle.data?.available_fields ?? []).map((f) => ({ value: f.field, label: f.label }));
+  const save = (next: string[]) => p.onChange(next.join(', '));
+  const add = () => {
+    const name = text.trim();
+    if (name !== '' && !name.includes(',') && !items.includes(name)) save([...items, name]);
+    setText('');
+  };
+  return (
+    <div className={styles.nameList}>
+      {items.length > 0 && (
+        <ul className={styles.nameItems}>
+          {items.map((name) => (
+            <li key={name}>
+              <span>{name}</span>
+              <button
+                type="button"
+                aria-label={t('field.nameList.remove', { name })}
+                onClick={() => save(items.filter((x) => x !== name))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <input
+        {...inputProps(p)}
+        className={styles.input}
+        type="text"
+        list={listId}
+        autoComplete="off"
+        placeholder={t('field.nameList.placeholder')}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            add();
+          }
+        }}
+      />
+      <button type="button" onClick={add} disabled={text.trim() === ''}>
+        {t('field.nameList.add')}
+      </button>
+      <datalist id={listId}>
+        {options
+          .filter((o) => !items.includes(o.value))
+          .map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+      </datalist>
+    </div>
+  );
+}

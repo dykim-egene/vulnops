@@ -121,3 +121,37 @@
   font-size: 0.85em;
   color: var(--color-muted);
 }
+
+/* widget=name_list */
+.nameList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+.nameList > .input {
+  flex: 1 1 12rem;
+}
+.nameItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-basis: 100%;
+}
+.nameItems li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--color-border, #ccc);
+  border-radius: 999px;
+}
+.nameItems button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
