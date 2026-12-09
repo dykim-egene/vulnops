@@ -100,6 +100,11 @@ function UserMenu() {
                 {t('user.profile')}
               </Link>
             </li>
+            <li>
+              <Link to="/app/my-notifications" className={styles.menuItem} onClick={close}>
+                {t('user.notifications')}
+              </Link>
+            </li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.preferences')}</button></li>
             {canImpersonate && (
               <li>

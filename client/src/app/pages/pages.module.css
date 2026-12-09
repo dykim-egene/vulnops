@@ -47,3 +47,13 @@
 .muted {
   color: var(--color-muted);
 }
+
+.preferenceList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.preferenceList p {
+  margin: 0.25rem 0 0 1.5rem;
+}

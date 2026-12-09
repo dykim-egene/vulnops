@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.10.0",
+    "version" : "1.11.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:63accf5ccc12dda1c1099eea6030e8ca788a417a47246fe09a3f74aee8d76391"
+    "checksum" : "sha256:75f359ffd9fb6f6cfa552adaa21565ad1a604b770edc53e7246d0f4701e55a0a"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -10474,6 +10474,39 @@
       "label" : "알림"
     }
   }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25963-0b33-7ed8-b735-b8c26acc9ff8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "",
+      "language" : "ko",
+      "label" : "알림 수신 설정"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25963-0b3d-7f99-91f4-0926504006a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "user",
+      "language" : "ko",
+      "label" : "사용자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25963-0b40-732e-9b26-3070b6a0f26e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_user_notification",
+      "element" : "notification",
+      "language" : "ko",
+      "label" : "알림"
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a25060-0600-751d-b9bc-fd4378ecd87f",
     "action" : "INSERT_OR_UPDATE",
@@ -20351,6 +20384,336 @@
       "key" : "server.notification.weight",
       "language" : "ko",
       "message" : "가중치는 0 이상이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b47-7ea2-b96c-7bab3567e043",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.mandatory",
+      "language" : "ko",
+      "message" : "필수 알림은 끌 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b49-7e39-a7be-c60bfb3a102d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.previewInput",
+      "language" : "ko",
+      "message" : "받는 사람과, 알림 또는 템플릿 하나를 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b4a-7225-a5a7-dfa016dbb8f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.previewRecipient",
+      "language" : "ko",
+      "message" : "활성 사용자를 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b4b-7a94-acba-4dca04847a34",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.settingsLink",
+      "language" : "ko",
+      "message" : "내 알림 설정 변경"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b4c-7af9-9866-7176637f61a0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.actor",
+      "language" : "ko",
+      "message" : "일으킨 사람"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b4d-7b18-a0df-f9451b89e36f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.body",
+      "language" : "ko",
+      "message" : "메일 본문"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b4f-748e-949b-f3526769ff00",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.changes",
+      "language" : "ko",
+      "message" : "바뀐 필드 표"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b50-7a86-a8af-5e66ef8fa781",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.link",
+      "language" : "ko",
+      "message" : "레코드 링크"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b51-7e7e-bef0-d7780b8e5c87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.recipient",
+      "language" : "ko",
+      "message" : "받는 사람"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b53-7e6e-b4a0-c1b41e4feb8b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.settings",
+      "language" : "ko",
+      "message" : "내 알림 설정 주소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b54-72e2-a5e4-6fa7467810ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.notification.var.url",
+      "language" : "ko",
+      "message" : "레코드 주소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b55-7970-b388-38858861a494",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "user.notifications",
+      "language" : "ko",
+      "message" : "내 알림 설정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b57-7735-9e86-a5b2e392358d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "notifications.hint",
+      "language" : "ko",
+      "message" : "메일로 받고 싶지 않은 알림을 끄세요. 필수 알림은 끌 수 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b58-7f9e-9ae5-37b42699c89a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "notifications.none",
+      "language" : "ko",
+      "message" : "알림이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b59-73d7-8888-ab6d2af84a2f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "notifications.mandatory",
+      "language" : "ko",
+      "message" : "(필수)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b5b-7ef1-a288-77e72f7fb169",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.variables",
+      "language" : "ko",
+      "message" : "변수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b5c-72a7-a3e7-028af4ed70c4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.variablesHint",
+      "language" : "ko",
+      "message" : "저장한 테이블과 발송 시점에서 쓸 수 있는 변수입니다. 누르면 복사되며, 제목이나 본문에 붙여 넣으세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b5d-72c3-8a55-4c6f5d1f1a6b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.filter",
+      "language" : "ko",
+      "message" : "변수 찾기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b5e-780c-8c72-d1b002693d27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.copy",
+      "language" : "ko",
+      "message" : "복사"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b60-7351-b849-d9099e4d1b51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.copied",
+      "language" : "ko",
+      "message" : "{variable} 복사함"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b61-7999-8899-68603b83a0fd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.preview",
+      "language" : "ko",
+      "message" : "미리보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b62-7843-a1e1-cb1507a429b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.previewHint",
+      "language" : "ko",
+      "message" : "저장한 내용으로 한 사람이 받을 메일을 보여 줍니다. 메일은 보내지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b63-79e9-b037-b524355d5591",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.recipient",
+      "language" : "ko",
+      "message" : "받는 사람"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b65-72ec-b6c7-b4b9f5f289a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.record",
+      "language" : "ko",
+      "message" : "레코드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b66-7879-b696-6b8d609ebd29",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.showPreview",
+      "language" : "ko",
+      "message" : "미리보기 보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b67-7205-9307-d90e4dadb64b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.noAccess",
+      "language" : "ko",
+      "message" : "이 사람은 레코드를 읽을 수 없어 메일을 받지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b68-7ba0-b174-b89ede620db0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.subject",
+      "language" : "ko",
+      "message" : "제목:"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b69-7f55-9163-0d9a8d77cf2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.notification.textBody",
+      "language" : "ko",
+      "message" : "일반 텍스트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b6b-719e-8080-28a7a9e3f599",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "field.nameList.add",
+      "language" : "ko",
+      "message" : "추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b6c-7922-8037-814d9e180034",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "field.nameList.remove",
+      "language" : "ko",
+      "message" : "{name} 빼기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b6d-73f7-be65-993073feb18a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "field.nameList.placeholder",
+      "language" : "ko",
+      "message" : "이름을 입력하고 Enter"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b6e-732e-b614-f94f4f045cb3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Notifications using this template",
+      "language" : "ko",
+      "message" : "이 템플릿을 쓰는 알림"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25963-0b70-7778-a841-8f16c727ea5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Templates using this layout",
+      "language" : "ko",
+      "message" : "이 레이아웃을 쓰는 템플릿"
     }
   } ]
 }

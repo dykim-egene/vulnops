@@ -37,6 +37,7 @@ class NotificationTests extends AbstractIntegrationTest {
   private static final TenantKey TENANT = TenantKey.of(DEMO);
   private static final RecordContext SYSTEM = RecordContext.system(TENANT);
   private static final JsonMapper JSON = JsonMapper.builder().build();
+  private static final String PASSWORD = "notification-user-pw-1";
 
   @DynamicPropertySource
   static void jobs(DynamicPropertyRegistry r) {
@@ -404,6 +405,110 @@ class NotificationTests extends AbstractIntegrationTest {
     assertThat(count("sys_email WHERE recipient = '" + to + "'")).isZero();
   }
 
+  @Test
+  void usersTurnOffTheirOwnNotificationsButNotMandatoryOnes() {
+    UUID me = user("pref", "en", "admin");
+    UUID other = user("other", "en", "admin");
+    String tag = unique("p");
+    Map<String, Object> base = new HashMap<>();
+    base.put("table_name", "sys_user_group");
+    base.put("condition", "description=" + tag);
+    base.put("recipient_users", userName(me) + "," + userName(other));
+    base.put("subject", "s");
+    base.put("body", "<p>b</p>");
+    String optional = notification(with(base, "name", unique("optional")));
+    String mandatory = notification(with(base, "name", unique("mandatory"), "mandatory", true));
+
+    String token = TestLogin.bearer(mvc, DEMO, userName(me), PASSWORD);
+    MvcTestResult r = send("GET", "/api/v1/notifications/preferences", null, token);
+    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat(
+            JsonPath.<List<String>>read(body(r), "$.result[?(@.sysId == '" + optional + "')].name"))
+        .hasSize(1);
+    r =
+        send(
+            "PUT",
+            "/api/v1/notifications/preferences/" + optional,
+            Map.of("enabled", false),
+            token);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(204);
+    r =
+        send(
+            "PUT",
+            "/api/v1/notifications/preferences/" + mandatory,
+            Map.of("enabled", false),
+            token);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(409);
+    // 테이블은 직접 쓸 수 없다 (다른 사람의 설정을 바꾸지 못하게)
+    r =
+        send(
+            "POST",
+            "/api/v1/table/sys_user_notification",
+            Map.of("user", other.toString(), "notification", optional),
+            token);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isIn(400, 403);
+    assertThat(count("sys_user_notification WHERE \"user\" = '" + other + "'")).isZero();
+
+    UUID group = insertGroup(unique("g"), tag, null);
+    runJobs();
+    assertThat(sentTo(group, me)).containsExactly(mandatory);
+    assertThat(sentTo(group, other)).containsExactlyInAnyOrder(optional, mandatory);
+
+    r =
+        send(
+            "PUT", "/api/v1/notifications/preferences/" + optional, Map.of("enabled", true), token);
+    assertThat(r.getResponse().getStatus()).isEqualTo(204);
+    assertThat(count("sys_user_notification WHERE \"user\" = '" + me + "'")).isZero();
+  }
+
+  @Test
+  void previewShowsWhatOnePersonWouldReceiveWithoutSending() {
+    UUID boss = user("preview", "en", "admin");
+    UUID plain = user("noread", "en", null);
+    String id =
+        notification(
+            Map.of(
+                "name", unique("n"),
+                "send_when", "called",
+                "table_name", "sys_user_group",
+                "variables", "[{\"name\":\"ticket\",\"example\":\"T-9\"}]",
+                "subject", "${var.ticket} ${name}",
+                "body", "<p>${description}</p>"));
+    UUID group = insertGroup(unique("g"), "<i>desc</i>", null);
+    long before = count("sys_email");
+    Map<String, Object> input = Map.of("notification", id, "document", group, "recipient", boss);
+    MvcTestResult r = send("POST", "/api/v1/notifications/preview", input);
+    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat(JsonPath.<String>read(body(r), "$.result.subject")).startsWith("T-9 g");
+    assertThat(JsonPath.<String>read(body(r), "$.result.html"))
+        .contains("&lt;i&gt;desc&lt;/i&gt;")
+        .contains("https://vulnops.example/app/my-notifications");
+    r = send("POST", "/api/v1/notifications/preview", with(input, "recipient", plain));
+    assertThat(JsonPath.<String>read(body(r), "$.result.skipped")).isEqualTo("no_access");
+    assertThat(count("sys_email")).isEqualTo(before);
+
+    String token = TestLogin.bearer(mvc, DEMO, userName(plain), PASSWORD);
+    r = send("POST", "/api/v1/notifications/preview", input, token);
+    assertThat(r.getResponse().getStatus()).isEqualTo(403);
+  }
+
+  @Test
+  void variablePickerListsOnlyUsableVariables() {
+    MvcTestResult r =
+        send(
+            "GET",
+            "/api/v1/notifications/variables?table=sys_email_account&send_when=called&variables=ticket",
+            null);
+    assertThat(r).as(body(r)).hasStatusOk();
+    List<String> vars = JsonPath.read(body(r), "$.result.variables[*].variable");
+    assertThat(vars)
+        .contains("${from_name}", "${var.ticket}", "${record.link}", "${recipient.name}")
+        .doesNotContain("${password}", "${changes}", "${event.name}", "${previous.from_name}");
+    r = send("GET", "/api/v1/notifications/variables?layout=true", null);
+    assertThat(JsonPath.<List<String>>read(body(r), "$.result.variables[*].variable"))
+        .containsExactly("${body}", "${settings.url}");
+  }
+
   // ---------------------------------------------------------------- 도우미
 
   private NotificationService.CallResult call(
@@ -500,6 +605,18 @@ class NotificationTests extends AbstractIntegrationTest {
                 .list());
   }
 
+  /** 이 레코드로 이 사람에게 만든 메일의 알림 */
+  private List<String> sentTo(UUID document, UUID recipient) {
+    return tenantJdbc.inTenant(
+        TENANT,
+        j ->
+            j.sql("SELECT notification::text FROM sys_email WHERE document = ? AND recipient = ?")
+                .param(document)
+                .param(recipient)
+                .query(String.class)
+                .list());
+  }
+
   private UUID user(String prefix, String language, String role) {
     String name = prefix + "-" + unique("u");
     Map<String, Object> v = new HashMap<>();
@@ -507,6 +624,7 @@ class NotificationTests extends AbstractIntegrationTest {
     v.put("name", prefix + "-user");
     v.put("email", name + "@x.io");
     v.put("language", language);
+    v.put("password_hash", PASSWORD);
     UUID id = records.insert(SYSTEM, "sys_user", v).sysId();
     if (role != null) {
       UUID roleId =
@@ -589,9 +707,13 @@ class NotificationTests extends AbstractIntegrationTest {
   }
 
   private MvcTestResult send(String method, String uri, Object payload) {
+    return send(method, uri, payload, admin);
+  }
+
+  private MvcTestResult send(String method, String uri, Object payload, String token) {
     return mvc.method(HttpMethod.valueOf(method))
         .uri(uri)
-        .header("Authorization", admin)
+        .header("Authorization", token)
         .contentType(MediaType.APPLICATION_JSON)
         .content(payload == null ? "" : JSON.writeValueAsString(payload))
         .exchange();

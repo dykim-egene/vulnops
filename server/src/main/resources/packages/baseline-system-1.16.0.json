@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.15.0",
+    "version" : "1.16.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:11b309655e36aad47df2d50fae34731c6bbd031fd656bb58c24f4283688486b0"
+    "checksum" : "sha256:2e30152e384990e3bc3281978afd196f080180e17483cc7ac83c3684b9fe9fa4"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -3446,7 +3446,12 @@
             "field" : "sys_updated_by"
           } ]
         } ],
-        "related_lists" : [ ]
+        "related_lists" : [ {
+          "table" : "sysevent_email_action",
+          "field" : "template",
+          "label" : "Notifications using this template",
+          "view" : ""
+        } ]
       }
     }
   }, {
@@ -3492,7 +3497,12 @@
             "field" : "sys_updated_by"
           } ]
         } ],
-        "related_lists" : [ ]
+        "related_lists" : [ {
+          "table" : "sysevent_email_template",
+          "field" : "layout",
+          "label" : "Templates using this layout",
+          "view" : ""
+        } ]
       }
     }
   }, {
@@ -3897,6 +3907,24 @@
         "field" : "sys_updated_on"
       } ],
       "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25963-0b46-70f3-a733-1e09a9d54455",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_user_notification",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "user"
+      }, {
+        "field" : "notification"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
       "page_size" : 20
     }
   }, {

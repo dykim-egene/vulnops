@@ -121,8 +121,30 @@ class NotificationRecipients {
     }
   }
 
+  /** 이 알림을 끈 사용자 (P-12 §B.6) */
+  Set<UUID> optedOut(TenantKey tenant, UUID notification) {
+    return tenantJdbc.inTenant(
+        tenant,
+        jdbc ->
+            Set.copyOf(
+                jdbc.sql(
+                        "SELECT \"user\" FROM \"sys_user_notification\" WHERE \"notification\" = ?")
+                    .param(notification)
+                    .query(UUID.class)
+                    .list()));
+  }
+
+  /** 미리보기용: 메일 주소가 없어도 활성 사용자면 읽는다 */
+  java.util.Optional<Recipient> preview(TenantKey tenant, UUID id) {
+    return load(tenant, List.of(id), true).stream().findFirst();
+  }
+
   /** 메일을 받을 수 있는 사용자만 남긴다 (순서 유지). */
   List<Recipient> load(TenantKey tenant, Collection<UUID> ids) {
+    return load(tenant, ids, false);
+  }
+
+  private List<Recipient> load(TenantKey tenant, Collection<UUID> ids, boolean anyAddress) {
     if (ids.isEmpty()) {
       return List.of();
     }
@@ -144,7 +166,7 @@ class NotificationRecipients {
                 .params(new ArrayList<Object>(chunk))
                 .query(rs -> {
                   String email = rs.getString("email");
-                  if (!MailAddresses.valid(email)) {
+                  if (!anyAddress && !MailAddresses.valid(email)) {
                     return;
                   }
                   UUID id = rs.getObject("sys_id", UUID.class);
