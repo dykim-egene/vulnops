@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.16.0",
+    "version" : "1.17.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:2e30152e384990e3bc3281978afd196f080180e17483cc7ac83c3684b9fe9fa4"
+    "checksum" : "sha256:aeb2f5186d7b8bda3cd71d52963ceca740e5546ba32564fae29bb43069fb8137"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -133,6 +133,19 @@
     "payload" : {
       "title" : "Notifications",
       "order" : 370,
+      "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a25977-c7b3-72e6-a36c-882aa82033e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Approvals",
+      "order" : 380,
       "roles" : "admin",
       "active" : true,
       "hint" : null,
@@ -1319,6 +1332,66 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25977-c7b6-7fda-83b2-5dee8ed5712c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Approval Templates",
+      "application" : "01a25977-c7b3-72e6-a36c-882aa82033e2",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_approval_template",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25977-c7b8-74e3-a13b-48f41dd2f71e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Approval Requests",
+      "application" : "01a25977-c7b3-72e6-a36c-882aa82033e2",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_approval_request",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25977-c7bb-76d8-bdf4-4e8abae2ed67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Approvals",
+      "application" : "01a25977-c7b3-72e6-a36c-882aa82033e2",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_approval",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
     "table" : "sys_email_layout",
     "sysId" : "01a2592f-9f4d-71a1-bc79-3f6e4bf6f841",
     "action" : "INSERT_OR_UPDATE",
@@ -1347,6 +1420,16 @@
     "payload" : {
       "category" : "task",
       "prefix" : "TSK",
+      "maximum_digits" : 7
+    }
+  }, {
+    "table" : "sys_number",
+    "sysId" : "01a25977-c7d6-7a1f-9113-4eb92bcb56b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "category" : "sys_approval_request",
+      "prefix" : "APR",
       "maximum_digits" : 7
     }
   }, {
@@ -3506,6 +3589,323 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25977-c7be-7e69-9dba-2ba955c29acc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "manual"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "content",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "subject"
+          }, {
+            "field" : "fields"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_approval_template_line",
+          "field" : "template",
+          "label" : "Approval line",
+          "view" : ""
+        }, {
+          "table" : "sys_approval_request",
+          "field" : "template",
+          "label" : "Approval requests using this template",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25977-c7c0-7f57-9b7f-94caf9f3fd35",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template_line",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "template"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "kind"
+          }, {
+            "field" : "due_hours"
+          } ]
+        }, {
+          "id" : "who",
+          "title" : "Who approves",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "approver_type"
+          }, {
+            "field" : "approvers"
+          } ]
+        }, {
+          "id" : "rule",
+          "title" : "How it is decided",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "rule"
+          }, {
+            "field" : "rule_value"
+          }, {
+            "field" : "reject_rule"
+          }, {
+            "field" : "allow_final"
+          }, {
+            "field" : "agree_continue"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25977-c7c3-79af-9dfe-2991d50cff8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_request",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "number"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "template"
+          }, {
+            "field" : "source"
+          }, {
+            "field" : "subject"
+          }, {
+            "field" : "requested_by"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "document"
+          }, {
+            "field" : "current_order"
+          }, {
+            "field" : "decided_on"
+          } ]
+        }, {
+          "id" : "values",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "fields"
+          }, {
+            "field" : "snapshot"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_approval_line",
+          "field" : "request",
+          "label" : "Approval line",
+          "view" : ""
+        }, {
+          "table" : "sys_approval",
+          "field" : "request",
+          "label" : "Approvers",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25977-c7c6-7f7d-9e79-cd35e7e463f6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_line",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "request"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "kind"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "approver_type"
+          }, {
+            "field" : "approvers"
+          }, {
+            "field" : "rule"
+          }, {
+            "field" : "rule_value"
+          }, {
+            "field" : "reject_rule"
+          }, {
+            "field" : "due_hours"
+          }, {
+            "field" : "started_on"
+          }, {
+            "field" : "due_on"
+          }, {
+            "field" : "decided_on"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_approval",
+          "field" : "line",
+          "label" : "Approvers",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25977-c7c8-7e5b-abe5-1b9934103b1a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "request"
+          }, {
+            "field" : "line"
+          }, {
+            "field" : "approver"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "decided_on"
+          }, {
+            "field" : "decided_by"
+          } ]
+        }, {
+          "id" : "comments",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "comments"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -3928,6 +4328,122 @@
       "page_size" : 20
     }
   }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25977-c7bf-71e6-bd73-71d0f6aa546b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "manual"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25977-c7c2-76d7-8040-55f1e57e7d67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template_line",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "template"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "kind"
+      }, {
+        "field" : "approver_type"
+      }, {
+        "field" : "approvers"
+      }, {
+        "field" : "rule"
+      } ],
+      "default_order" : "ORDERBYtemplate^ORDERBYorder",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25977-c7c4-78cf-985a-dac60c581341",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_request",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "number"
+      }, {
+        "field" : "subject"
+      }, {
+        "field" : "template"
+      }, {
+        "field" : "requested_by"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25977-c7c7-770a-bb41-18dea615e880",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_line",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "request"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "kind"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "started_on"
+      }, {
+        "field" : "decided_on"
+      } ],
+      "default_order" : "ORDERBYrequest^ORDERBYorder",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25977-c7c9-7c4f-9ce2-2a311d181d9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "request"
+      }, {
+        "field" : "approver"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "decided_on"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
     "table" : "sys_ui_policy",
     "sysId" : "01a25809-cd96-7fc3-8a4b-3de846659927",
     "action" : "INSERT_OR_UPDATE",
@@ -4117,6 +4633,38 @@
       "reverse_if_false" : true,
       "inherit" : false,
       "order" : 50,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a25977-c7d1-7e1c-94ac-464ac98d1d5f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template_line",
+      "short_description" : "Show the number or percent",
+      "conditions" : "ruleINcount,percent",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 10,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a25977-c7d3-721b-8aff-a25f5f4f4ac2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_template_line",
+      "short_description" : "Hide approvers when the requester chooses",
+      "conditions" : "approver_type!=requester",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 20,
       "active" : true
     }
   }, {
@@ -4393,6 +4941,30 @@
       "field" : "weight",
       "visible" : "true",
       "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25977-c7d2-71ab-a029-dbff64a30f94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25977-c7d1-7e1c-94ac-464ac98d1d5f",
+      "field" : "rule_value",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a25977-c7d5-7e4c-9d7b-83dee17ef4e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a25977-c7d3-721b-8aff-a25f5f4f4ac2",
+      "field" : "approvers",
+      "visible" : "true",
+      "mandatory" : "true",
       "read_only" : "leave"
     }
   }, {

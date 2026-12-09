@@ -135,6 +135,9 @@
 - [x] M8.3 2단계: 알림·템플릿·레이아웃, 발송 조건, 수신자, 변수, 이벤트 연결, called 호출 (baseline-core 1.20.0 / baseline-security 1.15.0 / baseline-system 1.15.0 / lang-ko 1.10.0, `V202612151000__notification.sql`) (2026-12-09)
 - [x] M8.3 3단계: 변수 선택기, 미리보기, 내 알림 설정 (baseline-core 1.21.0 / baseline-security 1.16.0 / baseline-system 1.16.0 / lang-ko 1.11.0, `V202612161000__notification_preference.sql`) (2026-12-09)
 - [ ] M8.3a 결재 (P-23)
+  - [x] 1단계: 결재 엔진(결재선 진행·규칙·반려·회수·동시 결정·필드 잠금), API, 결과 인터페이스 (baseline-core 1.22.0 / baseline-security 1.17.0 / baseline-system 1.17.0 / lang-ko 1.12.0, `V202612171000__approval.sql`) (2026-12-09)
+  - [ ] 2단계: 결재함·결재 문서 화면, 업무 폼의 결재 요청 버튼·결재 탭, 기본 알림, 기한
+  - [ ] 3단계: 결재선 편집 패널, 위임·대결, 전결, 합의, 일괄 승인
 - [ ] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API 트리거, 실행 기록
 - [ ] M8.4b 설계 화면, 검사, 게시, 모의 실행
 - [ ] M8.4c 단계, 작업, 결재 연결, 담당자 지정, 진행 표시줄

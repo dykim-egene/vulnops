@@ -18,6 +18,7 @@ com.vulnops
     ├── event/         # 이벤트: EventService(발생), 스크립트 액션
     ├── mail/          # 메일: EmailService(등록), EmailSendJob·SmtpClient(발송), EmailStore(상태·발송 로그)
     ├── notification/  # 알림: NotificationTrigger(저장 시 조건), NotificationJob·NotificationSender(수신자·내용), NotificationService(called 호출)
+    ├── approval/      # 결재: ApprovalService(요청·결정·회수·진행), ApprovalListener(결과 받는 쪽), ApprovalLockHook(결재 중 필드 잠금)
     ├── audit/ ui/ ...
 ```
 - 앱(`x_*`) 전용 Java 패키지를 만들지 않는다. 앱 로직은 메타데이터와 스크립트로 구현한다. 플랫폼에 기능이 부족하면 플랫폼 기능으로 추가하고 보고한다.
