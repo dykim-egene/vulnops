@@ -80,7 +80,7 @@ public class JobStore {
                       FOR UPDATE SKIP LOCKED)
             RETURNING "sys_id", "type", "name", "payload"::text AS "payload", "lease_token",
                       "attempts", "max_attempts", "run_user", "sys_created_by", "impersonator",
-                      "depth"
+                      "depth", "group_key"
             """)
         .param("token", UUID.randomUUID())
         .param("lease", (double) initialLease.toSeconds())
@@ -97,7 +97,8 @@ public class JobStore {
                 rs.getObject("run_user", UUID.class),
                 rs.getString("sys_created_by"),
                 rs.getString("impersonator"),
-                rs.getInt("depth")))
+                rs.getInt("depth"),
+                rs.getString("group_key")))
         .optional();
   }
 
@@ -204,7 +205,7 @@ public class JobStore {
         .update();
   }
 
-  private static String truncate(String s, int max) {
+  static String truncate(String s, int max) {
     return s == null || s.length() <= max ? s : s.substring(0, max);
   }
 }

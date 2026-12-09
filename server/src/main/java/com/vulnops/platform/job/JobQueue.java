@@ -3,6 +3,7 @@ package com.vulnops.platform.job;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
 import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -64,14 +65,19 @@ public class JobQueue {
         ctx.tenant(),
         jdbc -> {
           store.insert(jdbc, ctx, request, handler.maxAttempts(), depth);
-          TransactionSynchronizationManager.registerSynchronization(
-              new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                  worker.getObject().wake(ctx.tenant());
-                }
-              });
+          wakeAfterCommit(ctx.tenant());
           return true;
+        });
+  }
+
+  /** 현재 트랜잭션이 커밋되면 실행기를 깨운다. */
+  void wakeAfterCommit(TenantKey tenant) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            worker.getObject().wake(tenant);
+          }
         });
   }
 

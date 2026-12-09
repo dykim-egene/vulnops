@@ -6,6 +6,7 @@ import com.vulnops.platform.security.role.RoleResolver;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -28,25 +29,40 @@ public class JobUserResolver {
     if (job.runUser() == null) {
       return RecordContext.system(tenant, job.actor());
     }
+    return find(tenant, "\"sys_id\" = ?", job.runUser(), job.impersonator());
+  }
+
+  /** 예약 작업의 {@code run_as}. 사용자가 없거나 비활성이면 {@link JobFailedException} */
+  RecordContext byName(TenantKey tenant, String userName) {
+    return find(tenant, "\"user_name\" = ?", userName, null);
+  }
+
+  /**
+   * @param where 고정 SQL 조건
+   */
+  private RecordContext find(TenantKey tenant, String where, Object value, String impersonator) {
     return tenantJdbc.inTenant(
         tenant,
         jdbc ->
             jdbc.sql(
                     """
-                    SELECT "user_name", "language", "time_zone" FROM "sys_user"
-                     WHERE "sys_id" = ? AND "active"
-                    """)
-                .param(job.runUser())
+                    SELECT "sys_id", "user_name", "language", "time_zone" FROM "sys_user"
+                     WHERE "active" AND\s\
+                    """
+                        + where)
+                .param(value)
                 .query((rs, i) ->
                     new RecordContext(
                         tenant,
-                        job.runUser(),
+                        rs.getObject("sys_id", UUID.class),
                         rs.getString("user_name"),
-                        Set.copyOf(roles.effectiveRoles(jdbc, job.runUser(), Set.of())),
+                        Set.copyOf(
+                            roles.effectiveRoles(
+                                jdbc, rs.getObject("sys_id", UUID.class), Set.of())),
                         false,
                         CaptureMode.CURRENT,
                         false,
-                        job.impersonator(),
+                        impersonator,
                         rs.getString("language"),
                         rs.getString("time_zone")))
                 .optional()

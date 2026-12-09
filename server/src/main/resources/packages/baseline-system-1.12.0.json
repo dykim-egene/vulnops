@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.11.0",
+    "version" : "1.12.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-08T00:00:00Z",
-    "checksum" : "sha256:4dd07e96bec63875a72b547c8bcf3a0a02e18aa87bbae6ab68bfd2f45ce8f866"
+    "checksum" : "sha256:0f0994b03ba8affa4ec98ca41d7bc79a566541e2611c963da4403d53bc49585a"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1251,6 +1251,42 @@
       "value" : "monday",
       "type" : "string",
       "description" : "First day of the week in calendars (monday or sunday)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a254d0-6c7d-7120-b611-514c1557e59c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.syslog.retention_days",
+      "value" : "90",
+      "type" : "integer",
+      "description" : "System log retention days (0 = keep forever)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a254d0-6c7e-7701-bd9a-d4b48e4be51a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.jobs.retention_days",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "Finished job and scheduled job run retention days; failed jobs are kept at least 90 days (0 = keep forever)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a254d0-6c7f-7c88-a628-cb964ec0f0e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.audit.retention_days",
+      "value" : "0",
+      "type" : "integer",
+      "description" : "Audit history retention days (0 = keep forever)",
       "private" : false
     }
   }, {
