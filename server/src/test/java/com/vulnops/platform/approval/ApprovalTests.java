@@ -34,6 +34,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
@@ -73,10 +75,18 @@ class ApprovalTests extends AbstractIntegrationTest {
     }
   }
 
+  /** 알림 작업은 테스트가 직접 실행한다. 링크를 만들 주소 */
+  @DynamicPropertySource
+  static void jobs(DynamicPropertyRegistry r) {
+    r.add("vulnops.jobs.enabled", () -> "false");
+    r.add("vulnops.site.public-url", () -> "https://vulnops.example");
+  }
+
   @Autowired MockMvcTester mvc;
   @Autowired TenantJdbc tenantJdbc;
   @Autowired RecordService records;
   @Autowired ApprovalService approvals;
+  @Autowired List<com.vulnops.platform.job.JobHandler> handlers;
 
   private String admin;
 
@@ -428,6 +438,238 @@ class ApprovalTests extends AbstractIntegrationTest {
 
   // ---------------------------------------------------------------- 도우미
 
+  // ---------------------------------------------------------------- 2단계: 알림, 기한, 결재 탭
+
+  @Test
+  void defaultNotificationsGoOutAfterEachStepAndOnlyAfterCommit() {
+    runJobs(); // 앞 테스트가 남긴 알림
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    UUID e = user("e", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    line(template, 2, "cc", "user", userName(e), "one", null);
+    String request = request(template, document("n"), login(requester));
+    runJobs();
+    String number =
+        text("SELECT number FROM sys_approval_request WHERE sys_id = '" + request + "'");
+    assertThat(mails(a, "approval.requested")).singleElement().asString().contains(number);
+    assertThat(
+            list(
+                "SELECT m.body_html FROM sys_email m JOIN sysevent_email_action n ON n.sys_id ="
+                    + " m.notification WHERE m.recipient = '"
+                    + a
+                    + "' AND n.name = 'approval.requested'"))
+        .singleElement()
+        .asString()
+        .contains("https://vulnops.example/app/approvals/" + request);
+
+    decide(a, request, true, "fine");
+    runJobs();
+    assertThat(mails(e, "approval.cc")).hasSize(1);
+    assertThat(mails(requester, "approval.approved")).singleElement().asString().contains(number);
+
+    // 회수하면 아직 결정하지 않은 결재자에게 간다
+    String all = template(null);
+    line(all, 1, "approve", "user", userName(a) + "," + userName(b), "all", null);
+    String second = request(all, document("w"), login(requester));
+    decide(a, second, true, null);
+    MvcTestResult withdrawn =
+        send("POST", "/api/v1/approval/" + second + "/withdraw", null, login(requester));
+    assertThat(withdrawn.getResponse().getStatus()).as(body(withdrawn)).isEqualTo(204);
+    runJobs();
+    assertThat(mails(b, "approval.withdrawn")).hasSize(1);
+    assertThat(mails(a, "approval.withdrawn")).isEmpty();
+
+    // 반려 알림에는 의견이 들어간다
+    String third = request(template, document("r"), login(requester));
+    decide(a, third, false, "need more detail");
+    runJobs();
+    assertThat(mails(requester, "approval.rejected")).hasSize(1);
+    assertThat(
+            list(
+                "SELECT m.body_html FROM sys_email m JOIN sysevent_email_action n ON n.sys_id ="
+                    + " m.notification WHERE m.recipient = '"
+                    + requester
+                    + "' AND n.name = 'approval.rejected'"))
+        .singleElement()
+        .asString()
+        .contains("need more detail");
+
+    // 거부된 요청은 알림 작업도 남기지 않는다 (같은 트랜잭션)
+    long jobs = count("sys_job WHERE type = 'approval_notify'");
+    String empty = template(null);
+    line(empty, 1, "approve", "field", "manager", "one", null);
+    MvcTestResult refused =
+        send(
+            "POST",
+            "/api/v1/approval",
+            Map.of("template", empty, "table", "sys_user_group", "document", document("x")),
+            login(requester));
+    assertThat(refused).hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(count("sys_job WHERE type = 'approval_notify'")).isEqualTo(jobs);
+  }
+
+  @Test
+  void overdueStepIsRemindedOnceAndNeverDecidedAutomatically() {
+    runJobs();
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    String template = template(null);
+    String l = line(template, 1, "approve", "user", userName(a), "one", null);
+    patch("sys_approval_template_line/" + l, Map.of("due_hours", 2));
+    String request = request(template, document("d"), login(requester));
+    assertThat(text("SELECT due_on::text FROM sys_approval_line WHERE request = '" + request + "'"))
+        .isNotNull();
+    // 기한을 과거로 (테스트용 직접 SQL)
+    tenantJdbc.inTenant(
+        TENANT,
+        j ->
+            j.sql(
+                    "UPDATE sys_approval_line SET due_on = now() - interval '1 minute' WHERE"
+                        + " request = ?::uuid")
+                .param(request)
+                .update());
+    runDue();
+    runDue();
+    runJobs();
+    assertThat(mails(a, "approval.overdue")).hasSize(1);
+    assertThat(lineState(request, 1)).isEqualTo("pending");
+    assertThat(requestState(request)).isEqualTo("pending");
+    MvcTestResult todo = send("GET", "/api/v1/approval/inbox?box=todo", null, login(a));
+    assertThat(
+            JsonPath.<List<Boolean>>read(
+                body(todo), "$.result.items[?(@.request == '" + request + "')].overdue"))
+        .containsExactly(true);
+    assertThat((Object) JsonPath.read(document(request, login(requester)), "$.lines[0].overdueOn"))
+        .isNotNull();
+  }
+
+  @Test
+  void recordTabShowsTemplatesAndOnlyDocumentsIAmPartOf() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID other = user("other", "itil");
+    String fixed = template("description");
+    line(fixed, 1, "approve", "user", userName(a), "one", null);
+    String choose = template(null);
+    line(choose, 1, "approve", "requester", null, "one", null);
+    UUID doc = document("before");
+    String token = login(requester);
+
+    MvcTestResult tab = send("GET", "/api/v1/approval/record/sys_user_group/" + doc, null, token);
+    assertThat(tab).as(body(tab)).hasStatusOk();
+    assertThat(JsonPath.<List<String>>read(body(tab), "$.result.templates[*].sysId"))
+        .contains(fixed, choose);
+    assertThat(
+            JsonPath.<List<Integer>>read(
+                body(tab), "$.result.templates[?(@.sysId == '" + choose + "')].choose[0]"))
+        .containsExactly(1);
+    String request = request(fixed, doc, token);
+    tab = send("GET", "/api/v1/approval/record/sys_user_group/" + doc, null, token);
+    assertThat(JsonPath.<List<String>>read(body(tab), "$.result.documents[*].request"))
+        .containsExactly(request);
+    tab = send("GET", "/api/v1/approval/record/sys_user_group/" + doc, null, login(a));
+    assertThat(JsonPath.<List<String>>read(body(tab), "$.result.documents[*].approval"))
+        .containsExactly(mine(a, request));
+    // 대상 레코드를 읽을 수 없는 사람에게는 탭이 없다 (있는지도 알리지 않는다)
+    assertThat(send("GET", "/api/v1/approval/record/sys_user_group/" + doc, null, login(other)))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(
+            send("GET", "/api/v1/approval/record/sys_user_group/" + UUID.randomUUID(), null, token))
+        .hasStatus(HttpStatus.NOT_FOUND);
+
+    // 폼 번들의 결재 탭
+    MvcTestResult form = send("GET", "/api/v1/ui/form/sys_user_group?sys_id=" + doc, null, token);
+    assertThat((Boolean) JsonPath.read(body(form), "$.result.tabs.approval")).isTrue();
+    form = send("GET", "/api/v1/ui/form/sys_user_group", null, token);
+    assertThat((Boolean) JsonPath.read(body(form), "$.result.tabs.approval")).isFalse();
+    form = send("GET", "/api/v1/ui/form/sys_user?sys_id=" + a, null, admin);
+    assertThat((Boolean) JsonPath.read(body(form), "$.result.tabs.approval")).isFalse();
+
+    // 결재 문서는 요청 시점 값과 지금 값을 함께 보여 준다
+    send("POST", "/api/v1/approval/" + request + "/withdraw", null, token);
+    patch("sys_user_group/" + doc, Map.of("description", "after"));
+    Map<String, Object> view = document(request, token);
+    assertThat((String) JsonPath.read(view, "$.snapshot.description.value")).isEqualTo("before");
+    assertThat((String) JsonPath.read(view, "$.current.description.value")).isEqualTo("after");
+    assertThat((Boolean) JsonPath.read(view, "$.recordReadable")).isTrue();
+  }
+
+  @Test
+  void usersWithoutRolesCanUseTheirInbox() {
+    UUID plain = user("plain", null);
+    String token = login(plain);
+    for (String box : List.of("todo", "requested", "done", "cc")) {
+      assertThat(send("GET", "/api/v1/approval/inbox?box=" + box, null, token)).hasStatusOk();
+    }
+    assertThat(send("GET", "/api/v1/approval/inbox/count", null, token)).hasStatusOk();
+  }
+
+  /** 받은 사람의 알림 메일 제목 */
+  private List<String> mails(UUID recipient, String notification) {
+    return list(
+        "SELECT m.subject FROM sys_email m JOIN sysevent_email_action n ON n.sys_id ="
+            + " m.notification WHERE m.recipient = '"
+            + recipient
+            + "' AND n.name = '"
+            + notification
+            + "'");
+  }
+
+  private void runDue() {
+    run(ApprovalDueJob.TYPE, "{}", "system");
+  }
+
+  /** 테스트에는 작업 실행기가 돌지 않으므로 결재 알림 작업을 직접 실행한다 */
+  private void runJobs() {
+    List<Map<String, Object>> ready =
+        tenantJdbc.inTenant(
+            TENANT,
+            j ->
+                j.sql(
+                        "SELECT sys_id, payload::text AS payload, sys_created_by AS actor FROM"
+                            + " sys_job WHERE state = 'ready' AND type = ? ORDER BY sequence")
+                    .param(ApprovalNotifyJob.TYPE)
+                    .query()
+                    .listOfRows());
+    for (Map<String, Object> row : ready) {
+      run(ApprovalNotifyJob.TYPE, (String) row.get("payload"), (String) row.get("actor"));
+      tenantJdbc.inTenant(
+          TENANT,
+          j ->
+              j.sql("UPDATE sys_job SET state = 'done' WHERE sys_id = ?")
+                  .param(row.get("sys_id"))
+                  .update());
+    }
+  }
+
+  private void run(String type, String payload, String actor) {
+    com.vulnops.platform.job.JobHandler handler =
+        handlers.stream().filter(h -> h.type().equals(type)).findFirst().orElseThrow();
+    com.vulnops.platform.job.Job job =
+        new com.vulnops.platform.job.Job(
+            UUID.randomUUID(),
+            type,
+            type,
+            payload,
+            UUID.randomUUID(),
+            1,
+            3,
+            null,
+            actor,
+            null,
+            0,
+            null);
+    tenantJdbc.inTenant(
+        TENANT,
+        j -> {
+          handler.run(RecordContext.system(TENANT, actor), job);
+          return null;
+        });
+  }
+
   private String template(String fields) {
     Map<String, Object> v = new HashMap<>();
     v.put("name", unique("tpl"));
@@ -554,6 +796,7 @@ class ApprovalTests extends AbstractIntegrationTest {
     v.put("user_name", name);
     v.put("name", prefix + "-user");
     v.put("password_hash", PASSWORD);
+    v.put("email", name + "@example.com");
     UUID id = records.insert(SYSTEM, "sys_user", v).sysId();
     if (role != null) {
       UUID roleId =

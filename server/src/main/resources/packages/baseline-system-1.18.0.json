@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.17.0",
+    "version" : "1.18.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:aeb2f5186d7b8bda3cd71d52963ceca740e5546ba32564fae29bb43069fb8137"
+    "checksum" : "sha256:3552e2ff1ac50ac55acef054a6a9f256092433521792324f3cfa72b903797c2f"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1385,6 +1385,26 @@
       "filter" : null,
       "view_name" : null,
       "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a259f5-cb1c-798b-97fe-5529b8b27ba0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "My Approvals",
+      "application" : "01a2345f-1193-785b-a1e4-7fbadd004666",
+      "order" : 20,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/approvals",
       "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
@@ -4975,6 +4995,475 @@
     "payload" : {
       "name" : "default",
       "title" : "Default"
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb0e-71bd-ac2b-b856aa03f605",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.requested",
+      "description" : "Sent to approvers when a step of an approval document starts (P-23 §12)",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Approval requested: ${var.number} ${var.subject}",
+      "body" : "<p>${var.requester} requested your approval.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb10-7d59-9aa3-9d43c3b08e48",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.approved",
+      "description" : "Sent to the requester when the document is approved",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Approved: ${var.number} ${var.subject}",
+      "body" : "<p>Your approval request was approved.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>${var.comments}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb11-7657-89f9-d4068c0a1197",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.rejected",
+      "description" : "Sent to the requester when the document is rejected",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Rejected: ${var.number} ${var.subject}",
+      "body" : "<p>Your approval request was rejected.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p><p>Comments: ${var.comments}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb14-7eed-b889-8ce07e803acd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.withdrawn",
+      "description" : "Sent to approvers who had not decided when the requester withdraws",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Withdrawn: ${var.number} ${var.subject}",
+      "body" : "<p>${var.requester} withdrew the approval request. No decision is needed.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb15-7520-992b-39761d014384",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.overdue",
+      "description" : "Sent once to approvers who have not decided when a step passes its due time. Nothing is decided automatically",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Approval overdue: ${var.number} ${var.subject}",
+      "body" : "<p>The due time for your approval has passed. Please approve or reject.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb16-7eaf-9e29-5ac7c68adc5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.cc",
+      "description" : "Sent to people on a cc step",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "For your information: ${var.number} ${var.subject}",
+      "body" : "<p>${var.requester} shared an approval document with you.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a259f5-cb1b-7f92-b844-2f2f23eadaee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "approval.no_approvers",
+      "description" : "Sent to admins when a step stops because it has no approvers",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "Approval stopped: ${var.number} has no approvers",
+      "body" : "<p>Step ${var.order} of ${var.number} has no approvers. Assign approvers to continue.</p><p>${var.number}: ${var.subject}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "number",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "APR0001001"
+      }, {
+        "name" : "subject",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Exception request: VUL0001234"
+      }, {
+        "name" : "requester",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Jane Kim"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/approvals/..."
+      }, {
+        "name" : "comments",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Looks good"
+      }, {
+        "name" : "order",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "1"
+      } ]
     }
   } ]
 }

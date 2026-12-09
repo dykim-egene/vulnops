@@ -92,16 +92,19 @@ public class ApprovalService {
   private final RecordService records;
   private final ApprovalApprovers approvers;
   private final List<ApprovalListener> listeners;
+  private final ApprovalNotifier notifier;
 
   ApprovalService(
       TenantJdbc tenantJdbc,
       RecordService records,
       ApprovalApprovers approvers,
-      List<ApprovalListener> listeners) {
+      List<ApprovalListener> listeners,
+      ApprovalNotifier notifier) {
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.approvers = approvers;
     this.listeners = listeners;
+    this.notifier = notifier;
   }
 
   // ---------------------------------------------------------------- 요청
@@ -356,6 +359,13 @@ public class ApprovalService {
           }
           checkNewApprover(jdbc, ctx, request, (UUID) row.get("line"), newApprover);
           records.update(system, APPROVAL, approval, Map.of("state", REASSIGNED), null, false);
+          notifier.send(
+              ctx,
+              ApprovalNotifier.REQUESTED,
+              withDisplay(system, request.sysId()),
+              List.of(newApprover),
+              null,
+              null);
           return records
               .insert(
                   system,
@@ -400,6 +410,13 @@ public class ApprovalService {
           }
           records.update(
               system, LINE, line, Map.of("state", PENDING, "started_on", now()), null, false);
+          notifier.send(
+              ctx,
+              ApprovalNotifier.REQUESTED,
+              withDisplay(system, request.sysId()),
+              users,
+              (Integer) l.get("order"),
+              null);
           return null;
         });
   }
@@ -413,7 +430,7 @@ public class ApprovalService {
   private void advance(
       RecordContext ctx, JdbcClient jdbc, UUID request, int afterOrder, boolean creating) {
     RecordContext system = system(ctx);
-    RecordData req = records.get(system, REQUEST, request, DisplayMode.FALSE).orElseThrow();
+    RecordData req = withDisplay(system, request);
     UUID requester = (UUID) req.get("requested_by");
     String tableName = (String) req.get("table_name");
     UUID document = (UUID) req.get("document");
@@ -454,6 +471,7 @@ public class ApprovalService {
             Map.of("state", NOTIFIED, "started_on", now()),
             null,
             false);
+        notifier.send(ctx, ApprovalNotifier.CC, req, users, order, null);
         continue;
       }
       if (users.isEmpty()) {
@@ -473,6 +491,14 @@ public class ApprovalService {
             null,
             false);
         records.update(system, REQUEST, request, Map.of("current_order", order), null, false);
+        // 결재자를 넣을 수 있는 admin에게 알린다
+        notifier.send(
+            ctx,
+            ApprovalNotifier.NO_APPROVERS,
+            req,
+            approvers.resolve(jdbc, ApprovalApprovers.ROLE, AclEngine.ADMIN, table, record, null),
+            order,
+            null);
         return;
       }
       approverStarted = true;
@@ -491,6 +517,7 @@ public class ApprovalService {
       }
       records.update(system, LINE, line.sysId(), start, null, false);
       records.update(system, REQUEST, request, Map.of("current_order", order), null, false);
+      notifier.send(ctx, ApprovalNotifier.REQUESTED, req, users, order, null);
       return;
     }
     finish(ctx, request, APPROVED, lastApprover(system, request), lastComments(system, request));
@@ -510,6 +537,11 @@ public class ApprovalService {
       String comments,
       boolean notifySource) {
     RecordContext system = system(ctx);
+    // 회수 알림은 아직 결정하지 않은 결재자에게 간다 (닫기 전에 모은다)
+    List<UUID> open =
+        approvalsOf(system, "request=" + request + "^state=" + REQUESTED).stream()
+            .map(a -> (UUID) a.get("approver"))
+            .toList();
     for (RecordData line : linesOf(system, request)) {
       Object s = line.get("state");
       if (WAITING.equals(s) || PENDING.equals(s) || NO_APPROVERS.equals(s)) {
@@ -519,7 +551,20 @@ public class ApprovalService {
     Map<String, Object> done = new HashMap<>();
     done.put("state", state);
     done.put("decided_on", now());
-    RecordData req = records.update(system, REQUEST, request, done, null, false);
+    records.update(system, REQUEST, request, done, null, false);
+    RecordData req = withDisplay(system, request);
+    switch (state) {
+      case APPROVED, REJECTED ->
+          notifier.send(
+              ctx,
+              APPROVED.equals(state) ? ApprovalNotifier.APPROVED : ApprovalNotifier.REJECTED,
+              req,
+              List.of((UUID) req.get("requested_by")),
+              null,
+              comments);
+      case WITHDRAWN -> notifier.send(ctx, ApprovalNotifier.WITHDRAWN, req, open, null, null);
+      default -> {}
+    }
     if (!notifySource) {
       return;
     }
@@ -552,6 +597,11 @@ public class ApprovalService {
 
   // ---------------------------------------------------------------- 조회 도우미
 
+  /** 알림에 요청자 이름을 넣기 위해 표시 값까지 읽는다 */
+  private RecordData withDisplay(RecordContext system, UUID request) {
+    return records.get(system, REQUEST, request, DisplayMode.ALL).orElseThrow();
+  }
+
   List<RecordData> linesOf(RecordContext system, UUID request) {
     return records
         .query(
@@ -574,6 +624,57 @@ public class ApprovalService {
             0,
             DisplayMode.FALSE)
         .rows();
+  }
+
+  /**
+   * 이 테이블(상위 테이블 포함)에 쓸 수 있는 켜진 양식
+   *
+   * @param manualOnly 워크플로우 없이 요청할 수 있는 양식만
+   */
+  List<RecordData> templatesFor(RecordContext system, TableMeta table, boolean manualOnly) {
+    return records
+        .query(
+            system,
+            TEMPLATE,
+            EncodedQuery.parse(
+                "active=true"
+                    + (manualOnly ? "^manual=true" : "")
+                    + "^table_nameIN"
+                    + String.join(",", table.hierarchy())
+                    + "^ORDERBYname"),
+            RecordService.MAX_LIMIT,
+            0,
+            DisplayMode.FALSE)
+        .rows();
+  }
+
+  List<RecordData> templateLinesOf(RecordContext system, UUID template) {
+    return templateLines(system, template);
+  }
+
+  /** 대상 레코드의 결재 문서 (최근 것부터) */
+  List<RecordData> requestsOf(RecordContext system, String tableName, UUID document) {
+    return records
+        .query(
+            system,
+            REQUEST,
+            EncodedQuery.parse(
+                "table_name=" + tableName + "^document=" + document + "^ORDERBYDESCsys_created_on"),
+            RecordService.MAX_LIMIT,
+            0,
+            DisplayMode.ALL)
+        .rows();
+  }
+
+  /** 업무 폼에 결재 탭을 보일지: 이 테이블에 양식이 있거나 이 레코드에 결재 문서가 있을 때 */
+  public boolean showTab(RecordContext ctx, TableMeta table, UUID document) {
+    RecordContext system = RecordContext.system(ctx.tenant());
+    return !templatesFor(system, table, false).isEmpty()
+        || records.count(
+                system,
+                REQUEST,
+                EncodedQuery.parse("table_name=" + table.name() + "^document=" + document))
+            > 0;
   }
 
   private List<RecordData> templateLines(RecordContext system, UUID template) {
@@ -679,6 +780,11 @@ public class ApprovalService {
         .optional()
         .orElseThrow(RecordErrors::recordNotFound);
     return records.get(system, REQUEST, request, DisplayMode.FALSE).orElseThrow();
+  }
+
+  /** 결재 문서 행을 잠근다 (기한 작업이 결정과 겹치지 않게) */
+  RecordData lockRequest(JdbcClient jdbc, RecordContext system, UUID request) {
+    return lock(jdbc, system, request);
   }
 
   private static void requirePending(RecordData request) {

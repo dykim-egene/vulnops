@@ -10,6 +10,7 @@ import { useCurrentUser } from './queries';
 import { NAVIGATOR_ID, useShell, type PageLink } from './ShellContext';
 import { ShellLink } from './ShellLink';
 import { ScopePicker, UpdateSetPicker } from './UpdateSetPicker';
+import { ApprovalBadge } from './ApprovalBadge';
 import styles from './TopBar.module.css';
 
 function LinkList({ links, empty, onNavigate }: { links: PageLink[]; empty: string; onNavigate: () => void }) {
@@ -206,6 +207,7 @@ export function TopBar() {
       <GlobalSearch />
       <ScopePicker />
       <UpdateSetPicker />
+      <ApprovalBadge />
       <UserMenu />
     </header>
   );

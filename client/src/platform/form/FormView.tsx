@@ -21,6 +21,7 @@ import { appPaths, isSysId } from '../../shared/url';
 import { FormSections } from './FormSections';
 import { formExtensions } from '../admin/formExtensions';
 import { isTranslated } from '../fields/types';
+import { RequestButton } from '../approval/ApprovalTab';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
@@ -333,6 +334,7 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
               </button>
             </>
           )}
+          {!isNew && sysId && bundle.tabs.approval && <RequestButton table={bundle.table} sysId={sysId} />}
           {isAdmin && (
             <Link className={styles.headerLink} to={appPaths.designer(bundle.table, bundle.view)}>
               {t('designer.open')}

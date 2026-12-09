@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.22.0",
+    "version" : "1.23.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:c78c233fb689465fa05c81d005290e756622a9b9388abd3c0b8e994b8d9728ec"
+    "checksum" : "sha256:61e0fa2a414e10323ac594695af8ceb378e387a1fba0926959d408b1ed2bd4a9"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -30326,6 +30326,25 @@
       "internal_type" : "reference",
       "max_length" : null,
       "reference" : "sys_user",
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a259f5-cb0d-73c5-93c6-35f14dda7f45",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_line",
+      "element" : "overdue_on",
+      "column_label" : "Overdue Notified",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
       "mandatory" : false,
       "read_only" : true,
       "unique" : false,

@@ -63,7 +63,8 @@ export interface FormBundle {
   fields: Record<string, FieldInfo>;
   permissions: { create: boolean; write: boolean; delete: boolean };
   related_lists: RelatedListRef[];
-  tabs: { history: boolean; versions: boolean };
+  /** approval: 결재 탭 (P-23 §7) */
+  tabs: { history: boolean; versions: boolean; approval?: boolean };
   /** P-08 §7: order 오름차순 (뒤의 정책이 이긴다) */
   ui_policies: UiPolicy[];
   /** P-08 §8: order 오름차순 */
