@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.14.0",
+    "version" : "1.15.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:d0008378906a0e0c6a73bc1adf6085425219a047a405e9f87bc1b15bbe7281b7"
+    "checksum" : "sha256:11b309655e36aad47df2d50fae34731c6bbd031fd656bb58c24f4283688486b0"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1259,6 +1259,76 @@
       "hint" : null
     }
   }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2592f-9f29-7e86-ba68-c95fa671bd01",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Notifications",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sysevent_email_action",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2592f-9f2b-7fad-aea9-0a94107ddc3a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Email Templates",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 24,
+      "link_type" : "LIST",
+      "name" : "sysevent_email_template",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2592f-9f2e-7f55-8898-8cef112be8e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Email Layouts",
+      "application" : "01a25885-9547-78ac-9b2e-2aad6d13cc73",
+      "order" : 28,
+      "link_type" : "LIST",
+      "name" : "sys_email_layout",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_email_layout",
+    "sysId" : "01a2592f-9f4d-71a1-bc79-3f6e4bf6f841",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "Default",
+      "description" : "Plain layout without header or footer",
+      "body" : "<div>${body}</div>"
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a24f4e-53ef-719b-9ded-74d09c01312d",
     "action" : "INSERT_OR_UPDATE",
@@ -1517,6 +1587,18 @@
       "value" : "365",
       "type" : "integer",
       "description" : "Email delivery log retention days (0 = keep forever)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a2592f-9f4f-775f-af8c-75889941d197",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.mail.max_recipients",
+      "value" : "200",
+      "type" : "integer",
+      "description" : "Most recipients of one notification; a notification over the limit is not sent",
       "private" : false
     }
   }, {
@@ -3215,6 +3297,205 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a2592f-9f30-7018-b0c7-599daaa8636b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "mandatory"
+          }, {
+            "field" : "description"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "when",
+          "title" : "When to send",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "send_when"
+          }, {
+            "field" : "weight"
+          }, {
+            "field" : "action_insert"
+          }, {
+            "field" : "action_update"
+          }, {
+            "field" : "frequency"
+          }, {
+            "field" : "include_children"
+          }, {
+            "field" : "change_fields"
+          }, {
+            "field" : "event_name"
+          } ]
+        }, {
+          "id" : "condition",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "condition"
+          } ]
+        }, {
+          "id" : "who",
+          "title" : "Who will receive",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "recipient_users"
+          }, {
+            "field" : "recipient_groups"
+          }, {
+            "field" : "recipient_fields"
+          }, {
+            "field" : "send_to_self"
+          }, {
+            "field" : "event_parm1"
+          }, {
+            "field" : "event_parm2"
+          } ]
+        }, {
+          "id" : "what",
+          "title" : "What it will contain",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "template"
+          }, {
+            "field" : "subject"
+          }, {
+            "field" : "body"
+          }, {
+            "field" : "variables"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a2592f-9f32-7424-8125-bc3824aa8e37",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_template",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "layout"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "content",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "subject"
+          }, {
+            "field" : "body"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a2592f-9f35-73b2-845f-bcea9125791c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_layout",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "content",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "description"
+          }, {
+            "field" : "body"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -3557,6 +3838,68 @@
       "page_size" : 20
     }
   }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a2592f-9f31-7bd8-ac35-ec7a26ded530",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "send_when"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "weight"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a2592f-9f33-7b44-8fe8-968fe95ac51e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_template",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "layout"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a2592f-9f36-7881-bcea-7200cf40d090",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_email_layout",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "description"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
     "table" : "sys_ui_policy",
     "sysId" : "01a25809-cd96-7fc3-8a4b-3de846659927",
     "action" : "INSERT_OR_UPDATE",
@@ -3666,6 +4009,86 @@
       "reverse_if_false" : true,
       "inherit" : false,
       "order" : 20,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a2592f-9f3a-7886-acd8-d33767697278",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "short_description" : "Show the record settings when a record is saved",
+      "conditions" : "send_when=record",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 10,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a2592f-9f40-7133-85af-2597688542c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "short_description" : "Show the watched fields",
+      "conditions" : "send_when=record^frequency=on_change",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 20,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a2592f-9f43-7360-b1f6-b9b1fcb2acfa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "short_description" : "Show the event settings when an event is fired",
+      "conditions" : "send_when=event",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 30,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a2592f-9f48-7510-9ed0-deef34285fc1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "short_description" : "Show the variables of a called notification",
+      "conditions" : "send_when=called",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 40,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a2592f-9f4a-716f-9a6a-3f5bd0924c20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sysevent_email_action",
+      "short_description" : "Show the condition and weight unless called",
+      "conditions" : "send_when!=called",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 50,
       "active" : true
     }
   }, {
@@ -3808,6 +4231,138 @@
     "payload" : {
       "ui_policy" : "01a25885-9562-77b0-9110-9d6d17d31572",
       "field" : "test_address",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f3c-751e-b6bd-7cccfc30a136",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f3a-7886-acd8-d33767697278",
+      "field" : "action_insert",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f3d-7071-9d16-f1b9f4bbf4d9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f3a-7886-acd8-d33767697278",
+      "field" : "action_update",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f3e-7fe9-b1af-67d69407f7ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f3a-7886-acd8-d33767697278",
+      "field" : "frequency",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f3f-7589-ad3f-5c6291e68533",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f3a-7886-acd8-d33767697278",
+      "field" : "include_children",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f42-785c-b2d2-7012853b4702",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f40-7133-85af-2597688542c3",
+      "field" : "change_fields",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f44-7566-9a5d-3b18e145b234",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f43-7360-b1f6-b9b1fcb2acfa",
+      "field" : "event_name",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f45-7be2-83d8-d352613bb2dd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f43-7360-b1f6-b9b1fcb2acfa",
+      "field" : "event_parm1",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f46-71bc-8bfc-cdc881781edd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f43-7360-b1f6-b9b1fcb2acfa",
+      "field" : "event_parm2",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f49-7192-b74b-296e2225a37d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f48-7510-9ed0-deef34285fc1",
+      "field" : "variables",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f4b-7867-b8ce-4d6995e784b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f4a-716f-9a6a-3f5bd0924c20",
+      "field" : "condition",
+      "visible" : "true",
+      "mandatory" : "leave",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a2592f-9f4c-7d57-bbb7-bd5768f60631",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a2592f-9f4a-716f-9a6a-3f5bd0924c20",
+      "field" : "weight",
       "visible" : "true",
       "mandatory" : "leave",
       "read_only" : "leave"

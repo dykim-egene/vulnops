@@ -1,7 +1,6 @@
 package com.vulnops.platform.script;
 
 import com.vulnops.platform.dictionary.DictionaryService;
-import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.job.Job;
 import com.vulnops.platform.job.JobHandler;
@@ -10,9 +9,8 @@ import com.vulnops.platform.job.JobRequest;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
-import com.vulnops.platform.record.RecordJsonValues;
 import com.vulnops.platform.record.RecordService;
-import com.vulnops.platform.record.ValueConverter;
+import com.vulnops.platform.record.RecordSnapshots;
 import com.vulnops.platform.script.ScriptCache.BusinessRule;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -73,7 +71,7 @@ public class AsyncRuleJob implements JobHandler {
     payload.put("sys_id", sysId.toString());
     payload.put("action", action);
     if (previous != null) {
-      payload.put("previous", snapshot(table, previous));
+      payload.put("previous", RecordSnapshots.snapshot(table, previous));
     }
     queue.enqueue(ctx, JobRequest.now(TYPE, br.name(), JSON.writeValueAsString(payload)));
   }
@@ -106,7 +104,7 @@ public class AsyncRuleJob implements JobHandler {
       return; // 꺼졌거나 삭제됐거나 더 이상 async가 아니다
     }
     String action = payload.path("action").asString();
-    RecordData previous = restore(table, payload.get("previous"));
+    RecordData previous = RecordSnapshots.restore(table, payload.get("previous"));
     RecordData current = null;
     if (!"delete".equals(action)) {
       // 동기 BR의 current와 같이 ACL로 거르지 않은 전체 값. 스크립트의 저장은 실행 사용자 권한으로 한다
@@ -128,41 +126,5 @@ public class AsyncRuleJob implements JobHandler {
         .flatMap(t -> cache.rules(ctx.tenant(), t).stream())
         .filter(r -> r.sysId().equals(id) && WHEN.equals(r.when()))
         .findFirst();
-  }
-
-  private static Map<String, Object> snapshot(TableMeta table, RecordData record) {
-    Map<String, Object> out = new LinkedHashMap<>();
-    record
-        .values()
-        .forEach((element, value) -> {
-          FieldMeta f = table.field(element).orElse(null);
-          if (f != null && f.type().hasColumn() && !f.type().isSecret() && value != null) {
-            out.put(element, RecordJsonValues.toJson(f, value));
-          }
-        });
-    return out;
-  }
-
-  /** 저장 뒤에 없어지거나 타입이 바뀐 필드는 건너뛴다. */
-  private static RecordData restore(TableMeta table, JsonNode node) {
-    if (node == null || node.isNull()) {
-      return null;
-    }
-    RecordData out = new RecordData(table.name(), Map.of());
-    node.properties()
-        .forEach(e -> {
-          FieldMeta f = table.field(e.getKey()).orElse(null);
-          if (f != null && f.type().hasColumn()) {
-            JsonNode v = e.getValue();
-            try {
-              out.put(
-                  f.element(),
-                  ValueConverter.convert(f, v.isContainer() ? v.toString() : v.asString()));
-            } catch (ValueConverter.ConversionException ignored) {
-              // 타입이 바뀐 필드
-            }
-          }
-        });
-    return out;
   }
 }

@@ -47,6 +47,8 @@ vulnops:
   site:
     # 환경 도메인 (P-04 §11, ADR-008). 있으면 {고객}.{환경 도메인}으로 온 요청만 받고, 없으면 주소를 검사하지 않는다
     base-domain: ${VULNOPS_BASE_DOMAIN:}
+    # 환경 도메인이 없을 때 메일 링크에 쓸 주소 (P-12 §B.4.3). 비우면 메일에 링크를 넣지 않는다
+    public-url: ${VULNOPS_PUBLIC_URL:}
   tenants:
     upgrade-on-startup: true
     default-tenant:

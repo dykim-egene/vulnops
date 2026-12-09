@@ -19,6 +19,7 @@ import com.vulnops.platform.record.pipeline.BusinessRuleRunner;
 import com.vulnops.platform.record.pipeline.BusinessRuleRunner.When;
 import com.vulnops.platform.record.pipeline.CommitNotifier;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.record.pipeline.RecordWriteListener;
 import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.pipeline.UpdateSetCapture;
 import com.vulnops.platform.record.query.EncodedQuery;
@@ -104,6 +105,7 @@ public class RecordService {
   private final FieldCipher fieldCipher;
   private final List<SchemaWriteHook> schemaHooks;
   private final CommitNotifier commitNotifier;
+  private final List<RecordWriteListener> writeListeners;
 
   public RecordService(
       TenantJdbc tenantJdbc,
@@ -118,7 +120,8 @@ public class RecordService {
       PasswordEncoder passwordEncoder,
       FieldCipher fieldCipher,
       List<SchemaWriteHook> schemaHooks,
-      CommitNotifier commitNotifier) {
+      CommitNotifier commitNotifier,
+      List<RecordWriteListener> writeListeners) {
     this.tenantJdbc = tenantJdbc;
     this.dictionary = dictionary;
     this.access = access;
@@ -132,6 +135,7 @@ public class RecordService {
     this.fieldCipher = fieldCipher;
     this.schemaHooks = List.copyOf(schemaHooks);
     this.commitNotifier = commitNotifier;
+    this.writeListeners = List.copyOf(writeListeners);
   }
 
   /** 테이블 메타 (없으면 404). Table API의 fields 검증 등에 쓴다. */
@@ -561,6 +565,9 @@ public class RecordService {
     audit.record(ctx, actual, op, previous, actualCurrent, secretFields);
     capture.capture(ctx, actual, op, previous, actualCurrent);
     businessRules.run(ctx, table, When.AFTER, op, previous, current);
+    for (RecordWriteListener l : writeListeners) {
+      l.afterWrite(ctx, actual, op, previous, actualCurrent);
+    }
     for (String t : table.hierarchy()) {
       commitNotifier.changed(ctx.tenant(), t);
     }

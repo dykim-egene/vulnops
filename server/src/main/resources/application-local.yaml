@@ -10,6 +10,9 @@ spring:
     password: ${POSTGRES_PASSWORD}
 
 vulnops:
+  site:
+    # 메일 링크가 로컬 화면(Vite)을 가리키게 한다
+    public-url: ${VULNOPS_PUBLIC_URL:http://localhost:5173}
   tenants:
     # 빈 DB로 기동하면 demo 테넌트를 자동 프로비저닝한다 (P-01 인수 조건)
     default-tenant:

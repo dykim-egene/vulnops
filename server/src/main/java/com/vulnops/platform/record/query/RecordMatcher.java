@@ -195,7 +195,7 @@ public final class RecordMatcher {
   }
 
   /** 값 동등 비교 (숫자·시각은 크기 비교로) */
-  static boolean same(Object a, Object b) {
+  public static boolean same(Object a, Object b) {
     if (a instanceof BigDecimal || a instanceof OffsetDateTime) {
       return cmp(a, b) == 0;
     }

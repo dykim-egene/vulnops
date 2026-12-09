@@ -75,6 +75,20 @@ public class EmailService {
         });
   }
 
+  /** 보내지 않기로 정한 메일을 기록한다. 발송 로그에 남지만 발송 작업은 만들지 않는다. */
+  public UUID skip(RecordContext ctx, EmailRequest request, String reason) {
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc ->
+            store.insertSkipped(
+                jdbc,
+                ctx.actor(),
+                request,
+                MailAddresses.line(request.subject(), MAX_SUBJECT),
+                MailAddresses.line(request.address(), MAX_ADDRESS),
+                reason));
+  }
+
   /** 만든 사용자가 나중에 비활성이 되어도 보내도록 플랫폼 작업으로 등록한다. 내용은 이미 정해졌다. */
   private void enqueue(RecordContext ctx, UUID id) {
     jobs.enqueueDerived(
@@ -119,6 +133,7 @@ public class EmailService {
             ctx,
             new EmailRequest(
                 "test",
+                null,
                 null,
                 null,
                 ctx.userSysId(),

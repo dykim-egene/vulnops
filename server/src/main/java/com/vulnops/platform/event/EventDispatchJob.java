@@ -32,11 +32,14 @@ public class EventDispatchJob implements JobHandler {
   private final RecordService records;
   private final JobQueue queue;
   private final TenantJdbc tenantJdbc;
+  private final List<EventReceiver> receivers;
 
-  public EventDispatchJob(RecordService records, JobQueue queue, TenantJdbc tenantJdbc) {
+  public EventDispatchJob(
+      RecordService records, JobQueue queue, TenantJdbc tenantJdbc, List<EventReceiver> receivers) {
     this.records = records;
     this.queue = queue;
     this.tenantJdbc = tenantJdbc;
+    this.receivers = List.copyOf(receivers);
   }
 
   @Override
@@ -78,6 +81,9 @@ public class EventDispatchJob implements JobHandler {
               null,
               JobRequest.DEFAULT_PRIORITY,
               "event:" + id));
+    }
+    for (EventReceiver receiver : receivers) {
+      receiver.dispatch(ctx, id, (String) event.get("name"));
     }
     tenantJdbc.inTenant(
         ctx.tenant(),

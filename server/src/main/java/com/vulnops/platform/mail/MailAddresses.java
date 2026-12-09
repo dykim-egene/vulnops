@@ -5,7 +5,7 @@ import jakarta.mail.internet.InternetAddress;
 import java.util.regex.Pattern;
 
 /** 메일 주소와 헤더 값 검사 */
-final class MailAddresses {
+public final class MailAddresses {
 
   /** 이름 없는 주소 하나. 헤더를 나누는 문자는 받지 않는다. */
   private static final Pattern ADDRESS =
@@ -15,7 +15,7 @@ final class MailAddresses {
 
   private MailAddresses() {}
 
-  static boolean valid(String address) {
+  public static boolean valid(String address) {
     if (address == null || !ADDRESS.matcher(address).matches()) {
       return false;
     }
@@ -28,7 +28,7 @@ final class MailAddresses {
   }
 
   /** 헤더에 넣을 한 줄. 줄바꿈으로 다른 헤더를 넣을 수 없게 한다. */
-  static String line(String value, int max) {
+  public static String line(String value, int max) {
     String s = value == null ? "" : CONTROL.matcher(value).replaceAll(" ").trim();
     return s.length() <= max ? s : s.substring(0, max);
   }
