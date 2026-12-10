@@ -14,6 +14,14 @@ const STATES: Record<string, MessageKey> = {
   skipped: 'approval.state.skipped',
   notified: 'approval.state.notified',
   no_approvers: 'approval.state.no_approvers',
+  final_approved: 'approval.state.final_approved',
+  opposed: 'approval.state.opposed',
+};
+
+/** 합의 칸의 결정은 동의 / 반대로 보인다 (§11) */
+const AGREE_STATES: Record<string, MessageKey> = {
+  approved: 'approval.state.agreed',
+  rejected: 'approval.state.disagreed',
 };
 
 const KINDS: Record<string, MessageKey> = {
@@ -22,10 +30,10 @@ const KINDS: Record<string, MessageKey> = {
   cc: 'approval.kind.cc',
 };
 
-/** 결재 상태 문구. 모르는 상태는 값 그대로 */
-export function stateLabel(state: string | null | undefined): string {
+/** 결재 상태 문구. 모르는 상태는 값 그대로. 합의 칸(`kind` = agree)의 결정은 동의 / 반대 */
+export function stateLabel(state: string | null | undefined, kind?: string): string {
   if (!state) return '';
-  const key = STATES[state];
+  const key = (kind === 'agree' ? AGREE_STATES[state] : undefined) ?? STATES[state];
   return key ? t(key) : state;
 }
 

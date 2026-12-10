@@ -5,6 +5,7 @@ import {
   approvalKeys,
   decideApproval,
   fetchApprovalDocument,
+  finalApproveApproval,
   withdrawApproval,
   type ApprovalDocument,
   type FieldPair,
@@ -126,6 +127,8 @@ function DocumentView({ doc, title }: { doc: ApprovalDocument; title: string }) 
                 {t('approval.order', { n: l.order })} · {kindLabel(l.kind)}
               </strong>{' '}
               {l.kind !== 'cc' && <span className={styles.muted}>({ruleLabel(l.rule, l.ruleValue)})</span>}{' '}
+              {l.allowFinal && <span className={styles.muted}>{t('approval.allowFinal')} </span>}
+              {l.agreeContinue && <span className={styles.muted}>{t('approval.agreeContinue')} </span>}
               <span className={styles.badge}>{stateLabel(l.state)}</span>
               {l.dueOn && (
                 <span className={styles.muted}>
@@ -138,7 +141,10 @@ function DocumentView({ doc, title }: { doc: ApprovalDocument; title: string }) 
                 <ul className={styles.people}>
                   {l.approvers.map((a) => (
                     <li key={a.approval}>
-                      {a.approverName ?? a.approver} — {stateLabel(a.state)}
+                      {a.approverName ?? a.approver} — {stateLabel(a.state, l.kind)}
+                      {a.decidedByName && (
+                        <span className={styles.decidedBy}> {t('approval.decidedBy', { name: a.decidedByName })}</span>
+                      )}
                       {a.decidedOn && <span className={styles.muted}> {formatDateTime(a.decidedOn, dates)}</span>}
                       {a.comments && <p>{a.comments}</p>}
                     </li>
@@ -155,14 +161,22 @@ function DocumentView({ doc, title }: { doc: ApprovalDocument; title: string }) 
   );
 }
 
-/** 승인·반려(의견)·회수·인쇄. 반려는 의견이 필수다 (P-23 §5) */
+type DecisionKind = 'approve' | 'reject' | 'final';
+
+/**
+ * 승인·반려(의견)·전결·회수·인쇄. 반려·반대는 의견이 필수다 (P-23 §5·§11). 합의 칸이면 동의 / 반대로 보인다.
+ * 위임받은 요청이면 누구를 대신하는지 보인다 (§10).
+ */
 function Actions({ doc }: { doc: ApprovalDocument }) {
   const client = useQueryClient();
   const [comments, setComments] = useState('');
   const [missing, setMissing] = useState(false);
   const refresh = () => client.invalidateQueries({ queryKey: approvalKeys.all });
   const decide = useMutation({
-    mutationFn: (approve: boolean) => decideApproval(doc.myApproval ?? '', approve, comments),
+    mutationFn: (kind: DecisionKind) =>
+      kind === 'final'
+        ? finalApproveApproval(doc.myApproval ?? '', comments)
+        : decideApproval(doc.myApproval ?? '', kind === 'approve', comments),
     onSuccess: () => {
       setComments('');
       void refresh();
@@ -171,11 +185,13 @@ function Actions({ doc }: { doc: ApprovalDocument }) {
   const withdraw = useMutation({ mutationFn: () => withdrawApproval(doc.sysId), onSuccess: () => void refresh() });
   const busy = decide.isPending || withdraw.isPending;
   const error = decide.error ?? withdraw.error;
+  const agree = doc.lines.some((l) => l.kind === 'agree' && l.approvers.some((a) => a.approval === doc.myApproval));
 
   return (
     <section className={`${styles.section} ${styles.noPrint}`} aria-label={t('approval.actions')}>
       {doc.myApproval && (
         <div className={styles.decision}>
+          {doc.onBehalfOf && <p>{t('approval.actingFor', { name: doc.onBehalfOf })}</p>}
           <label htmlFor="approval-comments">{t('approval.comments')}</label>
           <textarea
             id="approval-comments"
@@ -186,11 +202,22 @@ function Actions({ doc }: { doc: ApprovalDocument }) {
               setMissing(false);
             }}
           />
-          {missing && <p role="alert">{t('approval.commentRequired')}</p>}
+          {missing && <p role="alert">{t(agree ? 'approval.disagreeCommentRequired' : 'approval.commentRequired')}</p>}
           <div className={styles.buttons}>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => decide.mutate(true)}>
-              {t('approval.approve')}
+            <button type="button" className={styles.primary} disabled={busy} onClick={() => decide.mutate('approve')}>
+              {t(agree ? 'approval.agree' : 'approval.approve')}
             </button>
+            {doc.canFinal && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm(t('approval.finalConfirm'))) decide.mutate('final');
+                }}
+              >
+                {t('approval.finalApprove')}
+              </button>
+            )}
             <button
               type="button"
               disabled={busy}
@@ -199,10 +226,10 @@ function Actions({ doc }: { doc: ApprovalDocument }) {
                   setMissing(true);
                   return;
                 }
-                decide.mutate(false);
+                decide.mutate('reject');
               }}
             >
-              {t('approval.reject')}
+              {t(agree ? 'approval.disagree' : 'approval.reject')}
             </button>
           </div>
         </div>

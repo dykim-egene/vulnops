@@ -19,6 +19,8 @@ export interface ApprovalItem {
   document: string;
   /** 기한이 지나 다시 알렸다 */
   overdue: boolean;
+  /** 위임받은 요청이면 원결재자 이름 */
+  onBehalfOf: string | null;
 }
 
 export interface ApprovalApprover {
@@ -28,6 +30,8 @@ export interface ApprovalApprover {
   state: string;
   comments: string | null;
   decidedOn: string | null;
+  /** 대결이면 결정한 대결자 이름 */
+  decidedByName: string | null;
 }
 
 export interface ApprovalLine {
@@ -39,6 +43,8 @@ export interface ApprovalLine {
   state: string;
   dueOn: string | null;
   overdueOn: string | null;
+  allowFinal: boolean;
+  agreeContinue: boolean;
   approvers: ApprovalApprover[];
 }
 
@@ -65,6 +71,10 @@ export interface ApprovalDocument {
   lines: ApprovalLine[];
   /** 내가 지금 결정할 요청 */
   myApproval: string | null;
+  /** 위임받은 요청이면 원결재자 이름 */
+  onBehalfOf: string | null;
+  /** 내 요청의 칸이 전결을 허용한다 */
+  canFinal: boolean;
   canWithdraw: boolean;
   /** 지금 값 (내가 읽을 수 있는 필드만) */
   current: Record<string, FieldPair>;
@@ -112,6 +122,29 @@ export const decideApproval = (approval: string, approve: boolean, comments: str
     method: 'POST',
     body: JSON.stringify({ comments: comments.trim() === '' ? null : comments }),
   });
+
+/** 전결 승인 (§9) */
+export const finalApproveApproval = (approval: string, comments: string): Promise<undefined> =>
+  apiFetch<undefined>(`/api/v1/approval/${encodeURIComponent(approval)}/final_approve`, {
+    method: 'POST',
+    body: JSON.stringify({ comments: comments.trim() === '' ? null : comments }),
+  });
+
+export interface BulkApprovalResult {
+  approval: string;
+  ok: boolean;
+  code: string | null;
+  message: string | null;
+}
+
+/** 일괄 승인 (§14): 건마다 따로 저장하고 건별 결과를 돌려준다 */
+export const BULK_APPROVE_MAX = 100;
+
+export const bulkApprove = (approvals: string[]): Promise<BulkApprovalResult[]> =>
+  apiFetch<{ results: BulkApprovalResult[] }>('/api/v1/approval/bulk_approve', {
+    method: 'POST',
+    body: JSON.stringify({ approvals }),
+  }).then((r) => r.results);
 
 export const withdrawApproval = (request: string): Promise<undefined> =>
   apiFetch<undefined>(`/api/v1/approval/${encodeURIComponent(request)}/withdraw`, { method: 'POST' });

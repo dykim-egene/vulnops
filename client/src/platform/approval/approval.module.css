@@ -172,3 +172,52 @@
     display: none !important;
   }
 }
+
+/* 3단계: 일괄 승인, 대결, 전결, 결재선 편집 */
+.onBehalf {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+.bulkBar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+.bulkResult {
+  margin-bottom: var(--space-2);
+}
+.decidedBy {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+@media print {
+  .bulkBar {
+    display: none;
+  }
+}
+.linesPanel {
+  display: grid;
+  gap: var(--space-2);
+}
+.lineEditor {
+  display: grid;
+  grid-template-columns: max-content minmax(12rem, 24rem);
+  gap: var(--space-1, 4px) var(--space-2);
+  align-items: center;
+  border: 1px solid var(--color-border);
+  padding: var(--space-2);
+}
+.lineEditor .check {
+  grid-column: 1 / -1;
+}
+.check {
+  display: inline-flex;
+  gap: var(--space-1, 4px);
+  align-items: center;
+}

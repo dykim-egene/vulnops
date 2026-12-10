@@ -36,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class ApprovalService {
 
-  static final String TEMPLATE = "sys_approval_template";
+  public static final String TEMPLATE = "sys_approval_template";
   static final String TEMPLATE_LINE = "sys_approval_template_line";
   static final String REQUEST = "sys_approval_request";
   static final String LINE = "sys_approval_line";
@@ -55,12 +55,25 @@ public class ApprovalService {
   static final String REASSIGNED = "reassigned";
   static final String CC = "cc";
 
+  /** 전결 승인 (§9): 뒤 차수를 건너뛰고 문서를 승인한 결정 */
+  static final String FINAL_APPROVED = "final_approved";
+
   /** 결재선 칸 상태 */
   static final String WAITING = "waiting";
 
   static final String SKIPPED = "skipped";
   static final String NOTIFIED = "notified";
   static final String NO_APPROVERS = "no_approvers";
+
+  /** 합의 반대 후 진행 (§11, 양식에서 "반대해도 진행") */
+  static final String OPPOSED = "opposed";
+
+  /** 결정 종류 */
+  enum Decision {
+    APPROVE,
+    REJECT,
+    FINAL
+  }
 
   static final String KIND_APPROVE = "approve";
   static final String KIND_AGREE = "agree";
@@ -93,18 +106,21 @@ public class ApprovalService {
   private final ApprovalApprovers approvers;
   private final List<ApprovalListener> listeners;
   private final ApprovalNotifier notifier;
+  private final ApprovalDelegates delegates;
 
   ApprovalService(
       TenantJdbc tenantJdbc,
       RecordService records,
       ApprovalApprovers approvers,
       List<ApprovalListener> listeners,
-      ApprovalNotifier notifier) {
+      ApprovalNotifier notifier,
+      ApprovalDelegates delegates) {
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.approvers = approvers;
     this.listeners = listeners;
     this.notifier = notifier;
+    this.delegates = delegates;
   }
 
   // ---------------------------------------------------------------- 요청
@@ -230,6 +246,15 @@ public class ApprovalService {
 
   /** 승인·반려. 결재자 본인만, Impersonate 중이 아닐 때, 대상 레코드를 읽을 수 있을 때 결정한다. */
   public void decide(RecordContext ctx, UUID approval, boolean approve, String comments) {
+    decide(ctx, approval, approve ? Decision.APPROVE : Decision.REJECT, comments);
+  }
+
+  /**
+   * 결재자나 지금 위임받은 대결자가 결정한다 (§5·§9·§10·§11). 반려·반대는 의견이 필수다. 전결은 양식에서 허용한 결재 칸에서만 된다. 합의 칸의 반대는 양식이
+   * "반대해도 진행"이면 다음 차수로 가고 아니면 문서를 반려한다.
+   */
+  public void decide(RecordContext ctx, UUID approval, Decision decisionKind, String comments) {
+    boolean approve = decisionKind != Decision.REJECT;
     UUID me = user(ctx);
     if (ctx.impersonatorName() != null) {
       throw forbidden("APPROVAL_IMPERSONATING", "server.approval.impersonating");
@@ -248,7 +273,9 @@ public class ApprovalService {
           // 같은 문서의 결정·회수·취소는 차례로 (먼저 저장된 것만 반영)
           RecordData request = lock(jdbc, system, (UUID) row.get("request"));
           row = records.get(system, APPROVAL, approval, DisplayMode.FALSE).orElseThrow();
-          if (!me.equals(row.get("approver"))) {
+          UUID approver = (UUID) row.get("approver");
+          // 대결: 결정하는 지금 위임 기간 안이어야 한다 (한 단계만)
+          if (!me.equals(approver) && !delegates.canActFor(system, me, approver, now())) {
             throw RecordErrors.forbidden();
           }
           if (me.equals(request.get("requested_by"))) {
@@ -263,15 +290,32 @@ public class ApprovalService {
           if (records.get(ctx, table, document, DisplayMode.FALSE).isEmpty()) {
             throw forbidden("APPROVAL_NO_ACCESS", "server.approval.noAccess");
           }
+          RecordData line =
+              records.get(system, LINE, (UUID) row.get("line"), DisplayMode.FALSE).orElseThrow();
+          if (decisionKind == Decision.FINAL
+              && !(KIND_APPROVE.equals(line.get("kind"))
+                  && Boolean.TRUE.equals(line.get("allow_final")))) {
+            throw bad("APPROVAL_FINAL", "server.approval.finalNotAllowed");
+          }
           Map<String, Object> decision = new HashMap<>();
-          decision.put("state", approve ? APPROVED : REJECTED);
+          decision.put(
+              "state",
+              switch (decisionKind) {
+                case APPROVE -> APPROVED;
+                case REJECT -> REJECTED;
+                case FINAL -> FINAL_APPROVED;
+              });
           decision.put("comments", comments == null || comments.isBlank() ? null : comments);
           decision.put("decided_on", now());
           decision.put("decided_by", me);
           records.update(system, APPROVAL, approval, decision, null, false);
 
-          RecordData line =
-              records.get(system, LINE, (UUID) row.get("line"), DisplayMode.FALSE).orElseThrow();
+          if (decisionKind == Decision.FINAL) {
+            // 전결: 이 칸을 승인으로 닫고 뒤 결재·합의 칸은 건너뛴다 (참조 칸은 그대로 알린다)
+            closeLine(system, line, APPROVED, NO_LONGER_REQUIRED);
+            advance(ctx, jdbc, request.sysId(), (Integer) line.get("order"), false, true);
+            return null;
+          }
           List<RecordData> votes = approvalsOf(system, "line=" + line.sysId());
           int total = 0;
           int approved = 0;
@@ -296,9 +340,16 @@ public class ApprovalService {
           if (outcome == Outcome.PENDING) {
             return null;
           }
+          boolean opposedContinue =
+              outcome == Outcome.REJECTED
+                  && KIND_AGREE.equals(line.get("kind"))
+                  && Boolean.TRUE.equals(line.get("agree_continue"));
           closeLine(
-              system, line, outcome == Outcome.APPROVED ? APPROVED : REJECTED, NO_LONGER_REQUIRED);
-          if (outcome == Outcome.REJECTED) {
+              system,
+              line,
+              outcome == Outcome.APPROVED ? APPROVED : opposedContinue ? OPPOSED : REJECTED,
+              NO_LONGER_REQUIRED);
+          if (outcome == Outcome.REJECTED && !opposedContinue) {
             finish(ctx, request.sysId(), REJECTED, me, comments);
           } else {
             advance(ctx, jdbc, request.sysId(), (Integer) line.get("order"), false);
@@ -429,6 +480,21 @@ public class ApprovalService {
    */
   private void advance(
       RecordContext ctx, JdbcClient jdbc, UUID request, int afterOrder, boolean creating) {
+    advance(ctx, jdbc, request, afterOrder, creating, false);
+  }
+
+  /**
+   * {@code afterOrder} 뒤의 첫 결재·합의 칸을 시작한다. 남은 칸이 없으면 문서를 승인한다.
+   *
+   * @param finalApproved 전결 뒤: 결재·합의 칸은 건너뛰고 참조 칸만 알린 뒤 승인한다
+   */
+  private void advance(
+      RecordContext ctx,
+      JdbcClient jdbc,
+      UUID request,
+      int afterOrder,
+      boolean creating,
+      boolean finalApproved) {
     RecordContext system = system(ctx);
     RecordData req = withDisplay(system, request);
     UUID requester = (UUID) req.get("requested_by");
@@ -441,6 +507,11 @@ public class ApprovalService {
     for (RecordData line : linesOf(system, request)) {
       int order = (Integer) line.get("order");
       if (order <= afterOrder || !WAITING.equals(line.get("state"))) {
+        continue;
+      }
+      if (finalApproved && !KIND_CC.equals(line.get("kind"))) {
+        records.update(
+            system, LINE, line.sysId(), Map.of("state", SKIPPED, "decided_on", now()), null, false);
         continue;
       }
       var found =
@@ -517,7 +588,12 @@ public class ApprovalService {
       }
       records.update(system, LINE, line.sysId(), start, null, false);
       records.update(system, REQUEST, request, Map.of("current_order", order), null, false);
-      notifier.send(ctx, ApprovalNotifier.REQUESTED, req, users, order, null);
+      // 지금 위임받은 대결자에게도 알린다 (레코드를 읽을 수 있는 사람만)
+      List<UUID> notify = new ArrayList<>(users);
+      List<UUID> acting = new ArrayList<>(delegates.delegatesOf(system, users, now()));
+      acting.remove(requester);
+      notify.addAll(approvers.readable(jdbc, ctx.tenant(), acting, tableName, document));
+      notifier.send(ctx, ApprovalNotifier.REQUESTED, req, notify, order, null);
       return;
     }
     finish(ctx, request, APPROVED, lastApprover(system, request), lastComments(system, request));
@@ -705,7 +781,9 @@ public class ApprovalService {
             system,
             APPROVAL,
             EncodedQuery.parse(
-                "request=" + request + "^stateINapproved,rejected^ORDERBYDESCdecided_on"),
+                "request="
+                    + request
+                    + "^stateINapproved,rejected,final_approved^ORDERBYDESCdecided_on"),
             1,
             0,
             DisplayMode.FALSE)

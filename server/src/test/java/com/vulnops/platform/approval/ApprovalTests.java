@@ -14,6 +14,8 @@ import com.vulnops.support.TestLogin;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -608,6 +610,284 @@ class ApprovalTests extends AbstractIntegrationTest {
   }
 
   /** 받은 사람의 알림 메일 제목 */
+  @Test
+  void delegationRulesAreEnforcedWhenSaving() {
+    UUID owner = user("own", null);
+    UUID other = user("oth", null);
+    UUID delegate = user("dlg", null);
+    String token = login(owner);
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+
+    // user를 비우면 본인 위임
+    MvcTestResult ok =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_delegate",
+            delegation(null, delegate, now.minusHours(1), now.plusHours(1)),
+            token);
+    assertThat(ok.getResponse().getStatus()).as(body(ok)).isEqualTo(201);
+    String id = JsonPath.read(body(ok), "$.result.sys_id");
+    assertThat(text("SELECT \"user\"::text FROM sys_approval_delegate WHERE sys_id = '" + id + "'"))
+        .isEqualTo(owner.toString());
+
+    // 다른 사람 것은 만들 수 없다 (admin은 된다)
+    MvcTestResult forOther =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_delegate",
+            delegation(other, delegate, now, now.plusHours(1)),
+            token);
+    assertThat(forOther.getResponse().getStatus()).isEqualTo(403);
+    MvcTestResult byAdmin =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_delegate",
+            delegation(other, delegate, now, now.plusHours(1)),
+            admin);
+    assertThat(byAdmin.getResponse().getStatus()).as(body(byAdmin)).isEqualTo(201);
+
+    // 자기 자신에게, 끝이 시작보다 앞이면 거부
+    MvcTestResult self =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_delegate",
+            delegation(null, owner, now, now.plusHours(1)),
+            token);
+    assertThat(self.getResponse().getStatus()).isEqualTo(400);
+    MvcTestResult backwards =
+        send(
+            "POST",
+            "/api/v1/table/sys_approval_delegate",
+            delegation(null, delegate, now, now.minusHours(1)),
+            token);
+    assertThat(backwards.getResponse().getStatus()).isEqualTo(400);
+
+    // 위임받은 사람은 읽고, 관계없는 사람은 읽지 못한다
+    String path = "/api/v1/table/sys_approval_delegate/" + id;
+    assertThat(send("GET", path, null, login(delegate))).hasStatusOk();
+    assertThat(send("GET", path, null, login(other)).getResponse().getStatus()).isEqualTo(404);
+    // 위임받은 사람은 고치지 못한다
+    MvcTestResult hijack =
+        send("PATCH", path, Map.of("ends", now.plusDays(30).toString()), login(delegate));
+    assertThat(hijack.getResponse().getStatus()).isIn(403, 404);
+    // 업무 데이터라 Update Set에 캡처되지 않는다
+    assertThat(count("sys_update_entry WHERE name LIKE '%" + id + "%'")).isZero();
+  }
+
+  @Test
+  void delegateDecidesOnlyDuringThePeriodAndTheOriginalApproverIsKept() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID d = user("d", "admin");
+    UUID e = user("e", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    // 지난 위임은 효력이 없다
+    String expired =
+        create("sys_approval_delegate", delegation(a, e, now.minusHours(3), now.minusHours(1)));
+    assertThat(expired).isNotNull();
+    create("sys_approval_delegate", delegation(a, d, now.minusHours(1), now.plusHours(1)));
+    // 위임을 다시 위임해도 넘어가지 않는다 (한 단계만)
+    create("sys_approval_delegate", delegation(d, e, now.minusHours(1), now.plusHours(1)));
+
+    String request = request(template, document("x"), login(requester));
+    String approval = mine(a, request);
+    // 결재 요청 알림은 대결자에게도 간다
+    runJobs();
+    assertThat(mails(d, "approval.requested")).isNotEmpty();
+
+    MvcTestResult todo = send("GET", "/api/v1/approval/inbox?box=todo", null, login(d));
+    assertThat(JsonPath.<List<String>>read(body(todo), "$.result.items[*].approval"))
+        .contains(approval);
+    assertThat(
+            JsonPath.<List<String>>read(
+                body(todo), "$.result.items[?(@.approval == '" + approval + "')].onBehalfOf"))
+        .containsExactly("a-user");
+    assertThat((String) JsonPath.read(document(request, login(d)), "$.myApproval"))
+        .isEqualTo(approval);
+
+    MvcTestResult byE =
+        send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), login(e));
+    assertThat(byE.getResponse().getStatus()).isEqualTo(403);
+
+    MvcTestResult byD =
+        send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), login(d));
+    assertThat(byD.getResponse().getStatus()).as(body(byD)).isEqualTo(204);
+    assertThat(requestState(request)).isEqualTo("approved");
+    assertThat(text("SELECT approver::text FROM sys_approval WHERE sys_id = '" + approval + "'"))
+        .isEqualTo(a.toString());
+    assertThat(text("SELECT decided_by::text FROM sys_approval WHERE sys_id = '" + approval + "'"))
+        .isEqualTo(d.toString());
+    Map<String, Object> view = document(request, login(requester));
+    assertThat((String) JsonPath.read(view, "$.lines[0].approvers[0].decidedByName"))
+        .isEqualTo("d-user");
+    MvcTestResult done = send("GET", "/api/v1/approval/inbox?box=done", null, login(d));
+    assertThat(JsonPath.<List<String>>read(body(done), "$.result.items[*].request"))
+        .contains(request);
+  }
+
+  @Test
+  void delegateCannotDecideAfterThePeriodEnds() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID d = user("d", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    String delegation =
+        create("sys_approval_delegate", delegation(a, d, now.minusHours(1), now.plusHours(1)));
+    String request = request(template, document("x"), login(requester));
+    String approval = mine(a, request);
+    // 기간을 끝낸다
+    patch("sys_approval_delegate/" + delegation, Map.of("ends", now.minusMinutes(1).toString()));
+
+    MvcTestResult late =
+        send("POST", "/api/v1/approval/" + approval + "/approve", Map.of(), login(d));
+    assertThat(late.getResponse().getStatus()).isEqualTo(403);
+    MvcTestResult todo = send("GET", "/api/v1/approval/inbox?box=todo", null, login(d));
+    assertThat(JsonPath.<List<String>>read(body(todo), "$.result.items[*].approval"))
+        .doesNotContain(approval);
+    decide(a, request, true, null);
+    assertThat(requestState(request)).isEqualTo("approved");
+  }
+
+  @Test
+  void finalApprovalOnlyOnStepsThatAllowIt() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    UUID c = user("c", "admin");
+    UUID e = user("e", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a), "one", null);
+    String second = line(template, 2, "approve", "user", userName(b), "one", null);
+    patch("sys_approval_template_line/" + second, Map.of("allow_final", true));
+    line(template, 3, "approve", "user", userName(c), "one", null);
+    line(template, 4, "cc", "user", userName(e), "one", null);
+    // 전결은 결재 칸에서만
+    String agree = line(template, 5, "agree", "user", userName(c), "one", null);
+    MvcTestResult invalid =
+        send(
+            "PATCH",
+            "/api/v1/table/sys_approval_template_line/" + agree,
+            Map.of("allow_final", true),
+            admin);
+    assertThat(invalid.getResponse().getStatus()).isEqualTo(400);
+
+    String request = request(template, document("x"), login(requester));
+    MvcTestResult notAllowed =
+        send("POST", "/api/v1/approval/" + mine(a, request) + "/final_approve", Map.of(), login(a));
+    assertThat(notAllowed.getResponse().getStatus()).isEqualTo(400);
+    assertThat((Boolean) JsonPath.read(document(request, login(a)), "$.canFinal")).isFalse();
+    decide(a, request, true, null);
+
+    assertThat((Boolean) JsonPath.read(document(request, login(b)), "$.canFinal")).isTrue();
+    String approval = mine(b, request);
+    MvcTestResult fin =
+        send("POST", "/api/v1/approval/" + approval + "/final_approve", Map.of(), login(b));
+    assertThat(fin.getResponse().getStatus()).as(body(fin)).isEqualTo(204);
+    assertThat(requestState(request)).isEqualTo("approved");
+    assertThat(approverStates(request, 2)).containsExactly("final_approved");
+    assertThat(lineState(request, 3)).isEqualTo("skipped");
+    assertThat(approverStates(request, 3)).isEmpty();
+    // 참조 칸은 그대로 알린다
+    assertThat(lineState(request, 4)).isEqualTo("notified");
+    assertThat(lineState(request, 5)).isEqualTo("skipped");
+  }
+
+  @Test
+  void agreementObjectionRejectsOrContinuesAsTheTemplateSays() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    // 기본: 반대하면 반려
+    String rejecting = template(null);
+    line(rejecting, 1, "agree", "user", userName(a), "one", null);
+    line(rejecting, 2, "approve", "user", userName(b), "one", null);
+    String first = request(rejecting, document("x"), login(requester));
+    MvcTestResult noComment =
+        send("POST", "/api/v1/approval/" + mine(a, first) + "/reject", Map.of(), login(a));
+    assertThat(noComment.getResponse().getStatus()).isEqualTo(400);
+    decide(a, first, false, "disagree");
+    assertThat(requestState(first)).isEqualTo("rejected");
+    assertThat(lineState(first, 2)).isEqualTo("cancelled");
+
+    // 반대해도 진행
+    String continuing = template(null);
+    String agree = line(continuing, 1, "agree", "user", userName(a), "one", null);
+    patch("sys_approval_template_line/" + agree, Map.of("agree_continue", true));
+    line(continuing, 2, "approve", "user", userName(b), "one", null);
+    String second = request(continuing, document("y"), login(requester));
+    decide(a, second, false, "disagree, but go ahead");
+    assertThat(lineState(second, 1)).isEqualTo("opposed");
+    assertThat(requestState(second)).isEqualTo("pending");
+    decide(b, second, true, null);
+    assertThat(requestState(second)).isEqualTo("approved");
+    Map<String, Object> view = document(second, login(requester));
+    assertThat((String) JsonPath.read(view, "$.lines[0].approvers[0].comments"))
+        .isEqualTo("disagree, but go ahead");
+
+    // "반대해도 진행"은 합의 칸에서만
+    String approveLine = line(continuing, 3, "approve", "user", userName(b), "one", null);
+    MvcTestResult invalid =
+        send(
+            "PATCH",
+            "/api/v1/table/sys_approval_template_line/" + approveLine,
+            Map.of("agree_continue", true),
+            admin);
+    assertThat(invalid.getResponse().getStatus()).isEqualTo(400);
+  }
+
+  @Test
+  void bulkApprovalProcessesEachAndReportsFailures() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    UUID b = user("b", "admin");
+    String template = template(null);
+    line(template, 1, "approve", "user", userName(a) + "," + userName(b), "one", null);
+    String first = request(template, document("x"), login(requester));
+    String second = request(template, document("y"), login(requester));
+    String mine1 = mine(a, first);
+    String mine2 = mine(a, second);
+    String notMine = mine(b, second);
+    // b가 먼저 승인한 문서의 a 요청은 이미 끝났다
+    String third = request(template, document("z"), login(requester));
+    String closed = mine(a, third);
+    decide(b, third, true, null);
+
+    MvcTestResult r =
+        send(
+            "POST",
+            "/api/v1/approval/bulk_approve",
+            Map.of("approvals", List.of(mine1, closed, mine2, notMine)),
+            login(a));
+    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat(JsonPath.<List<Boolean>>read(body(r), "$.result.results[*].ok"))
+        .containsExactly(true, false, true, false);
+    assertThat((String) JsonPath.read(body(r), "$.result.results[1].code"))
+        .isEqualTo("APPROVAL_DECIDED");
+    assertThat((String) JsonPath.read(body(r), "$.result.results[1].message")).isNotBlank();
+    assertThat(requestState(first)).isEqualTo("approved");
+    assertThat(requestState(second)).isEqualTo("approved");
+
+    MvcTestResult empty =
+        send("POST", "/api/v1/approval/bulk_approve", Map.of("approvals", List.of()), login(a));
+    assertThat(empty.getResponse().getStatus()).isEqualTo(400);
+  }
+
+  private static Map<String, Object> delegation(
+      UUID user, UUID delegate, OffsetDateTime starts, OffsetDateTime ends) {
+    Map<String, Object> v = new HashMap<>();
+    if (user != null) {
+      v.put("user", user);
+    }
+    v.put("delegate", delegate);
+    v.put("starts", starts.toString());
+    v.put("ends", ends.toString());
+    return v;
+  }
+
   private List<String> mails(UUID recipient, String notification) {
     return list(
         "SELECT m.subject FROM sys_email m JOIN sysevent_email_action n ON n.sys_id ="
