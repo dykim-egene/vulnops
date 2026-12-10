@@ -109,7 +109,7 @@ class WorkflowTests extends AbstractIntegrationTest {
     assertThat(
             list(
                 "SELECT s.step_id || ':' || s.status FROM sys_workflow_step_run s JOIN sys_workflow_run r"
-                    + " ON r.sys_id = s.run WHERE r.workflow = '"
+                    + " ON r.sys_id = s.run WHERE s.step_type <> 'stage' AND r.workflow = '"
                     + wf
                     + "' ORDER BY s.sys_created_on, s.step_id"))
         .containsExactly("find:completed", "check:completed", "set:completed");
@@ -316,7 +316,7 @@ class WorkflowTests extends AbstractIntegrationTest {
         .startsWith("ACCESS_DENIED");
     assertThat(
             text(
-                "SELECT run_user FROM sys_workflow_step_run s JOIN sys_workflow_run r ON r.sys_id = s.run WHERE r.workflow = '"
+                "SELECT run_user FROM sys_workflow_step_run s JOIN sys_workflow_run r ON r.sys_id = s.run WHERE s.step_type <> 'stage' AND r.workflow = '"
                     + wf
                     + "'"))
         .isNull();
@@ -681,7 +681,7 @@ class WorkflowTests extends AbstractIntegrationTest {
     String b = body(r);
     assertThat((Boolean) JsonPath.read(b, "$.result.started")).isTrue();
     assertThat((String) JsonPath.read(b, "$.result.status")).isEqualTo("completed");
-    assertThat((List<String>) JsonPath.read(b, "$.result.steps[*].step_id"))
+    assertThat((List<String>) JsonPath.read(b, "$.result.steps[?(@.step_type != 'stage')].step_id"))
         .containsExactly("find", "set", "make");
     assertThat((List<String>) JsonPath.read(b, "$.result.changes[*].operation"))
         .containsExactly("insert", "insert");
@@ -768,7 +768,7 @@ class WorkflowTests extends AbstractIntegrationTest {
         .containsExactly("set");
     // 시험하는 사람이 읽을 수 없는 필드 값은 결과에 나오지 않는다
     assertThat(body(r)).doesNotContain("hidden-note");
-    assertThat((String) JsonPath.read(body(r), "$.result.steps[0].inputs.values.title"))
+    assertThat((String) JsonPath.read(body(r), "$.result.steps[1].inputs.values.title"))
         .isEqualTo("as system ");
     assertThat(value(doc, "title")).isEqualTo("rights");
 

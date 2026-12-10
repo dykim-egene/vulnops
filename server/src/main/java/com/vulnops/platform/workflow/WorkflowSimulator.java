@@ -51,7 +51,9 @@ class WorkflowSimulator {
       JsonNode definition,
       @JsonProperty("sys_id") UUID sysId,
       Map<String, Object> values,
-      Map<String, Object> inputs) {}
+      Map<String, Object> inputs,
+      Map<String, String> outcomes,
+      Map<String, String> approvals) {}
 
   @JsonInclude(JsonInclude.Include.NON_NULL)
   record Change(
@@ -231,7 +233,8 @@ class WorkflowSimulator {
                 ctx.userSysId(),
                 ctx.actor()),
             ctx.userSysId());
-    WorkflowEngine.Simulation sim = new WorkflowEngine.Simulation(program, LIMIT);
+    WorkflowEngine.Simulation sim =
+        new WorkflowEngine.Simulation(program, LIMIT, req.outcomes(), req.approvals());
     engine.simulate(system, run, sim);
     RecordData done =
         records.get(system, WorkflowService.RUN, run, DisplayMode.FALSE).orElseThrow();

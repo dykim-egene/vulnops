@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
@@ -55,9 +56,14 @@ class WorkflowController {
   private final WorkflowService service;
   private final WorkflowSimulator simulator;
   private final MessageResolver messages;
+  private final WorkflowTasks tasks;
 
   WorkflowController(
-      WorkflowService service, WorkflowSimulator simulator, MessageResolver messages) {
+      WorkflowService service,
+      WorkflowSimulator simulator,
+      MessageResolver messages,
+      WorkflowTasks tasks) {
+    this.tasks = tasks;
     this.service = service;
     this.simulator = simulator;
     this.messages = messages;
@@ -89,7 +95,7 @@ class WorkflowController {
         simulator.simulate(
             RecordContext.currentUser(),
             id,
-            in == null ? new WorkflowSimulator.Request(null, null, null, null) : in));
+            in == null ? new WorkflowSimulator.Request(null, null, null, null, null, null) : in));
   }
 
   @GetMapping("/api/v1/workflow/{id}/draft")
@@ -153,6 +159,38 @@ class WorkflowController {
 
   @GetMapping("/api/v1/workflow/record/{table}/{sysId}")
   ApiResult<RecordStatus> record(@PathVariable String table, @PathVariable UUID sysId) {
-    return ApiResult.of(service.recordStatus(RecordContext.currentUser(), table, sysId));
+    RecordContext ctx = RecordContext.currentUser();
+    WorkflowService.RecordStatus status = service.recordStatus(ctx, table, sysId);
+    return ApiResult.of(
+        new WorkflowService.RecordStatus(
+            status.runs(), status.manual(), tasks.forRecord(ctx, sysId)));
+  }
+
+  // ---------------------------------------------------------------- 작업 (M8.4c)
+
+  /** 내 작업: {@code mine} / {@code group} / {@code done} */
+  @GetMapping("/api/v1/workflow/task")
+  ApiResult<WorkflowTasks.TaskList> tasks(@RequestParam(required = false) String filter) {
+    return ApiResult.of(tasks.list(RecordContext.currentUser(), filter));
+  }
+
+  @PostMapping("/api/v1/workflow/task/{id}/claim")
+  ApiResult<Map<String, Object>> claim(@PathVariable UUID id) {
+    tasks.claim(RecordContext.currentUser(), id);
+    return ApiResult.of(Map.of());
+  }
+
+  @PostMapping("/api/v1/workflow/task/{id}/assign")
+  ApiResult<Map<String, Object>> assign(
+      @PathVariable UUID id, @RequestBody WorkflowTasks.AssignInput in) {
+    tasks.assign(RecordContext.currentUser(), id, in);
+    return ApiResult.of(Map.of());
+  }
+
+  @PostMapping("/api/v1/workflow/task/{id}/complete")
+  ApiResult<Map<String, Object>> complete(
+      @PathVariable UUID id, @RequestBody WorkflowTasks.CompleteInput in) {
+    tasks.complete(RecordContext.currentUser(), id, in);
+    return ApiResult.of(Map.of());
   }
 }

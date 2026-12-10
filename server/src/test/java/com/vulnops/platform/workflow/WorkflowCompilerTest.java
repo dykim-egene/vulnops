@@ -116,6 +116,65 @@ class WorkflowCompilerTest {
   }
 
   @Test
+  void humanStepsAndStages() {
+    String def =
+        """
+        {"trigger": {"type": "record_created", "table": "c_x"},
+         "protected_fields": ["state"],
+         "stages": [
+           {"id": "one", "enter_values": {"state": "1"}, "steps": [
+             {"id": "t", "type": "user_task", "label": "T",
+              "assignee": {"type": "rule"},
+              "outcomes": [
+                {"id": "ok", "label": "OK", "values": {"note": "{{steps.t.outcome}}"}, "go_to_stage": "two"},
+                {"id": "condition", "label": "Bad id"},
+                {"id": "back", "label": "Back", "go_to_stage": "one", "choose_next": {"groups": []}}]},
+             {"id": "a", "type": "approval", "template": "Risk",
+              "chosen": {"1": {"type": "manual"}, "x": {"type": "user", "value": "bob"}},
+              "on_rejected": {"go_to_stage": "one"}},
+             {"id": "back", "type": "go_to_stage", "stage": "one"},
+             {"id": "late", "type": "end"}]},
+           {"id": "two", "steps": [{"id": "g", "type": "go_to_stage", "stage": "one"}]}]}
+        """;
+    WorkflowCompiler.Result r = WorkflowCompiler.compile(json(def), WorkflowCompiler.Lookup.NONE);
+    assertThat(r.problems())
+        .extracting(Problem::path, Problem::code)
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple(
+                "stages[0].steps[0].assignee.fallback_group", "REQUIRED"),
+            org.assertj.core.groups.Tuple.tuple(
+                "stages[0].steps[0].outcomes[0].go_to_stage", "INVALID_STAGE"),
+            org.assertj.core.groups.Tuple.tuple("stages[0].steps[0].outcomes[1].id", "INVALID_ID"),
+            org.assertj.core.groups.Tuple.tuple(
+                "stages[0].steps[1].chosen.1.type", "INVALID_VALUE"),
+            org.assertj.core.groups.Tuple.tuple("stages[0].steps[1].chosen.x", "INVALID_VALUE"),
+            org.assertj.core.groups.Tuple.tuple("stages[0].steps[3]", "UNREACHABLE"));
+    assertThat(WorkflowCompiler.values(json(def), WorkflowCompiler.Lookup.NONE, "a"))
+        .extracting(WorkflowCompiler.Value::path)
+        .contains("steps.t.outcome", "steps.t.completed_by")
+        .doesNotContain("steps.a.result");
+  }
+
+  @Test
+  void humanStepsRunInOrder() {
+    Program p =
+        WorkflowCompiler.load(
+            json(
+                """
+                {"trigger": {"type": "record_created", "table": "c_x"},
+                 "stages": [{"id": "one", "steps": [
+                   {"id": "t", "type": "user_task", "label": "T",
+                    "assignee": {"type": "group", "value": "g", "fallback_group": "g"},
+                    "outcomes": [{"id": "back", "label": "Back", "go_to_stage": "one"}]},
+                   {"id": "a", "type": "approval", "template": "Risk"}]}]}
+                """));
+    assertThat(p.code())
+        .hasExactlyElementsOfTypes(Stage.class, Program.UserTask.class, Program.Approval.class);
+    assertThat(((Program.UserTask) p.code().get(1)).outcomes().getFirst().target()).isZero();
+    assertThat(p.positionOf("a")).isEqualTo(2);
+  }
+
+  @Test
   void previousIsOnlyForUpdatesAndRecordNeedsATable() {
     List<Problem> problems =
         WorkflowCompiler.compile(

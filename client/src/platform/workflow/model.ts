@@ -67,6 +67,22 @@ export function stepIds(def: WorkflowDefinition): string[] {
   return out;
 }
 
+/** 정의에 있는 모든 스텝 (위에서 아래로) */
+export function allSteps(def: WorkflowDefinition): Step[] {
+  const out: Step[] = [];
+  const walk = (steps: Step[]) => {
+    for (const s of steps) {
+      out.push(s);
+      if (s.type === 'if') {
+        s.branches.forEach((b) => walk(b.steps));
+        walk(s.else ?? []);
+      }
+    }
+  };
+  def.stages.forEach((st) => walk(st.steps));
+  return out;
+}
+
 /** 겹치지 않는 id: base, base_2, base_3 … */
 export function uniqueId(taken: Iterable<string>, base: string): string {
   const used = new Set(taken);
@@ -76,7 +92,7 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage';
 
 export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   const ids = stepIds(def);
@@ -94,6 +110,16 @@ export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
       else: [],
     };
   if (kind === 'end') return { id: uniqueId(ids, 'end'), type: 'end', state: 'completed' };
+  if (kind === 'user_task')
+    return {
+      id: uniqueId(ids, 'task'),
+      type: 'user_task',
+      label: '',
+      assignee: { type: 'group', value: '', fallback_group: '' },
+      outcomes: [{ id: 'done', label: '' }],
+    };
+  if (kind === 'approval') return { id: uniqueId(ids, 'approval'), type: 'approval', template: '' };
+  if (kind === 'go_to_stage') return { id: uniqueId(ids, 'back'), type: 'go_to_stage', stage: def.stages[0]?.id ?? '' };
   const base = kind === 'lookup_records' ? 'lookups' : kind.replace('_record', '');
   const inputs = kind === 'update_record' ? { values: {} } : kind === 'delete_record' ? {} : { table: '' };
   return { id: uniqueId(ids, base), type: 'action', action: kind, inputs };

@@ -1,5 +1,7 @@
 package com.vulnops.platform.workflow;
 
+import static com.vulnops.platform.workflow.Program.NEXT;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
@@ -7,14 +9,19 @@ import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.workflow.Program.Action;
+import com.vulnops.platform.workflow.Program.Approval;
 import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.GoTo;
 import com.vulnops.platform.workflow.Program.If;
 import com.vulnops.platform.workflow.Program.Instruction;
 import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Outcome;
+import com.vulnops.platform.workflow.Program.ResultStep;
 import com.vulnops.platform.workflow.Program.Stage;
 import com.vulnops.platform.workflow.Program.Trigger;
+import com.vulnops.platform.workflow.Program.UserTask;
 import com.vulnops.platform.workflow.Program.Variable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,9 +53,31 @@ final class WorkflowCompiler {
    * @param tables null이면 딕셔너리 검사를 하지 않는다
    * @param roles 있는 Role 이름. null이면 검사하지 않는다
    */
-  record Lookup(Function<String, TableMeta> tables, Set<String> roles) {
-    static final Lookup NONE = new Lookup(null, null);
+  record Lookup(
+      Function<String, TableMeta> tables,
+      Set<String> roles,
+      Set<String> groups,
+      Set<String> users,
+      Set<String> templates) {
+    static final Lookup NONE = new Lookup(null, null, null, null, null);
+
+    Lookup(Function<String, TableMeta> tables, Set<String> roles) {
+      this(tables, roles, null, null, null);
+    }
   }
+
+  /** 되돌아가기 상한 (P-13 §5) */
+  static final int MAX_RETURNS = 10;
+
+  static final Set<String> ASSIGNEE_TYPES =
+      Set.of("user", "group", "field", "role", "rule", "manual");
+  static final Set<String> PICKS = Set.of("group", "least_busy");
+  static final Set<String> APPROVAL_RESULTS = Set.of("approved", "rejected", "withdrawn");
+
+  static final Set<String> TASK_OUTPUTS =
+      Set.of("outcome", "completed_by", "comments", "assigned_to", "assignment_group");
+  static final Set<String> APPROVAL_OUTPUTS =
+      Set.of("result", "request", "last_approver", "comments");
 
   static final int LOOKUP_MAX = 500;
 
@@ -151,6 +180,19 @@ final class WorkflowCompiler {
             out.add(new Value(p + "count", "integer", null, null));
             out.add(new Value(p + "sys_ids", "list", null, null));
           }
+          case "user_task" -> {
+            out.add(new Value(p + "outcome", "string", null, null));
+            out.add(new Value(p + "completed_by", "reference", null, "sys_user"));
+            out.add(new Value(p + "comments", "string", null, null));
+            out.add(new Value(p + "assigned_to", "reference", null, "sys_user"));
+            out.add(new Value(p + "assignment_group", "reference", null, "sys_user_group"));
+          }
+          case "approval" -> {
+            out.add(new Value(p + "result", "string", null, null));
+            out.add(new Value(p + "request", "reference", null, "sys_approval_request"));
+            out.add(new Value(p + "last_approver", "reference", null, "sys_user"));
+            out.add(new Value(p + "comments", "string", null, null));
+          }
           default -> out.add(new Value(p + "sys_id", "string", null, null));
         }
       }
@@ -208,8 +250,10 @@ final class WorkflowCompiler {
     }
     c.trigger(definition.path("trigger"));
     List<Variable> vars = c.variables(definition.path("variables"));
+    List<String> protectedFields = c.protectedFields(definition.path("protected_fields"));
     c.stages(definition.path("stages"));
-    Program program = c.trigger == null ? null : new Program(c.trigger, vars, c.code);
+    Program program =
+        c.trigger == null ? null : new Program(c.trigger, vars, c.code, protectedFields);
     return new Result(c.problems.isEmpty() ? program : null, List.copyOf(c.problems));
   }
 
@@ -333,7 +377,22 @@ final class WorkflowCompiler {
     return out;
   }
 
+  /** 진행 중에 워크플로우로만 바꾸는 필드 (P-13 §5) */
+  private List<String> protectedFields(JsonNode list) {
+    List<String> out = strings("protected_fields", list);
+    if (!out.isEmpty() && triggerTable() == null) {
+      required("trigger.table");
+    }
+    for (int i = 0; i < out.size(); i++) {
+      field("protected_fields[" + i + "]", table, out.get(i));
+    }
+    return out;
+  }
+
   // ------------------------------------------------------------------ 단계·스텝
+
+  /** 지금까지 나온 단계 id → 명령 위치 (되돌아갈 수 있는 단계) */
+  private final Map<String, Integer> stagePositions = new HashMap<>();
 
   private void stages(JsonNode list) {
     if (list.isMissingNode() || list.isNull()) {
@@ -356,7 +415,20 @@ final class WorkflowCompiler {
         problem(path + ".id", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", id));
       }
       String label = text(s.path("label"));
-      code.add(new Stage(id, label == null ? id : label));
+      JsonNode enter = s.path("enter_values");
+      JsonNode values = null;
+      if (!enter.isMissingNode() && !enter.isNull()) {
+        if (!enter.isObject()) {
+          invalid(path + ".enter_values", "enter_values");
+        } else if (!enter.isEmpty()) {
+          values = enter;
+          recordValues(path + ".enter_values", enter);
+        }
+      }
+      if (id != null && !stagePositions.containsKey(id)) {
+        stagePositions.put(id, code.size());
+      }
+      code.add(new Stage(id, label == null ? id : label, values));
       steps(path + ".steps", s.path("steps"));
     }
   }
@@ -418,9 +490,303 @@ final class WorkflowCompiler {
         code.add(new End(id, state));
         return true;
       }
+      case "user_task" -> userTask(path, id, s);
+      case "approval" -> approval(path, id, s);
+      case "go_to_stage" -> {
+        String stage = text(s.path("stage"));
+        int target = stageTarget(path + ".stage", stage);
+        if (stage == null) {
+          required(path + ".stage");
+        }
+        code.add(new GoTo(id, stage, target));
+        return true;
+      }
       default -> invalid(path + ".type", type);
     }
     return false;
+  }
+
+  // ------------------------------------------------------------------ 사람 (M8.4c)
+
+  private void userTask(String path, String id, JsonNode s) {
+    String label = text(s.path("label"));
+    if (label == null) {
+      required(path + ".label");
+    }
+    JsonNode assignee = s.path("assignee");
+    assignee(path + ".assignee", assignee, true);
+    String completeWhen = text(s.path("complete_when"));
+    if (completeWhen != null) {
+      needsTable(path + ".complete_when");
+      condition(path + ".complete_when", completeWhen, table);
+    }
+    if (id != null) {
+      outputs.put(id, TASK_OUTPUTS);
+      kinds.put(id, "user_task");
+    }
+    // 결과 값에서는 이 작업의 출력을 쓸 수 있다
+    JsonNode list = s.path("outcomes");
+    List<Outcome> outcomes = new ArrayList<>();
+    if (!list.isArray() || list.isEmpty()) {
+      required(path + ".outcomes");
+    } else {
+      Set<String> seen = new HashSet<>();
+      for (int i = 0; i < list.size(); i++) {
+        Outcome o = outcome(path + ".outcomes[" + i + "]", list.get(i), seen);
+        if (o != null) {
+          outcomes.add(o);
+        }
+      }
+    }
+    code.add(new UserTask(id, label == null ? id : label, assignee, outcomes, completeWhen));
+  }
+
+  private Outcome outcome(String path, JsonNode o, Set<String> seen) {
+    if (!o.isObject()) {
+      invalid(path, "outcome");
+      return null;
+    }
+    String id = text(o.path("id"));
+    if (id == null) {
+      required(path + ".id");
+    } else if (!ID.matcher(id).matches() || "condition".equals(id)) {
+      problem(path + ".id", "INVALID_ID", Msg.of("server.workflow.invalid.id", id));
+    } else if (!seen.add(id)) {
+      problem(path + ".id", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", id));
+    }
+    String label = text(o.path("label"));
+    if (label == null) {
+      required(path + ".label");
+    }
+    List<String> mandatory = strings(path + ".mandatory_fields", o.path("mandatory_fields"));
+    if (!mandatory.isEmpty()) {
+      needsTable(path + ".mandatory_fields");
+    }
+    for (int i = 0; i < mandatory.size(); i++) {
+      field(path + ".mandatory_fields[" + i + "]", table, mandatory.get(i));
+    }
+    JsonNode values = resultValues(path, o);
+    int target = NEXT;
+    String stage = text(o.path("go_to_stage"));
+    if (stage != null) {
+      target = stageTarget(path + ".go_to_stage", stage);
+    }
+    boolean assignToMe = o.path("assign_to_me").asBoolean();
+    if (assignToMe) {
+      needsTable(path + ".assign_to_me");
+      if (table != null) {
+        FieldMeta f = table.activeField("assigned_to").orElse(null);
+        if (f == null || !"sys_user".equals(f.reference())) {
+          problem(
+              path + ".assign_to_me",
+              "UNKNOWN_FIELD",
+              Msg.of("server.workflow.invalid.field", "assigned_to", table.name()));
+        }
+      }
+    }
+    List<String> choose = null;
+    JsonNode next = o.path("choose_next");
+    if (next.isObject()) {
+      choose = strings(path + ".choose_next.groups", next.path("groups"));
+      for (int i = 0; i < choose.size(); i++) {
+        group(path + ".choose_next.groups[" + i + "]", choose.get(i));
+      }
+    } else if (!next.isMissingNode() && !next.isNull() && !next.isBoolean()) {
+      invalid(path + ".choose_next", "choose_next");
+    } else if (next.asBoolean()) {
+      choose = List.of();
+    }
+    return new Outcome(
+        id == null ? "" : id,
+        label == null ? "" : label,
+        mandatory,
+        o.path("comment_required").asBoolean(),
+        values,
+        target,
+        assignToMe,
+        choose);
+  }
+
+  private void approval(String path, String id, JsonNode s) {
+    needsTable(path);
+    String template = text(s.path("template"));
+    if (template == null) {
+      required(path + ".template");
+    } else if (lookup.templates() != null && !lookup.templates().contains(template)) {
+      problem(
+          path + ".template",
+          "UNKNOWN_TEMPLATE",
+          Msg.of("server.workflow.invalid.template", template));
+    }
+    JsonNode chosen = s.path("chosen");
+    if (!chosen.isMissingNode() && !chosen.isNull()) {
+      if (!chosen.isObject()) {
+        invalid(path + ".chosen", "chosen");
+      } else {
+        for (Map.Entry<String, JsonNode> e : chosen.properties()) {
+          String p = path + ".chosen." + e.getKey();
+          if (!e.getKey().matches("[1-9][0-9]{0,2}")) {
+            invalid(p, e.getKey());
+          }
+          assignee(p, e.getValue(), false);
+        }
+      }
+    }
+    if (id != null) {
+      outputs.put(id, APPROVAL_OUTPUTS);
+      kinds.put(id, "approval");
+    }
+    Map<String, ResultStep> results = new HashMap<>();
+    for (String r : APPROVAL_RESULTS) {
+      JsonNode n = s.path("on_" + r);
+      if (n.isMissingNode() || n.isNull()) {
+        continue;
+      }
+      String p = path + ".on_" + r;
+      if (!n.isObject()) {
+        invalid(p, "on_" + r);
+        continue;
+      }
+      String stage = text(n.path("go_to_stage"));
+      int target = stage == null ? NEXT : stageTarget(p + ".go_to_stage", stage);
+      results.put(r, new ResultStep(resultValues(p, n), target));
+    }
+    code.add(new Approval(id, template, chosen.isObject() ? chosen : null, results));
+  }
+
+  /** 결과의 {@code values}: 대상 레코드의 필드 */
+  private JsonNode resultValues(String path, JsonNode o) {
+    JsonNode values = o.path("values");
+    if (values.isMissingNode() || values.isNull()) {
+      return null;
+    }
+    if (!values.isObject()) {
+      invalid(path + ".values", "values");
+      return null;
+    }
+    if (values.isEmpty()) {
+      return null;
+    }
+    recordValues(path + ".values", values);
+    return values;
+  }
+
+  /** 대상 레코드에 저장할 값 */
+  private void recordValues(String path, JsonNode values) {
+    needsTable(path);
+    references(path, values);
+    for (String f : values.propertyNames()) {
+      field(path + "." + f, table, f);
+    }
+  }
+
+  /** 담당자 지정 (P-13 §6.3). 작업은 예비 그룹 필수, 결재자는 사용자로 풀리는 방식만 */
+  private void assignee(String path, JsonNode a, boolean task) {
+    if (!a.isObject()) {
+      required(path);
+      return;
+    }
+    String type = text(a.path("type"));
+    String value = text(a.path("value"));
+    if (type == null) {
+      required(path + ".type");
+    } else if (!ASSIGNEE_TYPES.contains(type)
+        || (!task && Set.of("rule", "manual").contains(type))) {
+      invalid(path + ".type", type);
+    } else {
+      switch (type) {
+        case "user" -> {
+          if (value == null) {
+            required(path + ".value");
+          } else if (lookup.users() != null && !lookup.users().contains(value)) {
+            problem(path + ".value", "UNKNOWN_USER", Msg.of("server.workflow.invalid.user", value));
+          }
+        }
+        case "group" -> {
+          if (value == null) {
+            required(path + ".value");
+          } else {
+            group(path + ".value", value);
+          }
+        }
+        case "role" -> {
+          if (value == null) {
+            required(path + ".value");
+          } else if (lookup.roles() != null && !lookup.roles().contains(value)) {
+            problem(path + ".value", "UNKNOWN_ROLE", Msg.of("server.workflow.invalid.role", value));
+          }
+        }
+        case "field" -> {
+          if (value == null) {
+            required(path + ".value");
+          } else {
+            assigneeField(path + ".value", value);
+          }
+        }
+        case "rule" -> needsTable(path);
+        default -> {}
+      }
+    }
+    String pick = defaulted(a.path("pick"), "group");
+    if (!PICKS.contains(pick)) {
+      invalid(path + ".pick", pick);
+    }
+    String fallback = text(a.path("fallback_group"));
+    if (fallback != null) {
+      group(path + ".fallback_group", fallback);
+    } else if (task) {
+      required(path + ".fallback_group");
+    }
+  }
+
+  /** {@code assignment_group}, {@code requested_by.manager}: 사용자·그룹을 가리키는 reference */
+  private void assigneeField(String path, String value) {
+    needsTable(path);
+    if (table == null) {
+      return;
+    }
+    String[] parts = value.split("\\.", -1);
+    TableMeta t = table;
+    FieldMeta f = null;
+    for (int i = 0; i < parts.length && i < 2; i++) {
+      f = t == null ? null : t.activeField(parts[i]).orElse(null);
+      if (f == null || f.reference() == null) {
+        f = null;
+        break;
+      }
+      t = lookup.tables().apply(f.reference());
+    }
+    if (parts.length > 2
+        || f == null
+        || !Set.of("sys_user", "sys_user_group").contains(f.reference())) {
+      problem(path, "UNKNOWN_FIELD", Msg.of("server.workflow.invalid.field", value, table.name()));
+    }
+  }
+
+  private void group(String path, String name) {
+    if (lookup.groups() != null && !lookup.groups().contains(name)) {
+      problem(path, "UNKNOWN_GROUP", Msg.of("server.workflow.invalid.group", name));
+    }
+  }
+
+  /** 앞 단계(지금 단계 포함)의 위치 */
+  private int stageTarget(String path, String stage) {
+    if (stage == null) {
+      return NEXT;
+    }
+    Integer at = stagePositions.get(stage);
+    if (at == null) {
+      problem(path, "INVALID_STAGE", Msg.of("server.workflow.invalid.stage", stage));
+      return NEXT;
+    }
+    return at;
+  }
+
+  /** 대상 레코드가 있어야 하는 설정 */
+  private void needsTable(String path) {
+    if (triggerTable() == null && trigger != null) {
+      problem(path, "INVALID_REFERENCE", Msg.of("server.workflow.invalid.reference", "record"));
+    }
   }
 
   private void action(String path, String id, JsonNode s) {

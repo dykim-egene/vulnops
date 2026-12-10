@@ -25,6 +25,7 @@ const ACTION_LABELS: Record<ActionName, MessageKey> = {
 
 const RUN_STATES: Record<string, MessageKey> = {
   running: 'workflow.run.running',
+  waiting: 'workflow.run.waiting',
   completed: 'workflow.run.completed',
   cancelled: 'workflow.run.cancelled',
   error: 'workflow.run.error',
@@ -39,5 +40,8 @@ export const runStateLabel = (s: string | undefined): string => (s && RUN_STATES
 export function stepLabel(step: Step): string {
   if (step.type === 'if') return t('workflow.step.if');
   if (step.type === 'end') return step.state === 'cancelled' ? t('workflow.step.endCancelled') : t('workflow.step.end');
+  if (step.type === 'user_task') return step.label ? `${t('workflow.step.user_task')}: ${step.label}` : t('workflow.step.user_task');
+  if (step.type === 'approval') return t('workflow.step.approval');
+  if (step.type === 'go_to_stage') return `${t('workflow.step.go_to_stage')} → ${step.stage}`;
   return actionLabel(step.action);
 }

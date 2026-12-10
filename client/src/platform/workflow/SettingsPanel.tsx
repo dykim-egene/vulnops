@@ -7,8 +7,19 @@ import {
   SOURCES,
   TRIGGER_TYPES,
   VARIABLE_TYPES,
+  APPROVAL_RESULTS,
+  ASSIGNEE_TYPES,
+  PICKS,
   type ActionName,
   type ActionStep,
+  type ApprovalResultName,
+  type ApprovalResultStep,
+  type ApprovalStep,
+  type Assignee,
+  type AssigneeType,
+  type GoToStageStep,
+  type TaskOutcome,
+  type UserTaskStep,
   type Branch,
   type Comparison,
   type EndStep,
@@ -20,7 +31,7 @@ import {
   type WorkflowTrigger,
   type WorkflowVariable,
 } from '../../api/workflow';
-import { t } from '../../shared/i18n';
+import { t, type MessageKey } from '../../shared/i18n';
 import { actionLabel, triggerLabel } from './labels';
 import { appendPlaceholder, findStep, stepIds, uniqueId, updateStage, updateStep } from './model';
 import { ValuePicker } from './ValuePicker';
@@ -217,15 +228,31 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
       >
         {t('workflow.variable.add')}
       </button>
+      {tr.table && (
+        <>
+          <label>
+            {t('workflow.trigger.protectedFields')}
+            <input
+              value={(definition.protected_fields ?? []).join(', ')}
+              onChange={(e) => {
+                const fields = list(e.target.value);
+                onChange({ ...definition, protected_fields: fields.length ? fields : undefined });
+              }}
+            />
+          </label>
+          <span className={styles.muted}>{t('workflow.trigger.protectedFieldsHint')}</span>
+        </>
+      )}
     </>
   );
 }
 
 // ---------------------------------------------------------------- 단계
 
-function StageSettings({ definition, onChange, index }: PanelProps & { index: number }) {
+function StageSettings({ definition, onChange, index, workflowId }: PanelProps & { index: number }) {
   const stage = definition.stages[index];
   if (!stage) return null;
+  const first = stage.steps[0]?.id ?? '';
   return (
     <>
       <h2>{t('workflow.designer.stage')}</h2>
@@ -237,6 +264,15 @@ function StageSettings({ definition, onChange, index }: PanelProps & { index: nu
         {t('workflow.field.label')}
         <input value={stage.label ?? ''} onChange={(e) => onChange(updateStage(definition, index, { label: e.target.value }))} />
       </label>
+      {definition.trigger.table && (
+        <ValuesEditor
+          key={`stage-${index}`}
+          legend={t('workflow.stage.enterValues')}
+          values={stage.enter_values}
+          onChange={(v) => onChange(updateStage(definition, index, { enter_values: v }))}
+          picker={{ workflowId, definition, step: first }}
+        />
+      )}
     </>
   );
 }
@@ -261,6 +297,17 @@ function StepSettings(p: PanelProps & { id: string }) {
       />
       {step.type === 'action' && <ActionSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'if' && <IfSettings {...p} step={step} change={change} />}
+      {step.type === 'user_task' && <UserTaskSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'approval' && <ApprovalSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'go_to_stage' && (
+        <StageSelect
+          label={t('workflow.goToStage.stage')}
+          definition={p.definition}
+          value={step.stage}
+          required
+          onChange={(stage) => change((s) => ({ ...(s as GoToStageStep), stage: stage ?? '' }))}
+        />
+      )}
       {step.type === 'end' && (
         <label>
           {t('workflow.end.state')}
@@ -347,13 +394,6 @@ function ValueInput({
 function ActionSettings({ step, change, workflowId, definition }: StepProps<ActionStep>) {
   const inputs = step.inputs ?? {};
   const setInputs = (patch: Partial<ActionStep['inputs']>) => change((s) => ({ ...(s as ActionStep), inputs: { ...inputs, ...patch } }));
-  // 줄은 이 화면에만 둔다: 정의(객체)로 바로 바꾸면 같은 필드 이름의 줄이 합쳐져 값이 사라진다
-  const [values, setRows] = useState<[string, string][]>(() => Object.entries(inputs.values ?? {}));
-  const setValues = (rows: [string, string][]) => {
-    setRows(rows);
-    setInputs({ values: Object.fromEntries(rows.filter(([field]) => field.trim())) });
-  };
-  const duplicates = new Set(values.map(([f]) => f).filter((f, i, all) => f && all.indexOf(f) !== i));
   const lookup = step.action === 'lookup_record' || step.action === 'lookup_records';
   const target = step.action === 'update_record' || step.action === 'delete_record';
   const picker = { workflowId, definition, step: step.id };
@@ -405,46 +445,7 @@ function ActionSettings({ step, change, workflowId, definition }: StepProps<Acti
         </label>
       )}
       {(step.action === 'create_record' || step.action === 'update_record') && (
-        <fieldset>
-          <legend>{t('workflow.action.values')}</legend>
-          {values.map(([field, value], i) => (
-            <div key={i} className={styles.row}>
-              <input
-                aria-label={t('workflow.action.field')}
-                placeholder={t('workflow.action.field')}
-                value={field}
-                onChange={(e) => setValues(values.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))}
-              />
-              <ValueInput
-                label={t('workflow.action.value')}
-                value={value}
-                onChange={(v) => setValues(values.map((r, j) => (j === i ? [r[0], v] : r)))}
-                {...picker}
-              />
-              <button type="button" aria-label={t('workflow.remove')} onClick={() => setValues(values.filter((_, j) => j !== i))}>
-                ×
-              </button>
-            </div>
-          ))}
-          {duplicates.size > 0 && <p className={styles.error}>{t('workflow.action.duplicateField', { fields: [...duplicates].join(', ') })}</p>}
-          <button
-            type="button"
-            onClick={() =>
-              setValues([
-                ...values,
-                [
-                  uniqueId(
-                    values.map(([f]) => f),
-                    'field',
-                  ),
-                  '',
-                ],
-              ])
-            }
-          >
-            {t('workflow.action.addValue')}
-          </button>
-        </fieldset>
+        <ValuesEditor legend={t('workflow.action.values')} values={inputs.values} onChange={(v) => setInputs({ values: v ?? {} })} picker={picker} />
       )}
       <label className={styles.row}>
         <input
@@ -581,6 +582,390 @@ function IfSettings({ step, change, workflowId, definition }: StepProps<IfStep>)
       >
         {t('workflow.if.addBranch')}
       </button>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- 값 목록·단계·담당자 (M8.4c)
+
+interface Picker {
+  workflowId: string;
+  definition: WorkflowDefinition;
+  step: string;
+}
+
+/**
+ * 필드 → 값 목록. 줄은 이 화면에만 둔다: 정의(객체)로 바로 바꾸면 같은 필드 이름의 줄이 합쳐져 값이 사라진다.
+ * 대상이 바뀌면 부르는 쪽이 key로 다시 만든다.
+ */
+function ValuesEditor({
+  legend,
+  values: initial,
+  onChange,
+  picker,
+}: {
+  legend: string;
+  values: Record<string, string> | undefined;
+  onChange: (values: Record<string, string> | undefined) => void;
+  picker: Picker;
+}) {
+  const [values, setRows] = useState<[string, string][]>(() => Object.entries(initial ?? {}));
+  const setValues = (rows: [string, string][]) => {
+    setRows(rows);
+    const kept = rows.filter(([field]) => field.trim());
+    onChange(kept.length ? Object.fromEntries(kept) : undefined);
+  };
+  const duplicates = new Set(values.map(([f]) => f).filter((f, i, all) => f && all.indexOf(f) !== i));
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      {values.map(([field, value], i) => (
+        <div key={i} className={styles.row}>
+          <input
+            aria-label={t('workflow.action.field')}
+            placeholder={t('workflow.action.field')}
+            value={field}
+            onChange={(e) => setValues(values.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))}
+          />
+          <ValueInput
+            label={t('workflow.action.value')}
+            value={value}
+            onChange={(v) => setValues(values.map((r, j) => (j === i ? [r[0], v] : r)))}
+            {...picker}
+          />
+          <button type="button" aria-label={t('workflow.remove')} onClick={() => setValues(values.filter((_, j) => j !== i))}>
+            ×
+          </button>
+        </div>
+      ))}
+      {duplicates.size > 0 && <p className={styles.error}>{t('workflow.action.duplicateField', { fields: [...duplicates].join(', ') })}</p>}
+      <button
+        type="button"
+        onClick={() =>
+          setValues([
+            ...values,
+            [
+              uniqueId(
+                values.map(([f]) => f),
+                'field',
+              ),
+              '',
+            ],
+          ])
+        }
+      >
+        {t('workflow.action.addValue')}
+      </button>
+    </fieldset>
+  );
+}
+
+/** 단계 고르기. 되돌아갈 수 있는 단계는 서버 검사가 확인한다 (지금 단계나 앞 단계) */
+function StageSelect({
+  label,
+  definition,
+  value,
+  required,
+  onChange,
+}: {
+  label: string;
+  definition: WorkflowDefinition;
+  value: string | undefined;
+  required?: boolean;
+  onChange: (stage: string | undefined) => void;
+}) {
+  return (
+    <label>
+      {label}
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+        {!required && <option value="">{t('workflow.goToStage.none')}</option>}
+        {definition.stages.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.label || s.id}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function AssigneeEditor({
+  legend,
+  value,
+  onChange,
+  task,
+}: {
+  legend: string;
+  value: Assignee | undefined;
+  onChange: (a: Assignee) => void;
+  task: boolean;
+}) {
+  const a: Assignee = value ?? { type: task ? 'group' : 'user' };
+  const set = (patch: Partial<Assignee>) => onChange({ ...a, ...patch });
+  const types = task ? ASSIGNEE_TYPES : ASSIGNEE_TYPES.filter((x) => x !== 'rule' && x !== 'manual');
+  const needsValue = a.type !== 'rule' && a.type !== 'manual';
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      <label>
+        {t('workflow.assignee.type')}
+        <select value={a.type} onChange={(e) => set({ type: e.target.value as AssigneeType, value: undefined })}>
+          {types.map((x) => (
+            <option key={x} value={x}>
+              {t(ASSIGNEE_LABELS[x])}
+            </option>
+          ))}
+        </select>
+      </label>
+      {needsValue && (
+        <>
+          <label>
+            {t('workflow.assignee.value')}
+            <input value={a.value ?? ''} onChange={(e) => set({ value: e.target.value || undefined })} />
+          </label>
+          <span className={styles.muted}>{t(ASSIGNEE_HINTS[a.type])}</span>
+        </>
+      )}
+      {task && (
+        <>
+          <label>
+            {t('workflow.assignee.pick')}
+            <select value={a.pick ?? 'group'} onChange={(e) => set({ pick: e.target.value as Assignee['pick'] })}>
+              {PICKS.map((x) => (
+                <option key={x} value={x}>
+                  {t(x === 'group' ? 'workflow.assignee.pick.group' : 'workflow.assignee.pick.least_busy')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('workflow.assignee.fallback')}
+            <input value={a.fallback_group ?? ''} onChange={(e) => set({ fallback_group: e.target.value || undefined })} />
+          </label>
+        </>
+      )}
+    </fieldset>
+  );
+}
+
+const ASSIGNEE_LABELS: Record<AssigneeType, MessageKey> = {
+  user: 'workflow.assignee.type.user',
+  group: 'workflow.assignee.type.group',
+  field: 'workflow.assignee.type.field',
+  role: 'workflow.assignee.type.role',
+  rule: 'workflow.assignee.type.rule',
+  manual: 'workflow.assignee.type.manual',
+};
+
+const ASSIGNEE_HINTS: Record<AssigneeType, MessageKey> = {
+  user: 'workflow.assignee.hint.user',
+  group: 'workflow.assignee.hint.group',
+  field: 'workflow.assignee.hint.field',
+  role: 'workflow.assignee.hint.role',
+  rule: 'workflow.assignee.hint.group',
+  manual: 'workflow.assignee.hint.group',
+};
+
+function UserTaskSettings({ step, change, workflowId, definition }: StepProps<UserTaskStep>) {
+  const set = (patch: Partial<UserTaskStep>) => change((s) => ({ ...(s as UserTaskStep), ...patch }));
+  const outcomes = step.outcomes ?? [];
+  const setOutcome = (i: number, patch: Partial<TaskOutcome>) => set({ outcomes: outcomes.map((o, j) => (j === i ? { ...o, ...patch } : o)) });
+  const picker = { workflowId, definition, step: step.id };
+  return (
+    <>
+      <label>
+        {t('workflow.task.label')}
+        <input value={step.label ?? ''} onChange={(e) => set({ label: e.target.value })} />
+      </label>
+      <AssigneeEditor legend={t('workflow.assignee.legend')} value={step.assignee} onChange={(assignee) => set({ assignee })} task />
+      <label>
+        {t('workflow.task.completeWhen')}
+        <input value={step.complete_when ?? ''} onChange={(e) => set({ complete_when: e.target.value || undefined })} />
+      </label>
+      {outcomes.map((o, i) => (
+        <fieldset key={i} aria-label={t('workflow.task.outcome', { n: i + 1 })}>
+          <legend>{t('workflow.task.outcome', { n: i + 1 })}</legend>
+          <div className={styles.row}>
+            <label>
+              {t('workflow.field.id')}
+              <input value={o.id} onChange={(e) => setOutcome(i, { id: e.target.value })} />
+            </label>
+            <label>
+              {t('workflow.field.label')}
+              <input value={o.label} onChange={(e) => setOutcome(i, { label: e.target.value })} />
+            </label>
+            <button
+              type="button"
+              aria-label={t('workflow.remove')}
+              disabled={outcomes.length === 1}
+              onClick={() => set({ outcomes: outcomes.filter((_, j) => j !== i) })}
+            >
+              ×
+            </button>
+          </div>
+          <label className={styles.row}>
+            <input
+              type="checkbox"
+              checked={o.comment_required ?? false}
+              onChange={(e) => setOutcome(i, { comment_required: e.target.checked || undefined })}
+            />
+            {t('workflow.task.commentRequired')}
+          </label>
+          {definition.trigger.table && (
+            <label className={styles.row}>
+              <input
+                type="checkbox"
+                checked={o.assign_to_me ?? false}
+                onChange={(e) => setOutcome(i, { assign_to_me: e.target.checked || undefined })}
+              />
+              {t('workflow.task.assignToMe')}
+            </label>
+          )}
+          <label>
+            {t('workflow.task.mandatoryFields')}
+            <input
+              value={(o.mandatory_fields ?? []).join(', ')}
+              onChange={(e) => {
+                const fields = list(e.target.value);
+                setOutcome(i, { mandatory_fields: fields.length ? fields : undefined });
+              }}
+            />
+          </label>
+          <label className={styles.row}>
+            <input
+              type="checkbox"
+              checked={o.choose_next !== undefined}
+              onChange={(e) => setOutcome(i, { choose_next: e.target.checked ? {} : undefined })}
+            />
+            {t('workflow.task.chooseNext')}
+          </label>
+          {o.choose_next && (
+            <label>
+              {t('workflow.task.chooseGroups')}
+              <input
+                value={(o.choose_next.groups ?? []).join(', ')}
+                onChange={(e) => {
+                  const groups = list(e.target.value);
+                  setOutcome(i, { choose_next: groups.length ? { groups } : {} });
+                }}
+              />
+            </label>
+          )}
+          <StageSelect
+            label={t('workflow.goToStage.stage')}
+            definition={definition}
+            value={o.go_to_stage}
+            onChange={(go_to_stage) => setOutcome(i, { go_to_stage })}
+          />
+          {definition.trigger.table && (
+            <ValuesEditor
+              key={`${step.id}-${i}`}
+              legend={t('workflow.task.values')}
+              values={o.values}
+              onChange={(values) => setOutcome(i, { values })}
+              picker={picker}
+            />
+          )}
+        </fieldset>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          set({
+            outcomes: [
+              ...outcomes,
+              {
+                id: uniqueId(
+                  outcomes.map((o) => o.id),
+                  'outcome',
+                ),
+                label: '',
+              },
+            ],
+          })
+        }
+      >
+        {t('workflow.task.addOutcome')}
+      </button>
+    </>
+  );
+}
+
+const RESULT_LABELS: Record<ApprovalResultName, MessageKey> = {
+  approved: 'workflow.approval.on.approved',
+  rejected: 'workflow.approval.on.rejected',
+  withdrawn: 'workflow.approval.on.withdrawn',
+};
+
+function ApprovalSettings({ step, change, workflowId, definition }: StepProps<ApprovalStep>) {
+  const set = (patch: Partial<ApprovalStep>) => change((s) => ({ ...(s as ApprovalStep), ...patch }));
+  const chosen = Object.entries(step.chosen ?? {});
+  const setChosen = (rows: [string, Assignee][]) => set({ chosen: rows.length ? Object.fromEntries(rows) : undefined });
+  const picker = { workflowId, definition, step: step.id };
+  return (
+    <>
+      <label>
+        {t('workflow.approval.template')}
+        <input value={step.template ?? ''} onChange={(e) => set({ template: e.target.value })} />
+      </label>
+      <fieldset>
+        <legend>{t('workflow.approval.chosen')}</legend>
+        {chosen.map(([order, a], i) => (
+          <div key={i}>
+            <div className={styles.row}>
+              <label>
+                {t('workflow.approval.order')}
+                <input
+                  type="number"
+                  min={1}
+                  value={order}
+                  onChange={(e) => setChosen(chosen.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))}
+                />
+              </label>
+              <button type="button" aria-label={t('workflow.remove')} onClick={() => setChosen(chosen.filter((_, j) => j !== i))}>
+                ×
+              </button>
+            </div>
+            <AssigneeEditor
+              legend={t('workflow.approval.approver')}
+              value={a}
+              task={false}
+              onChange={(next) => setChosen(chosen.map((r, j) => (j === i ? [r[0], next] : r)))}
+            />
+          </div>
+        ))}
+        <button type="button" onClick={() => setChosen([...chosen, [String(chosen.length + 1), { type: 'user' }]])}>
+          {t('workflow.approval.addChosen')}
+        </button>
+      </fieldset>
+      {APPROVAL_RESULTS.map((r) => {
+        const key = `on_${r}` as const;
+        const result = step[key] ?? {};
+        const setResult = (patch: Partial<ApprovalResultStep>) => {
+          const next = { ...result, ...patch };
+          set({ [key]: next.values || next.go_to_stage ? next : undefined });
+        };
+        return (
+          <fieldset key={r}>
+            <legend>{t(RESULT_LABELS[r])}</legend>
+            <StageSelect
+              label={t('workflow.goToStage.stage')}
+              definition={definition}
+              value={result.go_to_stage}
+              onChange={(go_to_stage) => setResult({ go_to_stage })}
+            />
+            {definition.trigger.table && (
+              <ValuesEditor
+                key={`${step.id}-${r}`}
+                legend={t('workflow.task.values')}
+                values={result.values}
+                onChange={(values) => setResult({ values })}
+                picker={picker}
+              />
+            )}
+          </fieldset>
+        );
+      })}
     </>
   );
 }

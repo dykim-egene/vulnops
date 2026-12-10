@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WorkflowDefinition } from '../../api/workflow';
 import {
   addStage,
+  allSteps,
   branchKey,
   elseKey,
   findStep,
@@ -97,5 +98,12 @@ describe('workflow 설계 모델', () => {
       'stages[0].id': 's',
       'stages[0].steps': [],
     });
+  });
+  it('사람 스텝을 만들고 모든 스텝을 펼친다', () => {
+    const d = def();
+    const task = newStep(d, 'user_task');
+    expect(task).toMatchObject({ id: 'task', type: 'user_task', outcomes: [{ id: 'done' }] });
+    expect(newStep(d, 'go_to_stage')).toEqual({ id: 'back', type: 'go_to_stage', stage: 'main' });
+    expect(allSteps(d).map((s) => s.id)).toEqual(['find', 'check', 'set', 'stop']);
   });
 });

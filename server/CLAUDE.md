@@ -19,7 +19,7 @@ com.vulnops
     ├── mail/          # 메일: EmailService(등록), EmailSendJob·SmtpClient(발송), EmailStore(상태·발송 로그)
     ├── notification/  # 알림: NotificationTrigger(저장 시 조건), NotificationJob·NotificationSender(수신자·내용), NotificationService(called 호출)
     ├── approval/      # 결재: ApprovalService(요청·결정·회수·진행), ApprovalListener(결과 받는 쪽), ApprovalLockHook(결재 중 필드 잠금), ApprovalNotifier·ApprovalNotifyJob(기본 알림, 커밋 후), ApprovalDueJob(기한 지남 알림), ApprovalDelegates(위임 조회·저장 규칙)
-    ├── workflow/      # 워크플로우: WorkflowCompiler(정의 해석·게시 전 검사 → Program), WorkflowTrigger(레코드 트리거), WorkflowRuns(실행 시작·취소), WorkflowEngine(작업 큐에서 스텝 실행), WorkflowActions(레코드 액션), WorkflowService(초안·게시·시작·목록·복사·값 목록), WorkflowSimulator(모의 실행, 항상 롤백 — 외부 호출·메일·작업은 `common/DryRun`이 막는다)
+    ├── workflow/      # 워크플로우: WorkflowCompiler(정의 해석·게시 전 검사 → Program), WorkflowTrigger(레코드 트리거), WorkflowRuns(실행 시작·취소), WorkflowEngine(작업 큐에서 스텝 실행), WorkflowActions(레코드 액션), WorkflowService(초안·게시·시작·목록·복사·값 목록), WorkflowSimulator(모의 실행, 항상 롤백 — 외부 호출·메일·작업은 `common/DryRun`이 막는다), WorkflowTasks(작업 목록·가져가기·완료), WorkflowAssignment(담당자 지정·할당 규칙), WorkflowApprovals(결재 결과 → 실행 재개), WorkflowProtectHook(보호 필드 409·조건 완료·삭제 시 취소)
     ├── audit/ ui/ ...
 ```
 - 앱(`x_*`) 전용 Java 패키지를 만들지 않는다. 앱 로직은 메타데이터와 스크립트로 구현한다. 플랫폼에 기능이 부족하면 플랫폼 기능으로 추가하고 보고한다.

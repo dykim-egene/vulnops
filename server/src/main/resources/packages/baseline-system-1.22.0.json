@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.21.0",
+    "version" : "1.22.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:d62f6ee082116756103d2d20b855403973b4db3cb79fbb3936d43ffb264a5c3c"
+    "checksum" : "sha256:7c249ae496c5959db998a16d476be283520af3277d704f9f9675f8967de358de"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1515,6 +1515,46 @@
       "order" : 40,
       "link_type" : "LIST",
       "name" : "sys_workflow_step_run",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25ede-c684-7ed1-989f-49850890ad05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflow Tasks",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_workflow_task",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25ede-c686-7a91-a2f2-3edb287c9843",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Assignment Rules",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 60,
+      "link_type" : "LIST",
+      "name" : "sys_assignment_rule",
       "filter" : null,
       "view_name" : null,
       "query" : null,
@@ -4320,6 +4360,124 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25ede-c687-7cf3-9af9-87f7d341962a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_task",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "label"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "workflow"
+          }, {
+            "field" : "run"
+          }, {
+            "field" : "step_id"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "document"
+          }, {
+            "field" : "assigned_to"
+          }, {
+            "field" : "assignment_group"
+          }, {
+            "field" : "outcome"
+          }, {
+            "field" : "completed_by"
+          }, {
+            "field" : "completed_on"
+          } ]
+        }, {
+          "id" : "comments",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "comments"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25ede-c688-7b42-8a5e-70e4ead44c97",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_assignment_rule",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "group"
+          }, {
+            "field" : "pick"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "condition",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "condition"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -4973,6 +5131,54 @@
         "field" : "started_on"
       } ],
       "default_order" : "ORDERBYrun^ORDERBYstarted_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25ede-c689-7703-89f3-5b512e88b1ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_task",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "label"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "assigned_to"
+      }, {
+        "field" : "assignment_group"
+      }, {
+        "field" : "workflow"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25ede-c68a-7477-8912-c5d1c9b9f248",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_assignment_rule",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "group"
+      }, {
+        "field" : "pick"
+      }, {
+        "field" : "active"
+      } ],
+      "default_order" : "ORDERBYtable_name^ORDERBYorder",
       "page_size" : 20
     }
   }, {
