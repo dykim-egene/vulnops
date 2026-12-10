@@ -187,6 +187,12 @@
       const parm = (v) => (v === undefined || v === null ? null : String(plain(v)));
       vo.eventQueue(String(name), h, parm(parm1), parm(parm2));
     },
+    // 수동·API 트리거 워크플로우 시작. record는 Record 객체 또는 null, inputs는 입력 변수 객체. 실행 sys_id를 돌려준다
+    startWorkflow: (name, record, inputs) => {
+      const h = handleOf(record);
+      if (record !== null && record !== undefined && !h) throw new Error('startWorkflow: record must be a Record or null');
+      return vo.startWorkflow(String(name), h, JSON.stringify(plainDeep(inputs === undefined || inputs === null ? {} : inputs)));
+    },
     nowDateTime: () => vo.nowDateTime(),
     addErrorMessage: (message) => vo.addErrorMessage(String(message)),
   });

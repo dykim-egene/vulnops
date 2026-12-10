@@ -56,7 +56,7 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         ACME,
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
-              .isEqualTo(79); // +sys_language·sys_ui_message·sys_documentation·sys_translated·
+              .isEqualTo(84); // +sys_language·sys_ui_message·sys_documentation·sys_translated·
           // sys_translated_text (P-19 M7.5),
           // +sys_rest_test_collection·sys_rest_test·sys_rest_test_result (P-10 M7.4)
           // +sys_credential·sys_rest_message·sys_rest_message_fn·sys_remote_instance
@@ -69,7 +69,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
           // M5.1), +sys_ui_policy·sys_ui_policy_action·sys_client_script·sys_ui_script (P-08 M5.2),
           // +sys_ws_definition·sys_ws_operation (P-10 M7.1), +sys_oauth_client·sys_api_log (P-10
           // M7.2), +sys_job·sysauto_script·sysauto_run·sysevent 3개 (P-12 M8.2),
-          // +sys_approval_delegate (P-23 M8.3a 3단계)
+          // +sys_approval_delegate (P-23 M8.3a 3단계), +sys_workflow·_version·_draft·_run·
+          // _step_run (P-13 M8.4a)
           assertThat(
                   j.sql("SELECT name FROM sys_user_role ORDER BY name").query(String.class).list())
               .containsExactly(
@@ -79,7 +80,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
                   "rest_api_explorer",
                   "script_admin",
                   "security_admin",
-                  "update_set_source");
+                  "update_set_source",
+                  "workflow_admin");
           assertThat(
                   j.sql("SELECT package FROM sys_package_history ORDER BY package")
                       .query(String.class)

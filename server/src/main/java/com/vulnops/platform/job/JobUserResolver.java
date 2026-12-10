@@ -32,6 +32,11 @@ public class JobUserResolver {
     return find(tenant, "\"sys_id\" = ?", job.runUser(), job.impersonator());
   }
 
+  /** 사용자 sys_id로 (워크플로우 실행 사용자, P-13 §14.1). 사용자가 없거나 비활성이면 {@link JobFailedException} */
+  public RecordContext byId(TenantKey tenant, UUID user) {
+    return find(tenant, "\"sys_id\" = ?", user, null);
+  }
+
   /** 예약 작업의 {@code run_as}. 사용자가 없거나 비활성이면 {@link JobFailedException} */
   RecordContext byName(TenantKey tenant, String userName) {
     return find(tenant, "\"user_name\" = ?", userName, null);
