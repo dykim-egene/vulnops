@@ -3,7 +3,7 @@
 - 상태: ACCEPTED (2026-12-07 사용자 승인. 실제 도메인 이름은 미정이라 `vulnops.example`로 적는다)
 - 날짜: 2026-12-07
 - 관련: ADR-001(테넌트), ADR-005(릴리스·환경). 배경 설명과 구성도: `docs/guides/platform-review-and-aws-strategy.md`
-- 번호: ADR-007은 명명 정리(M12)로 예약되어 있다
+- 번호: ADR-007은 명명 정리(M12)다 (`ADR-007-naming.md`)
 
 ## 배경
 - 고객마다 개발(DEV)과 운영(PROD) 인스턴스를 하나씩 제공한다. 인스턴스는 주소 하나와 데이터 한 벌이다.
