@@ -22,6 +22,14 @@ public interface ScriptHost {
   /** gs.eventQueue — 등록된 이벤트를 현재 트랜잭션에 넣는다 (P-12 §A.7) */
   void eventQueue(String name, TableMeta table, UUID document, String parm1, String parm2);
 
+  /**
+   * gs.startWorkflow — 수동·API 트리거 워크플로우를 현재 트랜잭션에 시작한다 (P-13 §14.1)
+   *
+   * @param inputs 입력 변수 JSON 객체 문자열
+   * @return 실행 sys_id
+   */
+  String startWorkflow(String name, TableMeta table, UUID document, String inputs);
+
   /** System Property 값 (없으면 empty) */
   Optional<String> property(String name);
 

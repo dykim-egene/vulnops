@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.19.0",
+    "version" : "1.20.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:c86d04c9ff74eaa3f824fd0dee6b5ddb7d35fb9832ab02df5d70eabd64a04bd1"
+    "checksum" : "sha256:b128ef375d24c8e4fc9936e6d0c053311301004ec933b962a5d9e2d4d5228744"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -147,6 +147,19 @@
       "title" : "Approvals",
       "order" : 380,
       "roles" : "admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflows",
+      "order" : 390,
+      "roles" : "admin,workflow_admin",
       "active" : true,
       "hint" : null,
       "description" : null
@@ -1422,6 +1435,86 @@
       "order" : 25,
       "link_type" : "LIST",
       "name" : "sys_approval_delegate",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25da0-4724-76ee-87b1-08b0df050d76",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflows",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_workflow",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25da0-4726-702a-92f8-c9b5c4194f02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflow Versions",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_workflow_version",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25da0-4727-7ff1-b498-37718bb9427c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflow Runs",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_workflow_run",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25da0-4729-74c2-8c80-050eb573e46b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflow Step Runs",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_workflow_step_run",
       "filter" : null,
       "view_name" : null,
       "query" : null,
@@ -3982,6 +4075,251 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25da0-472a-7af6-be2c-e7e4427a14f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "run_as"
+          }, {
+            "field" : "current_version"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "description",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "description"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_workflow_version",
+          "field" : "workflow",
+          "label" : "Versions",
+          "view" : ""
+        }, {
+          "table" : "sys_workflow_run",
+          "field" : "workflow",
+          "label" : "Runs",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25da0-472b-770d-b884-bf470f0c947f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_version",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "workflow"
+          }, {
+            "field" : "version"
+          }, {
+            "field" : "published_by"
+          }, {
+            "field" : "published_on"
+          } ]
+        }, {
+          "id" : "notes",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "notes"
+          }, {
+            "field" : "definition"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25da0-472c-7a11-b32f-706786a24b3a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_run",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "workflow"
+          }, {
+            "field" : "version"
+          }, {
+            "field" : "status"
+          }, {
+            "field" : "stage"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "document"
+          }, {
+            "field" : "trigger_type"
+          }, {
+            "field" : "started_by"
+          }, {
+            "field" : "run_as"
+          }, {
+            "field" : "parent_run"
+          }, {
+            "field" : "started_on"
+          }, {
+            "field" : "ended_on"
+          } ]
+        }, {
+          "id" : "detail",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "error"
+          }, {
+            "field" : "context"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_workflow_step_run",
+          "field" : "run",
+          "label" : "Steps",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25da0-472e-7622-ba5c-b1811173ea87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_step_run",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "run"
+          }, {
+            "field" : "step_id"
+          }, {
+            "field" : "step_type"
+          }, {
+            "field" : "action"
+          }, {
+            "field" : "status"
+          }, {
+            "field" : "run_user"
+          }, {
+            "field" : "started_on"
+          }, {
+            "field" : "ended_on"
+          } ]
+        }, {
+          "id" : "detail",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "error"
+          }, {
+            "field" : "inputs"
+          }, {
+            "field" : "outputs"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -4537,6 +4875,104 @@
         "field" : "ends"
       } ],
       "default_order" : "ORDERBYDESCstarts",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25da0-472f-7d4a-ad4c-5f01e6741e56",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "current_version"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYorder^ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25da0-4731-7c2d-b878-71c77e70567d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_version",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "workflow"
+      }, {
+        "field" : "version"
+      }, {
+        "field" : "notes"
+      }, {
+        "field" : "published_by"
+      }, {
+        "field" : "published_on"
+      } ],
+      "default_order" : "ORDERBYworkflow^ORDERBYDESCversion",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25da0-4732-7f53-ab0c-76c0d0ece3ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_run",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "workflow"
+      }, {
+        "field" : "status"
+      }, {
+        "field" : "stage"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "document"
+      }, {
+        "field" : "started_by"
+      }, {
+        "field" : "started_on"
+      }, {
+        "field" : "ended_on"
+      } ],
+      "default_order" : "ORDERBYDESCstarted_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25da0-4733-77e5-b834-912a9e412df6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_workflow_step_run",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "run"
+      }, {
+        "field" : "step_id"
+      }, {
+        "field" : "step_type"
+      }, {
+        "field" : "action"
+      }, {
+        "field" : "status"
+      }, {
+        "field" : "started_on"
+      } ],
+      "default_order" : "ORDERBYrun^ORDERBYstarted_on",
       "page_size" : 20
     }
   }, {

@@ -126,6 +126,22 @@ public final class HostBridge {
         parm2);
   }
 
+  /**
+   * @param record 대상 레코드 (없으면 null)
+   * @param inputs 입력 변수 JSON 객체 문자열 (스크립트 객체를 호스트로 넘기지 않는다)
+   */
+  @HostAccess.Export
+  public String startWorkflow(String name, RecordHandle record, String inputs) {
+    if (record != null && record.getUniqueValue() == null) {
+      throw new ScriptApiException("startWorkflow: the record is empty");
+    }
+    return host.startWorkflow(
+        name,
+        record == null ? null : record.table(),
+        record == null ? null : UUID.fromString(record.getUniqueValue()),
+        inputs);
+  }
+
   @HostAccess.Export
   public String getProperty(String name) {
     return host.property(name).orElse(null);

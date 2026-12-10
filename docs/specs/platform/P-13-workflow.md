@@ -237,6 +237,67 @@
 - `/api/v1/workflow/task`: 내 목록, 가져가기, 완료, 담당자 변경. 결재 API는 P-23
 - 액션은 `/api/v1/workflow/action`. 요청·응답 형식은 단계별 구현 전에 이 절에 추가한다
 
+### 14.1 M8.4a 상세 (2026-12-10 승인)
+**테이블** (`V202612201000__workflow.sql`)
+| 테이블 | 컬럼 | 쓰기 |
+|---|---|---|
+| `sys_workflow` | name(고유), table_name, description, active, current_version, run_as, order | workflow_admin. `active`·`run_as`는 admin, `current_version`은 엔진만(읽기 전용) |
+| `sys_workflow_version` | workflow, version, definition, notes, published_by, published_on | 엔진만 (Table API 403). 게시한 버전은 바뀌지 않는다 |
+| `sys_workflow_draft` | workflow, definition, sys_mod_count | 워크플로우 API만. 캡처·감사 안 함 |
+| `sys_workflow_run` | workflow, version, table_name, document, status, stage, position, started_by, run_as, trigger_type, depth, parent_run, context, error, started_on, ended_on | 엔진만 |
+| `sys_workflow_step_run` | run, step_id, step_type, status, inputs, outputs, error, started_on, ended_on | 엔진만 |
+- 실행 목록·상세는 Table API로 읽는다 (workflow_admin). 재시도·취소 API는 M8.4e
+
+**정의 (M8.4a에서 쓰는 부분)**
+```json
+{
+  "trigger": { "type": "record_updated", "table": "x_test", "condition": "priority=1",
+               "include_children": true, "frequency": "on_change", "change_fields": ["priority"],
+               "if_running": "skip", "source": "all", "roles": [] },
+  "variables": [{ "name": "reason", "type": "string", "mandatory": false }],
+  "stages": [{ "id": "main", "label": "Main", "steps": [
+    { "id": "find", "type": "action", "action": "lookup_record",
+      "inputs": { "table": "sys_user", "query": "user_name={{record.caller}}" } },
+    { "id": "check", "type": "if",
+      "branches": [{ "match": "all", "conditions": [{ "value": "{{steps.find.found}}", "operator": "=", "compare": "true" }],
+                     "steps": [{ "id": "set", "type": "action", "action": "update_record",
+                                 "inputs": { "values": { "assigned_to": "{{steps.find.sys_id}}" } } }] }],
+      "else": [{ "id": "stop", "type": "end", "state": "cancelled" }] }
+  ] }]
+}
+```
+- 트리거 `type`: `record_created`, `record_updated`, `record_created_or_updated`, `manual`, `api`. `frequency`(수정할 때): `on_match`(기본), `on_change`, `first_only`, `every`. `if_running`: `skip`(기본), `restart`, `parallel`. `source`: `all`(기본), `ui`, `api`(OAuth 연계)
+- `manual`·`api`는 `roles`에 있는 Role만 시작한다. 비우면 admin만
+- 스텝 `type`: `action`, `if`, `end`(`completed`·`cancelled`). 단계는 순서대로 담는 그릇이며 `enter_values`·`go_to_stage`는 M8.4c
+- 레코드 액션
+  | action | 입력 | 출력 |
+  |---|---|---|
+  | `lookup_record` | table, query | found, sys_id, values |
+  | `lookup_records` | table, query, limit(최대 500) | count, sys_ids |
+  | `create_record` | table, values | sys_id |
+  | `update_record` | table·sys_id(생략하면 대상 레코드), values | sys_id |
+  | `delete_record` | table·sys_id(생략하면 대상 레코드) | sys_id |
+  - `run_as_system: true`면 system 권한으로 실행한다 (ADR-011 결정 4)
+- `if`: 가지마다 `conditions`(값 비교, `match` all·any) 또는 `record_condition`(대상 레코드의 Encoded Query). 맞는 첫 가지를 실행하고 없으면 `else`. 연산자 `=`, `!=`, `>`, `>=`, `<`, `<=`, `empty`, `not_empty`, `contains`
+- 값 치환은 §3.2. 문자열 전체가 `{{…}}` 하나면 값의 타입을 유지한다
+
+**실행**
+- 트리거는 쓰기 리스너에서 평가하고 run과 첫 작업을 저장 트랜잭션에 넣는다. 스텝 하나가 작업 하나이며, 스텝 실행·스텝 기록·다음 작업 등록이 한 트랜잭션이다
+- 실행 사용자는 `run_as`, 없으면 시작한 사람. system이 시작하면(다른 엔진의 저장 등) `run_as`가 있어야 하고 없으면 오류로 남긴다
+- 스텝이 실패하면 그 스텝의 변경은 되돌리고 실행을 `error`로 멈춘다. 레코드를 지우면 그 레코드의 진행 중인 실행을 취소한다
+
+**API** (`/api/v1/workflow`)
+| 메서드 | 경로 | 요청 → 응답 | 권한 |
+|---|---|---|---|
+| GET | `/{id}/draft` | → `{definition, mod_count}` (초안이 없으면 현재 버전) | workflow_admin |
+| PUT | `/{id}/draft` | `{definition, mod_count}` → 같은 형식. mod_count가 다르면 409 | workflow_admin |
+| POST | `/{id}/validate` | `{definition?}`(없으면 초안) → `{errors:[{path, code, message}]}` | workflow_admin |
+| POST | `/{id}/publish` | `{notes, from_version?}` → `{version}`. 검사 실패면 400 + errors | admin |
+| GET | `/{id}/versions`, `/{id}/versions/{n}` | → 버전 목록 / `{version, definition, notes, …}` | workflow_admin |
+| POST | `/{id}/start` | `{table?, sys_id?, inputs?}` → 201 `{run}` | 트리거 `roles` |
+| GET | `/record/{table}/{sys_id}` | → `{runs:[…], manual:[{sys_id, name}]}` | 레코드 읽기 |
+- 스크립트: `gs.startWorkflow(name, record, inputs)` → 실행 sys_id. API 시작과 같은 검사
+
 ## 15. 적용 예: 장애 처리
 | 단계 | 들어갈 때 | 사람 | 자동 액션 | 다음 |
 |---|---|---|---|---|
@@ -276,7 +337,7 @@
 ### 트리거·실행
 - [ ] 생성·수정 트리거와 실행 빈도 4종, 중복 실행 처리, 예약·이벤트·수동·API 시작
 - [ ] 저장이 롤백되면 실행이 생기지 않고, 실행 중 서버를 종료해도 레코드 변경이 중복·누락되지 않음
-- [ ] 워크플로우끼리 서로 시작하는 순환이 제한에서 멈춤
+- [x] 워크플로우끼리 서로 시작하는 순환이 제한에서 멈춤 (M8.4a)
 - [ ] 한 테넌트의 대량 실행이 다른 테넌트를 막지 않음
 ### 사람
 - [ ] 담당자 지정 6가지 방식과 예비 그룹, 그룹 작업을 두 명이 동시에 가져가면 한 명만 성공
@@ -301,6 +362,8 @@
 - 2026-12-08: 첫 초안(승인 중심) 작성·승인
 - 2026-12-08: 전면 개정 (사용자 요청). 트리거·액션·흐름 정의·게시·시험·관리 기능을 갖춘 서비스나우 수준의 워크플로우로 범위를 넓힘. 첫 초안의 승인 규칙은 P-23 §5와 §15.1에 유지
 - 2026-12-08: 승인 (사용자). 승인·반려는 별도 결재 기능(P-23)으로 분리해 연결한다. 작업 큐(M8.2)와 알림(M8.3)을 M8.4 앞으로 옮기고 Journal·첨부(M8.1)는 M14 뒤에 둔다. 설계 화면은 단계별 카드 방식(새 라이브러리 없음), 게시는 admin만
+- 2026-12-10: M8.4a 상세 확정·구현 (사용자 승인, §14.1). 수동 트리거의 폼 버튼은 진행 표시줄과 함께 M8.4c에 만들고 M8.4a는 서버 API만 둔다. 수동·API 트리거는 `roles`의 Role만 시작하고 비우면 admin만 (`run_as` 지정 워크플로우를 아무나 시작해 다른 사용자 권한으로 실행하는 것을 막기 위해). 설계 화면(M8.4b) 전에는 초안을 API로만 편집한다
+- 2026-12-10: 구현 세부. 실행은 정의를 명령 목록으로 펼쳐 위치만 기억한다(같은 버전 안에서 고정). 스텝 하나가 작업 하나이고 실패한 스텝은 savepoint로 그 스텝의 변경만 되돌린다. 초안 API의 `mod_count`는 초안이 없으면 0이다. system 저장(실행 사용자 없음)에서 시작하려면 워크플로우에 `run_as`가 있어야 하며 없으면 syslog에 남기고 시작하지 않는다
 - 2026-12-09: 알림 전송 액션은 템플릿과 수신자를 직접 지정하지 않고 P-12 §B의 알림을 골라 호출한다. 추가 수신자와 변수만 넘긴다 (사용자 승인, P-12 §B)
 
 ## 20. 비교에 쓴 자료 (2026-12-08 확인)

@@ -138,7 +138,7 @@
   - [x] 1단계: 결재 엔진(결재선 진행·규칙·반려·회수·동시 결정·필드 잠금), API, 결과 인터페이스 (baseline-core 1.22.0 / baseline-security 1.17.0 / baseline-system 1.17.0 / lang-ko 1.12.0, `V202612171000__approval.sql`) (2026-12-09)
   - [x] 2단계: 결재함·결재 문서 화면, 업무 폼의 결재 요청 버튼·결재 탭, 기본 알림, 기한 (baseline-core 1.23.0 / baseline-system 1.18.0 / lang-ko 1.14.0, `V202612181000__approval_due.sql`) (2026-12-09)
   - [x] 3단계: 결재선 편집 패널, 위임·대결, 전결, 합의, 일괄 승인 (baseline-core 1.24.0 / baseline-security 1.18.0 / baseline-system 1.19.0 / lang-ko 1.15.0, `V202612191000__approval_delegate.sql`) (2026-12-10)
-- [ ] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API 트리거, 실행 기록
+- [x] M8.4a 워크플로우 엔진: 정의·버전·게시, 레코드·수동·API·스크립트 트리거, 레코드 액션, if, 실행 기록 (baseline-core 1.25.0 / baseline-security 1.19.0 / baseline-system 1.20.0 / lang-ko 1.16.0, `V202612201000__workflow.sql`) (2026-12-10)
 - [ ] M8.4b 설계 화면, 검사, 게시, 모의 실행
 - [ ] M8.4c 단계, 작업, 결재 연결, 담당자 지정, 진행 표시줄
 - [ ] M8.4d 스크립트·REST·알림·사용자 정의 액션, 나머지 흐름 제어와 트리거, 오류 처리

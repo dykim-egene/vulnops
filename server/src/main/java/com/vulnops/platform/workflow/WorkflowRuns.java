@@ -1,0 +1,221 @@
+package com.vulnops.platform.workflow;
+
+import com.vulnops.common.SysIds;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.job.JobQueue;
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.record.RecordSnapshots;
+import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.script.SyslogWriter;
+import com.vulnops.platform.workflow.WorkflowCache.Published;
+import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.node.ObjectNode;
+
+/** 실행 만들기·취소 (P-13 §4·§14.1). 호출자의 트랜잭션에서 실행 기록과 첫 작업을 함께 저장하므로, 저장이 롤백되면 실행도 없다 (ADR-011 결정 1). */
+@Component
+class WorkflowRuns {
+
+  /** 워크플로우끼리 서로 시작하는 깊이 상한 (P-13 §4.3) */
+  static final int MAX_DEPTH = 5;
+
+  static final String RUNNING = "running";
+  static final String WAITING = "waiting";
+  static final String COMPLETED = "completed";
+  static final String CANCELLED = "cancelled";
+  static final String ERROR = "error";
+
+  /** 진행 중 */
+  static final String ACTIVE_QUERY = "statusINrunning,waiting";
+
+  /**
+   * @param table 대상 레코드의 실제 테이블 (대상이 없으면 null)
+   * @param startedBy 시작한 사용자 (system이면 null)
+   * @param actor 기록에 남길 이름
+   */
+  record Start(
+      Published workflow,
+      String triggerType,
+      TableMeta table,
+      RecordData record,
+      RecordData previous,
+      ObjectNode variables,
+      UUID startedBy,
+      String actor) {}
+
+  /** 시작하지 않은 이유 */
+  enum Skipped {
+    RUNNING,
+    NO_RUN_USER,
+    TOO_DEEP,
+    QUEUE_REFUSED
+  }
+
+  /** 시작한 실행 또는 시작하지 않은 이유 */
+  record Outcome(UUID run, Skipped skipped) {}
+
+  private final RecordService records;
+  private final JobQueue queue;
+  private final SyslogWriter syslog;
+  private final TenantJdbc tenantJdbc;
+
+  WorkflowRuns(RecordService records, JobQueue queue, SyslogWriter syslog, TenantJdbc tenantJdbc) {
+    this.tenantJdbc = tenantJdbc;
+    this.records = records;
+    this.queue = queue;
+    this.syslog = syslog;
+  }
+
+  /** 호출자의 트랜잭션에 참여한다. 트랜잭션이 없으면 새로 열어 실행 기록과 첫 작업을 함께 커밋한다 */
+  Outcome start(TenantKey tenant, Start s) {
+    return tenantJdbc.inTenant(tenant, j -> startInTransaction(tenant, s));
+  }
+
+  private Outcome startInTransaction(TenantKey tenant, Start s) {
+    Published wf = s.workflow();
+    Program.Trigger trigger = wf.program().trigger();
+    RecordContext system = RecordContext.system(tenant, s.actor());
+    UUID runAs = wf.runAs() != null ? wf.runAs() : s.startedBy();
+    if (runAs == null) {
+      error(
+          tenant,
+          s.actor(),
+          wf,
+          "Workflow was not started: set Run as to start it from system changes");
+      return new Outcome(null, Skipped.NO_RUN_USER);
+    }
+    WorkflowEngine.Current parent = WorkflowEngine.current();
+    int depth = parent == null ? 0 : parent.depth() + 1;
+    if (depth > MAX_DEPTH) {
+      error(
+          tenant,
+          s.actor(),
+          wf,
+          "Workflow was not started because workflows started each other more than "
+              + MAX_DEPTH
+              + " times");
+      return new Outcome(null, Skipped.TOO_DEEP);
+    }
+    UUID document = s.record() == null ? null : s.record().sysId();
+    if (document != null) {
+      switch (trigger.ifRunning()) {
+        case "restart" -> cancelActive(system, wf.sysId(), document);
+        case "parallel" -> {}
+        default -> {
+          if (exists(system, wf.sysId(), document, ACTIVE_QUERY)) {
+            return new Outcome(null, Skipped.RUNNING);
+          }
+        }
+      }
+    }
+    UUID id = SysIds.newId();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    ObjectNode context = WorkflowValues.emptyContext();
+    ObjectNode triggerNode = (ObjectNode) context.get("trigger");
+    if (s.record() != null) {
+      triggerNode.set(
+          "record",
+          WorkflowValues.JSON.valueToTree(RecordSnapshots.snapshot(s.table(), s.record())));
+    }
+    if (s.previous() != null) {
+      triggerNode.set(
+          "previous",
+          WorkflowValues.JSON.valueToTree(RecordSnapshots.snapshot(s.table(), s.previous())));
+    }
+    if (s.variables() != null) {
+      context.set("variables", s.variables());
+    }
+    ObjectNode run = (ObjectNode) context.get("run");
+    run.put("sys_id", id.toString());
+    run.put("started_by", s.startedBy() == null ? null : s.startedBy().toString());
+    run.put("started_on", now.toString());
+    run.put("table_name", s.table() == null ? null : s.table().name());
+    run.put("document", document == null ? null : document.toString());
+
+    Map<String, Object> v = new HashMap<>();
+    v.put("sys_id", id);
+    v.put("workflow", wf.sysId());
+    v.put("version", wf.version());
+    v.put("table_name", s.table() == null ? null : s.table().name());
+    v.put("document", document);
+    v.put("status", RUNNING);
+    v.put("position", 0);
+    v.put("started_by", s.startedBy());
+    v.put("run_as", runAs);
+    v.put("trigger_type", s.triggerType());
+    v.put("depth", depth);
+    v.put("parent_run", parent == null ? null : parent.run());
+    v.put("context", WorkflowValues.JSON.writeValueAsString(context));
+    v.put("started_on", now);
+    // 실행 기록과 첫 작업은 한 트랜잭션: 작업이 먼저 커밋되면 실행기가 아직 없는 실행을 보고 지나간다
+    records.insert(system, WorkflowService.RUN, v);
+    if (!queue.enqueue(system, WorkflowEngine.request(wf.name(), id, 0))) {
+      records.delete(system, WorkflowService.RUN, id, null);
+      return new Outcome(null, Skipped.QUEUE_REFUSED);
+    }
+    return new Outcome(id, null);
+  }
+
+  /** 레코드에 이 워크플로우의 실행이 조건에 맞게 있는지 */
+  boolean exists(RecordContext system, UUID workflow, UUID document, String condition) {
+    String q = "workflow=" + workflow + "^document=" + document;
+    if (condition != null) {
+      q += "^" + condition;
+    }
+    return records.count(system, WorkflowService.RUN, EncodedQuery.parse(q)) > 0;
+  }
+
+  /** 진행 중인 실행을 취소한다. 대기 중인 작업은 실행 상태를 보고 아무것도 하지 않는다 */
+  int cancelActive(RecordContext system, UUID workflow, UUID document) {
+    String q =
+        (workflow == null ? "" : "workflow=" + workflow + "^")
+            + "document="
+            + document
+            + "^"
+            + ACTIVE_QUERY;
+    List<RecordData> active =
+        records
+            .query(
+                system,
+                WorkflowService.RUN,
+                EncodedQuery.parse(q),
+                RecordService.MAX_LIMIT,
+                0,
+                DisplayMode.FALSE)
+            .rows();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    for (RecordData r : active) {
+      records.update(
+          system,
+          WorkflowService.RUN,
+          r.sysId(),
+          Map.of("status", CANCELLED, "ended_on", now),
+          null,
+          false);
+    }
+    return active.size();
+  }
+
+  void error(TenantKey tenant, String actor, Published wf, String message) {
+    syslog.write(
+        tenant,
+        actor,
+        List.of(
+            new SyslogWriter.Entry(
+                SyslogWriter.Level.ERROR,
+                WorkflowService.WORKFLOW + ":" + wf.name(),
+                WorkflowService.WORKFLOW,
+                wf.sysId(),
+                message)));
+  }
+}

@@ -17,6 +17,8 @@ import com.vulnops.platform.script.api.HostBridge;
 import com.vulnops.platform.script.api.RecordHandle;
 import com.vulnops.platform.script.api.RestResponseHandle;
 import com.vulnops.platform.script.api.ScriptApiException;
+import com.vulnops.platform.security.auth.AuthenticatedUser;
+import com.vulnops.platform.workflow.WorkflowService;
 import com.vulnops.tenant.TenantKey;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -64,6 +66,7 @@ public class ScriptRunner implements ScriptHost {
   private final ObjectProvider<RecordService> records;
   private final ObjectProvider<RestMessageService> restMessages;
   private final ObjectProvider<EventService> events;
+  private final ObjectProvider<WorkflowService> workflows;
   private final TranslationService translations;
   private final DateTimeFormats dateTimeFormats;
 
@@ -76,8 +79,10 @@ public class ScriptRunner implements ScriptHost {
       ObjectProvider<RecordService> records,
       ObjectProvider<RestMessageService> restMessages,
       ObjectProvider<EventService> events,
+      ObjectProvider<WorkflowService> workflows,
       TranslationService translations,
       DateTimeFormats dateTimeFormats) {
+    this.workflows = workflows;
     this.dateTimeFormats = dateTimeFormats;
     this.translations = translations;
     this.holder = holder;
@@ -112,6 +117,33 @@ public class ScriptRunner implements ScriptHost {
   @Override
   public void eventQueue(String name, TableMeta table, UUID document, String parm1, String parm2) {
     events.getObject().fire(ScriptExecution.active().ctx(), name, table, document, parm1, parm2);
+  }
+
+  @Override
+  public String startWorkflow(String name, TableMeta table, UUID document, String inputs) {
+    RecordContext ctx = ScriptExecution.active().ctx();
+    Map<String, Object> values;
+    try {
+      values = JSON.readValue(inputs, new TypeReference<Map<String, Object>>() {});
+    } catch (RuntimeException e) {
+      throw new ScriptApiException("startWorkflow: inputs must be an object");
+    }
+    WorkflowService service = workflows.getObject();
+    boolean integration =
+        AuthenticatedUser.current().map(AuthenticatedUser::integration).orElse(false);
+    try {
+      return service
+          .start(
+              ctx,
+              service.publishedByName(ctx, name),
+              table == null ? null : table.name(),
+              document,
+              values,
+              integration)
+          .toString();
+    } catch (ApiException e) {
+      throw new ScriptApiException("startWorkflow: " + e.getMessage());
+    }
   }
 
   @Override

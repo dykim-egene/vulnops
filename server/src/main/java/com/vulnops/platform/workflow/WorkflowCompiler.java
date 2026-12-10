@@ -1,0 +1,619 @@
+package com.vulnops.platform.workflow;
+
+import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.workflow.Program.Action;
+import com.vulnops.platform.workflow.Program.Branch;
+import com.vulnops.platform.workflow.Program.Comparison;
+import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.If;
+import com.vulnops.platform.workflow.Program.Instruction;
+import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Stage;
+import com.vulnops.platform.workflow.Program.Trigger;
+import com.vulnops.platform.workflow.Program.Variable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * 정의 JSON → {@link Program} (P-13 §14.1). 게시 전 검사도 여기서 한다: 구조, 없는 테이블·필드·Role, 비밀 필드, 앞에서 나오지 않은 값,
+ * 닿을 수 없는 스텝, 조건 구문. 실행할 때는 딕셔너리 없이 구조만 다시 읽는다 (게시한 버전은 이미 검사를 통과했다).
+ */
+final class WorkflowCompiler {
+
+  /** 검사 문제 하나 */
+  record Problem(String path, String code, Msg message) {}
+
+  record Result(Program program, List<Problem> problems) {
+    boolean ok() {
+      return problems.isEmpty();
+    }
+  }
+
+  /**
+   * @param tables null이면 딕셔너리 검사를 하지 않는다
+   * @param roles 있는 Role 이름. null이면 검사하지 않는다
+   */
+  record Lookup(Function<String, TableMeta> tables, Set<String> roles) {
+    static final Lookup NONE = new Lookup(null, null);
+  }
+
+  static final int LOOKUP_MAX = 500;
+
+  static final Set<String> FREQUENCIES = Set.of("on_match", "on_change", "first_only", "every");
+  static final Set<String> IF_RUNNING = Set.of("skip", "restart", "parallel");
+  static final Set<String> SOURCES = Set.of("all", "ui", "api");
+  static final Set<String> VARIABLE_TYPES = Set.of("string", "integer", "boolean", "reference");
+  static final Set<String> OPERATORS =
+      Set.of("=", "!=", ">", ">=", "<", "<=", "empty", "not_empty", "contains");
+  static final Set<String> END_STATES = Set.of("completed", "cancelled");
+
+  /** 기본 액션과 출력 (M8.4a: 레코드 액션) */
+  static final Map<String, Set<String>> ACTIONS =
+      Map.of(
+          "lookup_record", Set.of("found", "sys_id", "values"),
+          "lookup_records", Set.of("count", "sys_ids"),
+          "create_record", Set.of("sys_id"),
+          "update_record", Set.of("sys_id"),
+          "delete_record", Set.of("sys_id"));
+
+  static final Set<String> RUN_VALUES =
+      Set.of("sys_id", "started_by", "started_on", "table_name", "document");
+
+  private static final Pattern ID = Pattern.compile("^[a-z][a-z0-9_]{0,99}$");
+  static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([^{}]*?)\\s*}}");
+
+  private final Lookup lookup;
+  private final List<Problem> problems = new ArrayList<>();
+  private final List<Instruction> code = new ArrayList<>();
+  private final Set<String> ids = new HashSet<>();
+
+  /** 지금까지 지나온 스텝과 출력 (뒤 스텝의 값은 고를 수 없다) */
+  private final Map<String, Set<String>> outputs = new HashMap<>();
+
+  private Trigger trigger;
+  private TableMeta table;
+  private final Set<String> variables = new HashSet<>();
+
+  private WorkflowCompiler(Lookup lookup) {
+    this.lookup = lookup;
+  }
+
+  static Result compile(JsonNode definition, Lookup lookup) {
+    WorkflowCompiler c = new WorkflowCompiler(lookup);
+    if (definition == null || !definition.isObject()) {
+      c.problem("", "INVALID_DEFINITION", Msg.of("server.workflow.invalid.json"));
+      return new Result(null, c.problems);
+    }
+    c.trigger(definition.path("trigger"));
+    List<Variable> vars = c.variables(definition.path("variables"));
+    c.stages(definition.path("stages"));
+    Program program = c.trigger == null ? null : new Program(c.trigger, vars, c.code);
+    return new Result(c.problems.isEmpty() ? program : null, List.copyOf(c.problems));
+  }
+
+  /** 실행용: 이미 게시한 정의 */
+  static Program load(JsonNode definition) {
+    Result r = compile(definition, Lookup.NONE);
+    if (!r.ok()) {
+      throw new IllegalStateException(
+          "Published workflow definition is not valid: " + r.problems());
+    }
+    return r.program();
+  }
+
+  // ------------------------------------------------------------------ 트리거
+
+  private void trigger(JsonNode t) {
+    String path = "trigger";
+    if (!t.isObject()) {
+      required(path);
+      return;
+    }
+    String type = text(t.path("type"));
+    if (type == null) {
+      required(path + ".type");
+    } else if (!Program.TRIGGER_TYPES.contains(type)) {
+      invalid(path + ".type", type);
+    }
+    String tableName = text(t.path("table"));
+    boolean recordTrigger =
+        Program.RECORD_CREATED.equals(type)
+            || Program.RECORD_UPDATED.equals(type)
+            || Program.RECORD_CREATED_OR_UPDATED.equals(type)
+            || Program.MANUAL.equals(type);
+    if (tableName == null && recordTrigger) {
+      required(path + ".table");
+    }
+    if (tableName != null) {
+      table = table(path + ".table", tableName);
+    }
+    String condition = text(t.path("condition"));
+    if (condition != null) {
+      condition(path + ".condition", condition, table);
+    }
+    String frequency = defaulted(t.path("frequency"), "on_match");
+    if (!FREQUENCIES.contains(frequency)) {
+      invalid(path + ".frequency", frequency);
+    }
+    List<String> changeFields = strings(path + ".change_fields", t.path("change_fields"));
+    if ("on_change".equals(frequency) && changeFields.isEmpty()) {
+      required(path + ".change_fields");
+    }
+    for (int i = 0; i < changeFields.size(); i++) {
+      field(path + ".change_fields[" + i + "]", table, changeFields.get(i));
+    }
+    String ifRunning = defaulted(t.path("if_running"), "skip");
+    if (!IF_RUNNING.contains(ifRunning)) {
+      invalid(path + ".if_running", ifRunning);
+    }
+    String source = defaulted(t.path("source"), "all");
+    if (!SOURCES.contains(source)) {
+      invalid(path + ".source", source);
+    }
+    List<String> roles = strings(path + ".roles", t.path("roles"));
+    if (lookup.roles() != null) {
+      for (int i = 0; i < roles.size(); i++) {
+        if (!lookup.roles().contains(roles.get(i))) {
+          problem(
+              path + ".roles[" + i + "]",
+              "UNKNOWN_ROLE",
+              Msg.of("server.workflow.invalid.role", roles.get(i)));
+        }
+      }
+    }
+    JsonNode children = t.path("include_children");
+    trigger =
+        type == null
+            ? null
+            : new Trigger(
+                type,
+                tableName,
+                condition,
+                children.isMissingNode() || children.isNull() || children.asBoolean(),
+                frequency,
+                changeFields,
+                ifRunning,
+                source,
+                roles);
+  }
+
+  private List<Variable> variables(JsonNode list) {
+    List<Variable> out = new ArrayList<>();
+    if (list.isMissingNode() || list.isNull()) {
+      return out;
+    }
+    if (!list.isArray()) {
+      invalid("variables", "variables");
+      return out;
+    }
+    for (int i = 0; i < list.size(); i++) {
+      JsonNode v = list.get(i);
+      String path = "variables[" + i + "]";
+      String name = text(v.path("name"));
+      if (name == null) {
+        required(path + ".name");
+        continue;
+      }
+      if (!ID.matcher(name).matches()) {
+        problem(path + ".name", "INVALID_ID", Msg.of("server.workflow.invalid.id", name));
+      } else if (!variables.add(name)) {
+        problem(
+            path + ".name", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", name));
+      }
+      String type = defaulted(v.path("type"), "string");
+      if (!VARIABLE_TYPES.contains(type)) {
+        invalid(path + ".type", type);
+      }
+      out.add(new Variable(name, type, v.path("mandatory").asBoolean()));
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ 단계·스텝
+
+  private void stages(JsonNode list) {
+    if (list.isMissingNode() || list.isNull()) {
+      return;
+    }
+    if (!list.isArray()) {
+      invalid("stages", "stages");
+      return;
+    }
+    Set<String> stageIds = new HashSet<>();
+    for (int i = 0; i < list.size(); i++) {
+      JsonNode s = list.get(i);
+      String path = "stages[" + i + "]";
+      String id = text(s.path("id"));
+      if (id == null) {
+        required(path + ".id");
+      } else if (!ID.matcher(id).matches()) {
+        problem(path + ".id", "INVALID_ID", Msg.of("server.workflow.invalid.id", id));
+      } else if (!stageIds.add(id)) {
+        problem(path + ".id", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", id));
+      }
+      String label = text(s.path("label"));
+      code.add(new Stage(id, label == null ? id : label));
+      steps(path + ".steps", s.path("steps"));
+    }
+  }
+
+  /**
+   * @return 마지막 스텝이 종료라서 이 목록 다음으로 이어지지 않으면 true
+   */
+  private boolean steps(String path, JsonNode list) {
+    if (list.isMissingNode() || list.isNull()) {
+      return false;
+    }
+    if (!list.isArray()) {
+      invalid(path, "steps");
+      return false;
+    }
+    boolean ended = false;
+    for (int i = 0; i < list.size(); i++) {
+      String p = path + "[" + i + "]";
+      if (ended) {
+        problem(p, "UNREACHABLE", Msg.of("server.workflow.invalid.unreachable"));
+        return true;
+      }
+      ended = step(p, list.get(i));
+    }
+    return ended;
+  }
+
+  private boolean step(String path, JsonNode s) {
+    if (!s.isObject()) {
+      invalid(path, "step");
+      return false;
+    }
+    String id = text(s.path("id"));
+    if (id == null) {
+      required(path + ".id");
+    } else if (!ID.matcher(id).matches()) {
+      problem(path + ".id", "INVALID_ID", Msg.of("server.workflow.invalid.id", id));
+    } else if (!ids.add(id)) {
+      problem(path + ".id", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", id));
+    }
+    String type = text(s.path("type"));
+    if (type == null) {
+      required(path + ".type");
+      return false;
+    }
+    switch (type) {
+      case "action" -> action(path, id, s);
+      case "if" -> {
+        return ifStep(path, id, s);
+      }
+      case "end" -> {
+        String state = defaulted(s.path("state"), "completed");
+        if (!END_STATES.contains(state)) {
+          invalid(path + ".state", state);
+        }
+        code.add(new End(id, state));
+        return true;
+      }
+      default -> invalid(path + ".type", type);
+    }
+    return false;
+  }
+
+  private void action(String path, String id, JsonNode s) {
+    String name = text(s.path("action"));
+    if (name == null) {
+      required(path + ".action");
+      return;
+    }
+    if (!ACTIONS.containsKey(name)) {
+      invalid(path + ".action", name);
+      return;
+    }
+    JsonNode inputs = s.path("inputs");
+    if (!inputs.isMissingNode() && !inputs.isNull() && !inputs.isObject()) {
+      invalid(path + ".inputs", "inputs");
+      return;
+    }
+    String in = path + ".inputs";
+    references(in, inputs);
+    String tableName = text(inputs.path("table"));
+    TableMeta target = null;
+    switch (name) {
+      case "lookup_record", "lookup_records", "create_record" -> {
+        if (tableName == null) {
+          required(in + ".table");
+        } else {
+          target = literalTable(in + ".table", tableName);
+        }
+        if ("lookup_records".equals(name) && inputs.has("limit")) {
+          int limit = inputs.path("limit").asInt(0);
+          if (limit < 1 || limit > LOOKUP_MAX) {
+            invalid(in + ".limit", text(inputs.path("limit")));
+          }
+        }
+        String query = text(inputs.path("query"));
+        if (query != null && !query.contains("{{")) {
+          condition(in + ".query", query, target);
+        }
+      }
+      default -> {
+        // update_record·delete_record: 비우면 대상 레코드
+        if (tableName == null) {
+          if (table == null && lookup.tables() != null) {
+            required(in + ".table");
+          }
+          target = table;
+          if (text(inputs.path("sys_id")) != null) {
+            required(in + ".table");
+          }
+        } else {
+          target = literalTable(in + ".table", tableName);
+          if (text(inputs.path("sys_id")) == null && !tableName.equals(triggerTable())) {
+            required(in + ".sys_id");
+          }
+        }
+      }
+    }
+    if (!"delete_record".equals(name) && !name.startsWith("lookup")) {
+      JsonNode values = inputs.path("values");
+      if (!values.isObject() || values.isEmpty()) {
+        required(in + ".values");
+      } else if (target != null) {
+        for (String f : values.propertyNames()) {
+          field(in + ".values." + f, target, f);
+        }
+      }
+    }
+    if (id != null) {
+      outputs.put(id, ACTIONS.get(name));
+    }
+    code.add(new Action(id, name, inputs, s.path("run_as_system").asBoolean()));
+  }
+
+  private boolean ifStep(String path, String id, JsonNode s) {
+    JsonNode list = s.path("branches");
+    if (!list.isArray() || list.isEmpty()) {
+      required(path + ".branches");
+      return false;
+    }
+    int at = code.size();
+    code.add(null); // 가지 위치를 안 뒤에 채운다
+    List<Integer> jumps = new ArrayList<>();
+    List<Branch> branches = new ArrayList<>();
+    if (id != null) {
+      outputs.put(id, Set.of("branch"));
+    }
+    boolean allEnd = true;
+    for (int i = 0; i < list.size(); i++) {
+      JsonNode b = list.get(i);
+      String p = path + ".branches[" + i + "]";
+      String match = defaulted(b.path("match"), "all");
+      if (!Set.of("all", "any").contains(match)) {
+        invalid(p + ".match", match);
+      }
+      String recordCondition = text(b.path("record_condition"));
+      List<Comparison> comparisons = new ArrayList<>();
+      JsonNode conds = b.path("conditions");
+      if (recordCondition != null) {
+        if (table == null && lookup.tables() != null) {
+          problem(
+              p + ".record_condition",
+              "INVALID_REFERENCE",
+              Msg.of("server.workflow.invalid.reference", "record"));
+        }
+        references(p + ".record_condition", b.path("record_condition"));
+        if (!recordCondition.contains("{{")) {
+          condition(p + ".record_condition", recordCondition, table);
+        }
+      } else if (!conds.isArray() || conds.isEmpty()) {
+        required(p + ".conditions");
+      } else {
+        for (int j = 0; j < conds.size(); j++) {
+          JsonNode c = conds.get(j);
+          String cp = p + ".conditions[" + j + "]";
+          String op = text(c.path("operator"));
+          if (op == null) {
+            required(cp + ".operator");
+          } else if (!OPERATORS.contains(op)) {
+            invalid(cp + ".operator", op);
+          }
+          references(cp, c);
+          comparisons.add(new Comparison(text(c.path("value")), op, text(c.path("compare"))));
+        }
+      }
+      int target = code.size();
+      allEnd &= steps(p + ".steps", b.path("steps"));
+      jumps.add(code.size());
+      code.add(null);
+      branches.add(new Branch(match, comparisons, recordCondition, target));
+    }
+    int elseTarget = code.size();
+    JsonNode otherwise = s.path("else");
+    allEnd &= steps(path + ".else", otherwise) && otherwise.isArray() && !otherwise.isEmpty();
+    int end = code.size();
+    for (int j : jumps) {
+      code.set(j, new Jump(end));
+    }
+    code.set(at, new If(id, branches, elseTarget));
+    return allEnd;
+  }
+
+  // ------------------------------------------------------------------ 값
+
+  /** 노드 안의 모든 문자열에서 {{…}}가 지금 위치에서 쓸 수 있는 값인지 */
+  private void references(String path, JsonNode node) {
+    if (node.isString()) {
+      Matcher m = PLACEHOLDER.matcher(node.asString());
+      while (m.find()) {
+        reference(path, m.group(1));
+      }
+    } else if (node.isObject()) {
+      for (Map.Entry<String, JsonNode> e : node.properties()) {
+        references(path + "." + e.getKey(), e.getValue());
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        references(path + "[" + i + "]", node.get(i));
+      }
+    }
+  }
+
+  private void reference(String path, String expr) {
+    String[] parts = expr.split("\\.", -1);
+    boolean ok =
+        switch (parts[0]) {
+          case "record" -> parts.length == 2 && recordField(path, parts[1]);
+          case "trigger" ->
+              parts.length == 3
+                  && (parts[1].equals("record")
+                      || (parts[1].equals("previous") && triggerIs(Trigger::onUpdate)))
+                  && triggerIs(Trigger::onRecord)
+                  && recordField(path, parts[2]);
+          case "variables" -> parts.length == 2 && variables.contains(parts[1]);
+          case "run" -> parts.length == 2 && RUN_VALUES.contains(parts[1]);
+          case "steps" ->
+              parts.length >= 3
+                  && outputs.containsKey(parts[1])
+                  && outputs.get(parts[1]).contains(parts[2])
+                  && (parts.length == 3 || ("values".equals(parts[2]) && parts.length == 4));
+          default -> false;
+        };
+    if (!ok) {
+      problem(path, "INVALID_REFERENCE", Msg.of("server.workflow.invalid.reference", expr));
+    }
+  }
+
+  /** {@code record.x}: 대상 테이블에 있는 일반 필드만 (딕셔너리가 없으면 테이블이 있는지만) */
+  private boolean recordField(String path, String element) {
+    if (trigger == null || trigger.table() == null) {
+      return false;
+    }
+    if (table == null) {
+      return lookup.tables() == null;
+    }
+    FieldMeta f = table.activeField(element).orElse(null);
+    if (f == null || !f.type().hasColumn()) {
+      return false;
+    }
+    if (f.type().isSecret()) {
+      problem(path, "SECRET_FIELD", Msg.of("server.workflow.invalid.secretField", element));
+    }
+    return true;
+  }
+
+  private boolean triggerIs(java.util.function.Predicate<Trigger> test) {
+    return trigger != null && test.test(trigger);
+  }
+
+  private String triggerTable() {
+    return trigger == null ? null : trigger.table();
+  }
+
+  // ------------------------------------------------------------------ 딕셔너리
+
+  private TableMeta table(String path, String name) {
+    if (lookup.tables() == null) {
+      return null;
+    }
+    TableMeta t = lookup.tables().apply(name);
+    if (t == null) {
+      problem(path, "UNKNOWN_TABLE", Msg.of("server.workflow.invalid.table", name));
+    }
+    return t;
+  }
+
+  /** 액션의 테이블 이름에는 값을 넣을 수 없다 (검사·권한을 게시 전에 알 수 있도록) */
+  private TableMeta literalTable(String path, String name) {
+    if (name.contains("{{")) {
+      invalid(path, name);
+      return null;
+    }
+    return table(path, name);
+  }
+
+  private void field(String path, TableMeta t, String element) {
+    if (t == null) {
+      return;
+    }
+    FieldMeta f = t.activeField(element).orElse(null);
+    if (f == null || !f.type().hasColumn()) {
+      problem(path, "UNKNOWN_FIELD", Msg.of("server.workflow.invalid.field", element, t.name()));
+    } else if (f.type().isSecret()) {
+      problem(path, "SECRET_FIELD", Msg.of("server.workflow.invalid.secretField", element));
+    }
+  }
+
+  private void condition(String path, String condition, TableMeta t) {
+    EncodedQuery q;
+    try {
+      q = EncodedQuery.parse(condition);
+    } catch (ApiException e) {
+      problem(path, "INVALID_CONDITION", Msg.of("server.workflow.invalid.condition", condition));
+      return;
+    }
+    if (t == null) {
+      return;
+    }
+    for (String p : q.fieldPaths()) {
+      String first = p.contains(".") ? p.substring(0, p.indexOf('.')) : p;
+      if (t.field(first).isEmpty()) {
+        problem(path, "UNKNOWN_FIELD", Msg.of("server.workflow.invalid.field", first, t.name()));
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ 도움
+
+  private List<String> strings(String path, JsonNode list) {
+    List<String> out = new ArrayList<>();
+    if (list.isMissingNode() || list.isNull()) {
+      return out;
+    }
+    if (!list.isArray()) {
+      invalid(path, path);
+      return out;
+    }
+    for (JsonNode n : list) {
+      String v = text(n);
+      if (v != null) {
+        out.add(v);
+      }
+    }
+    return out;
+  }
+
+  private void required(String path) {
+    problem(path, "REQUIRED", Msg.of("server.workflow.invalid.required", path));
+  }
+
+  private void invalid(String path, String value) {
+    problem(path, "INVALID_VALUE", Msg.of("server.workflow.invalid.value", value));
+  }
+
+  private void problem(String path, String code, Msg message) {
+    problems.add(new Problem(path, code, message));
+  }
+
+  private static String defaulted(JsonNode n, String fallback) {
+    String v = text(n);
+    return v == null ? fallback : v;
+  }
+
+  /** 값 노드의 문자열. 없거나 비었으면 null, 객체·배열은 JSON */
+  static String text(JsonNode n) {
+    if (n == null || n.isMissingNode() || n.isNull()) {
+      return null;
+    }
+    String v = n.isValueNode() ? n.asString() : n.toString();
+    return v.isBlank() ? null : v;
+  }
+}

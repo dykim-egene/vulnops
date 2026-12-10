@@ -1,0 +1,525 @@
+package com.vulnops.platform.workflow;
+
+import com.vulnops.common.ApiException;
+import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.job.Job;
+import com.vulnops.platform.job.JobFailedException;
+import com.vulnops.platform.job.JobHandler;
+import com.vulnops.platform.job.JobQueue;
+import com.vulnops.platform.job.JobRequest;
+import com.vulnops.platform.job.JobUserResolver;
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordErrors;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.record.RecordSnapshots;
+import com.vulnops.platform.script.ScriptConditions;
+import com.vulnops.platform.script.ScriptException;
+import com.vulnops.platform.script.SyslogWriter;
+import com.vulnops.platform.workflow.Program.Action;
+import com.vulnops.platform.workflow.Program.Branch;
+import com.vulnops.platform.workflow.Program.Comparison;
+import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.If;
+import com.vulnops.platform.workflow.Program.Instruction;
+import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Stage;
+import com.vulnops.tenant.TenantJdbc;
+import com.vulnops.tenant.TenantKey;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * 워크플로우 실행기 (P-13 §14.1, ADR-011 결정 3). 작업 하나가 액션 스텝 하나를 실행한다: 스텝 실행, 스텝 기록, 실행 위치, 다음 작업 등록이 한
+ * 트랜잭션이므로 서버가 꺼져도 레코드 변경이 중복되거나 빠지지 않는다. 흐름 제어(단계·if·종료)는 같은 트랜잭션에서 이어서 처리한다.
+ *
+ * <p>스텝이 실패하면 savepoint로 그 스텝의 변경만 되돌리고 실행을 {@code error}로 멈춘다.
+ */
+@Component
+class WorkflowEngine implements JobHandler {
+
+  static final String TYPE = "workflow.step";
+
+  /** 실행 하나의 스텝 상한 (P-13 §8) */
+  static final int MAX_STEPS = 2000;
+
+  /** 스텝 기록의 입력·출력 상한 (P-13 §11) */
+  static final int MAX_VALUE = 64 * 1024;
+
+  /** 오류 컬럼 길이 */
+  static final int MAX_ERROR = 4000;
+
+  /** 지금 스텝을 실행 중인 실행. 그 스텝의 저장이 다른 워크플로우를 시작하면 깊이를 잇는다 */
+  record Current(UUID run, int depth) {}
+
+  private static final ThreadLocal<Current> CURRENT = new ThreadLocal<>();
+  private static final Logger log = LoggerFactory.getLogger(WorkflowEngine.class);
+
+  private final TenantJdbc tenantJdbc;
+  private final RecordService records;
+  private final WorkflowCache cache;
+  private final WorkflowActions actions;
+  private final ScriptConditions conditions;
+  private final JobUserResolver users;
+  private final JobQueue queue;
+  private final SyslogWriter syslog;
+
+  WorkflowEngine(
+      TenantJdbc tenantJdbc,
+      RecordService records,
+      WorkflowCache cache,
+      WorkflowActions actions,
+      ScriptConditions conditions,
+      JobUserResolver users,
+      JobQueue queue,
+      SyslogWriter syslog) {
+    this.tenantJdbc = tenantJdbc;
+    this.records = records;
+    this.cache = cache;
+    this.actions = actions;
+    this.conditions = conditions;
+    this.users = users;
+    this.queue = queue;
+    this.syslog = syslog;
+  }
+
+  static Current current() {
+    return CURRENT.get();
+  }
+
+  static JobRequest request(String workflow, UUID run, int position) {
+    return new JobRequest(
+        TYPE,
+        "Workflow " + workflow,
+        "{\"run\":\"" + run + "\",\"position\":" + position + "}",
+        null,
+        JobRequest.DEFAULT_PRIORITY,
+        "workflow:" + run);
+  }
+
+  @Override
+  public String type() {
+    return TYPE;
+  }
+
+  @Override
+  public Mode mode() {
+    return Mode.TRANSACTIONAL;
+  }
+
+  @Override
+  public Duration timeout() {
+    return Duration.ofSeconds(60);
+  }
+
+  @Override
+  public void run(RecordContext ctx, Job job) {
+    JsonNode payload = WorkflowService.parse(job.payload());
+    UUID runId = UUID.fromString(payload.path("run").asString());
+    int position = payload.path("position").asInt();
+    TenantKey tenant = ctx.tenant();
+    RecordContext system = RecordContext.system(tenant, job.actor());
+    tenantJdbc.inTenant(
+        tenant,
+        jdbc -> {
+          jdbc.sql("SELECT 1 FROM \"sys_workflow_run\" WHERE \"sys_id\" = ? FOR UPDATE")
+              .param(runId)
+              .query()
+              .listOfRows();
+          RecordData run =
+              records.get(system, WorkflowService.RUN, runId, DisplayMode.FALSE).orElse(null);
+          if (run == null
+              || !WorkflowRuns.RUNNING.equals(run.get("status"))
+              || ((Number) run.get("position")).intValue() != position) {
+            return null; // 취소했거나 이미 처리한 작업
+          }
+          try {
+            tenantJdbc.inSavepoint(tenant, j -> new Execution(system, run).advance());
+          } catch (RuntimeException e) {
+            log.warn(
+                "Workflow run {} of {} failed: {}", runId, tenant, e.getClass().getSimpleName());
+            try {
+              tenantJdbc.inSavepoint(
+                  tenant,
+                  j -> {
+                    new Execution(system, run).fail(null, null, null, null, e);
+                    return null;
+                  });
+            } catch (RuntimeException again) {
+              // 실패 기록도 저장할 수 없으면 상태만 바꿔 실행이 running으로 남지 않게 한다
+              Map<String, Object> v = new HashMap<>();
+              v.put("status", WorkflowRuns.ERROR);
+              v.put("error", "Internal error: " + again.getClass().getSimpleName());
+              v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
+              records.update(system, WorkflowService.RUN, runId, v, null, false);
+            }
+          }
+          return null;
+        });
+  }
+
+  /** 실행 하나를 다음 액션까지 진행한다 */
+  private final class Execution {
+
+    private final RecordContext system;
+    private final RecordData run;
+    private final UUID id;
+    private final TenantKey tenant;
+    private final ObjectNode context;
+    private int position;
+    private int stepsRun;
+    private String stage;
+
+    Execution(RecordContext system, RecordData run) {
+      this.system = system;
+      this.run = run;
+      this.id = run.sysId();
+      this.tenant = system.tenant();
+      JsonNode c = WorkflowService.parse((String) run.get("context"));
+      this.context = c instanceof ObjectNode o ? o : WorkflowValues.emptyContext();
+      this.position = ((Number) run.get("position")).intValue();
+      this.stepsRun = ((Number) run.get("steps_run")).intValue();
+      this.stage = (String) run.get("stage");
+    }
+
+    Void advance() {
+      Program program = cache.program(tenant, (UUID) run.get("version"));
+      List<Instruction> code = program.code();
+      while (true) {
+        if (position >= code.size()) {
+          finish(WorkflowRuns.COMPLETED);
+          return null;
+        }
+        if (stepsRun >= MAX_STEPS) {
+          fail(
+              null,
+              "limit",
+              null,
+              null,
+              new JobFailedException("The run reached " + MAX_STEPS + " steps"));
+          return null;
+        }
+        switch (code.get(position)) {
+          case Stage s -> {
+            stage = s.id();
+            position++;
+          }
+          case Jump j -> position = j.target();
+          case End e -> {
+            stepRun(e.id(), "end", null, "completed", null, null, null, null);
+            stepsRun++;
+            finish(e.state());
+            return null;
+          }
+          case If f -> {
+            ObjectNode out = WorkflowValues.JSON.createObjectNode();
+            int target;
+            try {
+              target = tenantJdbc.inSavepoint(tenant, j -> branch(f, out));
+            } catch (RuntimeException ex) {
+              fail(f.id(), "if", null, null, ex);
+              return null;
+            }
+            stepRun(f.id(), "if", null, "completed", null, null, out, null);
+            steps().set(f.id(), out);
+            stepsRun++;
+            position = target;
+          }
+          case Action a -> {
+            action(a);
+            return null;
+          }
+        }
+      }
+    }
+
+    private void action(Action a) {
+      final RecordContext user;
+      final JsonNode inputs;
+      try {
+        // 실패해도 바깥 트랜잭션을 rollback-only로 만들지 않도록 savepoint 안에서
+        user = tenantJdbc.inSavepoint(tenant, j -> runUser(a.runAsSystem()));
+        inputs = tenantJdbc.inSavepoint(tenant, j -> inputs(a));
+      } catch (RuntimeException ex) {
+        fail(a.id(), "action", a.action(), null, ex);
+        return;
+      }
+      ObjectNode outputs;
+      try {
+        outputs =
+            tenantJdbc.inSavepoint(
+                tenant,
+                j -> {
+                  CURRENT.set(new Current(id, ((Number) run.get("depth")).intValue()));
+                  try {
+                    return actions.run(
+                        user,
+                        a.action(),
+                        inputs,
+                        (String) run.get("table_name"),
+                        (UUID) run.get("document"));
+                  } finally {
+                    CURRENT.remove();
+                  }
+                });
+      } catch (RuntimeException ex) {
+        fail(a.id(), "action", a.action(), inputs, ex);
+        return;
+      }
+      stepRun(a.id(), "action", a.action(), "completed", user.actor(), inputs, outputs, null);
+      steps().set(a.id(), kept(outputs));
+      stepsRun++;
+      position++;
+      save(Map.of());
+      queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position));
+    }
+
+    /** 스텝 입력 치환. 조회 query는 조건을 바꾸지 못하게 따로 치환한다 */
+    private JsonNode inputs(Action a) {
+      WorkflowValues values = values();
+      JsonNode resolved = values.resolve(a.inputs());
+      JsonNode query = a.inputs().path("query");
+      if (resolved instanceof ObjectNode o && query.isString()) {
+        String q = values.query(query.asString());
+        if (q == null) {
+          throw RecordErrors.badRequest(
+              "WORKFLOW_EMPTY_QUERY", Msg.of("server.workflow.emptyQuery"));
+        }
+        o.put("query", q);
+      }
+      return resolved;
+    }
+
+    /** 맞는 첫 가지의 위치 */
+    private int branch(If f, ObjectNode out) {
+      WorkflowValues values = values();
+      for (int i = 0; i < f.branches().size(); i++) {
+        Branch b = f.branches().get(i);
+        if (matches(b, values)) {
+          out.put("branch", i);
+          return b.target();
+        }
+      }
+      out.put("branch", "else");
+      return f.elseTarget();
+    }
+
+    private boolean matches(Branch b, WorkflowValues values) {
+      if (b.recordCondition() != null) {
+        RecordData record = record();
+        if (record == null) {
+          return false;
+        }
+        String condition = values.query(b.recordCondition());
+        if (condition == null) {
+          return false; // 값이 비어 모든 레코드에 맞는 조건이 되지 않게
+        }
+        TableMeta table = records.table(system, (String) run.get("table_name"));
+        return conditions.matches(
+            runUser(false), table, condition, record, "Workflow if " + b.target());
+      }
+      boolean any = "any".equals(b.match());
+      for (Comparison c : b.conditions()) {
+        boolean ok =
+            compare(values.resolveText(c.value()), c.operator(), values.resolveText(c.compare()));
+        if (any && ok) {
+          return true;
+        }
+        if (!any && !ok) {
+          return false;
+        }
+      }
+      return !any;
+    }
+
+    private RecordContext runUser(boolean asSystem) {
+      UUID runAs = (UUID) run.get("run_as");
+      if (runAs == null) {
+        throw new JobFailedException("The run has no user to run as");
+      }
+      RecordContext user = users.byId(tenant, runAs);
+      return asSystem ? RecordContext.system(tenant, user.actor()) : user;
+    }
+
+    private RecordData record() {
+      UUID document = (UUID) run.get("document");
+      String table = (String) run.get("table_name");
+      if (document == null || table == null) {
+        return null;
+      }
+      return records.get(system, table, document, DisplayMode.FALSE).orElse(null);
+    }
+
+    private WorkflowValues values() {
+      RecordData record = record();
+      ObjectNode snapshot =
+          record == null
+              ? WorkflowValues.JSON.createObjectNode()
+              : WorkflowValues.JSON.valueToTree(
+                  RecordSnapshots.snapshot(records.table(system, record.table()), record));
+      return new WorkflowValues(context, snapshot);
+    }
+
+    private ObjectNode steps() {
+      return (ObjectNode) context.get("steps");
+    }
+
+    private void finish(String status) {
+      Map<String, Object> v = new HashMap<>();
+      v.put("status", status);
+      v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
+      save(v);
+    }
+
+    /** 스텝(또는 실행 전체)의 실패. 스텝의 변경은 이미 되돌렸다 */
+    void fail(String stepId, String type, String action, JsonNode inputs, RuntimeException cause) {
+      String error = truncate(describe(cause));
+      if (stepId != null || type != null) {
+        stepRun(stepId == null ? "-" : stepId, type, action, "error", null, inputs, null, error);
+      }
+      Map<String, Object> v = new HashMap<>();
+      v.put("status", WorkflowRuns.ERROR);
+      v.put("error", error);
+      v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
+      save(v);
+      syslog.write(
+          tenant,
+          system.actor(),
+          List.of(
+              new SyslogWriter.Entry(
+                  SyslogWriter.Level.ERROR,
+                  WorkflowService.WORKFLOW + ":" + workflowName(),
+                  WorkflowService.RUN,
+                  id,
+                  "Workflow run stopped"
+                      + (stepId == null ? "" : " at step " + stepId)
+                      + ": "
+                      + error)));
+    }
+
+    private void save(Map<String, Object> extra) {
+      Map<String, Object> v = new HashMap<>(extra);
+      v.put("position", position);
+      v.put("steps_run", stepsRun);
+      v.put("stage", stage);
+      v.put("context", WorkflowValues.JSON.writeValueAsString(context));
+      records.update(system, WorkflowService.RUN, id, v, null, false);
+    }
+
+    private void stepRun(
+        String stepId,
+        String type,
+        String action,
+        String status,
+        String runUser,
+        JsonNode inputs,
+        JsonNode outputs,
+        String error) {
+      OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+      Map<String, Object> v = new LinkedHashMap<>();
+      v.put("run", id);
+      v.put("step_id", stepId == null ? "-" : stepId);
+      v.put("step_type", type);
+      v.put("action", action);
+      v.put("status", status);
+      v.put("run_user", runUser);
+      v.put("inputs", inputs == null ? null : capped(inputs, MAX_VALUE));
+      v.put("outputs", outputs == null ? null : capped(outputs, MAX_VALUE));
+      v.put("error", error);
+      v.put("started_on", now);
+      v.put("ended_on", now);
+      records.insert(system, WorkflowService.STEP_RUN, v);
+    }
+
+    private String workflowName() {
+      return records
+          .get(system, WorkflowService.WORKFLOW, (UUID) run.get("workflow"), DisplayMode.FALSE)
+          .map(r -> (String) r.get("name"))
+          .orElse(String.valueOf(run.get("workflow")));
+    }
+  }
+
+  /** 값 비교 (P-13 §14.1 if). 둘 다 숫자면 숫자로, 아니면 문자열로 */
+  static boolean compare(JsonNode left, String operator, JsonNode right) {
+    String l = WorkflowCompiler.text(left);
+    String r = WorkflowCompiler.text(right);
+    return switch (operator) {
+      case "empty" -> l == null;
+      case "not_empty" -> l != null;
+      case "contains" -> l != null && r != null && l.contains(r);
+      case "=" -> order(l, r) == 0;
+      case "!=" -> order(l, r) != 0;
+      case ">" -> l != null && r != null && order(l, r) > 0;
+      case ">=" -> l != null && r != null && order(l, r) >= 0;
+      case "<" -> l != null && r != null && order(l, r) < 0;
+      case "<=" -> l != null && r != null && order(l, r) <= 0;
+      default -> false;
+    };
+  }
+
+  private static int order(String l, String r) {
+    if (l == null || r == null) {
+      return l == r ? 0 : (l == null ? -1 : 1);
+    }
+    try {
+      return new BigDecimal(l).compareTo(new BigDecimal(r));
+    } catch (NumberFormatException e) {
+      return l.compareTo(r);
+    }
+  }
+
+  /** 오류 컬럼(4,000자)에 맞게 */
+  static String truncate(String error) {
+    return error == null || error.length() <= MAX_ERROR
+        ? error
+        : error.substring(0, MAX_ERROR - 1) + "…";
+  }
+
+  /** 실행 기록의 context에 남길 출력. 크기를 넘으면 뒤 스텝에서 쓸 수 없다 */
+  static JsonNode kept(ObjectNode outputs) {
+    return WorkflowValues.JSON.writeValueAsString(outputs).length() <= MAX_VALUE
+        ? outputs
+        : WorkflowValues.JSON.createObjectNode().put("truncated", true);
+  }
+
+  /** 크기를 넘으면 잘랐다는 표시만 남긴다 */
+  static String capped(JsonNode node, int max) {
+    String s = WorkflowValues.JSON.writeValueAsString(node);
+    return s.length() <= max ? s : "{\"truncated\":true,\"size\":" + s.length() + "}";
+  }
+
+  /** 관리자에게 보일 이유. 예상하지 못한 예외의 메시지에는 SQL·레코드 값이 있을 수 있어 종류만 남긴다 */
+  static String describe(Throwable e) {
+    return switch (e) {
+      case JobFailedException f -> f.getMessage();
+      case ScriptException s -> s.detail();
+      case ApiException a ->
+          a.code()
+              + ": "
+              + a.getMessage()
+              + (a.errors() == null || a.errors().isEmpty()
+                  ? ""
+                  : " ("
+                      + a.errors().stream()
+                          .map(ApiException.FieldError::field)
+                          .collect(Collectors.joining(", "))
+                      + ")");
+      default -> "Internal error: " + e.getClass().getSimpleName();
+    };
+  }
+}

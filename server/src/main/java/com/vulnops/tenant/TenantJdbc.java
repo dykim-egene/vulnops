@@ -20,12 +20,15 @@ public class TenantJdbc {
   private final JdbcClient jdbc;
   private final TransactionTemplate tx;
   private final TransactionTemplate newTx;
+  private final TransactionTemplate nestedTx;
 
   public TenantJdbc(JdbcClient jdbc, TransactionTemplate tx) {
     this.jdbc = jdbc;
     this.tx = tx;
     this.newTx = new TransactionTemplate(tx.getTransactionManager());
     this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    this.nestedTx = new TransactionTemplate(tx.getTransactionManager());
+    this.nestedTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
   }
 
   public <T> T inTenant(TenantKey key, Function<JdbcClient, T> work) {
@@ -35,6 +38,14 @@ public class TenantJdbc {
   /** 바깥 트랜잭션과 독립된 새 트랜잭션 (별도 커넥션). 바깥이 롤백돼도 남아야 하는 운영 로그(syslog) 전용 — 레코드 데이터 쓰기에 쓰지 않는다. */
   public <T> T inNewTenantTransaction(TenantKey key, Function<JdbcClient, T> work) {
     return run(newTx, key, work);
+  }
+
+  /**
+   * 바깥 트랜잭션 안의 savepoint. 예외가 나면 이 안의 변경만 되돌리고 예외를 다시 던진다 (워크플로우 스텝 하나의 실패, P-13 §14.1). 바깥 트랜잭션이
+   * 없으면 새 트랜잭션이다.
+   */
+  public <T> T inSavepoint(TenantKey key, Function<JdbcClient, T> work) {
+    return run(nestedTx, key, work);
   }
 
   private <T> T run(TransactionTemplate template, TenantKey key, Function<JdbcClient, T> work) {

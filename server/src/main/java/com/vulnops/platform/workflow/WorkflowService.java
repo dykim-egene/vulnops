@@ -1,0 +1,580 @@
+package com.vulnops.platform.workflow;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.vulnops.common.ApiException;
+import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordErrors;
+import com.vulnops.platform.record.RecordService;
+import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.platform.script.ScriptConditions;
+import com.vulnops.platform.workflow.Program.Trigger;
+import com.vulnops.platform.workflow.Program.Variable;
+import com.vulnops.platform.workflow.WorkflowCache.Published;
+import com.vulnops.platform.workflow.WorkflowCompiler.Lookup;
+import com.vulnops.platform.workflow.WorkflowCompiler.Problem;
+import com.vulnops.tenant.TenantJdbc;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/** 워크플로우 정의·게시·시작 (P-13 §9·§14.1) */
+@Service
+public class WorkflowService {
+
+  public static final String WORKFLOW = "sys_workflow";
+  public static final String VERSION = "sys_workflow_version";
+  public static final String DRAFT = "sys_workflow_draft";
+  public static final String RUN = "sys_workflow_run";
+  public static final String STEP_RUN = "sys_workflow_step_run";
+
+  public static final String ADMIN = "admin";
+  public static final String WORKFLOW_ADMIN = "workflow_admin";
+
+  /** 초안 정의의 크기 상한 */
+  static final int MAX_DEFINITION = 512 * 1024;
+
+  /**
+   * @param modCount 초안이 없으면 0, 있으면 저장할 때마다 1씩 는다 (초안 레코드의 sys_mod_count + 1)
+   */
+  record Draft(JsonNode definition, int modCount) {}
+
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  record VersionInfo(
+      @JsonProperty("sys_id") UUID sysId,
+      int version,
+      String notes,
+      @JsonProperty("published_by") String publishedBy,
+      @JsonProperty("published_on") OffsetDateTime publishedOn,
+      JsonNode definition) {}
+
+  record RunSummary(
+      @JsonProperty("sys_id") UUID sysId,
+      UUID workflow,
+      String name,
+      String status,
+      String stage,
+      @JsonProperty("started_on") OffsetDateTime startedOn) {}
+
+  record Startable(@JsonProperty("sys_id") UUID sysId, String name) {}
+
+  record RecordStatus(List<RunSummary> runs, List<Startable> manual) {}
+
+  private final RecordService records;
+  private final DictionaryService dictionary;
+  private final TenantJdbc tenantJdbc;
+  private final WorkflowCache cache;
+  private final WorkflowRuns runs;
+  private final ScriptConditions conditions;
+
+  WorkflowService(
+      RecordService records,
+      DictionaryService dictionary,
+      TenantJdbc tenantJdbc,
+      WorkflowCache cache,
+      WorkflowRuns runs,
+      ScriptConditions conditions) {
+    this.records = records;
+    this.dictionary = dictionary;
+    this.tenantJdbc = tenantJdbc;
+    this.cache = cache;
+    this.runs = runs;
+    this.conditions = conditions;
+  }
+
+  // ---------------------------------------------------------------- 초안
+
+  /** 초안. 없으면 지금 게시한 버전, 그것도 없으면 빈 정의 (mod_count 0) */
+  Draft draft(RecordContext ctx, UUID workflow) {
+    RecordData wf = workflowFor(ctx, workflow);
+    RecordContext system = system(ctx);
+    return draftRecord(system, workflow)
+        .map(d -> new Draft(parse((String) d.get("definition")), d.modCount() + 1))
+        .orElseGet(() -> {
+          UUID current = (UUID) wf.get("current_version");
+          JsonNode def =
+              current == null
+                  ? emptyDefinition((String) wf.get("table_name"))
+                  : records
+                      .get(system, VERSION, current, DisplayMode.FALSE)
+                      .map(v -> parse((String) v.get("definition")))
+                      .orElseGet(() -> emptyDefinition((String) wf.get("table_name")));
+          return new Draft(def, 0);
+        });
+  }
+
+  /** 초안 저장. 게시한 버전에는 영향이 없다. 다른 사람이 먼저 저장했으면 409 */
+  Draft saveDraft(RecordContext ctx, UUID workflow, JsonNode definition, int modCount) {
+    workflowFor(ctx, workflow);
+    if (definition == null || !definition.isObject()) {
+      throw RecordErrors.badRequest("WORKFLOW_DEFINITION", Msg.of("server.workflow.invalid.json"));
+    }
+    String json = WorkflowValues.JSON.writeValueAsString(definition);
+    if (json.length() > MAX_DEFINITION) {
+      throw RecordErrors.badRequest(
+          "WORKFLOW_DEFINITION", Msg.of("server.workflow.definitionTooLarge"));
+    }
+    RecordContext system = system(ctx);
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          Optional<RecordData> existing = draftRecord(system, workflow);
+          RecordData saved;
+          if (existing.isEmpty()) {
+            if (modCount != 0) {
+              throw RecordErrors.modCountConflict();
+            }
+            saved = records.insert(system, DRAFT, Map.of("workflow", workflow, "definition", json));
+          } else {
+            if (modCount == 0) {
+              throw RecordErrors.modCountConflict();
+            }
+            saved =
+                records.update(
+                    system,
+                    DRAFT,
+                    existing.get().sysId(),
+                    Map.of("definition", json),
+                    modCount - 1,
+                    false);
+          }
+          return new Draft(definition, saved.modCount() + 1);
+        });
+  }
+
+  /** 정의 검사. definition이 없으면 초안 */
+  List<Problem> validate(RecordContext ctx, UUID workflow, JsonNode definition) {
+    JsonNode def = definition != null ? definition : draft(ctx, workflow).definition();
+    return compile(ctx, def).problems();
+  }
+
+  // ---------------------------------------------------------------- 게시
+
+  /**
+   * 게시 (admin). 초안 또는 이전 버전({@code fromVersion}, 되돌리기)으로 새 버전을 만든다. 검사에 실패하면 400. 초안으로 게시하면 초안을
+   * 지운다.
+   */
+  VersionInfo publish(RecordContext ctx, UUID workflow, String notes, Integer fromVersion) {
+    requireRole(ctx, ADMIN);
+    RecordData wf = workflowFor(ctx, workflow);
+    if (notes == null || notes.isBlank()) {
+      throw RecordErrors.validation(
+          List.of(new FieldError("notes", Msg.of("server.workflow.notesRequired"))));
+    }
+    RecordContext system = system(ctx);
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          jdbc.sql("SELECT 1 FROM \"sys_workflow\" WHERE \"sys_id\" = ? FOR UPDATE")
+              .param(workflow)
+              .query()
+              .listOfRows();
+          Optional<RecordData> draft = Optional.empty();
+          JsonNode definition;
+          if (fromVersion != null) {
+            definition =
+                versionRecord(system, workflow, fromVersion)
+                    .map(v -> parse((String) v.get("definition")))
+                    .orElseThrow(RecordErrors::recordNotFound);
+          } else {
+            draft = draftRecord(system, workflow);
+            definition =
+                draft
+                    .map(d -> parse((String) d.get("definition")))
+                    .orElseThrow(() ->
+                        RecordErrors.badRequest(
+                            "WORKFLOW_NO_DRAFT", Msg.of("server.workflow.noDraft")));
+          }
+          List<Problem> problems = compile(ctx, definition).problems();
+          if (!problems.isEmpty()) {
+            throw new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "WORKFLOW_INVALID",
+                Msg.of("server.workflow.invalid"),
+                problems.stream().map(p -> new FieldError(p.path(), p.message())).toList());
+          }
+          int number =
+              jdbc.sql(
+                      "SELECT coalesce(max(\"version\"), 0) + 1 FROM \"sys_workflow_version\""
+                          + " WHERE \"workflow\" = ?")
+                  .param(workflow)
+                  .query(Integer.class)
+                  .single();
+          // 게시한 사람의 Update Set에 캡처한다 (P-13 §9 이관)
+          RecordContext capture = ctx.elevated();
+          OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+          Map<String, Object> v = new HashMap<>();
+          v.put("workflow", workflow);
+          v.put("version", number);
+          v.put("definition", WorkflowValues.JSON.writeValueAsString(definition));
+          v.put("notes", notes.strip());
+          v.put("published_by", ctx.actor());
+          v.put("published_on", now);
+          v.put("sys_scope", wf.get("sys_scope"));
+          RecordData created = records.insert(capture, VERSION, v);
+          records.update(
+              capture, WORKFLOW, workflow, Map.of("current_version", created.sysId()), null, false);
+          draft.ifPresent(d -> records.delete(system, DRAFT, d.sysId(), null));
+          return info(created);
+        });
+  }
+
+  List<VersionInfo> versions(RecordContext ctx, UUID workflow) {
+    workflowFor(ctx, workflow);
+    return records
+        .query(
+            system(ctx),
+            VERSION,
+            EncodedQuery.parse("workflow=" + workflow + "^ORDERBYDESCversion"),
+            RecordService.MAX_LIMIT,
+            0,
+            DisplayMode.FALSE)
+        .rows()
+        .stream()
+        .map(r -> {
+          VersionInfo i = info(r);
+          return new VersionInfo(
+              i.sysId(), i.version(), i.notes(), i.publishedBy(), i.publishedOn(), null);
+        })
+        .toList();
+  }
+
+  VersionInfo version(RecordContext ctx, UUID workflow, int number) {
+    workflowFor(ctx, workflow);
+    return versionRecord(system(ctx), workflow, number)
+        .map(this::info)
+        .orElseThrow(RecordErrors::recordNotFound);
+  }
+
+  // ---------------------------------------------------------------- 시작
+
+  /**
+   * 수동·API 시작 (P-13 §4.2). 트리거의 Role, 대상 레코드 읽기 권한과 조건, 입력 변수를 검사한다.
+   *
+   * @param integration OAuth 연계 호출 여부 (트리거의 source 검사)
+   */
+  public UUID start(
+      RecordContext ctx,
+      Published wf,
+      String tableName,
+      UUID document,
+      Map<String, Object> inputs,
+      boolean integration) {
+    // 검사·실행 기록·첫 작업을 한 트랜잭션으로 (스크립트에서 부르면 그 트랜잭션에 참여한다)
+    return tenantJdbc.inTenant(
+        ctx.tenant(), j -> startInTransaction(ctx, wf, tableName, document, inputs, integration));
+  }
+
+  private UUID startInTransaction(
+      RecordContext ctx,
+      Published wf,
+      String tableName,
+      UUID document,
+      Map<String, Object> inputs,
+      boolean integration) {
+    Trigger trigger = wf.program().trigger();
+    if (!trigger.startable()) {
+      throw RecordErrors.badRequest(
+          "WORKFLOW_NOT_STARTABLE", Msg.of("server.workflow.notStartable", wf.name()));
+    }
+    if (!canStart(ctx, trigger)) {
+      throw RecordErrors.forbidden();
+    }
+    if (("ui".equals(trigger.source()) && integration)
+        || ("api".equals(trigger.source()) && !integration)) {
+      throw RecordErrors.forbidden();
+    }
+    TableMeta table = null;
+    RecordData record = null;
+    if (trigger.table() != null) {
+      if (tableName == null || document == null) {
+        throw RecordErrors.badRequest(
+            "WORKFLOW_RECORD_REQUIRED", Msg.of("server.workflow.recordRequired"));
+      }
+      table = records.table(ctx, tableName);
+      if (!appliesTo(trigger, table)) {
+        throw RecordErrors.badRequest(
+            "WORKFLOW_RECORD_REQUIRED", Msg.of("server.workflow.recordRequired"));
+      }
+      // 사용자가 읽을 수 있는 레코드여야 한다. 조건 검사와 실행 기록에는 전체 값을 쓴다
+      records
+          .get(ctx, table.name(), document, DisplayMode.FALSE)
+          .orElseThrow(RecordErrors::recordNotFound);
+      record =
+          records
+              .get(system(ctx), table.name(), document, DisplayMode.FALSE)
+              .orElseThrow(RecordErrors::recordNotFound);
+      if (!conditions.matches(ctx, table, trigger.condition(), record, "Workflow " + wf.name())) {
+        throw new ApiException(
+            HttpStatus.CONFLICT, "WORKFLOW_CONDITION", Msg.of("server.workflow.condition"));
+      }
+    } else if (tableName != null || document != null) {
+      throw RecordErrors.badRequest(
+          "WORKFLOW_NO_RECORD", Msg.of("server.workflow.noRecordExpected"));
+    }
+    ObjectNode variables = variables(wf.program().variables(), inputs);
+    WorkflowRuns.Outcome outcome =
+        runs.start(
+            ctx.tenant(),
+            new WorkflowRuns.Start(
+                wf, trigger.type(), table, record, null, variables, ctx.userSysId(), ctx.actor()));
+    if (outcome.run() == null) {
+      throw switch (outcome.skipped()) {
+        case RUNNING ->
+            new ApiException(
+                HttpStatus.CONFLICT, "WORKFLOW_RUNNING", Msg.of("server.workflow.running"));
+        case NO_RUN_USER ->
+            RecordErrors.badRequest("WORKFLOW_RUN_AS", Msg.of("server.workflow.runAsRequired"));
+        default ->
+            new ApiException(
+                HttpStatus.CONFLICT, "WORKFLOW_TOO_DEEP", Msg.of("server.workflow.tooDeep"));
+      };
+    }
+    return outcome.run();
+  }
+
+  /** 시작할 수 있게 켜 두고 게시한 워크플로우. 시작 권한은 {@link #start}가 트리거의 Role로 검사한다 */
+  Published startable(RecordContext ctx, UUID workflow) {
+    return cache
+        .find(ctx.tenant(), workflow)
+        .orElseThrow(() ->
+            new ApiException(
+                HttpStatus.CONFLICT, "WORKFLOW_NOT_ACTIVE", Msg.of("server.workflow.notActive")));
+  }
+
+  /** 스크립트용: 이름으로. 읽기 권한과 관계없이 트리거의 Role로 판단한다 */
+  public Published publishedByName(RecordContext ctx, String name) {
+    return cache
+        .findByName(ctx.tenant(), name)
+        .orElseThrow(() ->
+            new ApiException(
+                HttpStatus.CONFLICT, "WORKFLOW_NOT_ACTIVE", Msg.of("server.workflow.notActive")));
+  }
+
+  /** 폼용: 레코드의 실행과 지금 시작할 수 있는 수동 워크플로우 */
+  RecordStatus recordStatus(RecordContext ctx, String tableName, UUID document) {
+    TableMeta table = records.table(ctx, tableName);
+    records
+        .get(ctx, table.name(), document, DisplayMode.FALSE)
+        .orElseThrow(RecordErrors::recordNotFound);
+    RecordContext system = system(ctx);
+    RecordData record =
+        records.get(system, table.name(), document, DisplayMode.FALSE).orElseThrow();
+    Map<UUID, String> names = new HashMap<>();
+    List<RunSummary> list = new ArrayList<>();
+    for (RecordData r :
+        records
+            .query(
+                system,
+                RUN,
+                EncodedQuery.parse("document=" + document + "^ORDERBYDESCstarted_on"),
+                100,
+                0,
+                DisplayMode.FALSE)
+            .rows()) {
+      UUID wf = (UUID) r.get("workflow");
+      String name =
+          names.computeIfAbsent(
+              wf,
+              id ->
+                  records
+                      .get(system, WORKFLOW, id, DisplayMode.FALSE)
+                      .map(w -> (String) w.get("name"))
+                      .orElse(null));
+      list.add(
+          new RunSummary(
+              r.sysId(),
+              wf,
+              name,
+              (String) r.get("status"),
+              (String) r.get("stage"),
+              (OffsetDateTime) r.get("started_on")));
+    }
+    List<Startable> manual = new ArrayList<>();
+    for (Published p : cache.active(ctx.tenant())) {
+      Trigger t = p.program().trigger();
+      if (!Program.MANUAL.equals(t.type()) || !appliesTo(t, table) || !canStart(ctx, t)) {
+        continue;
+      }
+      try {
+        if (conditions.matches(ctx, table, t.condition(), record, "Workflow " + p.name())) {
+          manual.add(new Startable(p.sysId(), p.name()));
+        }
+      } catch (RuntimeException e) {
+        // 조건 오류는 버튼을 보여 주지 않는다 (시작할 때 오류로 알린다)
+      }
+    }
+    return new RecordStatus(list, manual);
+  }
+
+  // ---------------------------------------------------------------- 도움
+
+  /** 트리거의 Role 중 하나. 비우면 admin만 */
+  static boolean canStart(RecordContext ctx, Trigger trigger) {
+    if (ctx.system() || ctx.hasRole(ADMIN)) {
+      return true;
+    }
+    return trigger.roles().stream().anyMatch(ctx::hasRole);
+  }
+
+  static boolean appliesTo(Trigger trigger, TableMeta table) {
+    return trigger.includeChildren()
+        ? table.hierarchy().contains(trigger.table())
+        : table.name().equals(trigger.table());
+  }
+
+  /** 입력 변수: 선언한 이름만, 필수 검사, 타입 변환 */
+  static ObjectNode variables(List<Variable> declared, Map<String, Object> inputs) {
+    Map<String, Object> in = inputs == null ? Map.of() : inputs;
+    Set<String> names = new HashSet<>();
+    List<FieldError> errors = new ArrayList<>();
+    ObjectNode out = WorkflowValues.JSON.createObjectNode();
+    for (Variable v : declared) {
+      names.add(v.name());
+      Object raw = in.get(v.name());
+      if (raw == null || (raw instanceof String s && s.isBlank())) {
+        if (v.mandatory()) {
+          errors.add(
+              new FieldError(
+                  "inputs." + v.name(), Msg.of("server.workflow.invalid.required", v.name())));
+        }
+        out.putNull(v.name());
+        continue;
+      }
+      try {
+        switch (v.type()) {
+          case "integer" -> out.put(v.name(), Long.parseLong(String.valueOf(raw).strip()));
+          case "boolean" -> {
+            String b = String.valueOf(raw).strip();
+            if (!b.equals("true") && !b.equals("false")) {
+              throw new IllegalArgumentException(b);
+            }
+            out.put(v.name(), Boolean.parseBoolean(b));
+          }
+          case "reference" -> out.put(v.name(), UUID.fromString(String.valueOf(raw)).toString());
+          default -> {
+            if (raw instanceof Map || raw instanceof List) {
+              throw new IllegalArgumentException("object");
+            }
+            out.put(v.name(), String.valueOf(raw));
+          }
+        }
+      } catch (IllegalArgumentException e) {
+        errors.add(
+            new FieldError(
+                "inputs." + v.name(), Msg.of("server.workflow.invalid.value", v.name())));
+      }
+    }
+    for (String k : in.keySet()) {
+      if (!names.contains(k)) {
+        errors.add(new FieldError("inputs." + k, Msg.of("server.workflow.unknownInput", k)));
+      }
+    }
+    if (!errors.isEmpty()) {
+      throw RecordErrors.validation(errors);
+    }
+    return out;
+  }
+
+  private WorkflowCompiler.Result compile(RecordContext ctx, JsonNode definition) {
+    Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
+    Set<String> roles = new HashSet<>();
+    tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc ->
+            roles.addAll(
+                jdbc.sql("SELECT \"name\" FROM \"sys_user_role\"").query(String.class).list()));
+    return WorkflowCompiler.compile(definition, new Lookup(tables::get, roles));
+  }
+
+  /** 사용자가 읽을 수 있는 워크플로우 정의 + workflow_admin (없으면 404) */
+  private RecordData workflowFor(RecordContext ctx, UUID workflow) {
+    requireRole(ctx, WORKFLOW_ADMIN);
+    return records
+        .get(ctx, WORKFLOW, workflow, DisplayMode.FALSE)
+        .orElseThrow(RecordErrors::recordNotFound);
+  }
+
+  private static void requireRole(RecordContext ctx, String role) {
+    if (!ctx.system() && !ctx.hasRole(ADMIN) && !ctx.hasRole(role)) {
+      throw RecordErrors.forbidden();
+    }
+  }
+
+  private Optional<RecordData> draftRecord(RecordContext system, UUID workflow) {
+    return records
+        .query(system, DRAFT, EncodedQuery.parse("workflow=" + workflow), 1, 0, DisplayMode.FALSE)
+        .rows()
+        .stream()
+        .findFirst();
+  }
+
+  private Optional<RecordData> versionRecord(RecordContext system, UUID workflow, int number) {
+    return records
+        .query(
+            system,
+            VERSION,
+            EncodedQuery.parse("workflow=" + workflow + "^version=" + number),
+            1,
+            0,
+            DisplayMode.FALSE)
+        .rows()
+        .stream()
+        .findFirst();
+  }
+
+  private VersionInfo info(RecordData r) {
+    return new VersionInfo(
+        r.sysId(),
+        ((Number) r.get("version")).intValue(),
+        (String) r.get("notes"),
+        (String) r.get("published_by"),
+        (OffsetDateTime) r.get("published_on"),
+        parse((String) r.get("definition")));
+  }
+
+  private static JsonNode emptyDefinition(String table) {
+    ObjectNode def = WorkflowValues.JSON.createObjectNode();
+    ObjectNode trigger = def.putObject("trigger");
+    trigger.put("type", table == null ? Program.API : Program.RECORD_CREATED);
+    if (table != null) {
+      trigger.put("table", table);
+    }
+    def.putArray("variables");
+    def.putArray("stages");
+    return def;
+  }
+
+  static RecordContext system(RecordContext ctx) {
+    return RecordContext.system(ctx.tenant(), ctx.actor());
+  }
+
+  static JsonNode parse(String json) {
+    if (json == null) {
+      return tools.jackson.databind.node.JsonNodeFactory.instance.nullNode();
+    }
+    try {
+      return WorkflowValues.JSON.readTree(json);
+    } catch (JacksonException e) {
+      throw new IllegalStateException("Stored workflow JSON is not valid");
+    }
+  }
+}
