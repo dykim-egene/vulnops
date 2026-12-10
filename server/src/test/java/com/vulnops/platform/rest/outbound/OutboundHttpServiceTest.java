@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sun.net.httpserver.HttpServer;
+import com.vulnops.common.DryRun;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +71,20 @@ class OutboundHttpServiceTest {
   private static OutboundHttpService.Request get(String url, String allowlist) {
     return new OutboundHttpService.Request(
         "GET", URI.create(url), Map.of(), null, null, 5000, allowlist);
+  }
+
+  @Test
+  void dryRunDoesNotSendAndNotesOnlyTheAddress() {
+    OutboundHttpService prod = new OutboundHttpService(new OutboundProperties(false, true));
+    List<DryRun.Effect> effects = new ArrayList<>();
+    OutboundHttpService.Response r =
+        DryRun.run(
+            effects, () -> prod.execute(get("https://unlisted.example/path?token=secret", "")));
+    assertThat(r.status()).isEqualTo(200);
+    assertThat(r.body()).isEmpty();
+    assertThat(effects)
+        .containsExactly(new DryRun.Effect("outbound", "https://unlisted.example/path", "GET"));
+    assertThat(DryRun.active()).isFalse();
   }
 
   @Test

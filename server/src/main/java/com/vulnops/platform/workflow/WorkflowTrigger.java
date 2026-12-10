@@ -1,5 +1,6 @@
 package com.vulnops.platform.workflow;
 
+import com.vulnops.common.DryRun;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordContext.CaptureMode;
@@ -46,6 +47,7 @@ class WorkflowTrigger implements RecordWriteListener {
       RecordData previous,
       RecordData current) {
     if (ctx.packageApply()
+        || DryRun.active() // 모의 실행 중에는 다른 워크플로우를 시작하지 않는다 (P-13 §14.2)
         || ctx.captureMode() == CaptureMode.NONE
         || table.name().startsWith(WorkflowService.WORKFLOW)) {
       return;

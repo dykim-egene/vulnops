@@ -1,0 +1,197 @@
+import { useMutation } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { ApiError } from '../../api/http';
+import { simulateWorkflow, type SimulationResult, type WorkflowDefinition } from '../../api/workflow';
+import { t, type MessageKey } from '../../shared/i18n';
+import { runStateLabel } from './labels';
+import styles from './workflow.module.css';
+
+const EFFECTS: Record<string, MessageKey> = {
+  outbound: 'workflow.sim.effect.outbound',
+  email: 'workflow.sim.effect.email',
+  job: 'workflow.sim.effect.job',
+};
+
+const json = (v: unknown): string => (v === null || v === undefined ? '' : JSON.stringify(v, null, 2));
+
+function parseObject(text: string): Record<string, unknown> | null {
+  if (!text.trim()) return {};
+  try {
+    const v: unknown = JSON.parse(text);
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 모의 실행 (P-13 §10): 지금 편집 중인 정의를 기존 레코드나 넣은 값으로 끝까지 실행하고 모두 롤백한다. 외부 호출·메일·작업은 보내지 않고
+ * 목록으로만 보여 준다. 시험하는 사람의 권한으로 실행한다.
+ */
+export function SimulateDialog({
+  workflowId,
+  definition,
+  onResult,
+  onClose,
+}: {
+  workflowId: string;
+  definition: WorkflowDefinition;
+  onResult: (r: SimulationResult) => void;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+  const [sysId, setSysId] = useState('');
+  const [values, setValues] = useState('');
+  const [inputs, setInputs] = useState('');
+  const parsedValues = parseObject(values);
+  const parsedInputs = parseObject(inputs);
+  const hasTable = !!definition.trigger.table;
+  const run = useMutation({
+    mutationFn: () =>
+      simulateWorkflow(workflowId, {
+        definition,
+        sys_id: sysId.trim() || undefined,
+        values: parsedValues ?? {},
+        inputs: parsedInputs ?? {},
+      }),
+    onSuccess: onResult,
+  });
+  const r = run.data;
+
+  return (
+    <div className={styles.backdrop}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog}>
+        <h2 id={titleId}>{t('workflow.sim.title')}</h2>
+        <p className={styles.muted}>{t('workflow.sim.hint')}</p>
+        {hasTable && (
+          <>
+            <label>
+              {t('workflow.sim.sysId')}
+              <input value={sysId} onChange={(e) => setSysId(e.target.value)} placeholder={t('workflow.sim.sysIdHint')} />
+            </label>
+            <label>
+              {sysId.trim() ? t('workflow.sim.changes') : t('workflow.sim.newValues')}
+              <textarea rows={3} value={values} onChange={(e) => setValues(e.target.value)} placeholder='{"priority": 1}' />
+              {parsedValues === null && <span className={styles.error}>{t('workflow.sim.invalidJson')}</span>}
+            </label>
+          </>
+        )}
+        {(definition.variables ?? []).length > 0 && (
+          <label>
+            {t('workflow.sim.inputs')}
+            <textarea rows={3} value={inputs} onChange={(e) => setInputs(e.target.value)} placeholder='{"reason": "test"}' />
+            {parsedInputs === null && <span className={styles.error}>{t('workflow.sim.invalidJson')}</span>}
+          </label>
+        )}
+        <div className={styles.buttons}>
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={run.isPending || parsedValues === null || parsedInputs === null}
+            onClick={() => run.mutate()}
+          >
+            {t('workflow.sim.run')}
+          </button>
+          <button type="button" onClick={onClose}>
+            {t('common.close')}
+          </button>
+        </div>
+        {run.isError && (
+          <div role="alert">
+            <p>{run.error instanceof ApiError ? run.error.message : String(run.error)}</p>
+            {run.error instanceof ApiError && run.error.errors.length > 0 && (
+              <ul>
+                {run.error.errors.map((e) => (
+                  <li key={e.field}>
+                    <code>{e.field}</code> {e.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {r && <SimulationReport result={r} />}
+      </div>
+    </div>
+  );
+}
+
+function SimulationReport({ result: r }: { result: SimulationResult }) {
+  if (!r.started) return <p role="status">{t('workflow.sim.notStarted')}</p>;
+  return (
+    <div role="status" aria-label={t('workflow.sim.result')}>
+      <p>
+        <strong>{t('workflow.sim.status', { status: runStateLabel(r.status) })}</strong>
+        {r.timed_out && <span className={styles.error}> {t('workflow.sim.timedOut')}</span>}
+      </p>
+      {r.error && <pre className={styles.error}>{r.error}</pre>}
+      {r.run_as && <p className={styles.muted}>{t('workflow.sim.runAs', { user: r.run_as })}</p>}
+      {(r.system_steps ?? []).length > 0 && (
+        <p className={styles.muted}>
+          {t('workflow.sim.systemSteps', {
+            steps: (r.system_steps ?? []).join(', '),
+          })}
+        </p>
+      )}
+      <h3>{t('workflow.sim.steps')}</h3>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>{t('workflow.field.id')}</th>
+            <th>{t('workflow.field.status')}</th>
+            <th>{t('workflow.sim.stepInputs')}</th>
+            <th>{t('workflow.sim.stepOutputs')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {r.steps.map((s, i) => (
+            <tr key={`${s.step_id}:${i}`}>
+              <td>
+                {s.step_id}
+                <div className={styles.muted}>{s.action ?? s.step_type}</div>
+              </td>
+              <td className={s.status === 'error' ? styles.error : undefined}>
+                {runStateLabel(s.status)}
+                {s.error && <pre>{s.error}</pre>}
+              </td>
+              <td>
+                <pre>{json(s.inputs)}</pre>
+              </td>
+              <td>
+                <pre>{json(s.outputs)}</pre>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>{t('workflow.sim.recordChanges')}</h3>
+      {(r.changes ?? []).length === 0 ? (
+        <p className={styles.muted}>{t('workflow.sim.none')}</p>
+      ) : (
+        <ul>
+          {(r.changes ?? []).map((c) => (
+            <li key={`${c.table}:${c.sys_id}`}>
+              <code>
+                {c.operation} {c.table}
+              </code>{' '}
+              <span className={styles.muted}>{c.sys_id}</span>
+              {c.fields && Object.keys(c.fields).length > 0 && <pre>{json(c.fields)}</pre>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <h3>{t('workflow.sim.effects')}</h3>
+      {(r.effects ?? []).length === 0 ? (
+        <p className={styles.muted}>{t('workflow.sim.none')}</p>
+      ) : (
+        <ul>
+          {(r.effects ?? []).map((e, i) => (
+            <li key={i}>
+              {t(EFFECTS[e.kind] ?? 'workflow.sim.effect.job')}: <code>{e.target}</code> {e.summary}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

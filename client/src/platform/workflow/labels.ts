@@ -1,0 +1,43 @@
+import type { ActionName, Step, TriggerType, WorkflowStatus } from '../../api/workflow';
+import { t, type MessageKey } from '../../shared/i18n';
+
+const TRIGGERS: Record<TriggerType, MessageKey> = {
+  record_created: 'workflow.trigger.record_created',
+  record_updated: 'workflow.trigger.record_updated',
+  record_created_or_updated: 'workflow.trigger.record_created_or_updated',
+  manual: 'workflow.trigger.manual',
+  api: 'workflow.trigger.api',
+};
+
+const STATUSES: Record<WorkflowStatus, MessageKey> = {
+  draft: 'workflow.status.draft',
+  published: 'workflow.status.published',
+  inactive: 'workflow.status.inactive',
+};
+
+const ACTION_LABELS: Record<ActionName, MessageKey> = {
+  lookup_record: 'workflow.action.lookup_record',
+  lookup_records: 'workflow.action.lookup_records',
+  create_record: 'workflow.action.create_record',
+  update_record: 'workflow.action.update_record',
+  delete_record: 'workflow.action.delete_record',
+};
+
+const RUN_STATES: Record<string, MessageKey> = {
+  running: 'workflow.run.running',
+  completed: 'workflow.run.completed',
+  cancelled: 'workflow.run.cancelled',
+  error: 'workflow.run.error',
+};
+
+export const triggerLabel = (type: TriggerType): string => t(TRIGGERS[type] ?? 'workflow.trigger.api');
+export const statusLabel = (s: WorkflowStatus): string => t(STATUSES[s]);
+export const actionLabel = (a: ActionName): string => t(ACTION_LABELS[a]);
+export const runStateLabel = (s: string | undefined): string => (s && RUN_STATES[s] ? t(RUN_STATES[s]) : (s ?? ''));
+
+/** 카드에 보이는 스텝 이름 */
+export function stepLabel(step: Step): string {
+  if (step.type === 'if') return t('workflow.step.if');
+  if (step.type === 'end') return step.state === 'cancelled' ? t('workflow.step.endCancelled') : t('workflow.step.end');
+  return actionLabel(step.action);
+}

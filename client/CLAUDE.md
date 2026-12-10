@@ -11,6 +11,7 @@ src/
 │   ├── form/       # 범용 폼 렌더러 (form JSON + UI Policy + Client Script)
 │   ├── script/     # Client Script Worker 샌드박스, form API 브리지
 │   ├── designer/   # 폼 디자이너
+│   ├── workflow/   # 워크플로우 목록·설계 화면·모의 실행 (P-13)
 │   ├── fields/     # 딕셔너리 타입별 필드 컴포넌트 (string, reference, choice, journal, script ...)
 │   └── admin/      # 딕셔너리, ACL, 스크립트, Update Set, REST Explorer 관리 화면
 └── shared/         # 공통 UI, hooks, utils

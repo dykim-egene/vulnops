@@ -1,5 +1,6 @@
 package com.vulnops.platform.job;
 
+import com.vulnops.common.DryRun;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.tenant.TenantJdbc;
@@ -50,6 +51,7 @@ public class JobQueue {
   }
 
   private boolean enqueue(RecordContext ctx, JobRequest request, int depth) {
+    DryRun.note("job", request.type(), request.name());
     JobHandler handler = worker.getObject().handler(request.type());
     if (handler == null) {
       throw new IllegalArgumentException("unknown job type: " + request.type());

@@ -1,5 +1,6 @@
 package com.vulnops.platform.workflow;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.FieldMeta;
@@ -85,9 +86,118 @@ final class WorkflowCompiler {
   private Trigger trigger;
   private TableMeta table;
   private final Set<String> variables = new HashSet<>();
+  private final List<Variable> declared = new ArrayList<>();
+
+  /** 스텝 id → 액션 이름 또는 if (값 목록의 타입을 정할 때) */
+  private final Map<String, String> kinds = new java.util.LinkedHashMap<>();
+
+  /** lookup_record 스텝 id → 조회한 테이블 (values.필드의 타입) */
+  private final Map<String, String> lookupTables = new HashMap<>();
+
+  /** 값 목록을 구할 스텝 (그 스텝 앞에서 쓸 수 있는 값). null이면 정의 끝 */
+  private String at;
+
+  private Available available;
 
   private WorkflowCompiler(Lookup lookup) {
     this.lookup = lookup;
+  }
+
+  // ------------------------------------------------------------------ 값 목록 (설계 화면 값 선택기)
+
+  /** 값 선택기 한 줄: {@code {{path}}}로 넣는다 */
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  record Value(String path, String type, String label, String reference) {}
+
+  /** 한 위치에서 쓸 수 있는 값의 재료 */
+  record Available(
+      Trigger trigger,
+      TableMeta table,
+      List<Variable> variables,
+      Map<String, String> steps,
+      Map<String, String> lookupTables) {
+
+    List<Value> values(Lookup lookup) {
+      List<Value> out = new ArrayList<>();
+      if (trigger != null && trigger.table() != null) {
+        fields(out, "record", table);
+        if (trigger.onRecord()) {
+          fields(out, "trigger.record", table);
+          if (trigger.onUpdate()) {
+            fields(out, "trigger.previous", table);
+          }
+        }
+      }
+      for (Variable v : variables) {
+        out.add(new Value("variables." + v.name(), v.type(), v.name(), null));
+      }
+      out.add(new Value("run.sys_id", "string", null, null));
+      out.add(new Value("run.started_by", "reference", null, "sys_user"));
+      out.add(new Value("run.started_on", "date_time", null, null));
+      out.add(new Value("run.table_name", "string", null, null));
+      out.add(new Value("run.document", "string", null, null));
+      for (Map.Entry<String, String> e : steps.entrySet()) {
+        String p = "steps." + e.getKey() + ".";
+        switch (e.getValue()) {
+          case "if" -> out.add(new Value(p + "branch", "string", null, null));
+          case "lookup_record" -> {
+            String t = lookupTables.get(e.getKey());
+            out.add(new Value(p + "found", "boolean", null, null));
+            out.add(new Value(p + "sys_id", "reference", null, t));
+            TableMeta meta = t == null || lookup.tables() == null ? null : lookup.tables().apply(t);
+            fields(out, p + "values", meta);
+          }
+          case "lookup_records" -> {
+            out.add(new Value(p + "count", "integer", null, null));
+            out.add(new Value(p + "sys_ids", "list", null, null));
+          }
+          default -> out.add(new Value(p + "sys_id", "string", null, null));
+        }
+      }
+      return out;
+    }
+
+    /** 일반 필드만. 비밀 필드는 넣지 않는다 */
+    private static void fields(List<Value> out, String prefix, TableMeta t) {
+      if (t == null) {
+        return;
+      }
+      t.allFields().stream()
+          .filter(f -> f.active() && f.type().hasColumn() && !f.type().isSecret())
+          .sorted(java.util.Comparator.comparing(FieldMeta::element))
+          .forEach(f ->
+              out.add(
+                  new Value(
+                      prefix + "." + f.element(), f.internalType(), f.label(), f.reference())));
+    }
+  }
+
+  /**
+   * 스텝 {@code step} 앞에서 쓸 수 있는 값 (P-13 §3.2). 뒤 스텝의 값은 넣지 않고 비밀 필드는 빼며 정의에 문제가 있어도 아는 데까지 돌려준다.
+   * step이 없거나 정의에 없으면 정의 끝에서 쓸 수 있는 값.
+   */
+  static List<Value> values(JsonNode definition, Lookup lookup, String step) {
+    WorkflowCompiler c = new WorkflowCompiler(lookup);
+    c.at = step;
+    if (definition != null && definition.isObject()) {
+      c.trigger(definition.path("trigger"));
+      c.variables(definition.path("variables"));
+      c.stages(definition.path("stages"));
+    }
+    c.snapshot();
+    return c.available.values(lookup);
+  }
+
+  private void snapshot() {
+    if (available == null) {
+      available =
+          new Available(
+              trigger,
+              table,
+              List.copyOf(declared),
+              new java.util.LinkedHashMap<>(kinds),
+              Map.copyOf(lookupTables));
+    }
   }
 
   static Result compile(JsonNode definition, Lookup lookup) {
@@ -216,7 +326,9 @@ final class WorkflowCompiler {
       if (!VARIABLE_TYPES.contains(type)) {
         invalid(path + ".type", type);
       }
-      out.add(new Variable(name, type, v.path("mandatory").asBoolean()));
+      Variable variable = new Variable(name, type, v.path("mandatory").asBoolean());
+      out.add(variable);
+      declared.add(variable);
     }
     return out;
   }
@@ -278,6 +390,9 @@ final class WorkflowCompiler {
       return false;
     }
     String id = text(s.path("id"));
+    if (at != null && at.equals(id)) {
+      snapshot();
+    }
     if (id == null) {
       required(path + ".id");
     } else if (!ID.matcher(id).matches()) {
@@ -375,6 +490,10 @@ final class WorkflowCompiler {
     }
     if (id != null) {
       outputs.put(id, ACTIONS.get(name));
+      kinds.put(id, name);
+      if ("lookup_record".equals(name) && tableName != null && !tableName.contains("{{")) {
+        lookupTables.put(id, tableName);
+      }
     }
     code.add(new Action(id, name, inputs, s.path("run_as_system").asBoolean()));
   }
@@ -391,9 +510,14 @@ final class WorkflowCompiler {
     List<Branch> branches = new ArrayList<>();
     if (id != null) {
       outputs.put(id, Set.of("branch"));
+      kinds.put(id, "if");
     }
     boolean allEnd = true;
+    // 가지끼리는 서로의 출력을 쓸 수 없다. 각 가지는 if 앞의 값에서 시작하고, if 뒤에는 모든 가지의 출력을 합친다
+    Scope before = scope();
+    Scope after = scope();
     for (int i = 0; i < list.size(); i++) {
+      before.restore(this);
       JsonNode b = list.get(i);
       String p = path + ".branches[" + i + "]";
       String match = defaulted(b.path("match"), "all");
@@ -432,19 +556,50 @@ final class WorkflowCompiler {
       }
       int target = code.size();
       allEnd &= steps(p + ".steps", b.path("steps"));
+      after.add(scope());
       jumps.add(code.size());
       code.add(null);
       branches.add(new Branch(match, comparisons, recordCondition, target));
     }
     int elseTarget = code.size();
     JsonNode otherwise = s.path("else");
+    before.restore(this);
     allEnd &= steps(path + ".else", otherwise) && otherwise.isArray() && !otherwise.isEmpty();
+    after.add(scope());
+    after.restore(this);
     int end = code.size();
     for (int j : jumps) {
       code.set(j, new Jump(end));
     }
     code.set(at, new If(id, branches, elseTarget));
     return allEnd;
+  }
+
+  /** 지금 위치에서 쓸 수 있는 스텝 출력 (if 가지마다 따로 둔다) */
+  private record Scope(
+      Map<String, Set<String>> outputs,
+      Map<String, String> kinds,
+      Map<String, String> lookupTables) {
+
+    void add(Scope other) {
+      outputs.putAll(other.outputs);
+      kinds.putAll(other.kinds);
+      lookupTables.putAll(other.lookupTables);
+    }
+
+    void restore(WorkflowCompiler c) {
+      c.outputs.clear();
+      c.outputs.putAll(outputs);
+      c.kinds.clear();
+      c.kinds.putAll(kinds);
+      c.lookupTables.clear();
+      c.lookupTables.putAll(lookupTables);
+    }
+  }
+
+  private Scope scope() {
+    return new Scope(
+        new HashMap<>(outputs), new java.util.LinkedHashMap<>(kinds), new HashMap<>(lookupTables));
   }
 
   // ------------------------------------------------------------------ 값

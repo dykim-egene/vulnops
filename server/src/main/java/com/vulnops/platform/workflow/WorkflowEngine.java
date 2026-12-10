@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -148,29 +149,79 @@ class WorkflowEngine implements JobHandler {
               || ((Number) run.get("position")).intValue() != position) {
             return null; // 취소했거나 이미 처리한 작업
           }
-          try {
-            tenantJdbc.inSavepoint(tenant, j -> new Execution(system, run).advance());
-          } catch (RuntimeException e) {
-            log.warn(
-                "Workflow run {} of {} failed: {}", runId, tenant, e.getClass().getSimpleName());
-            try {
-              tenantJdbc.inSavepoint(
-                  tenant,
-                  j -> {
-                    new Execution(system, run).fail(null, null, null, null, e);
-                    return null;
-                  });
-            } catch (RuntimeException again) {
-              // 실패 기록도 저장할 수 없으면 상태만 바꿔 실행이 running으로 남지 않게 한다
-              Map<String, Object> v = new HashMap<>();
-              v.put("status", WorkflowRuns.ERROR);
-              v.put("error", "Internal error: " + again.getClass().getSimpleName());
-              v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
-              records.update(system, WorkflowService.RUN, runId, v, null, false);
-            }
-          }
+          advanceOrFail(system, run);
           return null;
         });
+  }
+
+  /** 다음 액션까지 진행한다. 실패하면 실행을 error로 남긴다 */
+  private void advanceOrFail(RecordContext system, RecordData run) {
+    TenantKey tenant = system.tenant();
+    UUID runId = run.sysId();
+    try {
+      tenantJdbc.inSavepoint(tenant, j -> new Execution(system, run).advance());
+    } catch (RuntimeException e) {
+      log.warn("Workflow run {} of {} failed: {}", runId, tenant, e.getClass().getSimpleName());
+      try {
+        tenantJdbc.inSavepoint(
+            tenant,
+            j -> {
+              new Execution(system, run).fail(null, null, null, null, e);
+              return null;
+            });
+      } catch (RuntimeException again) {
+        // 실패 기록도 저장할 수 없으면 상태만 바꿔 실행이 running으로 남지 않게 한다
+        Map<String, Object> v = new HashMap<>();
+        v.put("status", WorkflowRuns.ERROR);
+        v.put("error", "Internal error: " + again.getClass().getSimpleName());
+        v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
+        records.update(system, WorkflowService.RUN, runId, v, null, false);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- 모의 실행
+
+  /** 모의 실행 하나 (P-13 §10): 초안 프로그램, 모은 스텝 기록, 끝낼 시각 */
+  static final class Simulation {
+    final Program program;
+    final long deadlineNanos;
+    final List<ObjectNode> steps = new ArrayList<>();
+    boolean timedOut;
+
+    Simulation(Program program, Duration limit) {
+      this.program = program;
+      this.deadlineNanos = System.nanoTime() + limit.toNanos();
+    }
+  }
+
+  private static final ThreadLocal<Simulation> SIMULATION = new ThreadLocal<>();
+
+  /**
+   * 모의 실행: 실행 하나를 호출자의 트랜잭션에서 끝까지 이어서 진행한다 (작업을 등록하지 않는다). 모든 스텝은 실행 사용자(시험하는 사람)로 실행하고 {@code
+   * run_as_system}은 무시한다. 롤백은 호출자 몫이다.
+   */
+  void simulate(RecordContext system, UUID runId, Simulation sim) {
+    SIMULATION.set(sim);
+    try {
+      while (true) {
+        RecordData run =
+            records.get(system, WorkflowService.RUN, runId, DisplayMode.FALSE).orElseThrow();
+        if (!WorkflowRuns.RUNNING.equals(run.get("status"))) {
+          return;
+        }
+        if (System.nanoTime() > sim.deadlineNanos) {
+          sim.timedOut = true;
+          new Execution(system, run)
+              .fail(
+                  null, "limit", null, null, new JobFailedException("The test run took too long"));
+          return;
+        }
+        advanceOrFail(system, run);
+      }
+    } finally {
+      SIMULATION.remove();
+    }
   }
 
   /** 실행 하나를 다음 액션까지 진행한다 */
@@ -198,7 +249,9 @@ class WorkflowEngine implements JobHandler {
     }
 
     Void advance() {
-      Program program = cache.program(tenant, (UUID) run.get("version"));
+      Simulation sim = SIMULATION.get();
+      Program program =
+          sim != null ? sim.program : cache.program(tenant, (UUID) run.get("version"));
       List<Instruction> code = program.code();
       while (true) {
         if (position >= code.size()) {
@@ -286,7 +339,9 @@ class WorkflowEngine implements JobHandler {
       stepsRun++;
       position++;
       save(Map.of());
-      queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position));
+      if (SIMULATION.get() == null) {
+        queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position));
+      }
     }
 
     /** 스텝 입력 치환. 조회 query는 조건을 바꾸지 못하게 따로 치환한다 */
@@ -353,7 +408,10 @@ class WorkflowEngine implements JobHandler {
         throw new JobFailedException("The run has no user to run as");
       }
       RecordContext user = users.byId(tenant, runAs);
-      return asSystem ? RecordContext.system(tenant, user.actor()) : user;
+      // 모의 실행은 시험하는 사람의 권한을 넘지 않는다 (P-13 §10)
+      return asSystem && SIMULATION.get() == null
+          ? RecordContext.system(tenant, user.actor())
+          : user;
     }
 
     private RecordData record() {
@@ -362,7 +420,9 @@ class WorkflowEngine implements JobHandler {
       if (document == null || table == null) {
         return null;
       }
-      return records.get(system, table, document, DisplayMode.FALSE).orElse(null);
+      // 모의 실행은 시험하는 사람이 읽을 수 있는 필드만 값으로 쓴다 (P-13 §10)
+      RecordContext reader = SIMULATION.get() != null ? runUser(false) : system;
+      return records.get(reader, table, document, DisplayMode.FALSE).orElse(null);
     }
 
     private WorkflowValues values() {
@@ -397,6 +457,9 @@ class WorkflowEngine implements JobHandler {
       v.put("error", error);
       v.put("ended_on", OffsetDateTime.now(ZoneOffset.UTC));
       save(v);
+      if (SIMULATION.get() != null) {
+        return; // 모의 실행은 롤백한다. 별도 트랜잭션인 syslog에도 남기지 않는다
+      }
       syslog.write(
           tenant,
           system.actor(),
@@ -444,6 +507,19 @@ class WorkflowEngine implements JobHandler {
       v.put("started_on", now);
       v.put("ended_on", now);
       records.insert(system, WorkflowService.STEP_RUN, v);
+      Simulation sim = SIMULATION.get();
+      if (sim != null) {
+        ObjectNode n = WorkflowValues.JSON.createObjectNode();
+        n.put("step_id", stepId == null ? "-" : stepId);
+        n.put("step_type", type);
+        n.put("action", action);
+        n.put("status", status);
+        n.set("inputs", inputs == null ? null : WorkflowService.parse(capped(inputs, MAX_VALUE)));
+        n.set(
+            "outputs", outputs == null ? null : WorkflowService.parse(capped(outputs, MAX_VALUE)));
+        n.put("error", error);
+        sim.steps.add(n);
+      }
     }
 
     private String workflowName() {

@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest.outbound;
 
+import com.vulnops.common.DryRun;
 import com.vulnops.common.Msg;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
@@ -171,6 +172,17 @@ public class OutboundHttpService {
     if (!METHODS.contains(method)) {
       throw new OutboundException(
           "INVALID_REQUEST", Msg.of("server.rest.method.unsupportedNamed", req.method()));
+    }
+    if (DryRun.active()) {
+      // 모의 실행: 보내지 않고 정해 둔 응답 (P-13 §10). 쿼리·헤더·본문은 적지 않는다 (비밀값이 있을 수 있다)
+      URI u = req.uri();
+      DryRun.note(
+          "outbound",
+          u == null
+              ? null
+              : u.getScheme() + "://" + u.getHost() + (u.getPath() == null ? "" : u.getPath()),
+          method);
+      return new Response(200, "", Map.of());
     }
     URI uri = check(req.uri() == null ? null : req.uri().toString(), req.allowlist());
     HttpUriRequestBase request = new HttpUriRequestBase(method, uri);
