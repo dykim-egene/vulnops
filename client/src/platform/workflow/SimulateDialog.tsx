@@ -1,15 +1,22 @@
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { ApiError } from '../../api/http';
-import { simulateWorkflow, type SimulationResult, type WorkflowDefinition } from '../../api/workflow';
+import { APPROVAL_RESULTS, simulateWorkflow, type ApprovalResultName, type SimulationResult, type WorkflowDefinition } from '../../api/workflow';
 import { t, type MessageKey } from '../../shared/i18n';
 import { runStateLabel } from './labels';
+import { allSteps } from './model';
 import styles from './workflow.module.css';
 
 const EFFECTS: Record<string, MessageKey> = {
   outbound: 'workflow.sim.effect.outbound',
   email: 'workflow.sim.effect.email',
   job: 'workflow.sim.effect.job',
+};
+
+const RESULTS: Record<ApprovalResultName, MessageKey> = {
+  approved: 'workflow.approval.result.approved',
+  rejected: 'workflow.approval.result.rejected',
+  withdrawn: 'workflow.approval.result.withdrawn',
 };
 
 const json = (v: unknown): string => (v === null || v === undefined ? '' : JSON.stringify(v, null, 2));
@@ -43,6 +50,9 @@ export function SimulateDialog({
   const [sysId, setSysId] = useState('');
   const [values, setValues] = useState('');
   const [inputs, setInputs] = useState('');
+  const [outcomes, setOutcomes] = useState<Record<string, string>>({});
+  const [approvals, setApprovals] = useState<Record<string, ApprovalResultName>>({});
+  const human = allSteps(definition).filter((s) => s.type === 'user_task' || s.type === 'approval');
   const parsedValues = parseObject(values);
   const parsedInputs = parseObject(inputs);
   const hasTable = !!definition.trigger.table;
@@ -53,6 +63,8 @@ export function SimulateDialog({
         sys_id: sysId.trim() || undefined,
         values: parsedValues ?? {},
         inputs: parsedInputs ?? {},
+        outcomes,
+        approvals,
       }),
     onSuccess: onResult,
   });
@@ -82,6 +94,39 @@ export function SimulateDialog({
             <textarea rows={3} value={inputs} onChange={(e) => setInputs(e.target.value)} placeholder='{"reason": "test"}' />
             {parsedInputs === null && <span className={styles.error}>{t('workflow.sim.invalidJson')}</span>}
           </label>
+        )}
+        {human.length > 0 && (
+          <fieldset>
+            <legend>{t('workflow.sim.human')}</legend>
+            {human.map((s) =>
+              s.type === 'user_task' ? (
+                <label key={s.id}>
+                  {t('workflow.sim.outcomeOf', { step: s.id })}
+                  <select value={outcomes[s.id] ?? ''} onChange={(e) => setOutcomes({ ...outcomes, [s.id]: e.target.value })}>
+                    {s.outcomes.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label || o.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : s.type === 'approval' ? (
+                <label key={s.id}>
+                  {t('workflow.sim.resultOf', { step: s.id })}
+                  <select
+                    value={approvals[s.id] ?? 'approved'}
+                    onChange={(e) => setApprovals({ ...approvals, [s.id]: e.target.value as ApprovalResultName })}
+                  >
+                    {APPROVAL_RESULTS.map((r) => (
+                      <option key={r} value={r}>
+                        {t(RESULTS[r])}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null,
+            )}
+          </fieldset>
         )}
         <div className={styles.buttons}>
           <button

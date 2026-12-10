@@ -1,6 +1,9 @@
 package com.vulnops.platform.workflow;
 
+import com.vulnops.common.ApiException;
+import com.vulnops.common.DryRun;
 import com.vulnops.common.SysIds;
+import com.vulnops.platform.approval.ApprovalService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.job.JobQueue;
 import com.vulnops.platform.record.DisplayMode;
@@ -19,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -68,9 +72,16 @@ class WorkflowRuns {
   private final JobQueue queue;
   private final SyslogWriter syslog;
   private final TenantJdbc tenantJdbc;
+  private final ObjectProvider<ApprovalService> approvals;
 
-  WorkflowRuns(RecordService records, JobQueue queue, SyslogWriter syslog, TenantJdbc tenantJdbc) {
+  WorkflowRuns(
+      RecordService records,
+      JobQueue queue,
+      SyslogWriter syslog,
+      TenantJdbc tenantJdbc,
+      ObjectProvider<ApprovalService> approvals) {
     this.tenantJdbc = tenantJdbc;
+    this.approvals = approvals;
     this.records = records;
     this.queue = queue;
     this.syslog = syslog;
@@ -206,17 +217,50 @@ class WorkflowRuns {
                 0,
                 DisplayMode.FALSE)
             .rows();
-    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     for (RecordData r : active) {
+      cancel(system, r, true);
+    }
+    return active.size();
+  }
+
+  /** 실행을 취소한다: 열린 작업도 취소하고, {@code cancelApproval}이면 기다리던 결재도 취소한다 (결과를 다시 받지 않는다) */
+  void cancel(RecordContext system, RecordData run, boolean cancelApproval) {
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    records.update(
+        system,
+        WorkflowService.RUN,
+        run.sysId(),
+        Map.of("status", CANCELLED, "ended_on", now),
+        null,
+        false);
+    for (RecordData t :
+        records
+            .query(
+                system,
+                WorkflowService.TASK,
+                EncodedQuery.parse("run=" + run.sysId() + "^state=" + WorkflowTasks.OPEN),
+                RecordService.MAX_LIMIT,
+                0,
+                DisplayMode.FALSE)
+            .rows()) {
       records.update(
           system,
-          WorkflowService.RUN,
-          r.sysId(),
-          Map.of("status", CANCELLED, "ended_on", now),
+          WorkflowService.TASK,
+          t.sysId(),
+          Map.of("state", WorkflowTasks.CANCELLED),
           null,
           false);
     }
-    return active.size();
+    if (cancelApproval && !DryRun.active()) {
+      String request = WorkflowEngine.waiting(run).path("request").asString(null);
+      if (request != null) {
+        try {
+          approvals.getObject().cancel(system, UUID.fromString(request), false);
+        } catch (ApiException e) {
+          // 이미 끝난 결재
+        }
+      }
+    }
   }
 
   void error(TenantKey tenant, String actor, Published wf, String message) {

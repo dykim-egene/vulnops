@@ -72,7 +72,13 @@ describe('워크플로우 목록', () => {
 
 describe('워크플로우 설계', () => {
   function serve(
-    opts: { onSave?: (body: unknown) => void; problems?: unknown[]; simulation?: SimulationResult; onPublish?: (body: unknown) => void } = {},
+    opts: {
+      onSave?: (body: unknown) => void;
+      problems?: unknown[];
+      simulation?: SimulationResult;
+      onPublish?: (body: unknown) => void;
+      onSimulate?: (body: unknown) => void;
+    } = {},
   ) {
     server.use(
       http.get(`/api/v1/table/sys_workflow/${WF}`, () =>
@@ -101,7 +107,10 @@ describe('워크플로우 설계', () => {
       http.post(`/api/v1/workflow/${WF}/values`, () =>
         HttpResponse.json({ result: { values: [{ path: 'record.short_description', type: 'string', label: 'Short description' }] } }),
       ),
-      http.post(`/api/v1/workflow/${WF}/simulate`, () => HttpResponse.json({ result: opts.simulation })),
+      http.post(`/api/v1/workflow/${WF}/simulate`, async ({ request }) => {
+        opts.onSimulate?.(await request.json());
+        return HttpResponse.json({ result: opts.simulation });
+      }),
       http.post(`/api/v1/workflow/${WF}/publish`, async ({ request }) => {
         opts.onPublish?.(await request.json());
         return HttpResponse.json({ result: { sys_id: 'v2', version: 2, notes: 'n', published_by: 'admin', published_on: null } }, { status: 201 });
@@ -155,6 +164,50 @@ describe('워크플로우 설계', () => {
     fireEvent.keyDown(id, { key: 'Enter' });
     expect(screen.getByRole('button', { name: card(t('workflow.action.update_record'), 'assign'), pressed: true })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: findCard() })).toBeInTheDocument();
+  });
+
+  it('작업 스텝의 담당자·결과를 설정하고 모의 실행에서 결과를 고른다', async () => {
+    let saved: { definition: WorkflowDefinition } | null = null;
+    let simulated: { outcomes?: Record<string, string> } | null = null;
+    serve({
+      onSave: (b) => (saved = b as typeof saved),
+      onSimulate: (b) => (simulated = b as typeof simulated),
+      simulation: { started: false, timed_out: false, system_steps: [], steps: [], changes: [], effects: [] },
+    });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.designer.addStep') }), { target: { value: 'user_task' } });
+    const panel = screen.getByRole('complementary', { name: t('workflow.designer.settings') });
+    fireEvent.change(within(panel).getByLabelText(t('workflow.task.label')), { target: { value: 'Review' } });
+    fireEvent.change(within(panel).getByLabelText(t('workflow.assignee.value')), { target: { value: 'Service Desk' } });
+    fireEvent.change(within(panel).getByLabelText(t('workflow.assignee.fallback')), { target: { value: 'Service Desk' } });
+    const first = within(panel).getByRole('group', { name: t('workflow.task.outcome', { n: 1 }) });
+    fireEvent.change(within(first).getByLabelText(t('workflow.field.label')), { target: { value: 'Done' } });
+    fireEvent.click(within(panel).getByRole('button', { name: t('workflow.task.addOutcome') }));
+    const second = within(panel).getByRole('group', { name: t('workflow.task.outcome', { n: 2 }) });
+    fireEvent.change(within(second).getByLabelText(t('workflow.field.label')), { target: { value: 'Return' } });
+    fireEvent.change(within(second).getByLabelText(t('workflow.goToStage.stage')), { target: { value: 'main' } });
+    fireEvent.click(within(second).getByLabelText(t('workflow.task.commentRequired')));
+    expect(screen.getByRole('button', { name: card(`${t('workflow.step.user_task')}: Review`, 'task'), pressed: true })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    expect((saved as unknown as { definition: WorkflowDefinition }).definition.stages[0]?.steps[1]).toEqual({
+      id: 'task',
+      type: 'user_task',
+      label: 'Review',
+      assignee: { type: 'group', value: 'Service Desk', fallback_group: 'Service Desk' },
+      outcomes: [
+        { id: 'done', label: 'Done' },
+        { id: 'outcome', label: 'Return', go_to_stage: 'main', comment_required: true },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.simulate') }));
+    fireEvent.change(screen.getByLabelText(t('workflow.sim.outcomeOf', { step: 'task' })), { target: { value: 'outcome' } });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.sim.run') }));
+    await waitFor(() => expect(simulated).not.toBeNull());
+    expect((simulated as unknown as { outcomes: Record<string, string> }).outcomes).toEqual({ task: 'outcome' });
   });
 
   it('검사 문제를 카드에 표시하고 고르면 설정 패널에 보여 준다', async () => {

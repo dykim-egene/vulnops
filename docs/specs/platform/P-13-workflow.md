@@ -326,6 +326,71 @@
 - 값 선택기와 검사에서 if의 가지끼리는 서로의 출력을 쓸 수 없다. if 뒤에서는 모든 가지의 출력을 쓸 수 있다(지나가지 않은 가지의 값은 비어 있다)
 - 30초(`statement_timeout` 포함)·스텝 2,000개 상한. 응답을 직접 정하는 기능은 저장한 시험과 함께 M8.4e
 
+### 14.3 M8.4c-1 상세 (2026-12-10 승인)
+M8.4c는 둘로 나눈다. **c-1**: 엔진(대기·재개)·단계·작업·결재 연결·담당자 지정·보호 필드·작업 API·설계 화면. **c-2**: 업무 폼 진행 표시줄·작업 버튼·내 작업 화면·목록의 현재 단계 컬럼. 하위 작업, 작업 기한, 스크립트 담당자 지정은 M8.4d.
+
+**정의 추가**
+```json
+{
+  "protected_fields": ["state"],
+  "stages": [{ "id": "triage", "label": "Triage", "enter_values": { "state": "2" }, "steps": [
+    { "id": "accept", "type": "user_task", "label": "Accept the incident",
+      "assignee": { "type": "rule", "pick": "group", "fallback_group": "Service Desk" },
+      "complete_when": "state=6",
+      "outcomes": [
+        { "id": "accept", "label": "Accept", "assign_to_me": true, "values": { "state": "3" } },
+        { "id": "return", "label": "Return", "comment_required": true, "go_to_stage": "triage",
+          "mandatory_fields": ["close_notes"] },
+        { "id": "forward", "label": "Forward", "choose_next": { "groups": ["Network", "Server"] } } ] },
+    { "id": "ok", "type": "approval", "template": "Risk acceptance",
+      "chosen": { "1": { "type": "field", "value": "requested_by.manager" } },
+      "on_approved": { "values": { "state": "6" } },
+      "on_rejected": { "go_to_stage": "triage" },
+      "on_withdrawn": { "go_to_stage": "triage" } },
+    { "id": "back", "type": "go_to_stage", "stage": "triage" } ] }]
+}
+```
+- `protected_fields`: 대상 테이블의 필드. 이 워크플로우의 실행이 진행 중(`running`·`waiting`)인 레코드에서 워크플로우가 아닌 저장(화면·REST·스크립트·BR)으로 바꾸면 409 `WORKFLOW_PROTECTED`. 레코드를 지우면 진행 중인 실행을 취소한다
+- 단계 `enter_values`: 단계에 들어갈 때(되돌아올 때도) 대상 레코드에 저장한다. 값에 `{{…}}`를 쓸 수 있다. 단계에 들어간 기록은 스텝 기록(`step_type=stage`)으로 남긴다 (진행 표시줄용)
+- `go_to_stage`(스텝·작업 결과·결재 결과): **앞 단계(지금 단계 포함)로만**. 실행당 10회를 넘으면 실행 오류. 앞으로 건너뛰기는 `if`로 한다
+- 워크플로우가 하는 저장(단계 값, 결과 값, 결재 결과 값, `assign_to_me`)은 실행 사용자의 이름으로 system 권한으로 한다. 작업에서 사람이 입력한 필드(`fields`)는 그 사람의 권한으로 저장한다(ACL·BR 검증 적용). 둘 중 하나라도 실패하면 작업은 완료되지 않는다
+
+**작업 `user_task`** (`sys_workflow_task`)
+- 만들면 실행은 `waiting`. 완료하면 같은 트랜잭션에서 결과를 저장하고 다음 스텝 작업을 등록한다
+- 결과: `id`·`label`(필수), `mandatory_fields`(완료 요청의 `fields`나 레코드에 값이 있어야 한다), `comment_required`, `values`, `go_to_stage`, `assign_to_me`(대상 레코드의 `assigned_to`를 완료한 사람으로), `choose_next`(다음 담당자를 고른다. `groups`로 고를 수 있는 그룹 제한)
+- `complete_when`: 대상 레코드를 저장했을 때 이 조건에 맞으면 결과 `condition`으로 완료한다(실행 사용자 이름)
+- 출력: `outcome`, `completed_by`, `comments`, `assigned_to`, `assignment_group`
+- 처리할 수 있는 사람: 담당자, (담당자가 없으면) 그룹 구성원, admin. 가져가기(claim)는 그룹 구성원이 담당자 없는 작업에. 두 명이 동시에 가져가면 한 명만 성공(409). 담당자 변경은 현재 담당자·그룹 관리자·admin
+
+**결재 `approval`**
+- `template`은 결재 양식 이름(이관용). `chosen`은 양식에서 "요청할 때 선택"으로 둔 차수별 결재자(담당자 지정 방식, 사용자로 풀리는 것만)
+- 요청자는 시작한 사람, 없으면 실행 사용자. 결과(`approved`·`rejected`·`withdrawn`)의 값 저장·이동은 결정과 같은 트랜잭션. 실패하면 결정도 저장되지 않는다. 워크플로우 밖에서 결재가 취소되면(문서 삭제 등) 실행도 취소
+- 출력: `result`, `request`, `last_approver`, `comments`
+
+**담당자 지정** (`assignee`)
+| `type` | `value` |
+|---|---|
+| `user` / `group` | 사용자 `user_name` / 그룹 이름 (이관용) |
+| `field` | 대상 레코드의 reference 필드 경로 (`assignment_group`, `requested_by.manager`, 한 단계까지) |
+| `role` | Role 이름. 그 Role을 가진 활성 사용자 중 진행 중 작업이 가장 적은 사람 |
+| `rule` | `sys_assignment_rule`을 `order` 순서로 검사해 처음 맞는 규칙의 그룹 |
+| `manual` | 앞 작업 결과의 `choose_next`로 고른 사용자·그룹 |
+- `pick`: `group`(그룹에만, 기본) / `least_busy`(그룹 구성원 중 진행 중 작업이 가장 적은 사람, 같으면 `user_name` 순)
+- 못 찾으면 `fallback_group`(작업은 필수, 게시 전 검사에서 그룹이 있는지 본다). 예비 그룹도 없으면 실행 오류
+- 대상 환경에 사용자·그룹이 없을 때 Update Set Preview 경고는 M8.4e(저장한 시험과 함께)로 미룬다
+
+**API** (`/api/v1/workflow/task`, 로그인 사용자)
+| 메서드 | 경로 | 요청 → 응답 |
+|---|---|---|
+| GET | `?filter=mine\|group\|done` | → `{tasks:[{sys_id, label, state, workflow, table_name, document, display, assigned_to, assignment_group, outcomes, created}], counts:{mine, group}}` |
+| POST | `/{id}/claim` | → 200. 담당자가 이미 있으면 409 `WORKFLOW_TASK_TAKEN` |
+| POST | `/{id}/assign` | `{user?, group?}` → 200 |
+| POST | `/{id}/complete` | `{outcome, comments?, fields?, next:{user?, group?}}` → 200. 검증 실패는 400(필드 오류) |
+- `GET /api/v1/workflow/record/{table}/{id}`에 `tasks`(이 레코드의 열린 작업과 내가 할 수 있는지)를 더한다. 진행 표시줄용 단계 기록은 c-2
+- 작업 테이블은 Table API로 workflow_admin만 읽고, 쓰기는 작업 API로만
+
+**모의 실행**: 요청에 `outcomes: {스텝 id: 결과 id}`, `approvals: {스텝 id: approved|rejected|withdrawn}`. 없으면 첫 결과·승인. 작업 레코드·결재 문서는 만들지 않고 시험하는 사람이 처리한 것으로 이어서 진행한다
+
 ## 15. 적용 예: 장애 처리
 | 단계 | 들어갈 때 | 사람 | 자동 액션 | 다음 |
 |---|---|---|---|---|
@@ -368,10 +433,10 @@
 - [x] 워크플로우끼리 서로 시작하는 순환이 제한에서 멈춤 (M8.4a)
 - [ ] 한 테넌트의 대량 실행이 다른 테넌트를 막지 않음
 ### 사람
-- [ ] 담당자 지정 6가지 방식과 예비 그룹, 그룹 작업을 두 명이 동시에 가져가면 한 명만 성공
-- [ ] 완료할 때 BR 검증에 실패하면 작업이 완료되지 않고 이유 표시
-- [ ] 결재 스텝이 문서를 만들고 승인·반려·회수 결과에 따라 이동, 결과의 필드 변경이 검증에 실패하면 결정도 저장되지 않음, 워크플로우 취소 시 결재 취소 (결재 규칙 자체는 P-23)
-- [ ] 되돌아가기 후 다시 진행, 진행 표시줄에 처리자와 시각 표시, 보호 필드 직접 변경 409
+- [ ] 담당자 지정 6가지 방식과 예비 그룹, 그룹 작업을 두 명이 동시에 가져가면 한 명만 성공 (M8.4c-1: 스크립트를 뺀 5가지·예비 그룹·가져가기 완료, 스크립트는 M8.4d)
+- [x] 완료할 때 BR 검증에 실패하면 작업이 완료되지 않고 이유 표시 (M8.4c-1)
+- [x] 결재 스텝이 문서를 만들고 승인·반려·회수 결과에 따라 이동, 결과의 필드 변경이 검증에 실패하면 결정도 저장되지 않음, 워크플로우 취소 시 결재 취소 (결재 규칙 자체는 P-23) (M8.4c-1)
+- [ ] 되돌아가기 후 다시 진행, 진행 표시줄에 처리자와 시각 표시, 보호 필드 직접 변경 409 (M8.4c-1: 되돌아가기·409 완료, 진행 표시줄은 c-2)
 ### 액션·권한
 - [ ] 스크립트 → REST → 출력값으로 레코드 변경, 실패 시 재시도와 `try` 처리
 - [ ] 스크립트 스텝이 실행 사용자의 ACL을 따르고 샌드박스를 벗어나지 못함, 비활성 사용자면 실패
@@ -390,6 +455,7 @@
 - 2026-12-08: 첫 초안(승인 중심) 작성·승인
 - 2026-12-08: 전면 개정 (사용자 요청). 트리거·액션·흐름 정의·게시·시험·관리 기능을 갖춘 서비스나우 수준의 워크플로우로 범위를 넓힘. 첫 초안의 승인 규칙은 P-23 §5와 §15.1에 유지
 - 2026-12-08: 승인 (사용자). 승인·반려는 별도 결재 기능(P-23)으로 분리해 연결한다. 작업 큐(M8.2)와 알림(M8.3)을 M8.4 앞으로 옮기고 Journal·첨부(M8.1)는 M14 뒤에 둔다. 설계 화면은 단계별 카드 방식(새 라이브러리 없음), 게시는 admin만
+- 2026-12-10: M8.4c 상세 확정 (사용자 승인, §14.3). c-1(서버·설계)과 c-2(업무 화면)로 나눈다. 하위 작업·작업 기한·스크립트 담당자 지정은 M8.4d. 보호 필드는 정의의 `protected_fields`로 두고 그 워크플로우의 실행이 진행 중인 레코드에만 적용한다. 작업 완료·결재 결과는 같은 트랜잭션에서 다음 스텝 작업을 등록한다(ADR-011). `go_to_stage`는 앞 단계로만 간다(값 선택기·검사의 "앞에서 나온 값" 규칙을 지키기 위해)
 - 2026-12-10: M8.4b 상세 확정·구현 (사용자 승인, §14.2). 모의 실행은 시험하는 사람의 권한으로 모든 스텝을 실행하고 `run_as`·`run_as_system`은 결과에 알리기만 한다. 외부 호출은 보내지 않고 `200`·빈 본문으로 대신하고 목록으로 보여 준다(오류로 처리하면 BR이 실패해 흐름이 실제와 달라진다). 실행 목록·상세 전용 화면은 M8.4e. 흐름 그림은 CSS 세로 그림(새 라이브러리 없음)
 - 2026-12-10: M8.4a 상세 확정·구현 (사용자 승인, §14.1). 수동 트리거의 폼 버튼은 진행 표시줄과 함께 M8.4c에 만들고 M8.4a는 서버 API만 둔다. 수동·API 트리거는 `roles`의 Role만 시작하고 비우면 admin만 (`run_as` 지정 워크플로우를 아무나 시작해 다른 사용자 권한으로 실행하는 것을 막기 위해). 설계 화면(M8.4b) 전에는 초안을 API로만 편집한다
 - 2026-12-10: 구현 세부. 실행은 정의를 명령 목록으로 펼쳐 위치만 기억한다(같은 버전 안에서 고정). 스텝 하나가 작업 하나이고 실패한 스텝은 savepoint로 그 스텝의 변경만 되돌린다. 초안 API의 `mod_count`는 초안이 없으면 0이다. system 저장(실행 사용자 없음)에서 시작하려면 워크플로우에 `run_as`가 있어야 하며 없으면 syslog에 남기고 시작하지 않는다

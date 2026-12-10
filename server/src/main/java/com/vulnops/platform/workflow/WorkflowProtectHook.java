@@ -1,0 +1,113 @@
+package com.vulnops.platform.workflow;
+
+import com.vulnops.common.ApiException;
+import com.vulnops.common.ApiException.FieldError;
+import com.vulnops.common.DryRun;
+import com.vulnops.common.Msg;
+import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordValidator;
+import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.record.pipeline.SchemaWriteHook;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+
+/**
+ * 진행 중인 실행이 있는 레코드 (P-13 §5·§14.3). 정의의 {@code protected_fields}는 워크플로우만 바꿀 수 있다 (409). 레코드를 저장하면
+ * {@code complete_when}에 맞는 작업을 완료하고, 지우면 진행 중인 실행을 취소한다.
+ */
+@Component
+class WorkflowProtectHook implements SchemaWriteHook {
+
+  private final WorkflowCache cache;
+  private final ObjectProvider<WorkflowTasks> tasks;
+  private final ObjectProvider<WorkflowRuns> runs;
+
+  WorkflowProtectHook(
+      WorkflowCache cache, ObjectProvider<WorkflowTasks> tasks, ObjectProvider<WorkflowRuns> runs) {
+    this.cache = cache;
+    this.tasks = tasks;
+    this.runs = runs;
+  }
+
+  @Override
+  public boolean supports(String table) {
+    return !table.startsWith("sys_workflow") && !table.startsWith("sys_approval");
+  }
+
+  @Override
+  public void beforeSave(Event e) {
+    if (e.operation() != Operation.WRITE
+        || e.previous() == null
+        || e.current() == null
+        || WorkflowEngine.workflowWriting()
+        || DryRun.active()) {
+      return;
+    }
+    List<UUID> versions =
+        e.jdbc()
+            .sql(
+                """
+                SELECT DISTINCT "version" FROM "sys_workflow_run"
+                 WHERE "document" = ? AND "status" IN ('running', 'waiting')
+                """)
+            .param(e.previous().sysId())
+            .query(UUID.class)
+            .list();
+    List<String> locked = new ArrayList<>();
+    for (UUID version : versions) {
+      for (String f : cache.program(e.ctx().tenant(), version).protectedFields()) {
+        if (!locked.contains(f) && changed(e.previous(), e.current(), f)) {
+          locked.add(f);
+        }
+      }
+    }
+    if (!locked.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          "WORKFLOW_PROTECTED",
+          Msg.of("server.workflow.protected"),
+          locked.stream()
+              .map(f -> new FieldError(f, Msg.of("server.workflow.protectedField")))
+              .toList());
+    }
+  }
+
+  @Override
+  public void afterSave(Event e) {
+    if (DryRun.active()) {
+      return;
+    }
+    RecordContext system = RecordContext.system(e.ctx().tenant(), e.ctx().actor());
+    if (e.operation() == Operation.DELETE) {
+      if (e.previous() != null && active(e, e.previous().sysId())) {
+        runs.getObject().cancelActive(system, null, e.previous().sysId());
+      }
+      return;
+    }
+    if (e.current() != null) {
+      tasks.getObject().completeByCondition(system, e.jdbc(), e.table(), e.current());
+    }
+  }
+
+  private static boolean active(Event e, UUID document) {
+    return e.jdbc()
+            .sql(
+                """
+                SELECT count(*) FROM "sys_workflow_run"
+                 WHERE "document" = ? AND "status" IN ('running', 'waiting')
+                """)
+            .param(document)
+            .query(Long.class)
+            .single()
+        > 0;
+  }
+
+  private static boolean changed(RecordData before, RecordData after, String field) {
+    return after.has(field) && RecordValidator.differs(before.get(field), after.get(field));
+  }
+}

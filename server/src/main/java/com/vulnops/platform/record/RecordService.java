@@ -87,6 +87,7 @@ public class RecordService {
           "sys_workflow_draft",
           "sys_workflow_run",
           "sys_workflow_step_run",
+          "sys_workflow_task",
           // Update Set 이관 상태 (P-07 §4): 상태 전이는 Update Set API로만
           "sys_remote_update_set",
           "sys_remote_update_entry",

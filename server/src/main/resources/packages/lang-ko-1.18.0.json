@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.17.0",
+    "version" : "1.18.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:dba4ad081e36329570df3997d3d60b3268e89ed136c0befec3758e8a0104ac1f"
+    "checksum" : "sha256:44c528cedc4fae35e46ecb5d37a5f3b30bcec07a65b1facc35d9cab5c868fbc1"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -4611,6 +4611,104 @@
       "value" : "skipped",
       "label" : "건너뜀",
       "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c631-7fac-a15b-2a7c4aead906",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "state",
+      "value" : "open",
+      "label" : "진행 중",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c633-770c-9a4d-6b39072d84ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "state",
+      "value" : "completed",
+      "label" : "완료",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c635-710a-b1a7-c1f8589a81d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "state",
+      "value" : "cancelled",
+      "label" : "취소",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c647-7dcd-9a6e-a503b4529b24",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c648-7552-93a5-809256193bf1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c652-73ea-bddf-76027bfa96c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "pick",
+      "value" : "group",
+      "label" : "그룹에만",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a25ede-c655-7fc8-93ec-300632a60d6f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "pick",
+      "value" : "least_busy",
+      "label" : "진행 중 작업이 가장 적은 구성원",
+      "sequence" : 20,
       "language" : "ko",
       "inactive" : false
     }
@@ -12744,6 +12842,248 @@
       "label" : "종료 일시"
     }
   }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c656-7c75-89bb-a4ca3a8534a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "",
+      "language" : "ko",
+      "label" : "워크플로우 작업"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c657-7872-9e85-25a05ed49e57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "run",
+      "language" : "ko",
+      "label" : "실행"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c658-7be4-8fdc-f648f73a835f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "workflow",
+      "language" : "ko",
+      "label" : "워크플로우"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c659-762e-ac69-e27b3990e20d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "step_id",
+      "language" : "ko",
+      "label" : "스텝"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c65b-76e4-9ad4-aa7c79e2c804",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "label",
+      "language" : "ko",
+      "label" : "작업"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c65c-79c5-8950-f2e6669b2f85",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "table_name",
+      "language" : "ko",
+      "label" : "테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c65d-781c-8c37-d49c03af709f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "document",
+      "language" : "ko",
+      "label" : "레코드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c65e-746b-bb4b-eafb12b3cac4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "state",
+      "language" : "ko",
+      "label" : "상태"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c660-771d-861e-1f2db76cd6d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "assigned_to",
+      "language" : "ko",
+      "label" : "담당자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c661-7507-a5b5-8e89b246b21c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "assignment_group",
+      "language" : "ko",
+      "label" : "담당 그룹"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c662-7d4e-993c-8d4cdaa6c004",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "outcome",
+      "language" : "ko",
+      "label" : "결과"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c663-702e-a25e-cee84fe269a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "comments",
+      "language" : "ko",
+      "label" : "의견"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c665-7bca-87ba-727869fcebf3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "completed_by",
+      "language" : "ko",
+      "label" : "처리한 사람"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c666-7765-a4a9-1429690a95c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "completed_on",
+      "language" : "ko",
+      "label" : "처리 일시"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c667-7fcb-a41b-e9439a6f7f87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "",
+      "language" : "ko",
+      "label" : "할당 규칙"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c668-7b4a-9d30-bb0f04c0022c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c66a-7260-a59c-c7a9b6bb5b65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "table_name",
+      "language" : "ko",
+      "label" : "테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c66b-7990-b5e5-5911e9ae8c95",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "condition",
+      "language" : "ko",
+      "label" : "조건"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c66c-78a1-9e4b-3338ca74e6b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c66d-7a25-9135-c9cc51b1d0a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "group",
+      "language" : "ko",
+      "label" : "그룹"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c66e-773c-8091-4dc8d05810e3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "pick",
+      "language" : "ko",
+      "label" : "할당 대상"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a25ede-c670-7052-aab7-cb4bf075abbb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "사용"
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a25060-0600-751d-b9bc-fd4378ecd87f",
     "action" : "INSERT_OR_UPDATE",
@@ -13881,6 +14221,30 @@
       "value" : "Workflow Step Runs",
       "language" : "ko",
       "label" : "워크플로우 스텝 실행"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25ede-c68b-753d-b537-2fffad77e5e4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Workflow Tasks",
+      "language" : "ko",
+      "label" : "워크플로우 작업"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a25ede-c68d-7366-b8c7-b19e17df2feb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Assignment Rules",
+      "language" : "ko",
+      "label" : "할당 규칙"
     }
   }, {
     "table" : "sys_ui_message",
@@ -26781,6 +27145,656 @@
       "key" : "workflow.action.duplicateField",
       "language" : "ko",
       "message" : "같은 필드가 두 번 이상 있습니다: {fields}. 마지막 값만 씁니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c68e-75c3-9c84-b336c00e004d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.group",
+      "language" : "ko",
+      "message" : "{0} 그룹이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c68f-7445-9056-576013c84b74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.stage",
+      "language" : "ko",
+      "message" : "{0} 단계는 지금 단계나 앞 단계가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c691-70fa-804d-39a7e462413a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.template",
+      "language" : "ko",
+      "message" : "{0} 결재 양식이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c692-76b2-a11c-2be00c230b8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.user",
+      "language" : "ko",
+      "message" : "{0} 사용자가 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c693-7e19-83df-a7a715b52cfd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.protected",
+      "language" : "ko",
+      "message" : "진행 중인 워크플로우가 관리하는 필드입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c694-7039-bd4f-167b411763ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.protectedField",
+      "language" : "ko",
+      "message" : "워크플로우가 진행 중일 때는 워크플로우만 바꿀 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c695-74a2-88f1-76d50750ee9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.assigneeRequired",
+      "language" : "ko",
+      "message" : "사용자나 그룹을 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c696-7f67-9ddf-88bedd34203b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.badAssignee",
+      "language" : "ko",
+      "message" : "이 사용자나 그룹은 고를 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c698-75d7-82b9-96fdc0094682",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.closed",
+      "language" : "ko",
+      "message" : "이미 완료했거나 취소한 작업입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c699-7f26-9e77-f346cc29f4a7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.commentRequired",
+      "language" : "ko",
+      "message" : "의견을 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c69a-72fc-89d7-2e7b647a5cf5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.mandatory",
+      "language" : "ko",
+      "message" : "작업을 완료하려면 값을 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c69c-7b82-ab48-a0de469f409d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.nextRequired",
+      "language" : "ko",
+      "message" : "다음 작업을 처리할 사람이나 그룹을 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c69d-7052-ab6c-1dee0a4b1e89",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.notYours",
+      "language" : "ko",
+      "message" : "이 작업을 처리할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c69e-75d6-876a-0a60c996d147",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.outcome",
+      "language" : "ko",
+      "message" : "작업 결과 중 하나를 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a0-7fb3-a9e6-1295633918c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.task.taken",
+      "language" : "ko",
+      "message" : "다른 사람이 이미 가져간 작업입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a1-77f2-9f65-0e4bfb1e7b47",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.addChosen",
+      "language" : "ko",
+      "message" : "결재자 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a3-7a3e-83c3-73ecf29308db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.approver",
+      "language" : "ko",
+      "message" : "결재자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a4-7cdb-a738-aef6196457bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.chosen",
+      "language" : "ko",
+      "message" : "요청할 때 고르는 결재자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a5-700f-b42a-94fa8ad1bcaa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.on.approved",
+      "language" : "ko",
+      "message" : "승인되면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a6-7a46-8758-e035b3b1dc6f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.on.rejected",
+      "language" : "ko",
+      "message" : "반려되면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a7-7d5b-a04b-a39eaf59cd96",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.on.withdrawn",
+      "language" : "ko",
+      "message" : "회수되면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6a9-735e-a11f-fc08111fdb72",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.order",
+      "language" : "ko",
+      "message" : "결재 차수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6ab-71a0-b79b-10837848bd92",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.result.approved",
+      "language" : "ko",
+      "message" : "승인"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6ac-76e7-be48-f58c8b385128",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.result.rejected",
+      "language" : "ko",
+      "message" : "반려"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6ad-7fa5-aefb-6bb66b2b5a3c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.result.withdrawn",
+      "language" : "ko",
+      "message" : "회수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6af-7117-8fd5-9ccd0a0ea875",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.approval.template",
+      "language" : "ko",
+      "message" : "결재 양식 이름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b0-7215-9dba-a7ac8f0ebca4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.fallback",
+      "language" : "ko",
+      "message" : "예비 그룹"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b1-71a6-8aae-c18558e378b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.hint.field",
+      "language" : "ko",
+      "message" : "레코드의 참조 필드 (예: assignment_group, requested_by.manager)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b2-72fe-85b3-8bbcfe2a7d89",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.hint.group",
+      "language" : "ko",
+      "message" : "그룹 이름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b4-7fba-9da7-7c23cc4da9b7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.hint.role",
+      "language" : "ko",
+      "message" : "Role 이름. 진행 중 작업이 가장 적은 사람에게 할당"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b5-778e-966e-1a93c7f5eb2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.hint.user",
+      "language" : "ko",
+      "message" : "사용자 이름(user_name)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b6-75e5-b768-038809953edf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.legend",
+      "language" : "ko",
+      "message" : "담당자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b7-7c56-978c-48b2c0209120",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.pick",
+      "language" : "ko",
+      "message" : "그룹 안에서"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6b9-70e1-b6e6-2bd52019a391",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.pick.group",
+      "language" : "ko",
+      "message" : "그룹에만 할당"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6ba-72ba-bf4a-541782dc314c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.pick.least_busy",
+      "language" : "ko",
+      "message" : "진행 중 작업이 가장 적은 구성원"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6bb-7f17-a49c-1468414f726c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type",
+      "language" : "ko",
+      "message" : "지정 방식"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6bc-7c11-9276-5735b653e5a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.field",
+      "language" : "ko",
+      "message" : "레코드의 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6bd-72fb-b64f-5607a65c4fb3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.group",
+      "language" : "ko",
+      "message" : "그룹"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6be-710f-a185-b8df0c134534",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.manual",
+      "language" : "ko",
+      "message" : "앞 작업에서 고름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c0-7da2-b453-43b9dfbf558d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.role",
+      "language" : "ko",
+      "message" : "Role"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c1-7a5f-8367-0745da31ebf5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.rule",
+      "language" : "ko",
+      "message" : "할당 규칙"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c2-7f3d-9b8b-2ec9e1f7ecf8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.type.user",
+      "language" : "ko",
+      "message" : "사용자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c3-7859-a605-30aaf10292b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.assignee.value",
+      "language" : "ko",
+      "message" : "값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c4-7a76-8195-2071f8a2589d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.goToStage.none",
+      "language" : "ko",
+      "message" : "다음 스텝으로 계속"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c6-7462-8a69-42fc1e6406ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.goToStage.stage",
+      "language" : "ko",
+      "message" : "이동할 단계"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c7-73dc-a99e-a20a0362802d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.run.waiting",
+      "language" : "ko",
+      "message" : "대기 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6c8-7150-813f-5498d39ec5d2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.human",
+      "language" : "ko",
+      "message" : "작업 결과와 결재 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6ca-7099-b075-cc076f6d1b89",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.outcomeOf",
+      "language" : "ko",
+      "message" : "{step} 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6cb-7ae5-9847-be9162c3b99b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.resultOf",
+      "language" : "ko",
+      "message" : "{step} 결재 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6cc-7c5a-afdf-b11091d23f73",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.stage.enterValues",
+      "language" : "ko",
+      "message" : "단계에 들어갈 때 저장할 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6cd-72ac-bcb3-16a2a5879471",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.approval",
+      "language" : "ko",
+      "message" : "결재"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6cf-72a9-8134-06259b3e39b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.go_to_stage",
+      "language" : "ko",
+      "message" : "단계로 되돌아가기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d0-7bd4-807b-339ee6152686",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.user_task",
+      "language" : "ko",
+      "message" : "작업"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d1-716f-91be-673e255577cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.addOutcome",
+      "language" : "ko",
+      "message" : "결과 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d2-77a8-ab24-aa527f92f7f8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.assignToMe",
+      "language" : "ko",
+      "message" : "완료한 사람을 레코드 담당자로"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d4-72a2-8d19-b61c9e5e0eaa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.chooseGroups",
+      "language" : "ko",
+      "message" : "고를 수 있는 그룹 (비우면 모두)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d5-7992-b536-f5da64561689",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.chooseNext",
+      "language" : "ko",
+      "message" : "다음 작업 담당자를 고름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d6-70b2-b0c1-0984cedcc8c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.commentRequired",
+      "language" : "ko",
+      "message" : "의견 필수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d7-7c86-8b8b-4b4bd8aea301",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.completeWhen",
+      "language" : "ko",
+      "message" : "레코드가 조건에 맞으면 완료"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6d9-70c5-b03a-b651f3bd7861",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.label",
+      "language" : "ko",
+      "message" : "작업 이름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6da-7a89-bdf3-e3af6edd232b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.mandatoryFields",
+      "language" : "ko",
+      "message" : "값이 있어야 하는 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6db-7068-bfd4-4d777a44ff15",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.outcome",
+      "language" : "ko",
+      "message" : "결과 {n}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6dc-7eb0-8d1d-e75158a4f536",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.task.values",
+      "language" : "ko",
+      "message" : "레코드에 저장할 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6de-7326-b939-ecb55a3694b5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.protectedFields",
+      "language" : "ko",
+      "message" : "보호 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a25ede-c6df-7360-b0f5-3a2fcbf6a759",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.protectedFieldsHint",
+      "language" : "ko",
+      "message" : "실행이 진행 중일 때는 워크플로우만 이 필드를 바꿀 수 있습니다"
     }
   } ]
 }

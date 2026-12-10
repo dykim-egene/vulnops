@@ -45,6 +45,8 @@ public class WorkflowService {
   public static final String DRAFT = "sys_workflow_draft";
   public static final String RUN = "sys_workflow_run";
   public static final String STEP_RUN = "sys_workflow_step_run";
+  public static final String TASK = "sys_workflow_task";
+  public static final String ASSIGNMENT_RULE = "sys_assignment_rule";
 
   public static final String ADMIN = "admin";
   public static final String WORKFLOW_ADMIN = "workflow_admin";
@@ -76,7 +78,8 @@ public class WorkflowService {
 
   record Startable(@JsonProperty("sys_id") UUID sysId, String name) {}
 
-  record RecordStatus(List<RunSummary> runs, List<Startable> manual) {}
+  record RecordStatus(
+      List<RunSummary> runs, List<Startable> manual, List<WorkflowTasks.TaskView> tasks) {}
 
   private final RecordService records;
   private final DictionaryService dictionary;
@@ -539,7 +542,7 @@ public class WorkflowService {
         // 조건 오류는 버튼을 보여 주지 않는다 (시작할 때 오류로 알린다)
       }
     }
-    return new RecordStatus(list, manual);
+    return new RecordStatus(list, manual, List.of());
   }
 
   // ---------------------------------------------------------------- 도움
@@ -614,12 +617,58 @@ public class WorkflowService {
   WorkflowCompiler.Result compile(RecordContext ctx, JsonNode definition) {
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
     Set<String> roles = new HashSet<>();
+    Set<String> groups = new HashSet<>();
+    Set<String> users = new HashSet<>();
+    Set<String> templates = new HashSet<>();
     tenantJdbc.inTenant(
         ctx.tenant(),
-        jdbc ->
-            roles.addAll(
-                jdbc.sql("SELECT \"name\" FROM \"sys_user_role\"").query(String.class).list()));
-    return WorkflowCompiler.compile(definition, new Lookup(tables::get, roles));
+        jdbc -> {
+          roles.addAll(
+              jdbc.sql("SELECT \"name\" FROM \"sys_user_role\"").query(String.class).list());
+          // 담당자·결재 양식은 이름으로 저장한다 (이관). 정의에 쓴 이름만 확인한다
+          List<String> named = names(definition);
+          String[] arr = named.toArray(String[]::new);
+          groups.addAll(
+              jdbc.sql(
+                      "SELECT \"name\" FROM \"sys_user_group\" WHERE \"active\" AND \"name\" = ANY(?)")
+                  .param(arr)
+                  .query(String.class)
+                  .list());
+          users.addAll(
+              jdbc.sql(
+                      "SELECT \"user_name\" FROM \"sys_user\" WHERE \"active\" AND \"user_name\" = ANY(?)")
+                  .param(arr)
+                  .query(String.class)
+                  .list());
+          templates.addAll(
+              jdbc.sql(
+                      "SELECT \"name\" FROM \"sys_approval_template\" WHERE \"active\" AND \"name\" = ANY(?)")
+                  .param(arr)
+                  .query(String.class)
+                  .list());
+          return null;
+        });
+    return WorkflowCompiler.compile(
+        definition, new Lookup(tables::get, roles, groups, users, templates));
+  }
+
+  /** 정의 안의 모든 문자열 (이름 확인용) */
+  private static List<String> names(JsonNode node) {
+    List<String> out = new ArrayList<>();
+    if (node == null) {
+      return out;
+    }
+    if (node.isString()) {
+      out.add(node.asString());
+    } else if (node.isArray() || node.isObject()) {
+      for (JsonNode child : node) {
+        out.addAll(names(child));
+      }
+      if (out.size() > 10_000) {
+        return out.subList(0, 10_000);
+      }
+    }
+    return out;
   }
 
   /** 사용자가 읽을 수 있는 워크플로우 정의 + workflow_admin (없으면 404) */

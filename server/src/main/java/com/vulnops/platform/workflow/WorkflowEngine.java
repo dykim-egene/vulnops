@@ -2,6 +2,7 @@ package com.vulnops.platform.workflow;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.approval.ApprovalService;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.job.Job;
 import com.vulnops.platform.job.JobFailedException;
@@ -19,13 +20,17 @@ import com.vulnops.platform.script.ScriptConditions;
 import com.vulnops.platform.script.ScriptException;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.platform.workflow.Program.Action;
+import com.vulnops.platform.workflow.Program.Approval;
 import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.GoTo;
 import com.vulnops.platform.workflow.Program.If;
 import com.vulnops.platform.workflow.Program.Instruction;
 import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.Stage;
+import com.vulnops.platform.workflow.Program.UserTask;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import java.math.BigDecimal;
@@ -41,6 +46,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -79,6 +85,8 @@ class WorkflowEngine implements JobHandler {
   private final JobUserResolver users;
   private final JobQueue queue;
   private final SyslogWriter syslog;
+  private final WorkflowAssignment assignment;
+  private final ObjectProvider<ApprovalService> approvals;
 
   WorkflowEngine(
       TenantJdbc tenantJdbc,
@@ -88,7 +96,11 @@ class WorkflowEngine implements JobHandler {
       ScriptConditions conditions,
       JobUserResolver users,
       JobQueue queue,
-      SyslogWriter syslog) {
+      SyslogWriter syslog,
+      WorkflowAssignment assignment,
+      ObjectProvider<ApprovalService> approvals) {
+    this.assignment = assignment;
+    this.approvals = approvals;
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.cache = cache;
@@ -101,6 +113,85 @@ class WorkflowEngine implements JobHandler {
 
   static Current current() {
     return CURRENT.get();
+  }
+
+  private static final ThreadLocal<Boolean> WORKFLOW_WRITE = new ThreadLocal<>();
+
+  /** 워크플로우가 하는 저장 (보호 필드를 바꿀 수 있다, P-13 §5) */
+  static <T> T asWorkflow(java.util.function.Supplier<T> work) {
+    Boolean before = WORKFLOW_WRITE.get();
+    WORKFLOW_WRITE.set(Boolean.TRUE);
+    try {
+      return work.get();
+    } finally {
+      if (before == null) {
+        WORKFLOW_WRITE.remove();
+      } else {
+        WORKFLOW_WRITE.set(before);
+      }
+    }
+  }
+
+  /** 지금 저장이 워크플로우가 하는 저장인지 */
+  static boolean workflowWriting() {
+    return Boolean.TRUE.equals(WORKFLOW_WRITE.get()) || CURRENT.get() != null;
+  }
+
+  /** 실행 기록을 잠그고 읽는다 */
+  RecordData lock(RecordContext system, UUID runId) {
+    tenantJdbc.inTenant(
+        system.tenant(),
+        jdbc ->
+            jdbc.sql("SELECT 1 FROM \"sys_workflow_run\" WHERE \"sys_id\" = ? FOR UPDATE")
+                .param(runId)
+                .query()
+                .listOfRows());
+    return records.get(system, WorkflowService.RUN, runId, DisplayMode.FALSE).orElse(null);
+  }
+
+  /** 실행이 지금 이 스텝에서 기다리는지 (잠근 실행 기록) */
+  static boolean waitingAt(RecordData run, String stepId) {
+    if (run == null || !WorkflowRuns.WAITING.equals(run.get("status"))) {
+      return false;
+    }
+    JsonNode c = WorkflowService.parse((String) run.get("context"));
+    return c != null && stepId.equals(c.path("waiting").path("step").asString(null));
+  }
+
+  /** 기다리는 값 (작업·결재 문서 sys_id) */
+  static JsonNode waiting(RecordData run) {
+    JsonNode c = WorkflowService.parse((String) run.get("context"));
+    return c == null ? WorkflowValues.JSON.missingNode() : c.path("waiting");
+  }
+
+  Program program(RecordContext system, RecordData run) {
+    return cache.program(system.tenant(), (UUID) run.get("version"));
+  }
+
+  /**
+   * 기다리던 스텝을 마치고 다음 스텝 작업을 등록한다 (호출자의 트랜잭션, ADR-011 결정 2). 결과 값 저장이 실패하면 예외를 그대로 던져 호출자의 변경도 되돌린다.
+   *
+   * @param run {@link #lock}으로 잠근 실행 ({@link #waitingAt} 확인 후)
+   * @param extra 결과 값 외에 저장할 값 (예: {@code assigned_to})
+   * @param next 다음 작업 담당자로 고른 사용자·그룹 (manual), 없으면 null
+   */
+  void resume(
+      RecordContext system,
+      RecordData run,
+      String stepId,
+      String type,
+      ObjectNode outputs,
+      JsonNode values,
+      Map<String, Object> extra,
+      int target,
+      WorkflowAssignment.Assigned next) {
+    Execution e = new Execution(system, run);
+    e.complete(stepId, type, outputs, values, extra, target, next);
+    if (e.failed) {
+      return;
+    }
+    e.save(Map.of("status", WorkflowRuns.RUNNING));
+    queue.enqueue(system, request(e.workflowName(), run.sysId(), e.position));
   }
 
   static JobRequest request(String workflow, UUID run, int position) {
@@ -189,9 +280,21 @@ class WorkflowEngine implements JobHandler {
     final List<ObjectNode> steps = new ArrayList<>();
     boolean timedOut;
 
-    Simulation(Program program, Duration limit) {
+    /** 작업 스텝 id → 고른 결과 (없으면 첫 결과) */
+    final Map<String, String> outcomes;
+
+    /** 결재 스텝 id → 결과 (없으면 approved) */
+    final Map<String, String> approvals;
+
+    Simulation(
+        Program program,
+        Duration limit,
+        Map<String, String> outcomes,
+        Map<String, String> approvals) {
       this.program = program;
       this.deadlineNanos = System.nanoTime() + limit.toNanos();
+      this.outcomes = outcomes == null ? Map.of() : Map.copyOf(outcomes);
+      this.approvals = approvals == null ? Map.of() : Map.copyOf(approvals);
     }
   }
 
@@ -236,6 +339,9 @@ class WorkflowEngine implements JobHandler {
     private int stepsRun;
     private String stage;
 
+    /** {@link #complete}가 실행을 실패로 끝냈다 */
+    boolean failed;
+
     Execution(RecordContext system, RecordData run) {
       this.system = system;
       this.run = run;
@@ -270,9 +376,36 @@ class WorkflowEngine implements JobHandler {
         switch (code.get(position)) {
           case Stage s -> {
             stage = s.id();
+            stepRun(s.id(), "stage", null, "completed", null, null, null, null);
+            stepsRun++;
+            if (s.values() != null) {
+              try {
+                tenantJdbc.inSavepoint(tenant, j -> writeRecord(s.values(), Map.of()));
+              } catch (RuntimeException ex) {
+                fail(s.id(), "stage", null, s.values(), ex);
+                return null;
+              }
+            }
             position++;
           }
           case Jump j -> position = j.target();
+          case GoTo g -> {
+            ObjectNode out = WorkflowValues.JSON.createObjectNode();
+            out.put("stage", g.stage());
+            stepRun(g.id(), "go_to_stage", null, "completed", null, null, out, null);
+            stepsRun++;
+            if (!goBack(g.id(), g.target())) {
+              return null;
+            }
+          }
+          case UserTask t -> {
+            userTask(t);
+            return null;
+          }
+          case Approval a -> {
+            approval(a);
+            return null;
+          }
           case End e -> {
             stepRun(e.id(), "end", null, "completed", null, null, null, null);
             stepsRun++;
@@ -342,6 +475,232 @@ class WorkflowEngine implements JobHandler {
       if (SIMULATION.get() == null) {
         queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position));
       }
+    }
+
+    // -------------------------------------------------------------- 사람 (M8.4c)
+
+    private void userTask(UserTask t) {
+      Simulation sim = SIMULATION.get();
+      if (sim != null) {
+        // 모의 실행: 작업을 만들지 않고 시험하는 사람이 고른 결과로 처리한 것으로 한다
+        Outcome o = t.outcome(sim.outcomes.getOrDefault(t.id(), ""));
+        if (o == null) {
+          o = t.outcomes().getFirst();
+        }
+        RecordContext tester = runUser(false);
+        ObjectNode out = WorkflowValues.JSON.createObjectNode();
+        out.put("outcome", o.id());
+        out.put("completed_by", tester.userSysId() == null ? null : tester.userSysId().toString());
+        out.putNull("comments");
+        out.putNull("assigned_to");
+        out.putNull("assignment_group");
+        Map<String, Object> extra = new HashMap<>();
+        if (o.assignToMe() && tester.userSysId() != null) {
+          extra.put("assigned_to", tester.userSysId());
+        }
+        complete(t.id(), "user_task", out, o.values(), extra, o.target(), null);
+        if (!failed) {
+          save(Map.of());
+        }
+        return;
+      }
+      UUID task;
+      try {
+        task =
+            tenantJdbc.inSavepoint(
+                tenant,
+                j -> {
+                  JsonNode next = context.path("next_assignee");
+                  WorkflowAssignment.Assigned chosen =
+                      next.isObject()
+                          ? new WorkflowAssignment.Assigned(
+                              uuid(next.path("user")), uuid(next.path("group")))
+                          : null;
+                  WorkflowAssignment.Assigned a =
+                      assignment.task(system, j, t.assignee(), record(), chosen);
+                  Map<String, Object> v = new HashMap<>();
+                  v.put("run", id);
+                  v.put("workflow", run.get("workflow"));
+                  v.put("step_id", t.id());
+                  v.put("label", t.label());
+                  v.put("table_name", run.get("table_name"));
+                  v.put("document", run.get("document"));
+                  v.put("state", WorkflowTasks.OPEN);
+                  v.put("assigned_to", a.user());
+                  v.put("assignment_group", a.group());
+                  return records.insert(system, WorkflowService.TASK, v).sysId();
+                });
+      } catch (RuntimeException ex) {
+        fail(t.id(), "user_task", null, t.assignee(), ex);
+        return;
+      }
+      ObjectNode w = context.putObject("waiting");
+      w.put("step", t.id());
+      w.put("task", task.toString());
+      context.remove("next_assignee");
+      save(Map.of("status", WorkflowRuns.WAITING));
+    }
+
+    private void approval(Approval a) {
+      Simulation sim = SIMULATION.get();
+      if (sim != null) {
+        String result = sim.approvals.getOrDefault(a.id(), "approved");
+        if (!WorkflowCompiler.APPROVAL_RESULTS.contains(result)) {
+          result = "approved";
+        }
+        RecordContext tester = runUser(false);
+        ObjectNode out = WorkflowValues.JSON.createObjectNode();
+        out.put("result", result);
+        out.putNull("request");
+        out.put(
+            "last_approver",
+            "withdrawn".equals(result) || tester.userSysId() == null
+                ? null
+                : tester.userSysId().toString());
+        out.putNull("comments");
+        Program.ResultStep r = a.results().get(result);
+        complete(
+            a.id(),
+            "approval",
+            out,
+            r == null ? null : r.values(),
+            Map.of(),
+            r == null ? Program.NEXT : r.target(),
+            null);
+        if (!failed) {
+          save(Map.of());
+        }
+        return;
+      }
+      UUID request;
+      try {
+        request =
+            tenantJdbc.inSavepoint(
+                tenant,
+                j -> {
+                  UUID template =
+                      j.sql(
+                              "SELECT \"sys_id\" FROM \"sys_approval_template\" WHERE \"name\" = ?"
+                                  + " AND \"active\"")
+                          .param(a.template())
+                          .query(UUID.class)
+                          .optional()
+                          .orElseThrow(() ->
+                              new JobFailedException(
+                                  "The approval template " + a.template() + " does not exist"));
+                  Map<Integer, List<UUID>> chosen = new HashMap<>();
+                  if (a.chosen() != null) {
+                    RecordData record = record();
+                    for (Map.Entry<String, JsonNode> e : a.chosen().properties()) {
+                      chosen.put(
+                          Integer.parseInt(e.getKey()),
+                          assignment.approvers(system, j, e.getValue(), record));
+                    }
+                  }
+                  UUID startedBy = (UUID) run.get("started_by");
+                  RecordContext requester =
+                      users.byId(tenant, startedBy != null ? startedBy : (UUID) run.get("run_as"));
+                  return approvals
+                      .getObject()
+                      .request(
+                          requester,
+                          new ApprovalService.NewRequest(
+                              template,
+                              (String) run.get("table_name"),
+                              (UUID) run.get("document"),
+                              chosen,
+                              WorkflowApprovals.SOURCE,
+                              id));
+                });
+      } catch (RuntimeException ex) {
+        fail(a.id(), "approval", null, null, ex);
+        return;
+      }
+      ObjectNode w = context.putObject("waiting");
+      w.put("step", a.id());
+      w.put("request", request.toString());
+      save(Map.of("status", WorkflowRuns.WAITING));
+    }
+
+    /**
+     * 기다리던 스텝(또는 모의 실행의 작업·결재)을 마친다: 결과 값 저장, 스텝 기록, 다음 위치. 저장은 호출자의 트랜잭션에서 하고 실패하면 예외를 던진다(결정·완료도
+     * 저장되지 않게). 되돌아가기 상한을 넘으면 실행을 실패로 끝낸다.
+     */
+    void complete(
+        String stepId,
+        String type,
+        ObjectNode outputs,
+        JsonNode values,
+        Map<String, Object> extra,
+        int target,
+        WorkflowAssignment.Assigned next) {
+      // 결과 값에서 이 스텝의 출력을 쓸 수 있게 먼저 담는다
+      steps().set(stepId, outputs);
+      if (values != null || !extra.isEmpty()) {
+        writeRecord(values, extra);
+      }
+      stepRun(stepId, type, null, "completed", null, null, outputs, null);
+      stepsRun++;
+      context.remove("waiting");
+      if (next != null) {
+        ObjectNode n = context.putObject("next_assignee");
+        n.put("user", next.user() == null ? null : next.user().toString());
+        n.put("group", next.group() == null ? null : next.group().toString());
+      }
+      if (target == Program.NEXT) {
+        position++;
+      } else if (!goBack(stepId, target)) {
+        failed = true;
+      }
+    }
+
+    /** 앞 단계로 돌아간다. 상한을 넘으면 실행을 실패로 끝내고 false */
+    private boolean goBack(String stepId, int target) {
+      int returns = context.path("returns").asInt(0) + 1;
+      if (returns > WorkflowCompiler.MAX_RETURNS) {
+        fail(
+            stepId,
+            "limit",
+            null,
+            null,
+            new JobFailedException(
+                "The run went back to an earlier stage more than "
+                    + WorkflowCompiler.MAX_RETURNS
+                    + " times"));
+        return false;
+      }
+      context.put("returns", returns);
+      position = target;
+      return true;
+    }
+
+    /** 워크플로우가 대상 레코드에 저장한다: 실행 사용자 이름으로 system 권한 (모의 실행은 시험하는 사람의 권한) */
+    private Void writeRecord(JsonNode values, Map<String, Object> extra) {
+      UUID document = (UUID) run.get("document");
+      String table = (String) run.get("table_name");
+      if (document == null || table == null) {
+        throw RecordErrors.badRequest("WORKFLOW_NO_RECORD", Msg.of("server.workflow.noRecord"));
+      }
+      Map<String, Object> v = new LinkedHashMap<>();
+      if (values != null) {
+        JsonNode resolved = values().resolve(values);
+        for (Map.Entry<String, JsonNode> e : resolved.properties()) {
+          v.put(e.getKey(), WorkflowActions.plain(e.getValue()));
+        }
+      }
+      v.putAll(extra);
+      RecordContext user = runUser(false);
+      RecordContext writer =
+          SIMULATION.get() != null ? user : RecordContext.system(tenant, user.actor());
+      return asWorkflow(() -> {
+        records.update(writer, table, document, v, null, false);
+        return null;
+      });
+    }
+
+    private static UUID uuid(JsonNode n) {
+      String v = WorkflowCompiler.text(n);
+      return v == null ? null : UUID.fromString(v);
     }
 
     /** 스텝 입력 치환. 조회 query는 조건을 바꾸지 못하게 따로 치환한다 */
@@ -475,7 +834,7 @@ class WorkflowEngine implements JobHandler {
                       + error)));
     }
 
-    private void save(Map<String, Object> extra) {
+    void save(Map<String, Object> extra) {
       Map<String, Object> v = new HashMap<>(extra);
       v.put("position", position);
       v.put("steps_run", stepsRun);
@@ -522,7 +881,7 @@ class WorkflowEngine implements JobHandler {
       }
     }
 
-    private String workflowName() {
+    String workflowName() {
       return records
           .get(system, WorkflowService.WORKFLOW, (UUID) run.get("workflow"), DisplayMode.FALSE)
           .map(r -> (String) r.get("name"))

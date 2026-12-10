@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.19.0",
+    "version" : "1.20.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:00da8838e7f81af23a0628721a7e5d2ad0bee05490882089fe852c50f523d929"
+    "checksum" : "sha256:de9dfce7d093c31921966514304d53b9f3854a54035b453e12cec6afc42aaf08"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -3444,6 +3444,126 @@
       "description" : "Workflow versions, drafts and runs: workflow_admin reads; only the workflow engine writes (P-13 §14.1)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c671-7f04-b9ae-eaf8b0eef914",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow tasks: workflow_admin reads; people complete them through the workflow task API (P-13 §14.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c673-7105-afda-ad90a58c47d2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow tasks: workflow_admin reads; people complete them through the workflow task API (P-13 §14.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c676-75ae-9b46-7aeb89397179",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c678-75d8-be2e-bd9750cb4be6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c67b-777c-95f2-39dd60bcf614",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c67d-7573-a2bb-1dc7081d8f42",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c680-750c-9891-65712db3479e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25ede-c682-70be-b2fc-6467cdc5106e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_assignment_rule.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -5889,6 +6009,78 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a25da0-4720-7c49-bd2f-e9eaf9ba532c",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c672-768c-90af-64993b9e59cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c671-7f04-b9ae-eaf8b0eef914",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c675-7473-b392-50b8c5e59daa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c673-7105-afda-ad90a58c47d2",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c677-78eb-876d-b5ceb06fd012",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c676-75ae-9b46-7aeb89397179",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c67a-7aaf-81bb-385801c30cbf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c678-75d8-be2e-bd9750cb4be6",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c67c-7321-b4fc-df7156ff1191",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c67b-777c-95f2-39dd60bcf614",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c67e-725f-93c3-cfdd9c980ac4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c67d-7573-a2bb-1dc7081d8f42",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c681-7c6e-b380-02758b52a580",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c680-750c-9891-65712db3479e",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a25ede-c683-7b69-91bc-1a25a38ccbfa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a25ede-c682-70be-b2fc-6467cdc5106e",
       "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
     }
   }, {

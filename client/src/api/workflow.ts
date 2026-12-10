@@ -72,17 +72,80 @@ export interface EndStep {
   state?: 'completed' | 'cancelled';
 }
 
-export type Step = ActionStep | IfStep | EndStep;
+export const ASSIGNEE_TYPES = ['user', 'group', 'field', 'role', 'rule', 'manual'] as const;
+export type AssigneeType = (typeof ASSIGNEE_TYPES)[number];
+export const PICKS = ['group', 'least_busy'] as const;
+
+/** 담당자 지정 (P-13 §6.3). 사용자는 user_name, 그룹은 이름 */
+export interface Assignee {
+  type: AssigneeType;
+  value?: string;
+  pick?: (typeof PICKS)[number];
+  fallback_group?: string;
+}
+
+export interface TaskOutcome {
+  id: string;
+  label: string;
+  mandatory_fields?: string[];
+  comment_required?: boolean;
+  values?: Record<string, string>;
+  go_to_stage?: string;
+  assign_to_me?: boolean;
+  /** 다음 담당자를 고른다. groups가 비면 아무 그룹·사용자 */
+  choose_next?: { groups?: string[] };
+}
+
+export interface UserTaskStep {
+  id: string;
+  type: 'user_task';
+  label: string;
+  assignee: Assignee;
+  outcomes: TaskOutcome[];
+  complete_when?: string;
+}
+
+export const APPROVAL_RESULTS = ['approved', 'rejected', 'withdrawn'] as const;
+export type ApprovalResultName = (typeof APPROVAL_RESULTS)[number];
+
+export interface ApprovalResultStep {
+  values?: Record<string, string>;
+  go_to_stage?: string;
+}
+
+export interface ApprovalStep {
+  id: string;
+  type: 'approval';
+  /** 결재 양식 이름 */
+  template: string;
+  /** 차수 → 결재자 */
+  chosen?: Record<string, Assignee>;
+  on_approved?: ApprovalResultStep;
+  on_rejected?: ApprovalResultStep;
+  on_withdrawn?: ApprovalResultStep;
+}
+
+export interface GoToStageStep {
+  id: string;
+  type: 'go_to_stage';
+  stage: string;
+}
+
+export type Step = ActionStep | IfStep | EndStep | UserTaskStep | ApprovalStep | GoToStageStep;
 
 export interface Stage {
   id: string;
   label?: string;
+  /** 들어갈 때 대상 레코드에 저장할 값 */
+  enter_values?: Record<string, string>;
   steps: Step[];
 }
 
 export interface WorkflowDefinition {
   trigger: WorkflowTrigger;
   variables?: WorkflowVariable[];
+  /** 진행 중에는 워크플로우만 바꾸는 필드 */
+  protected_fields?: string[];
   stages: Stage[];
 }
 
@@ -135,6 +198,10 @@ export interface SimulationRequest {
   sys_id?: string;
   values?: Record<string, unknown>;
   inputs?: Record<string, unknown>;
+  /** 작업 스텝 id → 결과 id (없으면 첫 결과) */
+  outcomes?: Record<string, string>;
+  /** 결재 스텝 id → 결과 (없으면 approved) */
+  approvals?: Record<string, ApprovalResultName>;
 }
 
 export interface SimulatedStep {

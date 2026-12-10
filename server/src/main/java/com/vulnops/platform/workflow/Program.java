@@ -1,6 +1,7 @@
 package com.vulnops.platform.workflow;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
@@ -8,7 +9,11 @@ import tools.jackson.databind.JsonNode;
  * 게시한 정의의 실행 형태 (P-13 §14.1). 단계·스텝 트리를 명령 목록으로 펼치고, 실행은 명령 위치({@code sys_workflow_run.position})만
  * 기억한다. 같은 버전의 정의는 바뀌지 않으므로 위치도 버전 안에서 고정이다. 끝 위치({@code code.size()})에 오면 완료다.
  */
-record Program(Trigger trigger, List<Variable> variables, List<Instruction> code) {
+record Program(
+    Trigger trigger,
+    List<Variable> variables,
+    List<Instruction> code,
+    List<String> protectedFields) {
 
   static final String RECORD_CREATED = "record_created";
   static final String RECORD_UPDATED = "record_updated";
@@ -22,6 +27,17 @@ record Program(Trigger trigger, List<Variable> variables, List<Instruction> code
   Program {
     variables = List.copyOf(variables);
     code = List.copyOf(code);
+    protectedFields = List.copyOf(protectedFields);
+  }
+
+  /** 스텝 id로 명령 위치 (없으면 -1) */
+  int positionOf(String stepId) {
+    for (int i = 0; i < code.size(); i++) {
+      if (code.get(i) instanceof Waiting w && w.id().equals(stepId)) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   /**
@@ -68,7 +84,76 @@ record Program(Trigger trigger, List<Variable> variables, List<Instruction> code
   sealed interface Instruction {}
 
   /** 단계에 들어간다. 스텝 기록을 남기지 않는다 */
-  record Stage(String id, String label) implements Instruction {}
+  /**
+   * @param values 들어갈 때 대상 레코드에 저장할 값 (없으면 null)
+   */
+  record Stage(String id, String label, JsonNode values) implements Instruction {}
+
+  /** 다음 위치: {@code -1}이면 다음 명령 */
+  static final int NEXT = -1;
+
+  /** 사람·결재를 기다리는 스텝 */
+  sealed interface Waiting extends Instruction {
+    String id();
+  }
+
+  /**
+   * 작업 (P-13 §6.1·§14.3)
+   *
+   * @param completeWhen 대상 레코드가 이 조건에 맞으면 결과 {@code condition}으로 완료 (없으면 null)
+   */
+  record UserTask(
+      String id, String label, JsonNode assignee, List<Outcome> outcomes, String completeWhen)
+      implements Waiting {
+    UserTask {
+      outcomes = List.copyOf(outcomes);
+    }
+
+    Outcome outcome(String outcomeId) {
+      return outcomes.stream().filter(o -> o.id().equals(outcomeId)).findFirst().orElse(null);
+    }
+  }
+
+  /**
+   * 작업 결과
+   *
+   * @param target 이동할 단계의 위치 또는 {@link #NEXT}
+   * @param chooseGroups 다음 담당자를 고르면 고를 수 있는 그룹 이름(비면 아무 그룹·사용자), 고르지 않으면 null
+   */
+  record Outcome(
+      String id,
+      String label,
+      List<String> mandatoryFields,
+      boolean commentRequired,
+      JsonNode values,
+      int target,
+      boolean assignToMe,
+      List<String> chooseGroups) {
+    Outcome {
+      mandatoryFields = List.copyOf(mandatoryFields);
+      chooseGroups = chooseGroups == null ? null : List.copyOf(chooseGroups);
+    }
+  }
+
+  /**
+   * 결재 (P-13 §6.2)
+   *
+   * @param template 결재 양식 이름
+   * @param chosen 차수 → 담당자 지정
+   * @param results {@code approved} / {@code rejected} / {@code withdrawn} → 결과 처리
+   */
+  record Approval(String id, String template, JsonNode chosen, Map<String, ResultStep> results)
+      implements Waiting {
+    Approval {
+      results = Map.copyOf(results);
+    }
+  }
+
+  /** 결재 결과 처리 */
+  record ResultStep(JsonNode values, int target) {}
+
+  /** 앞 단계로 되돌아가기 */
+  record GoTo(String id, String stage, int target) implements Instruction {}
 
   /**
    * @param inputs 치환 전 입력

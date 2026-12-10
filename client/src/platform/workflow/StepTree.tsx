@@ -161,7 +161,10 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
           {actionLabel(a)}
         </option>
       ))}
+      <option value="user_task">{t('workflow.step.user_task')}</option>
+      <option value="approval">{t('workflow.step.approval')}</option>
       <option value="if">{t('workflow.step.if')}</option>
+      <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>
       <option value="end">{t('workflow.step.end')}</option>
     </select>
   );
