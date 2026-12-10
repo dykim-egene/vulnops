@@ -1,6 +1,7 @@
 package com.vulnops.platform.mail;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.DryRun;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.job.JobQueue;
@@ -69,6 +70,7 @@ public class EmailService {
         jdbc -> {
           String subject = MailAddresses.line(request.subject(), MAX_SUBJECT);
           String address = MailAddresses.line(request.address(), MAX_ADDRESS);
+          DryRun.note("email", address, subject);
           UUID id = store.insert(jdbc, ctx.actor(), request, subject, address);
           enqueue(ctx, id);
           return id;

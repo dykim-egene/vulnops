@@ -1,0 +1,220 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { SimulationResult, WorkflowDefinition, WorkflowSummary } from '../../api/workflow';
+import { t } from '../../shared/i18n';
+import { server } from '../../test/msw';
+import { location, renderWithShell } from '../../test/renderWithShell';
+import { WorkflowDesignerPage } from './WorkflowDesignerPage';
+import { WorkflowListPage } from './WorkflowListPage';
+
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+const WF = '44444444-4444-4444-8444-444444444444';
+const V1 = '55555555-5555-4555-8555-555555555555';
+
+const summary = (over: Partial<WorkflowSummary> = {}): WorkflowSummary => ({
+  sys_id: WF,
+  name: 'Assign incidents',
+  table_name: 'incident',
+  trigger: 'record_created',
+  status: 'published',
+  version: 1,
+  has_draft: true,
+  running: 2,
+  errors: 1,
+  ...over,
+});
+
+const definition = (): WorkflowDefinition => ({
+  trigger: { type: 'record_created', table: 'incident' },
+  stages: [
+    {
+      id: 'main',
+      label: 'Main',
+      steps: [{ id: 'find', type: 'action', action: 'lookup_record', inputs: { table: 'sys_user', query: 'active=true' } }],
+    },
+  ],
+});
+
+describe('워크플로우 목록', () => {
+  it('상태·버전·건수를 보여 주고 복사하면 새 워크플로우 설계로 간다', async () => {
+    let copied: unknown = null;
+    server.use(
+      http.get('/api/v1/workflow', () => HttpResponse.json({ result: { workflows: [summary()] } })),
+      http.post(`/api/v1/workflow/${WF}/copy`, async ({ request }) => {
+        copied = await request.json();
+        return HttpResponse.json({ result: { sys_id: 'new-wf' } }, { status: 201 });
+      }),
+    );
+    renderWithShell('/app/workflows', [
+      { path: '/app/workflows', element: <WorkflowListPage /> },
+      { path: '/app/workflow-designer/:id', element: <p>designer</p> },
+    ]);
+    const link = await screen.findByRole('link', { name: 'Assign incidents' });
+    expect(link).toHaveAttribute('href', `/app/workflow-designer/${WF}`);
+    const row = link.closest('tr') as HTMLElement;
+    expect(within(row).getByText(t('workflow.status.published'))).toBeInTheDocument();
+    expect(within(row).getByText('v1')).toBeInTheDocument();
+    expect(within(row).getByText(t('workflow.list.draftPending'))).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: t('workflow.list.deactivate') })).toBeInTheDocument();
+
+    fireEvent.click(within(row).getByRole('button', { name: t('workflow.list.copy') }));
+    const input = screen.getByLabelText(t('workflow.list.copyName', { name: 'Assign incidents' }));
+    fireEvent.change(input, { target: { value: 'Assign problems' } });
+    fireEvent.click(screen.getAllByRole('button', { name: t('workflow.list.copy') })[0] as HTMLElement);
+    await waitFor(() => expect(location()).toBe('/app/workflow-designer/new-wf'));
+    expect(copied).toEqual({ name: 'Assign problems' });
+  });
+});
+
+describe('워크플로우 설계', () => {
+  function serve(
+    opts: { onSave?: (body: unknown) => void; problems?: unknown[]; simulation?: SimulationResult; onPublish?: (body: unknown) => void } = {},
+  ) {
+    server.use(
+      http.get(`/api/v1/table/sys_workflow/${WF}`, () =>
+        HttpResponse.json({
+          result: {
+            name: { value: 'Assign incidents', display_value: 'Assign incidents' },
+            current_version: { value: V1, display_value: '1' },
+          },
+        }),
+      ),
+      http.get(`/api/v1/workflow/${WF}/draft`, () => HttpResponse.json({ result: { definition: definition(), mod_count: 3 } })),
+      http.get(`/api/v1/workflow/${WF}/versions`, () =>
+        HttpResponse.json({ result: { versions: [{ sys_id: V1, version: 1, notes: 'first', published_by: 'admin', published_on: null }] } }),
+      ),
+      http.get(`/api/v1/workflow/${WF}/versions/1`, () =>
+        HttpResponse.json({
+          result: { sys_id: V1, version: 1, notes: 'first', published_by: 'admin', published_on: null, definition: definition() },
+        }),
+      ),
+      http.put(`/api/v1/workflow/${WF}/draft`, async ({ request }) => {
+        const body = (await request.json()) as { definition: WorkflowDefinition };
+        opts.onSave?.(body);
+        return HttpResponse.json({ result: { definition: body.definition, mod_count: 4 } });
+      }),
+      http.post(`/api/v1/workflow/${WF}/validate`, () => HttpResponse.json({ result: { errors: opts.problems ?? [] } })),
+      http.post(`/api/v1/workflow/${WF}/values`, () =>
+        HttpResponse.json({ result: { values: [{ path: 'record.short_description', type: 'string', label: 'Short description' }] } }),
+      ),
+      http.post(`/api/v1/workflow/${WF}/simulate`, () => HttpResponse.json({ result: opts.simulation })),
+      http.post(`/api/v1/workflow/${WF}/publish`, async ({ request }) => {
+        opts.onPublish?.(await request.json());
+        return HttpResponse.json({ result: { sys_id: 'v2', version: 2, notes: 'n', published_by: 'admin', published_on: null } }, { status: 201 });
+      }),
+    );
+  }
+
+  /** 카드의 선택 버튼 (손잡이·삭제 버튼과 구분) */
+  const card = (label: string, id: string) => new RegExp(`^${label} ${id}`);
+  const findCard = () => card(t('workflow.action.lookup_record'), 'find');
+
+  const open = () => renderWithShell(`/app/workflow-designer/${WF}`, [{ path: '/app/workflow-designer/:id', element: <WorkflowDesignerPage /> }]);
+
+  it('스텝을 넣고 값 선택기로 값을 넣은 뒤 초안을 저장한다', async () => {
+    let saved: { definition: WorkflowDefinition; mod_count: number } | null = null;
+    serve({ onSave: (b) => (saved = b as typeof saved) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.designer.addStep') }), { target: { value: 'update_record' } });
+    // 새 스텝이 선택되고 설정 패널에 나온다
+    expect(screen.getByRole('button', { name: card(t('workflow.action.update_record'), 'update'), pressed: true })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.action.addValue') }));
+    fireEvent.click(screen.getAllByRole('button', { name: t('workflow.picker.open') }).at(-1) as HTMLElement);
+    fireEvent.click(await screen.findByRole('button', { name: /record\.short_description/ }));
+    expect(screen.getByText(t('workflow.designer.unsaved'), { exact: false })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    expect(saved).not.toBeNull();
+    const body = saved as unknown as { definition: WorkflowDefinition; mod_count: number };
+    expect(body.mod_count).toBe(3);
+    expect(body.definition.stages[0]?.steps[1]).toEqual({
+      id: 'update',
+      type: 'action',
+      action: 'update_record',
+      inputs: { values: { field: '{{record.short_description}}' } },
+    });
+  });
+
+  it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {
+    serve();
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.designer.addStep') }), { target: { value: 'update_record' } });
+    const id = screen.getByLabelText(t('workflow.field.id'));
+    fireEvent.change(id, { target: { value: 'find' } });
+    expect(screen.getByText(t('workflow.designer.duplicateId', { id: 'find' }))).toBeInTheDocument();
+    fireEvent.blur(id);
+    expect(id).toHaveValue('update');
+    fireEvent.change(id, { target: { value: 'assign' } });
+    fireEvent.keyDown(id, { key: 'Enter' });
+    expect(screen.getByRole('button', { name: card(t('workflow.action.update_record'), 'assign'), pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: findCard() })).toBeInTheDocument();
+  });
+
+  it('검사 문제를 카드에 표시하고 고르면 설정 패널에 보여 준다', async () => {
+    serve({ problems: [{ path: 'stages[0].steps[0].inputs.table', code: 'UNKNOWN_TABLE', message: 'Table sys_usr does not exist' }] });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.validate') }));
+    expect(await screen.findByText(t('workflow.designer.problemCount', { n: 1 }))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: findCard() }));
+    const panel = screen.getByRole('complementary', { name: t('workflow.designer.settings') });
+    expect(within(panel).getByText('Table sys_usr does not exist')).toBeInTheDocument();
+  });
+
+  it('모의 실행 결과와 보내지 않은 것을 보여 준다', async () => {
+    serve({
+      simulation: {
+        started: true,
+        status: 'completed',
+        timed_out: false,
+        run_as: 'wf.runner',
+        system_steps: [],
+        steps: [
+          {
+            step_id: 'find',
+            step_type: 'action',
+            action: 'lookup_record',
+            status: 'completed',
+            inputs: { table: 'sys_user' },
+            outputs: { found: true },
+            error: null,
+          },
+        ],
+        changes: [{ table: 'incident', sys_id: 'i1', operation: 'update', fields: { state: '2' } }],
+        effects: [{ kind: 'email', target: 'a@example.com', summary: 'Assigned' }],
+      },
+    });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.simulate') }));
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.sim.run') }));
+    const result = await screen.findByRole('status', { name: t('workflow.sim.result') });
+    expect(within(result).getByText(t('workflow.sim.status', { status: t('workflow.run.completed') }))).toBeInTheDocument();
+    expect(within(result).getByText(t('workflow.sim.runAs', { user: 'wf.runner' }))).toBeInTheDocument();
+    expect(within(result).getByText('a@example.com')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('common.close') }));
+    // 지나간 스텝을 카드에 표시한다
+    expect(screen.getByRole('button', { name: new RegExp(`^${t('workflow.action.lookup_record')} find.*✓`) })).toBeInTheDocument();
+  });
+
+  it('admin은 차이를 보고 변경 내용을 넣어 게시한다', async () => {
+    let published: unknown = null;
+    serve({ onPublish: (b) => (published = b) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.publish') }));
+    const dialog = await screen.findByRole('dialog', { name: t('workflow.publish.title') });
+    expect(await within(dialog).findByText(t('admin.diff.none'))).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(t('workflow.publish.notes')), { target: { value: 'Tidy up' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: t('workflow.publish.submit') }));
+    await waitFor(() => expect(published).toEqual({ notes: 'Tidy up' }));
+    expect(await screen.findByText(t('workflow.publish.done', { version: 2 }))).toBeInTheDocument();
+  });
+});

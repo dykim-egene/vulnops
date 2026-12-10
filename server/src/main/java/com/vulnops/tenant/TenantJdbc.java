@@ -48,6 +48,19 @@ public class TenantJdbc {
     return run(nestedTx, key, work);
   }
 
+  /** 끝나면 항상 롤백하는 새 트랜잭션 (워크플로우 모의 실행, P-13 §10). 결과는 이 안에서 다 읽어서 돌려줘야 한다. */
+  public <T> T inRolledBackTransaction(TenantKey key, Function<JdbcClient, T> work) {
+    return newTx.execute(status -> {
+      status.setRollbackOnly();
+      jdbc.sql("SELECT set_config('role', ?, true), set_config('search_path', ?, true)")
+          .param(key.roleName())
+          .param(key.quotedSchema())
+          .query()
+          .listOfRows();
+      return work.apply(jdbc);
+    });
+  }
+
   private <T> T run(TransactionTemplate template, TenantKey key, Function<JdbcClient, T> work) {
     return template.execute(status -> {
       jdbc.sql("SELECT set_config('role', ?, true), set_config('search_path', ?, true)")

@@ -100,6 +100,127 @@ public class WorkflowService {
     this.conditions = conditions;
   }
 
+  // ---------------------------------------------------------------- 목록·복사·값 (설계 화면, M8.4b)
+
+  /**
+   * 목록 한 줄
+   *
+   * @param status {@code draft}(게시한 버전 없음), {@code published}, {@code inactive}(게시했으나 사용 중지)
+   */
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  record Summary(
+      @JsonProperty("sys_id") UUID sysId,
+      String name,
+      @JsonProperty("table_name") String tableName,
+      String description,
+      String trigger,
+      String status,
+      Integer version,
+      @JsonProperty("has_draft") boolean hasDraft,
+      long running,
+      long errors) {}
+
+  /** 워크플로우 목록 (사용자가 읽을 수 있는 것) */
+  List<Summary> list(RecordContext ctx) {
+    requireRole(ctx, WORKFLOW_ADMIN);
+    List<RecordData> workflows =
+        records
+            .query(
+                ctx,
+                WORKFLOW,
+                EncodedQuery.parse("ORDERBYname"),
+                RecordService.MAX_LIMIT,
+                0,
+                DisplayMode.FALSE)
+            .rows();
+    if (workflows.isEmpty()) {
+      return List.of();
+    }
+    RecordContext system = system(ctx);
+    Set<UUID> drafts = new HashSet<>();
+    records
+        .query(system, DRAFT, EncodedQuery.parse(""), RecordService.MAX_LIMIT, 0, DisplayMode.FALSE)
+        .rows()
+        .forEach(d -> drafts.add((UUID) d.get("workflow")));
+    Map<UUID, long[]> counts = new HashMap<>();
+    tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          jdbc.sql(
+                  "SELECT \"workflow\", \"status\", count(*) AS n FROM \"sys_workflow_run\""
+                      + " WHERE \"status\" IN ('running', 'waiting', 'error')"
+                      + " GROUP BY \"workflow\", \"status\"")
+              .query(rs -> {
+                long[] c =
+                    counts.computeIfAbsent(rs.getObject("workflow", UUID.class), k -> new long[2]);
+                c["error".equals(rs.getString("status")) ? 1 : 0] += rs.getLong("n");
+              });
+          return null;
+        });
+    List<Summary> out = new ArrayList<>();
+    for (RecordData wf : workflows) {
+      UUID current = (UUID) wf.get("current_version");
+      Integer number = null;
+      String trigger = null;
+      if (current != null) {
+        RecordData v = records.get(system, VERSION, current, DisplayMode.FALSE).orElse(null);
+        if (v != null) {
+          number = ((Number) v.get("version")).intValue();
+          trigger =
+              WorkflowCompiler.text(
+                  parse((String) v.get("definition")).path("trigger").path("type"));
+        }
+      }
+      String status =
+          current == null
+              ? "draft"
+              : Boolean.TRUE.equals(wf.get("active")) ? "published" : "inactive";
+      long[] c = counts.getOrDefault(wf.sysId(), new long[2]);
+      out.add(
+          new Summary(
+              wf.sysId(),
+              (String) wf.get("name"),
+              (String) wf.get("table_name"),
+              (String) wf.get("description"),
+              trigger,
+              status,
+              number,
+              drafts.contains(wf.sysId()),
+              c[0],
+              c[1]));
+    }
+    return out;
+  }
+
+  /** 복사: 새 워크플로우를 만들고 원본의 초안(없으면 현재 버전)을 초안으로 넣는다. 실행 사용자는 복사하지 않는다 */
+  UUID copy(RecordContext ctx, UUID workflow, String name) {
+    RecordData source = workflowFor(ctx, workflow);
+    if (name == null || name.isBlank()) {
+      throw RecordErrors.validation(
+          List.of(new FieldError("name", Msg.of("server.workflow.nameRequired"))));
+    }
+    JsonNode definition = draft(ctx, workflow).definition();
+    return tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          Map<String, Object> v = new HashMap<>();
+          v.put("name", name.strip());
+          v.put("table_name", source.get("table_name"));
+          v.put("description", source.get("description"));
+          RecordData created = records.insert(ctx, WORKFLOW, v);
+          saveDraft(ctx, created.sysId(), definition, 0);
+          return created.sysId();
+        });
+  }
+
+  /** 정의의 스텝 앞에서 쓸 수 있는 값 (P-13 §3.2 값 선택기) */
+  List<WorkflowCompiler.Value> values(
+      RecordContext ctx, UUID workflow, JsonNode definition, String step) {
+    workflowFor(ctx, workflow);
+    Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
+    return WorkflowCompiler.values(definition, new Lookup(tables::get, null), step);
+  }
+
   // ---------------------------------------------------------------- 초안
 
   /** 초안. 없으면 지금 게시한 버전, 그것도 없으면 빈 정의 (mod_count 0) */
@@ -205,11 +326,7 @@ public class WorkflowService {
           }
           List<Problem> problems = compile(ctx, definition).problems();
           if (!problems.isEmpty()) {
-            throw new ApiException(
-                HttpStatus.BAD_REQUEST,
-                "WORKFLOW_INVALID",
-                Msg.of("server.workflow.invalid"),
-                problems.stream().map(p -> new FieldError(p.path(), p.message())).toList());
+            throw invalid(problems);
           }
           int number =
               jdbc.sql(
@@ -494,7 +611,7 @@ public class WorkflowService {
     return out;
   }
 
-  private WorkflowCompiler.Result compile(RecordContext ctx, JsonNode definition) {
+  WorkflowCompiler.Result compile(RecordContext ctx, JsonNode definition) {
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
     Set<String> roles = new HashSet<>();
     tenantJdbc.inTenant(
@@ -506,7 +623,7 @@ public class WorkflowService {
   }
 
   /** 사용자가 읽을 수 있는 워크플로우 정의 + workflow_admin (없으면 404) */
-  private RecordData workflowFor(RecordContext ctx, UUID workflow) {
+  RecordData workflowFor(RecordContext ctx, UUID workflow) {
     requireRole(ctx, WORKFLOW_ADMIN);
     return records
         .get(ctx, WORKFLOW, workflow, DisplayMode.FALSE)
@@ -561,6 +678,15 @@ public class WorkflowService {
     def.putArray("variables");
     def.putArray("stages");
     return def;
+  }
+
+  /** 검사 실패 400 */
+  static ApiException invalid(List<Problem> problems) {
+    return new ApiException(
+        HttpStatus.BAD_REQUEST,
+        "WORKFLOW_INVALID",
+        Msg.of("server.workflow.invalid"),
+        problems.stream().map(p -> new FieldError(p.path(), p.message())).toList());
   }
 
   static RecordContext system(RecordContext ctx) {

@@ -648,6 +648,209 @@ class WorkflowTests extends AbstractIntegrationTest {
         .isEqualTo(404);
   }
 
+  // ------------------------------------------------------------------ 설계 화면 (M8.4b)
+
+  @Test
+  void simulationRunsTheDraftAndRollsEverythingBack() {
+    // 같은 테이블의 게시한 워크플로우는 모의 실행의 저장으로 시작하지 않는다
+    String other = recordWorkflow("record_created", null, "");
+    String wf = workflow(null);
+    String draft =
+        """
+        {"trigger": {"type": "record_created_or_updated", "table": "%s", "condition": "priority=1"},
+         "stages": [{"id": "main", "steps": [
+           {"id": "find", "type": "action", "action": "lookup_record",
+            "inputs": {"table": "sys_user", "query": "user_name=admin"}},
+           {"id": "set", "type": "action", "action": "update_record",
+            "inputs": {"values": {"note": "sim {{record.title}}"}}},
+           {"id": "make", "type": "action", "action": "create_record",
+            "inputs": {"table": "%s", "values": {"title": "made by {{steps.find.values.user_name}}"}}}]}]}
+        """
+            .formatted(table, table);
+    saveDraft(wf, draft, 0);
+    long rows = count(table);
+    long stepRuns = count("sys_workflow_step_run");
+
+    MvcTestResult r =
+        send(
+            "POST",
+            "/api/v1/workflow/" + wf + "/simulate",
+            Map.of("values", Map.of("title", "T", "priority", 1)),
+            admin);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
+    String b = body(r);
+    assertThat((Boolean) JsonPath.read(b, "$.result.started")).isTrue();
+    assertThat((String) JsonPath.read(b, "$.result.status")).isEqualTo("completed");
+    assertThat((List<String>) JsonPath.read(b, "$.result.steps[*].step_id"))
+        .containsExactly("find", "set", "make");
+    assertThat((List<String>) JsonPath.read(b, "$.result.changes[*].operation"))
+        .containsExactly("insert", "insert");
+    assertThat((String) JsonPath.read(b, "$.result.changes[0].fields.note")).isEqualTo("sim T");
+    assertThat((String) JsonPath.read(b, "$.result.changes[1].fields.title"))
+        .isEqualTo("made by admin");
+    // 롤백: 레코드·실행·스텝 기록·다른 워크플로우의 실행이 없다
+    assertThat(count(table)).isEqualTo(rows);
+    assertThat(runCount(wf)).isZero();
+    assertThat(runCount(other)).isZero();
+    assertThat(count("sys_workflow_step_run")).isEqualTo(stepRuns);
+
+    // 조건에 맞지 않으면 시작하지 않는다
+    r =
+        send(
+            "POST",
+            "/api/v1/workflow/" + wf + "/simulate",
+            Map.of("values", Map.of("title", "T", "priority", 2)),
+            admin);
+    assertThat((Boolean) JsonPath.read(body(r), "$.result.started")).isFalse();
+
+    // 기존 레코드로 시작해도 레코드는 그대로다
+    String doc = create(table, Map.of("title", "kept", "priority", 1));
+    r =
+        send(
+            "POST",
+            "/api/v1/workflow/" + wf + "/simulate",
+            Map.of("sys_id", doc, "values", Map.of("title", "changed")),
+            admin);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
+    assertThat((String) JsonPath.read(body(r), "$.result.changes[0].fields.note"))
+        .isEqualTo("sim changed");
+    assertThat(value(doc, "title")).isEqualTo("kept");
+    assertThat(value(doc, "note")).isNull();
+
+    // 검사에 실패한 초안은 400
+    r =
+        send(
+            "POST",
+            "/api/v1/workflow/" + wf + "/simulate",
+            Map.of(
+                "definition",
+                JSON.readTree(
+                    "{\"trigger\": {\"type\": \"record_created\", \"table\": \"no_such_table\"}}")),
+            admin);
+    assertThat(r.getResponse().getStatus()).isEqualTo(400);
+    assertThat(body(r)).contains("WORKFLOW_INVALID");
+  }
+
+  @Test
+  void simulationUsesTheTestersRights() {
+    UUID tester = user("tester", "workflow_admin");
+    allowRead("workflow_admin");
+    // note는 admin만 읽는다
+    UUID noteAcl =
+        records
+            .insert(
+                SYSTEM,
+                "sys_security_acl",
+                Map.of("name", table + ".note", "type", "field", "operation", "read"))
+            .sysId();
+    records.insert(
+        SYSTEM, "sys_security_acl_role", Map.of("acl", noteAcl, "role", roleId("admin")));
+    String token = login(tester);
+    String wf = workflow(null);
+    saveDraft(
+        wf,
+        """
+        {"trigger": {"type": "record_created", "table": "%s"},
+         "stages": [{"id": "s", "steps": [
+           {"id": "set", "type": "action", "action": "update_record", "run_as_system": true,
+            "inputs": {"values": {"title": "as system {{trigger.record.note}}"}}}]}]}
+        """
+            .formatted(table),
+        0);
+    String doc = create(table, Map.of("title", "rights", "note", "hidden-note"));
+    MvcTestResult r =
+        send("POST", "/api/v1/workflow/" + wf + "/simulate", Map.of("sys_id", doc), token);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
+    // run_as_system은 무시하고 시험하는 사람(쓰기 권한 없음)으로 실행한다
+    assertThat((String) JsonPath.read(body(r), "$.result.status")).isEqualTo("error");
+    assertThat((String) JsonPath.read(body(r), "$.result.error")).startsWith("ACCESS_DENIED");
+    assertThat((List<String>) JsonPath.read(body(r), "$.result.system_steps"))
+        .containsExactly("set");
+    // 시험하는 사람이 읽을 수 없는 필드 값은 결과에 나오지 않는다
+    assertThat(body(r)).doesNotContain("hidden-note");
+    assertThat((String) JsonPath.read(body(r), "$.result.steps[0].inputs.values.title"))
+        .isEqualTo("as system ");
+    assertThat(value(doc, "title")).isEqualTo("rights");
+
+    // workflow_admin이 아니면 403, 다른 테넌트는 404
+    String plain = login(user("plain", null));
+    assertThat(
+            send("POST", "/api/v1/workflow/" + wf + "/simulate", Map.of(), plain)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(403);
+    String otherTenant = TestLogin.bearer(mvc, OTHER, "admin", OTHER_PASSWORD);
+    assertThat(
+            send("POST", "/api/v1/workflow/" + wf + "/simulate", Map.of(), otherTenant)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(404);
+  }
+
+  @Test
+  void listCopyAndValuePicker() {
+    field("secret", "password2");
+    String wf =
+        workflowWith(
+            """
+            {"trigger": {"type": "record_updated", "table": "%s"},
+             "variables": [{"name": "reason", "type": "string"}],
+             "stages": [{"id": "s", "steps": [
+               {"id": "find", "type": "action", "action": "lookup_record",
+                "inputs": {"table": "sys_user", "query": "user_name=admin"}},
+               {"id": "set", "type": "action", "action": "update_record",
+                "inputs": {"values": {"note": "x"}}}]}]}
+            """
+                .formatted(table));
+    String name = name(wf);
+    MvcTestResult r = send("GET", "/api/v1/workflow", null, admin);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
+    String row = "$.result.workflows[?(@.sys_id == '" + wf + "')]";
+    assertThat((List<String>) JsonPath.read(body(r), row + ".status")).containsExactly("published");
+    assertThat((List<Integer>) JsonPath.read(body(r), row + ".version")).containsExactly(1);
+    assertThat((List<String>) JsonPath.read(body(r), row + ".trigger"))
+        .containsExactly("record_updated");
+
+    r = send("POST", "/api/v1/workflow/" + wf + "/copy", Map.of("name", name + "-copy"), admin);
+    assertThat(r).as(body(r)).hasStatus(org.springframework.http.HttpStatus.CREATED);
+    String copy = JsonPath.read(body(r), "$.result.sys_id");
+    r = send("GET", "/api/v1/workflow", null, admin);
+    String copyRow = "$.result.workflows[?(@.sys_id == '" + copy + "')]";
+    assertThat((List<String>) JsonPath.read(body(r), copyRow + ".status")).containsExactly("draft");
+    assertThat((List<Boolean>) JsonPath.read(body(r), copyRow + ".has_draft"))
+        .containsExactly(true);
+    r = send("GET", "/api/v1/workflow/" + copy + "/draft", null, admin);
+    assertThat((String) JsonPath.read(body(r), "$.result.definition.stages[0].steps[1].id"))
+        .isEqualTo("set");
+    assertThat(
+            send("POST", "/api/v1/workflow/" + wf + "/copy", Map.of("name", " "), admin)
+                .getResponse()
+                .getStatus())
+        .isEqualTo(400);
+
+    // 값 선택기: 그 스텝 앞의 값만, 비밀 필드 없이
+    r = send("GET", "/api/v1/workflow/" + wf + "/draft", null, admin);
+    Map<String, Object> in = new LinkedHashMap<>();
+    in.put("definition", JSON.readTree(body(r)).path("result").path("definition"));
+    in.put("step", "set");
+    r = send("POST", "/api/v1/workflow/" + wf + "/values", in, admin);
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
+    List<String> paths = JsonPath.read(body(r), "$.result.values[*].path");
+    assertThat(paths)
+        .contains(
+            "record.title",
+            "trigger.previous.priority",
+            "variables.reason",
+            "run.started_by",
+            "steps.find.found",
+            "steps.find.values.user_name")
+        .doesNotContain("record.secret", "steps.set.sys_id");
+    in.put("step", "find");
+    r = send("POST", "/api/v1/workflow/" + wf + "/values", in, admin);
+    assertThat((List<String>) JsonPath.read(body(r), "$.result.values[*].path"))
+        .doesNotContain("steps.find.found");
+  }
+
   // ------------------------------------------------------------------ 도움
 
   /** 레코드 트리거 워크플로우: note를 바꾸지 않는 조회 스텝 하나 */
@@ -711,7 +914,7 @@ class WorkflowTests extends AbstractIntegrationTest {
     body.put("definition", JSON.readTree(definition));
     body.put("mod_count", modCount);
     MvcTestResult r = send("PUT", "/api/v1/workflow/" + wf + "/draft", body, token);
-    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
   }
 
   private MvcTestResult start(String wf, String token, Map<String, Object> body) {
@@ -883,7 +1086,7 @@ class WorkflowTests extends AbstractIntegrationTest {
 
   private void patchRecord(String path, Map<String, Object> values) {
     MvcTestResult r = send("PATCH", "/api/v1/table/" + path, values, admin);
-    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat(r.getResponse().getStatus()).as(body(r)).isEqualTo(200);
   }
 
   private MvcTestResult send(String method, String uri, Object payload, String token) {

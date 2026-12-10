@@ -1,5 +1,6 @@
 package com.vulnops.platform.rest.outbound;
 
+import com.vulnops.common.DryRun;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.security.crypto.FieldCipher;
 import com.vulnops.tenant.TenantJdbc;
@@ -170,6 +171,10 @@ public class CredentialResolver {
 
   private String token(
       TenantKey tenant, Row row, String secret, String allowlist, long deadlineNanos) {
+    if (DryRun.active()) {
+      // 모의 실행: 요청을 보내지 않으므로 토큰도 받지 않는다 (client secret을 보내지 않게)
+      return "dry-run";
+    }
     String prefix = tenant.value() + "|" + row.sysId() + "|";
     String key = prefix + row.modCount();
     CachedToken cached = tokens.get(key);

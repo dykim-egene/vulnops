@@ -118,6 +118,23 @@ class WorkflowRuns {
         }
       }
     }
+    UUID id = insert(system, s, runAs, depth, parent == null ? null : parent.run());
+    if (!queue.enqueue(system, WorkflowEngine.request(wf.name(), id, 0))) {
+      records.delete(system, WorkflowService.RUN, id, null);
+      return new Outcome(null, Skipped.QUEUE_REFUSED);
+    }
+    return new Outcome(id, null);
+  }
+
+  /** 모의 실행의 실행 기록. 작업을 등록하지 않는다 (엔진이 이어서 진행한다) */
+  UUID insertSimulated(RecordContext system, Start s, UUID runAs) {
+    return insert(system, s, runAs, 0, null);
+  }
+
+  /** 실행 기록 (실행 시작 시점의 값을 context에 담는다) */
+  private UUID insert(RecordContext system, Start s, UUID runAs, int depth, UUID parentRun) {
+    Published wf = s.workflow();
+    UUID document = s.record() == null ? null : s.record().sysId();
     UUID id = SysIds.newId();
     OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     ObjectNode context = WorkflowValues.emptyContext();
@@ -154,16 +171,12 @@ class WorkflowRuns {
     v.put("run_as", runAs);
     v.put("trigger_type", s.triggerType());
     v.put("depth", depth);
-    v.put("parent_run", parent == null ? null : parent.run());
+    v.put("parent_run", parentRun);
     v.put("context", WorkflowValues.JSON.writeValueAsString(context));
     v.put("started_on", now);
     // 실행 기록과 첫 작업은 한 트랜잭션: 작업이 먼저 커밋되면 실행기가 아직 없는 실행을 보고 지나간다
     records.insert(system, WorkflowService.RUN, v);
-    if (!queue.enqueue(system, WorkflowEngine.request(wf.name(), id, 0))) {
-      records.delete(system, WorkflowService.RUN, id, null);
-      return new Outcome(null, Skipped.QUEUE_REFUSED);
-    }
-    return new Outcome(id, null);
+    return id;
   }
 
   /** 레코드에 이 워크플로우의 실행이 조건에 맞게 있는지 */

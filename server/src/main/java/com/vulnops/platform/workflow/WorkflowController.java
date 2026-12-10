@@ -42,12 +42,54 @@ class WorkflowController {
 
   record Started(UUID run) {}
 
+  record WorkflowList(List<WorkflowService.Summary> workflows) {}
+
+  record CopyInput(String name) {}
+
+  record Copied(UUID sys_id) {}
+
+  record ValuesInput(JsonNode definition, String step) {}
+
+  record ValueList(List<WorkflowCompiler.Value> values) {}
+
   private final WorkflowService service;
+  private final WorkflowSimulator simulator;
   private final MessageResolver messages;
 
-  WorkflowController(WorkflowService service, MessageResolver messages) {
+  WorkflowController(
+      WorkflowService service, WorkflowSimulator simulator, MessageResolver messages) {
     this.service = service;
+    this.simulator = simulator;
     this.messages = messages;
+  }
+
+  @GetMapping("/api/v1/workflow")
+  ApiResult<WorkflowList> list() {
+    return ApiResult.of(new WorkflowList(service.list(RecordContext.currentUser())));
+  }
+
+  @PostMapping("/api/v1/workflow/{id}/copy")
+  @ResponseStatus(HttpStatus.CREATED)
+  ApiResult<Copied> copy(@PathVariable UUID id, @RequestBody CopyInput in) {
+    return ApiResult.of(new Copied(service.copy(RecordContext.currentUser(), id, in.name())));
+  }
+
+  /** 스텝 앞에서 쓸 수 있는 값 (값 선택기) */
+  @PostMapping("/api/v1/workflow/{id}/values")
+  ApiResult<ValueList> values(@PathVariable UUID id, @RequestBody ValuesInput in) {
+    return ApiResult.of(
+        new ValueList(service.values(RecordContext.currentUser(), id, in.definition(), in.step())));
+  }
+
+  /** 모의 실행: 항상 롤백한다 */
+  @PostMapping("/api/v1/workflow/{id}/simulate")
+  ApiResult<WorkflowSimulator.Result> simulate(
+      @PathVariable UUID id, @RequestBody(required = false) WorkflowSimulator.Request in) {
+    return ApiResult.of(
+        simulator.simulate(
+            RecordContext.currentUser(),
+            id,
+            in == null ? new WorkflowSimulator.Request(null, null, null, null) : in));
   }
 
   @GetMapping("/api/v1/workflow/{id}/draft")

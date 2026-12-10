@@ -87,6 +87,35 @@ class WorkflowCompilerTest {
   }
 
   @Test
+  void ifBranchesCannotUseEachOthersOutputs() {
+    String def =
+        """
+        {"trigger": {"type": "api"},
+         "stages": [{"id": "main", "steps": [
+           {"id": "check", "type": "if",
+            "branches": [{"conditions": [{"value": "a", "operator": "=", "compare": "a"}], "steps": [
+              {"id": "find", "type": "action", "action": "lookup_record", "inputs": {"table": "c_x"}}]}],
+            "else": [{"id": "upd", "type": "action", "action": "create_record",
+                      "inputs": {"table": "c_x", "values": {"x": "{{steps.find.sys_id}}"}}}]},
+           {"id": "after", "type": "action", "action": "create_record",
+            "inputs": {"table": "c_x", "values": {"x": "{{steps.find.sys_id}} {{steps.upd.sys_id}}"}}}]}]}
+        """;
+    // else는 첫 가지의 출력을 쓸 수 없고, if 뒤에서는 모든 가지의 출력을 쓸 수 있다
+    assertThat(WorkflowCompiler.compile(json(def), WorkflowCompiler.Lookup.NONE).problems())
+        .extracting(Problem::path, Problem::code)
+        .containsExactly(
+            org.assertj.core.groups.Tuple.tuple(
+                "stages[0].steps[0].else[0].inputs.values.x", "INVALID_REFERENCE"));
+    assertThat(WorkflowCompiler.values(json(def), WorkflowCompiler.Lookup.NONE, "upd"))
+        .extracting(WorkflowCompiler.Value::path)
+        .contains("steps.check.branch")
+        .doesNotContain("steps.find.sys_id");
+    assertThat(WorkflowCompiler.values(json(def), WorkflowCompiler.Lookup.NONE, "after"))
+        .extracting(WorkflowCompiler.Value::path)
+        .contains("steps.find.sys_id", "steps.upd.sys_id");
+  }
+
+  @Test
   void previousIsOnlyForUpdatesAndRecordNeedsATable() {
     List<Problem> problems =
         WorkflowCompiler.compile(

@@ -13,6 +13,8 @@ import { DocumentPage } from '../platform/approval/DocumentPage';
 import { InboxPage } from '../platform/approval/InboxPage';
 import { FormDesignerPage } from '../platform/designer/FormDesigner';
 import { AppShell } from './shell/AppShell';
+import { WorkflowDesignerPage } from '../platform/workflow/WorkflowDesignerPage';
+import { WorkflowListPage } from '../platform/workflow/WorkflowListPage';
 
 /**
  * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼.
@@ -38,6 +40,8 @@ export function App() {
           <Route path="form-designer" element={<FormDesignerPage />} />
           <Route path="approvals" element={<InboxPage />} />
           <Route path="approvals/:id" element={<DocumentPage />} />
+          <Route path="workflows" element={<WorkflowListPage />} />
+          <Route path="workflow-designer/:id" element={<WorkflowDesignerPage />} />
           <Route path=":table/list" element={<ListPage />} />
           <Route path=":table/new" element={<FormPage isNew />} />
           <Route path=":table/:sysId" element={<FormPage />} />
