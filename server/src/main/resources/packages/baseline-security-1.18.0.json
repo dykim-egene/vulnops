@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.17.0",
+    "version" : "1.18.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:7f904c749862230a77d188ba86b718b8f81bdb8d9204c6d3748e5f1ec7956d3b"
+    "createdOn" : "2026-12-10T00:00:00Z",
+    "checksum" : "sha256:9b6c3ebd53e71b201c1a8d301b9bbd3d98140b6dcc13f9da17cc4cca784a91a9"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -3142,6 +3142,66 @@
       "admin_overrides" : true,
       "active" : true,
       "description" : "Approvals: admin reads; participants use the approval API (P-23 §3)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25d48-bd3a-75b3-8c1b-1942a4c900d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_delegate",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Approval delegates: users manage their own, the delegate reads it (P-23 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25d48-bd3c-7215-94a6-5c6615a245ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_delegate",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : "user=javascript:gs.getUserID()^ORdelegate=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Approval delegates: users manage their own, the delegate reads it (P-23 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25d48-bd3d-75e4-8c8a-76d9e5c32826",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_delegate",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Approval delegates: users manage their own, the delegate reads it (P-23 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a25d48-bd3f-7895-9ce1-38663645bbca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_delegate",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : "user=javascript:gs.getUserID()",
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Approval delegates: users manage their own, the delegate reads it (P-23 §10)"
     }
   }, {
     "table" : "sys_security_acl_role",

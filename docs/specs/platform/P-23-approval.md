@@ -1,6 +1,6 @@
 # P-23: 결재
 
-> 상태: APPROVED (2026-12-09) · 마일스톤: M8.3a (알림 다음, 워크플로우 앞) · 참조: P-13 §6.2(연결), P-12(알림·기한), P-05(ACL), P-04 §8(Impersonate), ADR-011
+> 상태: DONE (2026-12-10, 승인 2026-12-09) · 마일스톤: M8.3a (알림 다음, 워크플로우 앞) · 참조: P-13 §6.2(연결), P-12(알림·기한), P-05(ACL), P-04 §8(Impersonate), ADR-011
 
 ## 0. 서비스나우와 비교
 `*`는 공식 문서에서 확인하지 못해 커뮤니티 글이나 일반적으로 알려진 내용으로 적은 것이다.
@@ -113,13 +113,13 @@
 ## 17. 인수 조건
 - [x] 차수 순서대로 진행되고, 한 명·모두·N명·비율 규칙과 반려 규칙이 정한 대로 결정됨 (`ApprovalTests`, `ApprovalRulesTest`)
 - [x] 요청자·Impersonate 중인 사람·대상 레코드를 읽을 수 없는 사람은 결재할 수 없고, admin도 대신 결재할 수 없음
-- [ ] 반려와 반대에 의견이 없으면 거부됨 (반려는 1단계 완료, 합의 반대는 3단계)
+- [x] 반려와 반대에 의견이 없으면 거부됨 (`ApprovalTests.agreementObjectionRejectsOrContinuesAsTheTemplateSays`)
 - [x] 결재 중에 결재 문서에 보인 필드를 바꾸면 409, 회수하면 바꿀 수 있음
 - [x] 두 사람이 동시에 결정하면 먼저 저장된 하나만 반영되고 결정은 고치거나 지울 수 없음
 - [x] 결과 인터페이스가 결정과 같은 트랜잭션에서 호출되고, 받는 쪽이 실패하면 결정도 저장되지 않음
 - [x] 결재 운영 테이블을 Table API·스크립트로 쓸 수 없고, 결재 양식은 Update Set으로 이관됨 (엔진 전용 테이블: 플랫폼 권한만 쓴다. 시험은 Table API 403과 Update Set 캡처)
-- [ ] 위임 기간에만 대결할 수 있고, 대결 기록에 원결재자가 남음
-- [ ] 전결은 허용한 차수에서만 되고, 합의 반대는 양식 설정대로 반려 또는 진행됨
+- [x] 위임 기간에만 대결할 수 있고, 대결 기록에 원결재자가 남음 (`delegateDecidesOnlyDuringThePeriodAndTheOriginalApproverIsKept`, `delegateCannotDecideAfterThePeriodEnds`)
+- [x] 전결은 허용한 차수에서만 되고, 합의 반대는 양식 설정대로 반려 또는 진행됨 (`finalApprovalOnlyOnStepsThatAllowIt`, `agreementObjectionRejectsOrContinuesAsTheTemplateSays`)
 - [x] 기한이 지나면 알림이 가고 자동으로 결정되지 않음 (`ApprovalTests.overdueStepIsRemindedOnceAndNeverDecidedAutomatically`)
 
 ## 18. 범위 밖
@@ -142,3 +142,12 @@
   - 기본 알림 7개(`approval.requested` / `approved` / `rejected` / `withdrawn` / `overdue` / `cc` / `no_approvers`)는 `called` 알림이고 대상 테이블이 없다. 결재 운영 테이블은 admin만 읽으므로 번호·제목·요청자·링크·의견·차수는 변수로 넘긴다. 결재 엔진은 같은 트랜잭션에서 작업(`approval_notify`)만 등록하고 커밋한 뒤 메일을 만든다. 결정이 되돌려지면 알림도 나가지 않고, 알림이 실패해도 결정은 남는다. 결재자 없음 알림은 admin Role 사용자에게 간다
   - 기한: 10분마다 도는 시스템 예약 작업(`approval_due`)이 기한이 지난 진행 중 차수를 찾아 아직 결정하지 않은 결재자에게 한 번 알리고 `sys_approval_line.overdue_on`을 남긴다. 결재함·결재 문서·결재 탭에 "기한 지남"을 표시한다. 자동 결정은 없다
   - 결재 문서는 요청 시점 값(snapshot)과 지금 값(보는 사람의 권한으로 읽은 값)을 나란히 보이고 바뀐 값을 표시한다. 인쇄는 브라우저 인쇄로 하고 버튼 영역은 인쇄하지 않는다
+- 2026-12-10: 3단계 구현 (결재선 편집 패널·위임·대결·전결·합의·일괄 승인). 구현 중 정한 것
+  - 대결은 **결정 시점**이 위임 기간(`starts` 이상 `ends` 미만) 안일 때 된다 (사용자 결정). §10의 "위임 기간에 온 요청"과 달리 위임 전에 온 요청도 기간 중에는 대결할 수 있고, 기간이 끝나면 대결할 수 없다. 위임은 한 단계만이며 요청자는 자기 문서를 대결할 수 없다
+  - `sys_approval_delegate`는 업무 데이터다 (Update Set 캡처 없음). ACL은 본인 것만 쓰고, 본인과 위임받은 사람이 읽는다. admin은 누구 것이나 만든다. 저장 훅이 본인 강제·자기 자신 위임 금지·끝 > 시작을 검사한다. 메뉴 Home > My Delegates(범용 리스트·폼)
+  - 대결 결정은 `sys_approval.approver`에 원결재자, `decided_by`에 대결자를 남긴다. 결재 요청 알림은 그때 위임받은 대결자(레코드를 읽을 수 있는 사람)에게도 간다. 결재함의 결재할 문서·건수에 위임받은 요청이 들어가고, 처리한 문서는 `decided_by` 기준이다
+  - 전결은 `POST /api/v1/approval/{요청}/final_approve`. 결정 상태 `final_approved`로 따로 표시하고, 그 칸을 승인으로 닫은 뒤 뒤의 결재·합의 칸은 `skipped`, 참조 칸은 그대로 알리고 문서를 승인한다
+  - 합의 반대는 기존 반려 API를 쓴다 (화면 문구만 동의 / 반대). "반대해도 진행"이면 그 칸을 `opposed`로 닫고 다음 차수로 간다. 전결은 결재 칸에서만, "반대해도 진행"은 합의 칸에서만 켤 수 있다 (양식 저장 시 400)
+  - 일괄 승인 `POST /api/v1/approval/bulk_approve` (`approvals`, 최대 100건): 건마다 따로 저장하고 `{approval, ok, code, message}`를 돌려준다
+  - 결재선 편집 패널은 결재 양식 폼의 첫 탭이다 (폼 번들 `tabs.approvalLines`). Table API로 저장하므로 ACL·검증·Update Set 캡처가 그대로 적용된다. 차수 고유 제약 때문에 순서 바꾸기는 빈 차수를 거쳐 맞바꾼다. 결재 양식 폼의 결재선 관련 목록은 이 패널로 바꿨다
+  - 패키지: baseline-core 1.24.0 / baseline-security 1.18.0 / baseline-system 1.19.0 / lang-ko 1.15.0, `V202612191000__approval_delegate.sql`

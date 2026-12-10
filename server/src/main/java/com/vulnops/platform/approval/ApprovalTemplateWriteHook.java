@@ -104,6 +104,14 @@ class ApprovalTemplateWriteHook implements SchemaWriteHook {
     if (ApprovalRules.PERCENT.equals(rule) && (value == null || value < 1 || value > 100)) {
       errors.add(new FieldError("rule_value", Msg.of("server.approval.rulePercent")));
     }
+    // 전결은 결재 칸에서만, "반대해도 진행"은 합의 칸에서만 (§9·§11)
+    String kind = (String) r.get("kind");
+    if (Boolean.TRUE.equals(r.get("allow_final")) && !ApprovalService.KIND_APPROVE.equals(kind)) {
+      errors.add(new FieldError("allow_final", Msg.of("server.approval.finalKind")));
+    }
+    if (Boolean.TRUE.equals(r.get("agree_continue")) && !ApprovalService.KIND_AGREE.equals(kind)) {
+      errors.add(new FieldError("agree_continue", Msg.of("server.approval.agreeKind")));
+    }
     Integer due = (Integer) r.get("due_hours");
     if (due != null && due < 1) {
       errors.add(new FieldError("due_hours", Msg.of("server.approval.dueHours")));

@@ -64,8 +64,9 @@ public class FormBundleService {
 
   /**
    * @param approval 결재 탭 (P-23 §7: 양식이 있는 테이블이거나 결재 문서가 있는 레코드)
+   * @param approvalLines 결재선 편집 패널 (P-23 §7: 결재 양식 레코드)
    */
-  public record Tabs(boolean history, boolean versions, boolean approval) {}
+  public record Tabs(boolean history, boolean versions, boolean approval, boolean approvalLines) {}
 
   /** P-08 §7: 액션 값은 {@code true}/{@code false}/{@code leave} */
   public record PolicyAction(
@@ -216,7 +217,8 @@ public class FormBundleService {
         new Tabs(
             existing && !table.noAudit(),
             existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")),
-            existing && sysId != null && approvals.showTab(ctx, table, sysId));
+            existing && sysId != null && approvals.showTab(ctx, table, sysId),
+            existing && ApprovalService.TEMPLATE.equals(table.name()));
     return new FormBundle(
         table.name(),
         translations.tableLabel(ctx, table),

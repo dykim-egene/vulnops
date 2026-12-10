@@ -5,6 +5,7 @@ import type { ApprovalDocument, ApprovalItem, RecordApprovals } from '../../api/
 import { t } from '../../shared/i18n';
 import { server } from '../../test/msw';
 import { location, renderWithShell } from '../../test/renderWithShell';
+import { ApprovalLinesPanel } from './ApprovalLinesPanel';
 import { ApprovalTab, RequestButton } from './ApprovalTab';
 import { DocumentPage } from './DocumentPage';
 import { InboxPage } from './InboxPage';
@@ -32,6 +33,7 @@ const item = (over: Partial<ApprovalItem> = {}): ApprovalItem => ({
   tableName: 'x_vuln_item',
   document: DOC,
   overdue: false,
+  onBehalfOf: null,
   ...over,
 });
 
@@ -59,12 +61,24 @@ const doc = (over: Partial<ApprovalDocument> = {}): ApprovalDocument => ({
       state: 'pending',
       dueOn: '2026-12-10T01:00:00Z',
       overdueOn: '2026-12-10T01:05:00Z',
+      allowFinal: false,
+      agreeContinue: false,
       approvers: [
-        { approval: APR, approver: 'u-me', approverName: 'Me', state: 'requested', comments: null, decidedOn: null },
+        {
+          approval: APR,
+          approver: 'u-me',
+          approverName: 'Me',
+          state: 'requested',
+          comments: null,
+          decidedOn: null,
+          decidedByName: null,
+        },
       ],
     },
   ],
   myApproval: APR,
+  onBehalfOf: null,
+  canFinal: false,
   canWithdraw: false,
   current: { due: { value: '2027-01-31', display_value: '2027-01-31' } },
   recordReadable: true,
@@ -101,6 +115,48 @@ describe('결재함', () => {
     renderWithShell('/app/approvals?box=cc', [{ path: '/app/approvals', element: <InboxPage /> }]);
     expect(await screen.findByText(t('approval.empty'))).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: t('approval.box.cc') })).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+describe('일괄 승인', () => {
+  it('고른 문서를 한꺼번에 승인하고 실패한 건은 이유를 보인다', async () => {
+    const A2 = '44444444-4444-4444-8444-444444444444';
+    let sent: unknown = null;
+    server.use(
+      http.get('/api/v1/approval/inbox', () =>
+        HttpResponse.json({
+          result: { items: [item(), item({ request: 'r2', approval: A2, number: 'APR0001002', onBehalfOf: 'Kim' })] },
+        }),
+      ),
+      http.post('/api/v1/approval/bulk_approve', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({
+          result: {
+            results: [
+              { approval: APR, ok: true, code: null, message: null },
+              { approval: A2, ok: false, code: 'APPROVAL_DECIDED', message: 'Already decided' },
+            ],
+          },
+        });
+      }),
+    );
+    renderWithShell('/app/approvals', [{ path: '/app/approvals', element: <InboxPage /> }]);
+    expect(await screen.findByText(t('approval.onBehalfOf', { name: 'Kim' }))).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: t('approval.bulkApprove', { n: 0 }) });
+    expect(button).toBeDisabled();
+
+    fireEvent.click(screen.getByLabelText(t('approval.selectAll')));
+    fireEvent.click(screen.getByRole('button', { name: t('approval.bulkApprove', { n: 2 }) }));
+    expect(await screen.findByText(t('approval.bulkDone', { ok: 1, failed: 1 }))).toBeInTheDocument();
+    expect(sent).toEqual({ approvals: [APR, A2] });
+    expect(screen.getByText('APR0001002: Already decided')).toBeInTheDocument();
+  });
+
+  it('결재할 문서가 아닌 상자에는 고르는 칸이 없다', async () => {
+    server.use(http.get('/api/v1/approval/inbox', () => HttpResponse.json({ result: { items: [item()] } })));
+    renderWithShell('/app/approvals?box=done', [{ path: '/app/approvals', element: <InboxPage /> }]);
+    await screen.findByRole('link', { name: 'APR0001001' });
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });
 
@@ -152,6 +208,63 @@ describe('결재 문서', () => {
     fireEvent.click(screen.getByRole('button', { name: t('approval.approve') }));
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]).toEqual({ url: `/api/v1/approval/${APR}/approve`, body: JSON.stringify({ comments: null }) });
+  });
+
+  it('전결을 허용한 칸이면 확인 후 전결 승인을 보낸다', async () => {
+    const calls = serve(doc({ canFinal: true }));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderWithShell(`/app/approvals/${REQ}`, route);
+    fireEvent.click(await screen.findByRole('button', { name: t('approval.finalApprove') }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.url).toBe(`/api/v1/approval/${APR}/final_approve`);
+  });
+
+  it('전결을 허용하지 않으면 전결 버튼이 없다', async () => {
+    serve(doc());
+    renderWithShell(`/app/approvals/${REQ}`, route);
+    await screen.findByRole('button', { name: t('approval.approve') });
+    expect(screen.queryByRole('button', { name: t('approval.finalApprove') })).not.toBeInTheDocument();
+  });
+
+  it('합의 칸은 동의·반대로 보이고, 대결이면 원결재자와 대결자를 보인다', async () => {
+    const [first] = doc().lines;
+    if (!first) throw new Error('fixture has a line');
+    const calls = serve(
+      doc({
+        onBehalfOf: 'Kim',
+        lines: [
+          { ...first, kind: 'agree', agreeContinue: true },
+          {
+            ...first,
+            sysId: 'l0',
+            order: 0,
+            kind: 'approve',
+            state: 'approved',
+            approvers: [
+              {
+                approval: 'a0',
+                approver: 'u-lee',
+                approverName: 'Lee',
+                state: 'approved',
+                comments: null,
+                decidedOn: '2026-12-09T02:00:00Z',
+                decidedByName: 'Park',
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    renderWithShell(`/app/approvals/${REQ}`, route);
+    expect(await screen.findByText(t('approval.actingFor', { name: 'Kim' }))).toBeInTheDocument();
+    expect(screen.getByText(t('approval.agreeContinue'))).toBeInTheDocument();
+    expect(screen.getByText(t('approval.decidedBy', { name: 'Park' }).trim())).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('approval.disagree') }));
+    expect(await screen.findByText(t('approval.disagreeCommentRequired'))).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: t('approval.agree') }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.url).toBe(`/api/v1/approval/${APR}/approve`);
   });
 
   it('요청자는 확인 후 회수하고, 결정할 것이 없으면 결정 칸이 없다', async () => {
@@ -239,5 +352,78 @@ describe('업무 폼의 결재', () => {
     fireEvent.click(submit);
     await waitFor(() => expect(location()).toBe(`/app/approvals/${REQ}`));
     expect(sent).toEqual({ template: 't-choose', table: 'x_vuln_item', document: DOC, approvers: { 1: ['u-kim'] } });
+  });
+});
+
+describe('결재선 편집 패널', () => {
+  const TPL = '55555555-5555-4555-8555-555555555555';
+  const line = (id: string, order: number, over: Record<string, unknown> = {}) => ({
+    sys_id: id,
+    template: TPL,
+    order,
+    kind: 'approve',
+    approver_type: 'user',
+    approvers: 'kim',
+    rule: 'one',
+    rule_value: null,
+    reject_rule: 'any',
+    due_hours: null,
+    allow_final: false,
+    agree_continue: false,
+    ...over,
+  });
+
+  function serveLines(rows: Record<string, unknown>[]) {
+    const writes: { method: string; url: string; body: unknown }[] = [];
+    server.use(
+      http.get('/api/v1/table/sys_approval_template_line', () =>
+        HttpResponse.json({ result: rows }, { headers: { 'X-Total-Count': String(rows.length) } }),
+      ),
+      http.all('/api/v1/table/sys_approval_template_line*', async ({ request }) => {
+        if (request.method === 'GET') return undefined;
+        const text = await request.text();
+        writes.push({ method: request.method, url: new URL(request.url).pathname, body: text ? JSON.parse(text) : null });
+        return HttpResponse.json({ result: {} }, { status: request.method === 'POST' ? 201 : 200 });
+      }),
+    );
+    return writes;
+  }
+
+  it('칸을 추가하면 다음 차수로 저장하고, 전결은 결재 칸에서만 고른다', async () => {
+    const writes = serveLines([line('l1', 1)]);
+    renderWithShell('/x', [{ path: '/x', element: <ApprovalLinesPanel template={TPL} canWrite /> }]);
+    fireEvent.click(await screen.findByRole('button', { name: t('approval.lines.add') }));
+    const group = screen.getByRole('group', { name: t('approval.order', { n: 2 }) });
+    fireEvent.change(within(group).getByLabelText(t('approval.lines.approvers')), { target: { value: 'lee, park' } });
+    fireEvent.click(within(group).getByLabelText(t('approval.allowFinal')));
+    fireEvent.change(within(group).getByLabelText(t('approval.lines.kind')), { target: { value: 'agree' } });
+    expect(within(group).queryByLabelText(t('approval.allowFinal'))).not.toBeInTheDocument();
+    fireEvent.click(within(group).getByLabelText(t('approval.agreeContinue')));
+    fireEvent.click(within(group.parentElement as HTMLElement).getByRole('button', { name: t('approval.lines.save') }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({
+      method: 'POST',
+      body: { template: TPL, order: 2, kind: 'agree', approvers: 'lee, park', allow_final: false, agree_continue: true },
+    });
+  });
+
+  it('순서를 바꿀 때는 빈 차수를 거쳐 맞바꾼다', async () => {
+    const writes = serveLines([line('l1', 1), line('l2', 2)]);
+    renderWithShell('/x', [{ path: '/x', element: <ApprovalLinesPanel template={TPL} canWrite /> }]);
+    fireEvent.click(await screen.findByRole('button', { name: t('approval.lines.moveDown', { n: 1 }) }));
+    await waitFor(() => expect(writes).toHaveLength(3));
+    expect(writes.map((w) => [w.url.split('/').pop(), (w.body as { order: number }).order])).toEqual([
+      ['l1', 3],
+      ['l2', 1],
+      ['l1', 2],
+    ]);
+  });
+
+  it('쓸 권한이 없으면 읽기만 한다', async () => {
+    serveLines([line('l1', 1)]);
+    renderWithShell('/x', [{ path: '/x', element: <ApprovalLinesPanel template={TPL} canWrite={false} /> }]);
+    const group = await screen.findByRole('group', { name: t('approval.order', { n: 1 }) });
+    expect(group).toBeDisabled();
+    expect(screen.queryByRole('button', { name: t('approval.lines.add') })).not.toBeInTheDocument();
   });
 });

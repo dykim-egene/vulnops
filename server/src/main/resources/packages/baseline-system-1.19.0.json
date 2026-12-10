@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.18.0",
+    "version" : "1.19.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-09T00:00:00Z",
-    "checksum" : "sha256:3552e2ff1ac50ac55acef054a6a9f256092433521792324f3cfa72b903797c2f"
+    "createdOn" : "2026-12-10T00:00:00Z",
+    "checksum" : "sha256:c86d04c9ff74eaa3f824fd0dee6b5ddb7d35fb9832ab02df5d70eabd64a04bd1"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1405,6 +1405,26 @@
       "filter" : null,
       "view_name" : null,
       "query" : "/app/approvals",
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a25d48-bd43-794d-b490-36d69db2a6e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "My Delegates",
+      "application" : "01a2345f-1193-785b-a1e4-7fbadd004666",
+      "order" : 25,
+      "link_type" : "LIST",
+      "name" : "sys_approval_delegate",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
       "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
@@ -3660,11 +3680,6 @@
           } ]
         } ],
         "related_lists" : [ {
-          "table" : "sys_approval_template_line",
-          "field" : "template",
-          "label" : "Approval line",
-          "view" : ""
-        }, {
           "table" : "sys_approval_request",
           "field" : "template",
           "label" : "Approval requests using this template",
@@ -3907,6 +3922,47 @@
           "columns" : 1,
           "elements" : [ {
             "field" : "comments"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a25d48-bd41-7fbe-a634-3bc8af1e5be7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_delegate",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "user"
+          }, {
+            "field" : "delegate"
+          }, {
+            "field" : "starts"
+          }, {
+            "field" : "ends"
           } ]
         }, {
           "id" : "sys_info",
@@ -4461,6 +4517,26 @@
         "field" : "sys_created_on"
       } ],
       "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a25d48-bd40-7c11-b825-45de4d204d9a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_approval_delegate",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "user"
+      }, {
+        "field" : "delegate"
+      }, {
+        "field" : "starts"
+      }, {
+        "field" : "ends"
+      } ],
+      "default_order" : "ORDERBYDESCstarts",
       "page_size" : 20
     }
   }, {

@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import type { FormBundle } from '../../api/ui';
 import { t } from '../../shared/i18n';
+import { ApprovalLinesPanel } from '../approval/ApprovalLinesPanel';
 import { ApprovalTab } from '../approval/ApprovalTab';
 import { ListView } from '../list/ListView';
 import { HistoryTab } from './HistoryTab';
 import { VersionsTab } from './VersionsTab';
 import styles from './form.module.css';
 
-type TabKey = `related:${number}` | 'approval' | 'history' | 'versions';
+type TabKey = `related:${number}` | 'approvalLines' | 'approval' | 'history' | 'versions';
 
-/** 폼 아래 탭: 관련 목록들 → 결재(P-23) → 히스토리(감사) → 버전(메타데이터, admin). 선택한 탭만 로드한다 (P-08 §6.1·§6.4) */
+/** 폼 아래 탭: 결재선 편집(결재 양식, P-23) → 관련 목록들 → 결재(P-23) → 히스토리(감사) → 버전(메타데이터, admin). 선택한 탭만 로드한다 (P-08 §6.1·§6.4) */
 export function RecordTabs({ bundle, sysId, onReload }: { bundle: FormBundle; sysId: string; onReload: () => void }) {
   const tabs: { key: TabKey; label: string }[] = [
+    ...(bundle.tabs.approvalLines ? [{ key: 'approvalLines' as TabKey, label: t('approval.lines.title') }] : []),
     ...bundle.related_lists.map((rl, i) => ({ key: `related:${i}` as TabKey, label: rl.label || rl.table })),
     ...(bundle.tabs.approval ? [{ key: 'approval' as TabKey, label: t('approval.tab') }] : []),
     ...(bundle.tabs.history ? [{ key: 'history' as TabKey, label: t('form.tab.history') }] : []),
@@ -49,6 +51,7 @@ export function RecordTabs({ bundle, sysId, onReload }: { bundle: FormBundle; sy
             embedded={{ fixedQuery: `${related.field}=${sysId}`, newQuery: `${related.field}=${sysId}` }}
           />
         )}
+        {selected === 'approvalLines' && <ApprovalLinesPanel template={sysId} canWrite={bundle.permissions.write} />}
         {selected === 'approval' && <ApprovalTab table={bundle.table} sysId={sysId} />}
         {selected === 'history' && <HistoryTab table={bundle.table} sysId={sysId} />}
         {selected === 'versions' && <VersionsTab table={bundle.table} sysId={sysId} onRestored={onReload} />}
