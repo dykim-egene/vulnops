@@ -64,6 +64,7 @@ public class ScheduleService {
   private final RecordService records;
   private final SystemPropertyService properties;
   private final AuditWriter audit;
+  private final List<ScheduleSource> sources;
 
   public ScheduleService(
       TenantJdbc tenantJdbc,
@@ -71,7 +72,9 @@ public class ScheduleService {
       JobQueue queue,
       RecordService records,
       SystemPropertyService properties,
-      AuditWriter audit) {
+      AuditWriter audit,
+      List<ScheduleSource> sources) {
+    this.sources = List.copyOf(sources);
     this.tenantJdbc = tenantJdbc;
     this.store = store;
     this.queue = queue;
@@ -189,6 +192,13 @@ public class ScheduleService {
               r.sysId(),
               schedule,
               ((OffsetDateTime) r.get("sys_updated_on")).toInstant()));
+    }
+    for (ScheduleSource source : sources) {
+      for (ScheduleSource.Entry e : source.schedules(tenant, zone)) {
+        out.put(
+            GROUP_PREFIX + e.key(),
+            new Planned(e.type(), e.name(), e.definition(), e.schedule(), e.updatedOn()));
+      }
     }
     return out;
   }

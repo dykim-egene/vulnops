@@ -8,6 +8,8 @@ const TRIGGERS: Record<TriggerType, MessageKey> = {
   manual: 'workflow.trigger.manual',
   api: 'workflow.trigger.api',
   subflow: 'workflow.trigger.subflow',
+  scheduled: 'workflow.trigger.scheduled',
+  event: 'workflow.trigger.event',
 };
 
 const STATUSES: Record<WorkflowStatus, MessageKey> = {

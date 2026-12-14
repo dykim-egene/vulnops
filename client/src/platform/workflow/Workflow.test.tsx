@@ -207,6 +207,34 @@ describe('워크플로우 설계', () => {
     });
   });
 
+  it('예약 트리거의 일정과 이벤트 트리거를 설정해 저장한다', async () => {
+    const saved: { definition: WorkflowDefinition }[] = [];
+    serve({ onSave: (b) => saved.push(b as { definition: WorkflowDefinition }) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    const panel = screen.getByRole('complementary', { name: t('workflow.designer.settings') });
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.type') }), { target: { value: 'scheduled' } });
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.schedule.type') }), { target: { value: 'weekly' } });
+    fireEvent.change(within(panel).getByRole('textbox', { name: new RegExp(`^${t('workflow.schedule.daysOfWeek')}`) }), { target: { value: '1,3' } });
+    fireEvent.change(within(panel).getByRole('textbox', { name: t('workflow.schedule.runTime') }), { target: { value: '08:30' } });
+    // 사용자의 저장이 아니므로 저장 경로·Role은 고르지 않는다
+    expect(within(panel).queryByRole('combobox', { name: t('workflow.trigger.source') })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    expect(saved[0]?.definition.trigger).toEqual({
+      type: 'scheduled',
+      table: 'incident',
+      schedule: { type: 'weekly', days_of_week: '1,3', run_time: '08:30' },
+    });
+
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.type') }), { target: { value: 'event' } });
+    expect(within(panel).queryByRole('group', { name: t('workflow.schedule.title') })).not.toBeInTheDocument();
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.eventName') }), { target: { value: 'incident.closed' } });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    await waitFor(() => expect(saved).toHaveLength(2));
+    expect(saved[1]?.definition.trigger).toEqual({ type: 'event', table: 'incident', event: 'incident.closed' });
+  });
+
   it('parallel 갈래를 늘리고 갈래 안에 하위 워크플로우를 넣어 저장한다', async () => {
     let saved: { definition: WorkflowDefinition } | null = null;
     serve({ onSave: (b) => (saved = b as typeof saved) });

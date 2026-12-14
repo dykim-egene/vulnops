@@ -19,6 +19,8 @@ import {
   PICKS,
   type ErrorPolicy,
   type ForEachStep,
+  SCHEDULE_TYPES,
+  type TriggerSchedule,
   type ParallelStep,
   type SubflowStep,
   type SwitchStep,
@@ -72,6 +74,8 @@ const list = (v: string): string[] =>
 
 const ON_UPDATE: TriggerType[] = ['record_updated', 'record_created_or_updated'];
 const STARTED: TriggerType[] = ['manual', 'api'];
+/** 사용자의 저장·시작이 아닌 트리거: 저장 경로·Role로 좁히지 않는다 */
+const NOT_BY_USER: TriggerType[] = ['scheduled', 'event', 'subflow'];
 
 /** 오른쪽 설정 패널: 고른 트리거·단계·스텝의 설정 (P-13 §12) */
 export function SettingsPanel(p: PanelProps) {
@@ -106,7 +110,17 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
       <h2>{t('workflow.designer.trigger')}</h2>
       <label>
         {t('workflow.trigger.type')}
-        <select value={tr.type} onChange={(e) => set({ type: e.target.value as TriggerType })}>
+        <select
+          value={tr.type}
+          onChange={(e) => {
+            const type = e.target.value as TriggerType;
+            set({
+              type,
+              schedule: type === 'scheduled' ? (tr.schedule ?? { type: 'daily', run_time: '09:00' }) : undefined,
+              event: type === 'event' ? tr.event : undefined,
+            });
+          }}
+        >
           {TRIGGER_TYPES.map((x) => (
             <option key={x} value={x}>
               {triggerLabel(x)}
@@ -114,9 +128,14 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
           ))}
         </select>
       </label>
+      {tr.type === 'scheduled' && <ScheduleFields value={tr.schedule ?? { type: 'daily' }} onChange={(schedule) => set({ schedule })} />}
+      {tr.type === 'event' && (
+        <NameInput label={t('workflow.trigger.eventName')} table="sysevent_register" value={tr.event} onChange={(event) => set({ event: event || undefined })} />
+      )}
       <label>
         {t('workflow.field.table')}
         <input value={tr.table ?? ''} onChange={(e) => set({ table: e.target.value || undefined })} />
+        {tr.type === 'scheduled' && <span className={styles.muted}>{t('workflow.trigger.scheduledTableHint')}</span>}
       </label>
       {tr.table && (
         <>
@@ -168,7 +187,7 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
           <span className={styles.muted}>{t('workflow.trigger.outputsHint')}</span>
         </label>
       )}
-      {!STARTED.includes(tr.type) && tr.type !== 'subflow' && (
+      {!STARTED.includes(tr.type) && tr.type !== 'subflow' && (tr.type !== 'scheduled' || !!tr.table) && (
         <label>
           {t('workflow.trigger.ifRunning')}
           <select
@@ -187,21 +206,26 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
           </select>
         </label>
       )}
-      <label>
-        {t('workflow.trigger.source')}
-        <select value={tr.source ?? 'all'} onChange={(e) => set({ source: e.target.value as WorkflowTrigger['source'] })}>
-          {SOURCES.map((x) => (
-            <option key={x} value={x}>
-              {t(`workflow.source.${x}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t('workflow.trigger.roles')}
-        <input value={(tr.roles ?? []).join(', ')} onChange={(e) => set({ roles: list(e.target.value) })} />
-        <span className={styles.muted}>{STARTED.includes(tr.type) ? t('workflow.trigger.rolesStartHint') : t('workflow.trigger.rolesHint')}</span>
-      </label>
+      {!NOT_BY_USER.includes(tr.type) && (
+        <>
+          <label>
+            {t('workflow.trigger.source')}
+            <select value={tr.source ?? 'all'} onChange={(e) => set({ source: e.target.value as WorkflowTrigger['source'] })}>
+              {SOURCES.map((x) => (
+                <option key={x} value={x}>
+                  {t(`workflow.source.${x}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('workflow.trigger.roles')}
+            <input value={(tr.roles ?? []).join(', ')} onChange={(e) => set({ roles: list(e.target.value) })} />
+            <span className={styles.muted}>{STARTED.includes(tr.type) ? t('workflow.trigger.rolesStartHint') : t('workflow.trigger.rolesHint')}</span>
+          </label>
+        </>
+      )}
+      {tr.type === 'scheduled' && <span className={styles.muted}>{t('workflow.trigger.runAsHint')}</span>}
       <h3>{t('workflow.variables')}</h3>
       {vars.map((v, i) => (
         <div key={i} className={styles.row}>
@@ -742,6 +766,72 @@ function UntilSettings({ step, change, workflowId, definition }: StepProps<Until
         picker={{ workflowId, definition, step: null }}
       />
       <span className={styles.muted}>{t('workflow.loop.untilHint', { id: step.id })}</span>
+    </fieldset>
+  );
+}
+
+const SCHEDULE_LABELS: Record<TriggerSchedule['type'], MessageKey> = {
+  daily: 'workflow.schedule.daily',
+  weekly: 'workflow.schedule.weekly',
+  monthly: 'workflow.schedule.monthly',
+  interval: 'workflow.schedule.interval',
+  once: 'workflow.schedule.once',
+};
+
+/** 예약 트리거 일정 (P-12 예약 작업과 같은 값) */
+function ScheduleFields({ value, onChange }: { value: TriggerSchedule; onChange: (v: TriggerSchedule) => void }) {
+  const set = (patch: Partial<TriggerSchedule>) => onChange({ ...value, ...patch });
+  const number = (v: string) => (v ? Number(v) : undefined);
+  const timed = value.type === 'daily' || value.type === 'weekly' || value.type === 'monthly';
+  return (
+    <fieldset>
+      <legend>{t('workflow.schedule.title')}</legend>
+      <label>
+        {t('workflow.schedule.type')}
+        <select value={value.type} onChange={(e) => onChange({ type: e.target.value as TriggerSchedule['type'], time_zone: value.time_zone })}>
+          {SCHEDULE_TYPES.map((x) => (
+            <option key={x} value={x}>
+              {t(SCHEDULE_LABELS[x])}
+            </option>
+          ))}
+        </select>
+      </label>
+      {value.type === 'weekly' && (
+        <label>
+          {t('workflow.schedule.daysOfWeek')}
+          <input value={value.days_of_week ?? ''} placeholder="1,3,5" onChange={(e) => set({ days_of_week: e.target.value || undefined })} />
+          <span className={styles.muted}>{t('workflow.schedule.daysOfWeekHint')}</span>
+        </label>
+      )}
+      {value.type === 'monthly' && (
+        <label>
+          {t('workflow.schedule.dayOfMonth')}
+          <input type="number" min={1} max={31} value={value.day_of_month ?? ''} onChange={(e) => set({ day_of_month: number(e.target.value) })} />
+        </label>
+      )}
+      {timed && (
+        <label>
+          {t('workflow.schedule.runTime')}
+          <input value={value.run_time ?? ''} placeholder="09:00" onChange={(e) => set({ run_time: e.target.value || undefined })} />
+        </label>
+      )}
+      {value.type === 'interval' && (
+        <label>
+          {t('workflow.schedule.intervalMinutes')}
+          <input type="number" min={5} value={value.interval_minutes ?? ''} onChange={(e) => set({ interval_minutes: number(e.target.value) })} />
+        </label>
+      )}
+      {value.type === 'once' && (
+        <label>
+          {t('workflow.schedule.runAt')}
+          <input value={value.run_at ?? ''} placeholder="2027-01-01T09:00:00+09:00" onChange={(e) => set({ run_at: e.target.value || undefined })} />
+        </label>
+      )}
+      <label>
+        {t('workflow.schedule.timeZone')}
+        <input value={value.time_zone ?? ''} placeholder="Asia/Seoul" onChange={(e) => set({ time_zone: e.target.value || undefined })} />
+        <span className={styles.muted}>{t('workflow.schedule.timeZoneHint')}</span>
+      </label>
     </fieldset>
   );
 }

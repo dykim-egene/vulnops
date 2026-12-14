@@ -24,8 +24,25 @@ record Program(
   /** 다른 워크플로우의 subflow 스텝으로만 시작한다 (M8.4d-2b) */
   static final String SUBFLOW = "subflow";
 
+  /** 일정에 따라 시작한다. 테이블이 있으면 조건에 맞는 레코드마다 (M8.4d-3a) */
+  static final String SCHEDULED = "scheduled";
+
+  /** 이벤트(P-12)가 나뉠 때 시작한다 (M8.4d-3a) */
+  static final String EVENT = "event";
+
+  /** 예약 트리거가 한 회차에 시작하는 레코드 상한 */
+  static final int MAX_SCHEDULED_RECORDS = 1000;
+
   static final Set<String> TRIGGER_TYPES =
-      Set.of(RECORD_CREATED, RECORD_UPDATED, RECORD_CREATED_OR_UPDATED, MANUAL, API, SUBFLOW);
+      Set.of(
+          RECORD_CREATED,
+          RECORD_UPDATED,
+          RECORD_CREATED_OR_UPDATED,
+          MANUAL,
+          API,
+          SUBFLOW,
+          SCHEDULED,
+          EVENT);
 
   Program {
     variables = List.copyOf(variables);
@@ -47,6 +64,10 @@ record Program(
    * @param table 대상 테이블. {@code api}는 비울 수 있다
    * @param roles {@code manual}·{@code api}를 시작할 수 있는 Role. 비우면 admin만
    * @param outputs {@code subflow}: 끝날 때 부른 쪽에 돌려줄 변수 이름
+   * @param schedule {@code scheduled}: 일정 값 (P-12 예약 작업과 같은 필드: {@code schedule}, {@code run_time},
+   *     {@code days_of_week}, {@code day_of_month}, {@code interval_minutes}, {@code run_at},
+   *     {@code time_zone}). 시간대가 비면 테넌트 시간대로 계산한다
+   * @param event {@code event}: 이벤트 이름
    */
   record Trigger(
       String type,
@@ -58,12 +79,18 @@ record Program(
       String ifRunning,
       String source,
       List<String> roles,
-      List<String> outputs) {
+      List<String> outputs,
+      Map<String, Object> schedule,
+      String event) {
 
     Trigger {
       changeFields = List.copyOf(changeFields);
       roles = List.copyOf(roles);
       outputs = List.copyOf(outputs);
+      schedule =
+          schedule == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(schedule));
     }
 
     boolean onRecord() {

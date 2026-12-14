@@ -2,8 +2,32 @@ import { apiFetch } from './http';
 
 /** 워크플로우 API (P-13 §14.1·§14.2) */
 
-export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow';
-export const TRIGGER_TYPES: TriggerType[] = ['record_created', 'record_updated', 'record_created_or_updated', 'manual', 'api', 'subflow'];
+export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow' | 'scheduled' | 'event';
+export const TRIGGER_TYPES: TriggerType[] = [
+  'record_created',
+  'record_updated',
+  'record_created_or_updated',
+  'manual',
+  'api',
+  'scheduled',
+  'event',
+  'subflow',
+];
+export const SCHEDULE_TYPES = ['daily', 'weekly', 'monthly', 'interval', 'once'] as const;
+
+/** 예약 트리거 일정 (P-12 예약 작업과 같은 값). 시간대가 비면 테넌트 시간대 */
+export interface TriggerSchedule {
+  type: (typeof SCHEDULE_TYPES)[number];
+  /** HH:mm (매일·매주·매월) */
+  run_time?: string;
+  /** 1(월)~7(일), 쉼표로 구분 (매주) */
+  days_of_week?: string;
+  day_of_month?: number;
+  interval_minutes?: number;
+  /** ISO-8601 (한 번) */
+  run_at?: string;
+  time_zone?: string;
+}
 export const FREQUENCIES = ['on_match', 'on_change', 'first_only', 'every'] as const;
 export const IF_RUNNING = ['skip', 'restart', 'parallel'] as const;
 export const SOURCES = ['all', 'ui', 'api'] as const;
@@ -51,6 +75,10 @@ export interface WorkflowTrigger {
   roles?: string[];
   /** subflow: 끝날 때 부른 쪽에 돌려줄 변수 이름 */
   outputs?: string[];
+  /** scheduled: 일정 */
+  schedule?: TriggerSchedule;
+  /** event: 이벤트 이름 */
+  event?: string;
 }
 
 export interface WorkflowVariable {
@@ -356,6 +384,8 @@ export interface SimulationRequest {
   approvals?: Record<string, ApprovalResultName>;
   /** 조건·이벤트 wait 스텝 id → 충족(met, 기본) 또는 최대 시간 지남(timed_out) */
   waits?: Record<string, 'met' | 'timed_out'>;
+  /** 이벤트 트리거의 시험 값 */
+  event?: { parm1?: string; parm2?: string };
 }
 
 export interface SimulatedStep {

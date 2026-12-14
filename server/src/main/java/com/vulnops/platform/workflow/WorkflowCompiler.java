@@ -126,6 +126,9 @@ final class WorkflowCompiler {
 
   static final int LOOKUP_MAX = 500;
 
+  /** 이벤트 트리거의 {@code trigger.event.*} */
+  static final List<String> EVENT_VALUES = List.of("name", "parm1", "parm2");
+
   static final Set<String> FREQUENCIES = Set.of("on_match", "on_change", "first_only", "every");
   static final Set<String> IF_RUNNING = Set.of("skip", "restart", "parallel");
   static final Set<String> SOURCES = Set.of("all", "ui", "api");
@@ -248,6 +251,11 @@ final class WorkflowCompiler {
           if (trigger.onUpdate()) {
             fields(out, "trigger.previous", table);
           }
+        }
+      }
+      if (trigger != null && Program.EVENT.equals(trigger.type())) {
+        for (String f : EVENT_VALUES) {
+          out.add(new Value("trigger.event." + f, "string", null, null));
         }
       }
       for (Variable v : variables) {
@@ -444,6 +452,18 @@ final class WorkflowCompiler {
         }
       }
     }
+    Map<String, Object> schedule = null;
+    if (Program.SCHEDULED.equals(type)) {
+      schedule = schedule(path + ".schedule", t.path("schedule"));
+    }
+    String event = text(t.path("event"));
+    if (Program.EVENT.equals(type)) {
+      if (event == null) {
+        required(path + ".event");
+      } else if (lookup.events() != null && !lookup.events().contains(event)) {
+        problem(path + ".event", "UNKNOWN_EVENT", Msg.of("server.workflow.invalid.event", event));
+      }
+    }
     List<String> outputs = strings(path + ".outputs", t.path("outputs"));
     if (!outputs.isEmpty() && !Program.SUBFLOW.equals(type)) {
       invalid(path + ".outputs", String.join(",", outputs));
@@ -463,7 +483,43 @@ final class WorkflowCompiler {
                 ifRunning,
                 source,
                 roles,
-                outputs);
+                outputs,
+                schedule,
+                Program.EVENT.equals(type) ? event : null);
+  }
+
+  /** 예약 일정: P-12 예약 작업과 같은 검사 (시간대가 비면 테넌트 시간대) */
+  private Map<String, Object> schedule(String path, JsonNode s) {
+    if (!s.isObject()) {
+      required(path);
+      return null;
+    }
+    Map<String, Object> values = new HashMap<>();
+    values.put("schedule", text(s.path("type")));
+    for (String f : List.of("run_time", "days_of_week", "run_at", "time_zone")) {
+      String v = text(s.path(f));
+      if (v != null) {
+        values.put(f, v);
+      }
+    }
+    for (String f : List.of("day_of_month", "interval_minutes")) {
+      if (s.path(f).isNumber()) {
+        values.put(f, s.path(f).asLong());
+      } else if (text(s.path(f)) != null) {
+        try {
+          values.put(f, Long.parseLong(text(s.path(f))));
+        } catch (NumberFormatException e) {
+          invalid(path + "." + f, text(s.path(f)));
+        }
+      }
+    }
+    List<com.vulnops.common.ApiException.FieldError> errors = new ArrayList<>();
+    com.vulnops.platform.job.Schedule.parse(values::get, java.time.ZoneOffset.UTC, errors);
+    for (com.vulnops.common.ApiException.FieldError e : errors) {
+      String field = "schedule".equals(e.field()) ? "type" : e.field();
+      problem(path + "." + field, "INVALID_SCHEDULE", e.message());
+    }
+    return values;
   }
 
   private List<Variable> variables(JsonNode list) {
@@ -1766,11 +1822,15 @@ final class WorkflowCompiler {
         switch (parts[0]) {
           case "record" -> parts.length == 2 && recordField(path, parts[1]);
           case "trigger" ->
-              parts.length == 3
-                  && (parts[1].equals("record")
-                      || (parts[1].equals("previous") && triggerIs(Trigger::onUpdate)))
-                  && triggerIs(Trigger::onRecord)
-                  && recordField(path, parts[2]);
+              (parts.length == 3
+                      && parts[1].equals("event")
+                      && triggerIs(t -> Program.EVENT.equals(t.type()))
+                      && EVENT_VALUES.contains(parts[2]))
+                  || parts.length == 3
+                      && (parts[1].equals("record")
+                          || (parts[1].equals("previous") && triggerIs(Trigger::onUpdate)))
+                      && triggerIs(Trigger::onRecord)
+                      && recordField(path, parts[2]);
           case "variables" -> parts.length == 2 && variables.contains(parts[1]);
           case "run" -> parts.length == 2 && RUN_VALUES.contains(parts[1]);
           case "steps" ->

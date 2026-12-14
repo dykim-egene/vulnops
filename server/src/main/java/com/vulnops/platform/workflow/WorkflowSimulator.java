@@ -54,7 +54,8 @@ class WorkflowSimulator {
       Map<String, Object> inputs,
       Map<String, String> outcomes,
       Map<String, String> approvals,
-      Map<String, String> waits) {}
+      Map<String, String> waits,
+      Map<String, String> event) {}
 
   @JsonInclude(JsonInclude.Include.NON_NULL)
   record Change(
@@ -232,7 +233,8 @@ class WorkflowSimulator {
                 previous,
                 variables,
                 ctx.userSysId(),
-                ctx.actor()),
+                ctx.actor(),
+                eventValues(trigger, req.event())),
             ctx.userSysId());
     WorkflowEngine.Simulation sim =
         new WorkflowEngine.Simulation(program, LIMIT, req.outcomes(), req.approvals(), req.waits());
@@ -341,5 +343,19 @@ class WorkflowSimulator {
         .get(WorkflowService.system(ctx), "sys_user", runAs, DisplayMode.FALSE)
         .map(u -> (String) u.get("user_name"))
         .orElse(runAs.toString());
+  }
+
+  /** 이벤트 트리거의 시험 값 ({@code trigger.event}) */
+  private static tools.jackson.databind.node.ObjectNode eventValues(
+      Program.Trigger trigger, Map<String, String> event) {
+    if (!Program.EVENT.equals(trigger.type())) {
+      return null;
+    }
+    Map<String, String> in = event == null ? Map.of() : event;
+    tools.jackson.databind.node.ObjectNode out = WorkflowValues.JSON.createObjectNode();
+    out.put("name", trigger.event());
+    out.put("parm1", in.get("parm1"));
+    out.put("parm2", in.get("parm2"));
+    return out;
   }
 }

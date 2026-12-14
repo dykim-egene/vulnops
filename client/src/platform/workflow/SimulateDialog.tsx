@@ -53,6 +53,7 @@ export function SimulateDialog({
   const [outcomes, setOutcomes] = useState<Record<string, string>>({});
   const [approvals, setApprovals] = useState<Record<string, ApprovalResultName>>({});
   const [waits, setWaits] = useState<Record<string, 'met' | 'timed_out'>>({});
+  const [event, setEvent] = useState<{ parm1?: string; parm2?: string }>({});
   const human = allSteps(definition).filter(
     (s) => s.type === 'user_task' || s.type === 'approval' || (s.type === 'wait' && (s.mode === 'condition' || s.mode === 'event')),
   );
@@ -69,6 +70,7 @@ export function SimulateDialog({
         outcomes,
         approvals,
         waits,
+        ...(definition.trigger.type === 'event' ? { event } : {}),
       }),
     onSuccess: onResult,
   });
@@ -89,6 +91,18 @@ export function SimulateDialog({
               {sysId.trim() ? t('workflow.sim.changes') : t('workflow.sim.newValues')}
               <textarea rows={3} value={values} onChange={(e) => setValues(e.target.value)} placeholder='{"priority": 1}' />
               {parsedValues === null && <span className={styles.error}>{t('workflow.sim.invalidJson')}</span>}
+            </label>
+          </>
+        )}
+        {definition.trigger.type === 'event' && (
+          <>
+            <label>
+              {t('workflow.sim.parm1')}
+              <input value={event.parm1 ?? ''} onChange={(e) => setEvent({ ...event, parm1: e.target.value || undefined })} />
+            </label>
+            <label>
+              {t('workflow.sim.parm2')}
+              <input value={event.parm2 ?? ''} onChange={(e) => setEvent({ ...event, parm2: e.target.value || undefined })} />
             </label>
           </>
         )}

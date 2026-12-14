@@ -53,6 +53,7 @@ class WorkflowRuns {
    * @param table 대상 레코드의 실제 테이블 (대상이 없으면 null)
    * @param startedBy 시작한 사용자 (system이면 null)
    * @param actor 기록에 남길 이름
+   * @param event 이벤트 트리거: {@code {name, parm1, parm2}} (context의 {@code trigger.event})
    */
   record Start(
       Published workflow,
@@ -62,7 +63,21 @@ class WorkflowRuns {
       RecordData previous,
       ObjectNode variables,
       UUID startedBy,
-      String actor) {}
+      String actor,
+      ObjectNode event) {
+
+    Start(
+        Published workflow,
+        String triggerType,
+        TableMeta table,
+        RecordData record,
+        RecordData previous,
+        ObjectNode variables,
+        UUID startedBy,
+        String actor) {
+      this(workflow, triggerType, table, record, previous, variables, startedBy, actor, null);
+    }
+  }
 
   /** 시작하지 않은 이유 */
   enum Skipped {
@@ -222,6 +237,9 @@ class WorkflowRuns {
     }
     if (s.variables() != null) {
       context.set("variables", s.variables());
+    }
+    if (s.event() != null) {
+      triggerNode.set("event", s.event());
     }
     ObjectNode run = (ObjectNode) context.get("run");
     run.put("sys_id", id.toString());

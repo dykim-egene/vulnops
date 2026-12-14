@@ -36,14 +36,18 @@ class WorkflowCache implements RecordCommitListener {
   private static final Logger log = LoggerFactory.getLogger(WorkflowCache.class);
 
   private final ObjectProvider<RecordService> records;
+  private final ObjectProvider<com.vulnops.platform.job.JobWorker> worker;
   private final Map<TenantKey, List<Published>> active = new ConcurrentHashMap<>();
   private final Map<TenantKey, Map<UUID, Program>> programs = new ConcurrentHashMap<>();
 
   /** 비울 때마다 는다. 읽는 동안 비웠으면 읽은 목록을 넣지 않는다 (게시·중지 직후 이전 목록이 남지 않게) */
   private final Map<TenantKey, AtomicLong> generations = new ConcurrentHashMap<>();
 
-  WorkflowCache(ObjectProvider<RecordService> records) {
+  WorkflowCache(
+      ObjectProvider<RecordService> records,
+      ObjectProvider<com.vulnops.platform.job.JobWorker> worker) {
     this.records = records;
+    this.worker = worker;
   }
 
   @Override
@@ -55,6 +59,11 @@ class WorkflowCache implements RecordCommitListener {
   public void afterCommit(TenantKey tenant) {
     generation(tenant).incrementAndGet();
     active.remove(tenant);
+    // 예약 트리거 일정이 바뀌었을 수 있다 (게시·중지·이관). 작업 큐를 다시 맞춘다
+    com.vulnops.platform.job.JobWorker w = worker.getIfAvailable();
+    if (w != null) {
+      w.schedulesChanged(tenant);
+    }
   }
 
   private AtomicLong generation(TenantKey tenant) {
