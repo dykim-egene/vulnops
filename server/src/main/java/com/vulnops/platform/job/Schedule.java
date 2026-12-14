@@ -141,6 +141,19 @@ public sealed interface Schedule {
    * @return 잘못된 값이 있으면 null
    */
   static Schedule parse(RecordData r, ZoneId defaultZone, List<FieldError> errors) {
+    return parse(r::get, defaultZone, errors);
+  }
+
+  /**
+   * 필드 이름 → 값으로 받은 일정 ({@code schedule}, {@code run_time}, {@code days_of_week}, {@code
+   * day_of_month}, {@code interval_minutes}, {@code run_at}, {@code time_zone}). {@code run_at}은
+   * {@link OffsetDateTime} 또는 ISO-8601 글자
+   *
+   * @param errors 잘못된 필드를 더한다
+   * @return 잘못된 값이 있으면 null
+   */
+  static Schedule parse(
+      java.util.function.Function<String, Object> r, ZoneId defaultZone, List<FieldError> errors) {
     int before = errors.size();
     String type = text(r, "schedule");
     ZoneId zone = defaultZone;
@@ -186,7 +199,15 @@ public sealed interface Schedule {
                           MAX_INTERVAL_MINUTES,
                           errors)));
       case "once" -> {
-        if (r.get("run_at") instanceof OffsetDateTime at) {
+        Object runAt = r.apply("run_at");
+        if (runAt instanceof String s && !s.isBlank()) {
+          try {
+            runAt = OffsetDateTime.parse(s.trim());
+          } catch (java.time.format.DateTimeParseException e) {
+            runAt = null;
+          }
+        }
+        if (runAt instanceof OffsetDateTime at) {
           result = new Once(at.toInstant());
         } else {
           errors.add(new FieldError("run_at", Msg.of("server.field.required")));
@@ -197,15 +218,20 @@ public sealed interface Schedule {
     return errors.size() == before ? result : null;
   }
 
-  private static int number(RecordData r, String field, int min, int max, List<FieldError> errors) {
-    if (r.get(field) instanceof Number n && n.longValue() >= min && n.longValue() <= max) {
+  private static int number(
+      java.util.function.Function<String, Object> r,
+      String field,
+      int min,
+      int max,
+      List<FieldError> errors) {
+    if (r.apply(field) instanceof Number n && n.longValue() >= min && n.longValue() <= max) {
       return n.intValue();
     }
     errors.add(new FieldError(field, Msg.of("server.schedule.range", min, max)));
     return min;
   }
 
-  private static String text(RecordData r, String field) {
-    return r.get(field) instanceof String s ? s.trim() : "";
+  private static String text(java.util.function.Function<String, Object> r, String field) {
+    return r.apply(field) instanceof String s ? s.trim() : "";
   }
 }

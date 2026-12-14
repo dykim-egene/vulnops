@@ -105,7 +105,7 @@ class WorkflowController {
             RecordContext.currentUser(),
             id,
             in == null
-                ? new WorkflowSimulator.Request(null, null, null, null, null, null, null)
+                ? new WorkflowSimulator.Request(null, null, null, null, null, null, null, null)
                 : in));
   }
 

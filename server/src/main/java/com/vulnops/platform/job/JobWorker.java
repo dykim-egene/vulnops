@@ -147,7 +147,7 @@ public class JobWorker {
   }
 
   /** 예약 정의가 바뀌었거나 예약 회차가 끝났다. 배정 스레드가 큐를 맞춘다. */
-  void schedulesChanged(TenantKey tenant) {
+  public void schedulesChanged(TenantKey tenant) {
     if (active) {
       scheduleChanges.add(tenant);
       signal.release();

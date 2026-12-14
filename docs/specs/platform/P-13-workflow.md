@@ -266,7 +266,7 @@
   ] }]
 }
 ```
-- 트리거 `type`: `record_created`, `record_updated`, `record_created_or_updated`, `manual`, `api`, `subflow`(M8.4d-2b, 다른 워크플로우의 subflow 스텝으로만 시작, `outputs`: 돌려줄 변수 이름). `frequency`(수정할 때): `on_match`(기본), `on_change`, `first_only`, `every`. `if_running`: `skip`(기본), `restart`, `parallel`. `source`: `all`(기본), `ui`, `api`(OAuth 연계)
+- 트리거 `type`: `record_created`, `record_updated`, `record_created_or_updated`, `manual`, `api`, `subflow`(M8.4d-2b, 다른 워크플로우의 subflow 스텝으로만 시작, `outputs`: 돌려줄 변수 이름), `scheduled`(M8.4d-3a, `schedule`), `event`(M8.4d-3a, `event`). `frequency`(수정할 때): `on_match`(기본), `on_change`, `first_only`, `every`. `if_running`: `skip`(기본), `restart`, `parallel`. `source`: `all`(기본), `ui`, `api`(OAuth 연계)
 - `manual`·`api`는 `roles`에 있는 Role만 시작한다. 비우면 admin만
 - 스텝 `type`: `action`, `if`, `end`(`completed`·`cancelled`). 단계는 순서대로 담는 그릇이며 `enter_values`·`go_to_stage`는 M8.4c
 - 레코드 액션
@@ -449,6 +449,21 @@ parallel과 subflow는 **자식 실행**(`sys_workflow_run.parent_run`, `depth` 
 - **모의 실행**: 자식 실행도 같은 트랜잭션에서 차례로 끝까지 진행하고(갈래는 초안 프로그램, subflow는 게시 버전) 모두 롤백한다
 - **설계 화면**: parallel 카드(갈래별 목록, 갈래 추가·삭제, 이어 갈 조건), subflow 설정(워크플로우 이름, 입력), 트리거 `subflow`와 출력 변수
 
+### 14.8 M8.4d-3a 상세 (2026-12-14 승인)
+d-3은 둘로 나눈다. **d-3a**: 예약·이벤트 트리거 (마이그레이션 없음). **d-3b**: 작업 기한, 하위 작업 (마이그레이션).
+- **예약 트리거**: `{type: scheduled, schedule: {type: daily | weekly | monthly | interval | once, run_time, days_of_week, day_of_month, interval_minutes, run_at, time_zone}, table?, condition?}`
+  - 일정 값과 계산은 P-12 예약 작업(§A.5)과 같다(`Schedule`). 시간대가 비면 테넌트 시간대. 게시 전 검사도 같은 규칙(`trigger.schedule.{필드}`)
+  - 작업 큐는 `ScheduleSource`(job 패키지의 인터페이스)로 게시한 예약 워크플로우의 일정을 읽어 다음 회차 하나만 둔다(group key `schedule:workflow:{워크플로우}`). 게시·중지·이관이 커밋되면 큐를 다시 맞춘다
+  - 회차 작업 `workflow.scheduled`(EXTERNAL, 레코드마다 시작을 따로 커밋): 테이블이 없으면 실행 하나, 있으면 조건에 맞는 레코드마다 하나. 1,000건을 넘으면 시작하지 않고 syslog 오류. 진행 중인 실행은 `if_running`을 따른다
+  - 실행 사용자 필수: 게시할 때 `run_as`가 없으면 `RUN_AS_REQUIRED`, 실행할 때 없으면 시작하지 않고 오류. 시작한 사람은 없다(`started_by` 비움)
+- **이벤트 트리거**: `{type: event, event: 등록된 이벤트 이름, table?, condition?}`
+  - 이벤트를 나눌 때(`EventReceiver`, 같은 트랜잭션) 시작한다. 테이블이 있으면 이벤트의 레코드가 그 테이블이고 조건에 맞을 때만(레코드 없는 이벤트는 건너뜀)
+  - `{{trigger.event.name}}`·`parm1`·`parm2`를 쓸 수 있다 (이벤트 트리거에서만, 값 선택기에도 나온다)
+  - 시작한 사람은 이벤트를 발생시킨 사용자, 실행 사용자는 워크플로우의 `run_as`가 우선. 둘 다 없으면 시작하지 않고 오류. 워크플로우 하나의 오류는 savepoint로 되돌리고 다른 워크플로우·이벤트 처리를 막지 않는다
+- 예약·이벤트·subflow 트리거에는 저장 경로(`source`)·Role 제한을 쓰지 않는다(설계 화면에서 숨김)
+- **모의 실행**: 예약은 테이블이 있으면 레코드 하나(`sys_id`)로, 없으면 레코드 없이. 이벤트는 요청의 `event` {parm1, parm2}
+- **설계 화면**: 트리거 설정에 일정 입력(반복·요일·날짜·시각·간격·한 번·시간대), 이벤트 이름 선택. 모의 실행에 parm 입력
+
 ## 15. 적용 예: 장애 처리
 | 단계 | 들어갈 때 | 사람 | 자동 액션 | 다음 |
 |---|---|---|---|---|
@@ -513,6 +528,7 @@ parallel과 subflow는 **자식 실행**(`sys_workflow_run.parent_run`, `depth` 
 - 2026-12-08: 첫 초안(승인 중심) 작성·승인
 - 2026-12-08: 전면 개정 (사용자 요청). 트리거·액션·흐름 정의·게시·시험·관리 기능을 갖춘 서비스나우 수준의 워크플로우로 범위를 넓힘. 첫 초안의 승인 규칙은 P-23 §5와 §15.1에 유지
 - 2026-12-08: 승인 (사용자). 승인·반려는 별도 결재 기능(P-23)으로 분리해 연결한다. 작업 큐(M8.2)와 알림(M8.3)을 M8.4 앞으로 옮기고 Journal·첨부(M8.1)는 M14 뒤에 둔다. 설계 화면은 단계별 카드 방식(새 라이브러리 없음), 게시는 admin만
+- 2026-12-14: M8.4d-3a 상세 확정·구현 (사용자 승인, §14.8). d-3을 마이그레이션 없는 트리거(d-3a)와 기한·하위 작업(d-3b)으로 나눈다. 예약 일정은 P-12와 같은 값·계산을 쓰고, 작업 큐가 워크플로우를 직접 알지 않게 `ScheduleSource` 인터페이스로 일정을 받는다. 예약 대상이 1,000건을 넘으면 일부만 시작하지 않고 오류로 한다(for_each와 같은 원칙). 예약 회차는 레코드마다 시작을 따로 커밋한다(한 건의 실패가 나머지를 되돌리지 않게)
 - 2026-12-14: M8.4d-2b 상세 확정·구현 (§14.7). 갈래·subflow는 자식 실행으로 만든다(작업 큐의 그룹 키가 실행마다라서 갈래가 서로 막지 않고, 작업·wait·결재가 실행 하나에 묶이는 지금 구조를 그대로 쓴다). 갈래는 부모 context를 복사해 시작하고 끝날 때 그 갈래의 스텝 출력과 바꾼 변수만 합친다. 단계 이동·종료는 부모만(갈래끼리 단계가 엇갈리지 않게). 진행 표시줄·기록은 부모 실행만 보인다
 - 2026-12-14: M8.4d-2a 상세 확정·구현 (사용자 승인, §14.6). d-2를 실행 하나 안의 흐름(d-2a)과 자식 실행이 필요한 parallel·subflow(d-2b)로 나눈다. switch는 새 명령 없이 if로 펼친다. 반복 목록이 상한을 넘으면 자르지 않고 오류로 한다(일부만 처리하고 성공으로 보이는 것을 막으려고). 조건 wait는 작업의 `complete_when`과 같이 저장 뒤 훅에서 system 권한으로 본다
 - 2026-12-14: M8.4d-1 상세 확정·구현 (사용자 승인, §14.5). Script Include 호출은 별도 액션 없이 스크립트 스텝에서 `include()`로 한다. REST는 트랜잭션 밖의 별도 작업으로 호출하고(ADR-011 결정 3), 호출 중 서버가 꺼진 실행의 정리는 작업 큐 정리(`reconcile`)에서 실행 기록을 직접 바꾼다(테넌트 요청 문맥이 없고, 실행 기록은 엔진만 쓰는 운영 테이블이라 작업 큐 상태 예외와 같이 둔다). 처리하지 못한 오류 알림은 이벤트가 아니라 호출형 알림으로 보낸다(알림 수신자에 Role이 없어서 엔진이 `workflow_admin` 사용자를 넘긴다). 작업노트 액션은 M8.1 뒤

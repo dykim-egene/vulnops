@@ -359,7 +359,16 @@ public class WorkflowService {
                         RecordErrors.badRequest(
                             "WORKFLOW_NO_DRAFT", Msg.of("server.workflow.noDraft")));
           }
-          List<Problem> problems = compile(ctx, definition).problems();
+          List<Problem> problems = new ArrayList<>(compile(ctx, definition).problems());
+          // 예약 트리거는 시작한 사람이 없다: 실행 사용자가 있어야 한다 (P-13 §4.2)
+          if (Program.SCHEDULED.equals(definition.path("trigger").path("type").asString(null))
+              && wf.get("run_as") == null) {
+            problems.add(
+                new Problem(
+                    "trigger.type",
+                    "RUN_AS_REQUIRED",
+                    Msg.of("server.workflow.invalid.scheduledRunAs")));
+          }
           if (!problems.isEmpty()) {
             throw invalid(problems);
           }

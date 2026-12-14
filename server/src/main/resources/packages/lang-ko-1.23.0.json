@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.22.0",
+    "version" : "1.23.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:e9f85bd0ee389863802365d999f4ddc7b5468eb4a366311238b7c99233abad56"
+    "checksum" : "sha256:855c0adb547ecfa4cf7759fe91bf37121ef89b36ac034d6911e6fcd04b198aed"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -29415,6 +29415,236 @@
       "key" : "workflow.subflow.hint",
       "language" : "ko",
       "message" : "트리거가 '다른 워크플로우에서 호출'인 게시 워크플로우입니다. 출력은 {{steps.{id}.…}}로 씁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b338-762e-8729-11b277400cc5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.scheduledRunAs",
+      "language" : "ko",
+      "message" : "예약 워크플로우에는 실행 사용자가 필요합니다. 워크플로우 레코드에서 지정하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b33a-704f-9cf2-79431d69ce13",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.scheduled",
+      "language" : "ko",
+      "message" : "예약 일정에 따라"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b33d-783e-8fbb-ceaf5aee45d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.event",
+      "language" : "ko",
+      "message" : "이벤트가 발생하면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b33e-7800-8432-fbbaa6c5ad64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.eventName",
+      "language" : "ko",
+      "message" : "이벤트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b340-75ab-9e5f-2461b0611114",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.scheduledTableHint",
+      "language" : "ko",
+      "message" : "테이블을 지정하면 조건에 맞는 레코드마다 실행을 하나씩 시작합니다 (회차당 최대 1,000건)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b341-7fd4-a76a-835d10e0b10f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.runAsHint",
+      "language" : "ko",
+      "message" : "예약 워크플로우는 워크플로우 레코드의 실행 사용자로 실행합니다. 게시하기 전에 지정하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b343-70e7-bcea-fc402b93d8aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.title",
+      "language" : "ko",
+      "message" : "일정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b344-7276-b82e-6a2d28a3b0df",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.type",
+      "language" : "ko",
+      "message" : "반복"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b345-731c-aaa5-66939f0f4d5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.daily",
+      "language" : "ko",
+      "message" : "매일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b347-7bf3-a864-49fcc57fb6e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.weekly",
+      "language" : "ko",
+      "message" : "매주"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b348-744d-84f7-658720408ce6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.monthly",
+      "language" : "ko",
+      "message" : "매월"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b34a-7791-93d5-878a6820f157",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.interval",
+      "language" : "ko",
+      "message" : "몇 분마다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b34b-79f6-b41e-c87756b1d5d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.once",
+      "language" : "ko",
+      "message" : "한 번"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b34c-74ab-b4ae-41d34d9bcd69",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.daysOfWeek",
+      "language" : "ko",
+      "message" : "요일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b34e-7c0e-9247-dd210846ac11",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.daysOfWeekHint",
+      "language" : "ko",
+      "message" : "1 = 월요일 … 7 = 일요일, 쉼표로 구분"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b34f-7e9c-a187-77024e878cf9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.dayOfMonth",
+      "language" : "ko",
+      "message" : "날짜"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b351-7aaa-80e0-739f2d50bb0f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.runTime",
+      "language" : "ko",
+      "message" : "시각 (HH:mm)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b352-7966-9b70-d3e7d400c73a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.intervalMinutes",
+      "language" : "ko",
+      "message" : "간격 (분, 5 이상)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b354-71bc-8a45-d95c809dbe69",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.runAt",
+      "language" : "ko",
+      "message" : "날짜와 시각 (ISO-8601)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b355-7aaf-9182-d8ebb5921444",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.timeZone",
+      "language" : "ko",
+      "message" : "시간대"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b357-7523-8d59-78151489f07a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.schedule.timeZoneHint",
+      "language" : "ko",
+      "message" : "비우면 시스템 기본 시간대"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b358-7c52-b07b-3224de4e5b4a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.parm1",
+      "language" : "ko",
+      "message" : "이벤트 parm1"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272f1-b35a-77a5-abea-ae8f6559b5be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.parm2",
+      "language" : "ko",
+      "message" : "이벤트 parm2"
     }
   } ]
 }
