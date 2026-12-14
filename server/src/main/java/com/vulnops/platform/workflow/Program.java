@@ -21,8 +21,11 @@ record Program(
   static final String MANUAL = "manual";
   static final String API = "api";
 
+  /** 다른 워크플로우의 subflow 스텝으로만 시작한다 (M8.4d-2b) */
+  static final String SUBFLOW = "subflow";
+
   static final Set<String> TRIGGER_TYPES =
-      Set.of(RECORD_CREATED, RECORD_UPDATED, RECORD_CREATED_OR_UPDATED, MANUAL, API);
+      Set.of(RECORD_CREATED, RECORD_UPDATED, RECORD_CREATED_OR_UPDATED, MANUAL, API, SUBFLOW);
 
   Program {
     variables = List.copyOf(variables);
@@ -43,6 +46,7 @@ record Program(
   /**
    * @param table 대상 테이블. {@code api}는 비울 수 있다
    * @param roles {@code manual}·{@code api}를 시작할 수 있는 Role. 비우면 admin만
+   * @param outputs {@code subflow}: 끝날 때 부른 쪽에 돌려줄 변수 이름
    */
   record Trigger(
       String type,
@@ -53,11 +57,13 @@ record Program(
       List<String> changeFields,
       String ifRunning,
       String source,
-      List<String> roles) {
+      List<String> roles,
+      List<String> outputs) {
 
     Trigger {
       changeFields = List.copyOf(changeFields);
       roles = List.copyOf(roles);
+      outputs = List.copyOf(outputs);
     }
 
     boolean onRecord() {
@@ -236,6 +242,34 @@ record Program(
    * @param condition 조건 (위치는 쓰지 않는다)
    */
   record UntilCheck(String id, Branch condition, int start) implements Instruction {}
+
+  /** 갈래 수 상한 (P-13 §8) */
+  static final int MAX_BRANCHES = 10;
+
+  /**
+   * {@code parallel} (M8.4d-2b): 갈래마다 자식 실행을 만들어 {@code starts}부터 실행하고, 모두({@code all}) 또는
+   * 하나({@code any})가 끝나면 {@code end}로 간다. 출력 {@code first}(먼저 끝난 갈래 순서)·{@code completed}
+   *
+   * @param stepIds 갈래마다 그 안의 스텝 id (끝난 갈래의 출력만 부모로 합친다)
+   */
+  record Parallel(String id, String mode, List<Integer> starts, List<Set<String>> stepIds, int end)
+      implements Waiting {
+    Parallel {
+      starts = List.copyOf(starts);
+      stepIds = stepIds.stream().map(Set::copyOf).toList();
+    }
+  }
+
+  /** 갈래 끝: 자식 실행이 여기에 오면 완료 */
+  record BranchEnd(String id) implements Instruction {}
+
+  /**
+   * {@code subflow} (M8.4d-2b): 트리거가 {@code subflow}인 게시 워크플로우를 자식 실행으로 시작하고 끝나면 그 출력 변수를 받는다
+   *
+   * @param workflow 부를 워크플로우 이름
+   * @param inputs 치환 전 입력 (변수 이름 → 값)
+   */
+  record Subflow(String id, String workflow, JsonNode inputs) implements Waiting {}
 
   /**
    * 기다리기 (M8.4d-2). 출력 {@code timed_out}

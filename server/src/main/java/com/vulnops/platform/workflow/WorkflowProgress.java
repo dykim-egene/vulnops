@@ -133,7 +133,8 @@ public class WorkflowProgress {
             .query(
                 system,
                 WorkflowService.RUN,
-                EncodedQuery.parse("document=" + document + "^ORDERBYDESCstarted_on"),
+                EncodedQuery.parse(
+                    "document=" + document + "^parent_runISEMPTY^ORDERBYDESCstarted_on"),
                 50,
                 0,
                 DisplayMode.FALSE)
@@ -292,7 +293,8 @@ public class WorkflowProgress {
                   .query(
                       system,
                       WorkflowService.RUN,
-                      EncodedQuery.parse("document=" + document + "^ORDERBYDESCstarted_on"),
+                      EncodedQuery.parse(
+                          "document=" + document + "^parent_runISEMPTY^ORDERBYDESCstarted_on"),
                       50,
                       0,
                       DisplayMode.FALSE)
@@ -421,7 +423,9 @@ public class WorkflowProgress {
                 WorkflowService.system(ctx),
                 WorkflowService.RUN,
                 EncodedQuery.parse(
-                    "documentIN" + readableIn + "^stageISNOTEMPTY^ORDERBYDESCstarted_on"),
+                    "documentIN"
+                        + readableIn
+                        + "^stageISNOTEMPTY^parent_runISEMPTY^ORDERBYDESCstarted_on"),
                 5000,
                 0,
                 DisplayMode.FALSE)

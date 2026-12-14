@@ -4,7 +4,7 @@ import type { ActionInputs, ActionName, Stage, Step, WorkflowDefinition } from '
  * 설계 화면의 정의 편집 (P-13 §12). 모두 새 정의를 돌려주는 순수 함수다.
  *
  * 스텝 목록(컨테이너)은 키로 가리킨다: 단계 `s:{단계 순서}`, if 가지 `b:{if 스텝 id}:{가지 순서}`, else `e:{if 스텝 id}`,
- * try 본문 `t:{try 스텝 id}`, catch `c:{try 스텝 id}`, switch case `w:{스텝 id}:{case 순서}`, default `d:{스텝 id}`, 반복 본문 `l:{스텝 id}`.
+ * try 본문 `t:{try 스텝 id}`, catch `c:{try 스텝 id}`, switch case `w:{스텝 id}:{case 순서}`, default `d:{스텝 id}`, 반복 본문 `l:{스텝 id}`, parallel 갈래 `p:{스텝 id}:{갈래 순서}`.
  */
 
 export type ContainerKey = string;
@@ -17,6 +17,7 @@ export const catchKey = (tryId: string): ContainerKey => `c:${tryId}`;
 export const caseKey = (switchId: string, index: number): ContainerKey => `w:${switchId}:${index}`;
 export const defaultKey = (switchId: string): ContainerKey => `d:${switchId}`;
 export const loopKey = (loopId: string): ContainerKey => `l:${loopId}`;
+export const parallelKey = (parallelId: string, index: number): ContainerKey => `p:${parallelId}:${index}`;
 
 /** 스텝 안의 스텝 목록 (if 가지·else, try 본문·catch) */
 function children(s: Step): Step[][] {
@@ -24,6 +25,7 @@ function children(s: Step): Step[][] {
   if (s.type === 'try') return [s.steps, s.catch ?? []];
   if (s.type === 'switch') return [...s.cases.map((c) => c.steps), s.default ?? []];
   if (s.type === 'for_each' || s.type === 'until') return [s.steps];
+  if (s.type === 'parallel') return s.branches.map((b) => b.steps);
   return [];
 }
 
@@ -60,6 +62,11 @@ function containers(def: WorkflowDefinition, create = false): Map<ContainerKey, 
       } else if (s.type === 'for_each' || s.type === 'until') {
         out.set(loopKey(s.id), s.steps);
         walk(s.steps);
+      } else if (s.type === 'parallel') {
+        s.branches.forEach((b, i) => {
+          out.set(parallelKey(s.id, i), b.steps);
+          walk(b.steps);
+        });
       }
     }
   };
@@ -118,7 +125,7 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait' | 'parallel' | 'subflow';
 
 /** 새 액션 스텝의 기본 입력 */
 const ACTION_DEFAULTS: Partial<Record<ActionName, () => ActionInputs>> = {
@@ -172,6 +179,8 @@ export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   if (kind === 'until')
     return { id: uniqueId(ids, 'repeat'), type: 'until', match: 'all', conditions: [{ value: '', operator: '=', compare: '' }], steps: [] };
   if (kind === 'wait') return { id: uniqueId(ids, 'wait'), type: 'wait', mode: 'duration', seconds: 3600 };
+  if (kind === 'parallel') return { id: uniqueId(ids, 'parallel'), type: 'parallel', mode: 'all', branches: [{ steps: [] }, { steps: [] }] };
+  if (kind === 'subflow') return { id: uniqueId(ids, 'subflow'), type: 'subflow', workflow: '', inputs: {} };
   const base = ACTION_IDS[kind] ?? kind.replace('_record', '');
   const inputs = ACTION_DEFAULTS[kind]?.() ?? { table: '' };
   return { id: uniqueId(ids, base), type: 'action', action: kind, inputs };
@@ -222,6 +231,7 @@ function insideStep(step: Step, key: ContainerKey): boolean {
   if (step.type === 'try' && (key === tryKey(step.id) || key === catchKey(step.id))) return true;
   if (step.type === 'switch' && (key === defaultKey(step.id) || step.cases.some((_, i) => key === caseKey(step.id, i)))) return true;
   if ((step.type === 'for_each' || step.type === 'until') && key === loopKey(step.id)) return true;
+  if (step.type === 'parallel' && step.branches.some((_, i) => key === parallelKey(step.id, i))) return true;
   return children(step)
     .flat()
     .some((s) => insideStep(s, key));
@@ -280,7 +290,7 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
       stageIndex = n;
       list = def.stages[n]?.steps;
     } else if (m[1] === 'branches') {
-      list = current?.type === 'if' ? current.branches[n]?.steps : undefined;
+      list = current?.type === 'if' || current?.type === 'parallel' ? current.branches[n]?.steps : undefined;
     } else if (m[1] === 'cases') {
       list = current?.type === 'switch' ? current.cases[n]?.steps : undefined;
     } else {

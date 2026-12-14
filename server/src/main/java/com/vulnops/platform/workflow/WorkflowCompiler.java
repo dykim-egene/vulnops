@@ -74,8 +74,21 @@ final class WorkflowCompiler {
       Set<String> templates,
       Set<String> notifications,
       Set<String> events,
-      Map<String, String> restMethods) {
+      Map<String, String> restMethods,
+      Map<String, SubflowInfo> subflows) {
     static final Lookup NONE = new Lookup(null, null, null, null, null);
+
+    Lookup(
+        Function<String, TableMeta> tables,
+        Set<String> roles,
+        Set<String> groups,
+        Set<String> users,
+        Set<String> templates,
+        Set<String> notifications,
+        Set<String> events,
+        Map<String, String> restMethods) {
+      this(tables, roles, groups, users, templates, notifications, events, restMethods, null);
+    }
 
     Lookup(Function<String, TableMeta> tables, Set<String> roles) {
       this(tables, roles, null, null, null);
@@ -87,9 +100,16 @@ final class WorkflowCompiler {
         Set<String> groups,
         Set<String> users,
         Set<String> templates) {
-      this(tables, roles, groups, users, templates, null, null, null);
+      this(tables, roles, groups, users, templates, null, null, null, null);
     }
   }
+
+  /**
+   * 부를 수 있는 하위 워크플로우 (트리거 {@code subflow}, 게시·활성)
+   *
+   * @param table 대상 테이블 (없으면 레코드 없이 실행)
+   */
+  record SubflowInfo(String table, List<Variable> inputs, List<String> outputs) {}
 
   /** 되돌아가기 상한 (P-13 §5) */
   static final int MAX_RETURNS = 10;
@@ -179,6 +199,15 @@ final class WorkflowCompiler {
 
   /** 지금 반복(for_each·until) 안인지 (단계 이동은 반복 밖에서만) */
   private int loopDepth;
+
+  /** 지금 parallel 갈래 안인지 (단계 이동·종료는 갈래 밖에서만) */
+  private int branchDepth;
+
+  /** 출력 이름을 모르는 스텝 (게시한 정의를 다시 읽을 때의 subflow: 게시 때 이미 확인했다) */
+  private final Set<String> openOutputs = new HashSet<>();
+
+  /** subflow 트리거의 출력 변수 (변수를 읽은 뒤 확인한다) */
+  private List<String> triggerOutputs = List.of();
 
   /** wait 방식 (M8.4d-2) */
   static final Set<String> WAIT_MODES = Set.of("duration", "field", "condition", "event");
@@ -330,6 +359,14 @@ final class WorkflowCompiler {
     }
     c.trigger(definition.path("trigger"));
     List<Variable> vars = c.variables(definition.path("variables"));
+    for (int i = 0; i < c.triggerOutputs.size(); i++) {
+      if (!c.variables.contains(c.triggerOutputs.get(i))) {
+        c.problem(
+            "trigger.outputs[" + i + "]",
+            "INVALID_REFERENCE",
+            Msg.of("server.workflow.invalid.reference", "variables." + c.triggerOutputs.get(i)));
+      }
+    }
     List<String> protectedFields = c.protectedFields(definition.path("protected_fields"));
     c.stages(definition.path("stages"));
     Program program =
@@ -407,6 +444,11 @@ final class WorkflowCompiler {
         }
       }
     }
+    List<String> outputs = strings(path + ".outputs", t.path("outputs"));
+    if (!outputs.isEmpty() && !Program.SUBFLOW.equals(type)) {
+      invalid(path + ".outputs", String.join(",", outputs));
+    }
+    triggerOutputs = outputs;
     JsonNode children = t.path("include_children");
     trigger =
         type == null
@@ -420,7 +462,8 @@ final class WorkflowCompiler {
                 changeFields,
                 ifRunning,
                 source,
-                roles);
+                roles,
+                outputs);
   }
 
   private List<Variable> variables(JsonNode list) {
@@ -563,6 +606,9 @@ final class WorkflowCompiler {
         return ifStep(path, id, s);
       }
       case "end" -> {
+        if (branchDepth > 0) {
+          problem(path, "BRANCH_END", Msg.of("server.workflow.invalid.branchEnd"));
+        }
         String state = defaulted(s.path("state"), "completed");
         if (!END_STATES.contains(state)) {
           invalid(path + ".state", state);
@@ -581,6 +627,8 @@ final class WorkflowCompiler {
       case "for_each" -> forEach(path, id, s);
       case "until" -> until(path, id, s);
       case "wait" -> waitStep(path, id, s);
+      case "parallel" -> parallel(path, id, s);
+      case "subflow" -> subflow(path, id, s);
       case "go_to_stage" -> {
         String stage = text(s.path("stage"));
         int target = stageTarget(path + ".stage", stage);
@@ -880,6 +928,10 @@ final class WorkflowCompiler {
     }
     if (loopDepth > 0) {
       problem(path, "LOOP_STAGE", Msg.of("server.workflow.invalid.loopStage"));
+      return NEXT;
+    }
+    if (branchDepth > 0) {
+      problem(path, "BRANCH_STAGE", Msg.of("server.workflow.invalid.branchStage"));
       return NEXT;
     }
     Integer at = stagePositions.get(stage);
@@ -1531,6 +1583,121 @@ final class WorkflowCompiler {
     code.add(new Wait(id, mode, seconds, field, condition, event, timeout));
   }
 
+  /** {@code parallel}: 갈래마다 자식 실행 (2~10갈래). 갈래끼리는 서로의 출력을 쓸 수 없고, 뒤에서는 모든 갈래의 출력을 쓸 수 있다 */
+  private void parallel(String path, String id, JsonNode s) {
+    String mode = defaulted(s.path("mode"), "all");
+    if (!Set.of("all", "any").contains(mode)) {
+      invalid(path + ".mode", mode);
+    }
+    JsonNode list = s.path("branches");
+    if (!list.isArray() || list.size() < 2) {
+      required(path + ".branches");
+      return;
+    }
+    if (list.size() > Program.MAX_BRANCHES) {
+      invalid(path + ".branches", String.valueOf(list.size()));
+    }
+    int at = code.size();
+    code.add(null);
+    List<Integer> starts = new ArrayList<>();
+    List<Set<String>> stepIds = new ArrayList<>();
+    Scope before = scope();
+    Scope after = scope();
+    branchDepth++;
+    for (int i = 0; i < list.size(); i++) {
+      before.restore(this);
+      String p = path + ".branches[" + i + "]";
+      JsonNode body = list.get(i).path("steps");
+      if (!body.isArray() || body.isEmpty()) {
+        required(p + ".steps");
+      }
+      Set<String> idsBefore = new HashSet<>(ids);
+      starts.add(code.size());
+      steps(p + ".steps", body);
+      code.add(new Program.BranchEnd(id));
+      Set<String> added = new HashSet<>(ids);
+      added.removeAll(idsBefore);
+      stepIds.add(added);
+      after.add(scope());
+    }
+    branchDepth--;
+    after.restore(this);
+    if (id != null) {
+      outputs.put(id, Set.of("first", "completed"));
+      kinds.put(id, "parallel");
+      typedOutputs.put(
+          id,
+          List.of(
+              new Value("first", "integer", null, null),
+              new Value("completed", "integer", null, null)));
+    }
+    code.set(at, new Program.Parallel(id, mode, starts, stepIds, code.size()));
+  }
+
+  /** {@code subflow}: 트리거가 subflow인 게시 워크플로우. 입력은 그 변수, 출력은 그 트리거의 outputs */
+  private void subflow(String path, String id, JsonNode s) {
+    String name = text(s.path("workflow"));
+    JsonNode inputs = s.path("inputs");
+    if (!inputs.isMissingNode() && !inputs.isNull() && !inputs.isObject()) {
+      invalid(path + ".inputs", "inputs");
+    }
+    references(path + ".inputs", inputs);
+    SubflowInfo info = null;
+    if (name == null) {
+      required(path + ".workflow");
+    } else if (lookup.subflows() != null) {
+      info = lookup.subflows().get(name);
+      if (info == null) {
+        problem(
+            path + ".workflow", "UNKNOWN_SUBFLOW", Msg.of("server.workflow.invalid.subflow", name));
+      }
+    }
+    if (info != null) {
+      Set<String> declaredNames = new HashSet<>();
+      for (Variable v : info.inputs()) {
+        declaredNames.add(v.name());
+        if (v.mandatory() && text(inputs.path(v.name())) == null) {
+          required(path + ".inputs." + v.name());
+        }
+      }
+      for (Map.Entry<String, JsonNode> e :
+          inputs.isObject() ? inputs.properties() : Set.<Map.Entry<String, JsonNode>>of()) {
+        if (!declaredNames.contains(e.getKey())) {
+          invalid(path + ".inputs." + e.getKey(), e.getKey());
+        }
+      }
+      if (info.table() != null && !info.table().equals(triggerTable())) {
+        problem(
+            path + ".workflow",
+            "SUBFLOW_TABLE",
+            Msg.of("server.workflow.invalid.subflowTable", name, info.table()));
+      }
+    }
+    if (id != null) {
+      List<Value> typed = new ArrayList<>();
+      if (info != null) {
+        for (String out : info.outputs()) {
+          String type =
+              info.inputs().stream()
+                  .filter(v -> v.name().equals(out))
+                  .map(Variable::type)
+                  .findFirst()
+                  .orElse("string");
+          typed.add(new Value(out, type, null, null));
+        }
+      }
+      outputs.put(id, typed.stream().map(Value::path).collect(java.util.stream.Collectors.toSet()));
+      kinds.put(id, "subflow");
+      typedOutputs.put(id, typed);
+      if (lookup.subflows() == null) {
+        openOutputs.add(id);
+      }
+    }
+    code.add(
+        new Program.Subflow(
+            id, name, inputs.isObject() ? inputs : WorkflowValues.JSON.createObjectNode()));
+  }
+
   /** 초 (1초 ~ 30일) */
   private int seconds(String path, JsonNode n, boolean mandatory) {
     if (n.isMissingNode() || n.isNull()) {
@@ -1609,7 +1776,8 @@ final class WorkflowCompiler {
           case "steps" ->
               parts.length >= 3
                   && outputs.containsKey(parts[1])
-                  && outputs.get(parts[1]).contains(parts[2])
+                  && (outputs.get(parts[1]).contains(parts[2])
+                      || (openOutputs.contains(parts[1]) && parts.length == 3))
                   && (parts.length == 3 || ("values".equals(parts[2]) && parts.length == 4));
           default -> false;
         };

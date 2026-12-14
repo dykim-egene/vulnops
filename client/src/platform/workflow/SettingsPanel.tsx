@@ -19,6 +19,8 @@ import {
   PICKS,
   type ErrorPolicy,
   type ForEachStep,
+  type ParallelStep,
+  type SubflowStep,
   type SwitchStep,
   type UntilStep,
   type WaitMode,
@@ -159,7 +161,14 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
           )}
         </>
       )}
-      {!STARTED.includes(tr.type) && (
+      {tr.type === 'subflow' && (
+        <label>
+          {t('workflow.trigger.outputs')}
+          <input value={(tr.outputs ?? []).join(', ')} onChange={(e) => set({ outputs: list(e.target.value) })} />
+          <span className={styles.muted}>{t('workflow.trigger.outputsHint')}</span>
+        </label>
+      )}
+      {!STARTED.includes(tr.type) && tr.type !== 'subflow' && (
         <label>
           {t('workflow.trigger.ifRunning')}
           <select
@@ -318,6 +327,8 @@ function StepSettings(p: PanelProps & { id: string }) {
       {step.type === 'for_each' && <ForEachSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'until' && <UntilSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'wait' && <WaitSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'parallel' && <ParallelSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'subflow' && <SubflowSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'go_to_stage' && (
         <StageSelect
           label={t('workflow.goToStage.stage')}
@@ -732,6 +743,58 @@ function UntilSettings({ step, change, workflowId, definition }: StepProps<Until
       />
       <span className={styles.muted}>{t('workflow.loop.untilHint', { id: step.id })}</span>
     </fieldset>
+  );
+}
+
+function ParallelSettings({ step, change }: StepProps<ParallelStep>) {
+  const set = (patch: Partial<ParallelStep>) => change((s) => ({ ...(s as ParallelStep), ...patch }));
+  return (
+    <>
+      <label>
+        {t('workflow.parallel.mode')}
+        <select value={step.mode ?? 'all'} onChange={(e) => set({ mode: e.target.value as 'all' | 'any' })}>
+          <option value="all">{t('workflow.parallel.all')}</option>
+          <option value="any">{t('workflow.parallel.any')}</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>{t('workflow.parallel.branches')}</legend>
+        {step.branches.map((_, i) => (
+          <div key={i} className={styles.row}>
+            <span>{t('workflow.parallel.branch', { n: i + 1 })}</span>
+            <button
+              type="button"
+              disabled={step.branches.length <= 2}
+              aria-label={t('workflow.parallel.removeBranch', { n: i + 1 })}
+              onClick={() => set({ branches: step.branches.filter((_, j) => j !== i) })}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <button type="button" disabled={step.branches.length >= 10} onClick={() => set({ branches: [...step.branches, { steps: [] }] })}>
+          {t('workflow.parallel.addBranch')}
+        </button>
+      </fieldset>
+      <span className={styles.muted}>{t('workflow.parallel.hint', { id: step.id })}</span>
+    </>
+  );
+}
+
+function SubflowSettings({ step, change, workflowId, definition }: StepProps<SubflowStep>) {
+  const set = (patch: Partial<SubflowStep>) => change((s) => ({ ...(s as SubflowStep), ...patch }));
+  return (
+    <>
+      <NameInput label={t('workflow.subflow.workflow')} table="sys_workflow" value={step.workflow} onChange={(workflow) => set({ workflow })} />
+      <ValuesEditor
+        legend={t('workflow.subflow.inputs')}
+        keyLabel={t('workflow.action.variable')}
+        values={step.inputs}
+        onChange={(v) => set({ inputs: v ?? {} })}
+        picker={{ workflowId, definition, step: step.id }}
+      />
+      <span className={styles.muted}>{t('workflow.subflow.hint', { id: step.id })}</span>
+    </>
   );
 }
 
