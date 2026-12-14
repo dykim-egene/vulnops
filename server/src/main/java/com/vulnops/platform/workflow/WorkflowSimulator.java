@@ -79,7 +79,25 @@ class WorkflowSimulator {
       @JsonProperty("system_steps") List<String> systemSteps,
       List<JsonNode> steps,
       List<Change> changes,
-      List<DryRun.Effect> effects) {}
+      List<DryRun.Effect> effects,
+      JsonNode outputs) {
+
+    Result(
+        boolean started,
+        String status,
+        String error,
+        boolean timedOut,
+        String runAs,
+        List<String> systemSteps,
+        List<JsonNode> steps,
+        List<Change> changes,
+        List<DryRun.Effect> effects) {
+      this(started, status, error, timedOut, runAs, systemSteps, steps, changes, effects, null);
+    }
+  }
+
+  /** 사용자 정의 액션 시험 (M8.4d-4a): 정의가 없으면 초안, 입력은 이름 → 값 */
+  record ActionRequest(JsonNode definition, Map<String, Object> inputs) {}
 
   private final WorkflowService service;
   private final WorkflowRuns runs;
@@ -88,6 +106,7 @@ class WorkflowSimulator {
   private final ScriptConditions conditions;
   private final TenantJdbc tenantJdbc;
   private final AccessEvaluator access;
+  private final org.springframework.beans.factory.ObjectProvider<WorkflowActionService> actions;
 
   WorkflowSimulator(
       WorkflowService service,
@@ -96,7 +115,9 @@ class WorkflowSimulator {
       RecordService records,
       ScriptConditions conditions,
       TenantJdbc tenantJdbc,
-      AccessEvaluator access) {
+      AccessEvaluator access,
+      org.springframework.beans.factory.ObjectProvider<WorkflowActionService> actions) {
+    this.actions = actions;
     this.access = access;
     this.service = service;
     this.runs = runs;
@@ -124,6 +145,48 @@ class WorkflowSimulator {
             .map(i -> ((Action) i).id())
             .toList();
     String runAs = runAsName(ctx, (UUID) wf.get("run_as"));
+    return dryRun(ctx, runAs, systemSteps, () -> execute(ctx, wf, definition, program, req));
+  }
+
+  /** 사용자 정의 액션만 시험한다: 시험하는 사람의 권한으로 입력을 넣어 끝까지 실행하고 출력을 돌려준 뒤 롤백한다 (M8.4d-4a) */
+  Result simulateAction(RecordContext ctx, UUID action, ActionRequest req) {
+    WorkflowActionService service = actions.getObject();
+    RecordData a = service.actionFor(ctx, action);
+    if (ctx.system() || ctx.userSysId() == null) {
+      throw RecordErrors.forbidden();
+    }
+    JsonNode definition =
+        req != null && req.definition() != null
+            ? req.definition()
+            : service.draft(ctx, action).definition();
+    WorkflowCompiler.Result compiled = service.compile(ctx, definition);
+    if (!compiled.ok()) {
+      throw WorkflowService.invalid(compiled.problems());
+    }
+    Program program = compiled.program();
+    List<String> systemSteps =
+        program.code().stream()
+            .filter(i -> i instanceof Action x && x.runAsSystem())
+            .map(i -> ((Action) i).id())
+            .toList();
+    Map<String, Object> inputs =
+        new LinkedHashMap<>(req == null || req.inputs() == null ? Map.of() : req.inputs());
+    for (JsonNode i : definition.path("inputs")) {
+      JsonNode d = i.path("default");
+      String name = i.path("name").asString(null);
+      if (name != null && !d.isMissingNode() && !d.isNull()) {
+        inputs.putIfAbsent(name, WorkflowActions.plain(d));
+      }
+    }
+    return dryRun(ctx, null, systemSteps, () -> executeAction(ctx, a, definition, program, inputs));
+  }
+
+  /** 시험 실행: 롤백하는 트랜잭션에서 외부 효과를 막고 바뀐 레코드를 모은다 */
+  private Result dryRun(
+      RecordContext ctx,
+      String runAs,
+      List<String> systemSteps,
+      java.util.function.Supplier<Result> execute) {
     List<DryRun.Effect> effects = new ArrayList<>();
     Result partial =
         tenantJdbc.inRolledBackTransaction(
@@ -133,10 +196,7 @@ class WorkflowSimulator {
               List<Captured> captured = new ArrayList<>();
               Result r =
                   DryRun.run(
-                      effects,
-                      () ->
-                          WorkflowSimulationChanges.capture(
-                              captured, () -> execute(ctx, wf, definition, program, req)));
+                      effects, () -> WorkflowSimulationChanges.capture(captured, execute::get));
               return new Result(
                   r.started(),
                   r.status(),
@@ -146,7 +206,8 @@ class WorkflowSimulator {
                   null,
                   r.steps(),
                   changes(ctx, captured),
-                  null);
+                  null,
+                  r.outputs());
             });
     List<DryRun.Effect> shown =
         effects.stream()
@@ -161,7 +222,65 @@ class WorkflowSimulator {
         systemSteps,
         partial.steps(),
         partial.changes(),
-        shown);
+        shown,
+        partial.outputs());
+  }
+
+  private Result executeAction(
+      RecordContext ctx,
+      RecordData action,
+      JsonNode definition,
+      Program program,
+      Map<String, Object> inputs) {
+    RecordContext system = WorkflowService.system(ctx);
+    ObjectNode variables = WorkflowService.variables(program.variables(), inputs);
+    // 실행 기록은 워크플로우·버전을 참조한다: 롤백할 임시 워크플로우와 버전을 만든다
+    Map<String, Object> wf = new HashMap<>();
+    wf.put("name", "action_test_" + UUID.randomUUID().toString().replace("-", ""));
+    wf.put("active", false);
+    wf.put("sys_scope", action.get("sys_scope"));
+    UUID workflow = records.insert(system, WorkflowService.WORKFLOW, wf).sysId();
+    Map<String, Object> version = new HashMap<>();
+    version.put("workflow", workflow);
+    version.put("version", 1);
+    version.put("definition", WorkflowValues.JSON.writeValueAsString(definition));
+    version.put("notes", "Test run");
+    version.put("published_by", ctx.actor());
+    version.put("published_on", java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+    version.put("sys_scope", action.get("sys_scope"));
+    UUID versionId = records.insert(system, WorkflowService.VERSION, version).sysId();
+    Published published =
+        new Published(workflow, (String) action.get("name"), 0, null, versionId, program);
+    UUID run =
+        runs.insertSimulated(
+            system,
+            new WorkflowRuns.Start(
+                published,
+                Program.ACTION,
+                null,
+                null,
+                null,
+                variables,
+                ctx.userSysId(),
+                ctx.actor()),
+            ctx.userSysId());
+    WorkflowEngine.Simulation sim = new WorkflowEngine.Simulation(program, LIMIT, null, null, null);
+    sim.version = versionId;
+    engine.simulate(system, run, sim);
+    RecordData done =
+        records.get(system, WorkflowService.RUN, run, DisplayMode.FALSE).orElseThrow();
+    JsonNode context = WorkflowService.parse((String) done.get("context"));
+    return new Result(
+        true,
+        (String) done.get("status"),
+        (String) done.get("error"),
+        sim.timedOut,
+        null,
+        null,
+        List.copyOf(sim.steps),
+        null,
+        null,
+        context.path("outputs").isObject() ? context.path("outputs") : null);
   }
 
   private Result execute(

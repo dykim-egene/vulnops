@@ -46,6 +46,9 @@ public class WorkflowService {
   public static final String WORKFLOW = "sys_workflow";
   public static final String VERSION = "sys_workflow_version";
   public static final String DRAFT = "sys_workflow_draft";
+  public static final String ACTION = "sys_workflow_action";
+  public static final String ACTION_VERSION = "sys_workflow_action_version";
+  public static final String ACTION_DRAFT = "sys_workflow_action_draft";
   public static final String RUN = "sys_workflow_run";
   public static final String STEP_RUN = "sys_workflow_step_run";
   public static final String TASK = "sys_workflow_task";
@@ -233,8 +236,64 @@ public class WorkflowService {
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
     return WorkflowCompiler.values(
         definition,
-        new Lookup(tables::get, null, null, null, null, null, null, null, subflows(ctx)),
+        new Lookup(
+            tables::get, null, null, null, null, null, null, null, subflows(ctx), actions(ctx)),
         step);
+  }
+
+  /** 부를 수 있는 사용자 정의 액션: 게시·활성 (M8.4d-4a) */
+  Map<String, WorkflowCompiler.ActionInfo> actions(RecordContext ctx) {
+    Map<String, WorkflowCompiler.ActionInfo> out = new HashMap<>();
+    tenantJdbc.inTenant(
+        ctx.tenant(),
+        jdbc -> {
+          jdbc.sql(
+                  """
+                  SELECT a."name", v."version", v."definition"::text AS "definition"
+                    FROM "sys_workflow_action" a
+                    JOIN "sys_workflow_action_version" v ON v."sys_id" = a."current_version"
+                   WHERE a."active"
+                  """)
+              .query((rs, i) -> {
+                out.put(
+                    rs.getString("name"),
+                    WorkflowCompiler.actionInfo(
+                        parse(rs.getString("definition")), rs.getInt("version")));
+                return null;
+              })
+              .list();
+          return null;
+        });
+    return out;
+  }
+
+  /**
+   * 게시할 때: {@code custom_action} 스텝에 지금 게시한 액션 버전 번호를 넣는다 (새 액션 버전을 쓰려면 워크플로우를 다시 게시한다)
+   *
+   * @return 부르는 액션 이름
+   */
+  static java.util.SortedSet<String> pinActions(
+      JsonNode node, Map<String, WorkflowCompiler.ActionInfo> actions) {
+    java.util.SortedSet<String> used = new java.util.TreeSet<>();
+    if (node == null) {
+      return used;
+    }
+    if (node instanceof ObjectNode o
+        && "custom_action".equals(o.path("type").asString(null))
+        && o.path("action").isString()) {
+      String name = o.path("action").asString();
+      WorkflowCompiler.ActionInfo info = actions.get(name);
+      if (info != null) {
+        o.put("version", info.version());
+      }
+      used.add(name);
+    }
+    if (node.isObject() || node.isArray()) {
+      for (JsonNode child : node) {
+        used.addAll(pinActions(child, actions));
+      }
+    }
+    return used;
   }
 
   /** 부를 수 있는 하위 워크플로우: 게시한 subflow 트리거 워크플로우 */
@@ -372,6 +431,7 @@ public class WorkflowService {
           if (!problems.isEmpty()) {
             throw invalid(problems);
           }
+          java.util.SortedSet<String> used = pinActions(definition, actions(ctx));
           int number =
               jdbc.sql(
                       "SELECT coalesce(max(\"version\"), 0) + 1 FROM \"sys_workflow_version\""
@@ -390,6 +450,7 @@ public class WorkflowService {
           v.put("published_by", ctx.actor());
           v.put("published_on", now);
           v.put("sys_scope", wf.get("sys_scope"));
+          v.put("actions", used.isEmpty() ? null : WorkflowValues.JSON.writeValueAsString(used));
           RecordData created = records.insert(capture, VERSION, v);
           records.update(
               capture, WORKFLOW, workflow, Map.of("current_version", created.sysId()), null, false);
@@ -662,6 +723,12 @@ public class WorkflowService {
   }
 
   WorkflowCompiler.Result compile(RecordContext ctx, JsonNode definition) {
+    return withScriptProblems(
+        WorkflowCompiler.compile(definition, lookup(ctx, definition)), definition);
+  }
+
+  /** 정의에 쓴 이름을 확인할 재료 */
+  Lookup lookup(RecordContext ctx, JsonNode definition) {
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
     Set<String> roles = new HashSet<>();
     Set<String> groups = new HashSet<>();
@@ -722,20 +789,21 @@ public class WorkflowService {
               .forEach(e -> restMethods.put(e.getKey(), e.getValue()));
           return null;
         });
-    WorkflowCompiler.Result result =
-        WorkflowCompiler.compile(
-            definition,
-            new Lookup(
-                tables::get,
-                roles,
-                groups,
-                users,
-                templates,
-                notifications,
-                events,
-                restMethods,
-                subflows(ctx)));
-    // 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다)
+    return new Lookup(
+        tables::get,
+        roles,
+        groups,
+        users,
+        templates,
+        notifications,
+        events,
+        restMethods,
+        subflows(ctx),
+        actions(ctx));
+  }
+
+  /** 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다) */
+  WorkflowCompiler.Result withScriptProblems(WorkflowCompiler.Result result, JsonNode definition) {
     List<Problem> problems = new ArrayList<>(result.problems());
     for (Map.Entry<String, String> e : scripts(definition).entrySet()) {
       for (ScriptRunner.SyntaxProblem p :
@@ -794,7 +862,7 @@ public class WorkflowService {
   }
 
   /** 스크립트 스텝을 바꾸려면 script_admin 또는 admin (P-13 §13) */
-  private static void checkScriptEdit(RecordContext ctx, JsonNode before, JsonNode after) {
+  static void checkScriptEdit(RecordContext ctx, JsonNode before, JsonNode after) {
     if (ctx.system() || ctx.hasRole(ADMIN) || ctx.hasRole(SCRIPT_ADMIN)) {
       return;
     }
@@ -831,7 +899,7 @@ public class WorkflowService {
         .orElseThrow(RecordErrors::recordNotFound);
   }
 
-  private static void requireRole(RecordContext ctx, String role) {
+  static void requireRole(RecordContext ctx, String role) {
     if (!ctx.system() && !ctx.hasRole(ADMIN) && !ctx.hasRole(role)) {
       throw RecordErrors.forbidden();
     }

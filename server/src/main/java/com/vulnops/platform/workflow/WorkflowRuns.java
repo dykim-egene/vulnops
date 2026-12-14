@@ -193,6 +193,25 @@ class WorkflowRuns {
     return id;
   }
 
+  /**
+   * 사용자 정의 액션 호출의 자식 실행 (M8.4d-4a). 부모의 워크플로우·버전·실행 사용자를 그대로 쓰고 {@code action_version}으로 그 액션을 실행한다
+   */
+  UUID startAction(
+      RecordContext system, RecordData parent, Start s, UUID actionVersion, boolean simulation) {
+    int depth = ((Number) parent.get("depth")).intValue() + 1;
+    if (depth > MAX_DEPTH) {
+      throw new com.vulnops.platform.job.JobFailedException(
+          "Workflows started each other more than " + MAX_DEPTH + " times");
+    }
+    UUID id =
+        insert(
+            system, s, (UUID) parent.get("run_as"), depth, parent.sysId(), 0, null, actionVersion);
+    if (!simulation) {
+      queue.enqueueDerived(system, WorkflowEngine.request(s.workflow().name(), id, 0));
+    }
+    return id;
+  }
+
   /** 진행 중인 자식 실행 */
   List<RecordData> activeChildren(RecordContext system, UUID parent) {
     return records
@@ -207,7 +226,18 @@ class WorkflowRuns {
   }
 
   private UUID insert(RecordContext system, Start s, UUID runAs, int depth, UUID parentRun) {
-    return insert(system, s, runAs, depth, parentRun, 0, null);
+    return insert(system, s, runAs, depth, parentRun, 0, null, null);
+  }
+
+  private UUID insert(
+      RecordContext system,
+      Start s,
+      UUID runAs,
+      int depth,
+      UUID parentRun,
+      int position,
+      ObjectNode branchContext) {
+    return insert(system, s, runAs, depth, parentRun, position, branchContext, null);
   }
 
   /** 실행 기록 (실행 시작 시점의 값을 context에 담는다) */
@@ -218,7 +248,8 @@ class WorkflowRuns {
       int depth,
       UUID parentRun,
       int position,
-      ObjectNode branchContext) {
+      ObjectNode branchContext,
+      UUID actionVersion) {
     Published wf = s.workflow();
     UUID document = s.record() == null ? null : s.record().sysId();
     UUID id = SysIds.newId();
@@ -264,6 +295,7 @@ class WorkflowRuns {
     v.put("trigger_type", s.triggerType());
     v.put("depth", depth);
     v.put("parent_run", parentRun);
+    v.put("action_version", actionVersion);
     v.put("context", WorkflowValues.JSON.writeValueAsString(context));
     v.put("started_on", now);
     // 실행 기록과 첫 작업은 한 트랜잭션: 작업이 먼저 커밋되면 실행기가 아직 없는 실행을 보고 지나간다

@@ -30,6 +30,25 @@ record Program(
   /** 이벤트(P-12)가 나뉠 때 시작한다 (M8.4d-3a) */
   static final String EVENT = "event";
 
+  /** 사용자 정의 액션의 실행 (워크플로우 정의에는 쓸 수 없다, M8.4d-4a) */
+  static final String ACTION = "action";
+
+  /** 사용자 정의 액션 프로그램의 트리거 */
+  static final Trigger ACTION_TRIGGER =
+      new Trigger(
+          ACTION,
+          null,
+          null,
+          false,
+          "on_match",
+          List.of(),
+          "skip",
+          "all",
+          List.of(),
+          List.of(),
+          null,
+          null);
+
   /** 예약 트리거가 한 회차에 시작하는 레코드 상한 */
   static final int MAX_SCHEDULED_RECORDS = 1000;
 
@@ -344,6 +363,22 @@ record Program(
    * @param inputs 치환 전 입력 (변수 이름 → 값)
    */
   record Subflow(String id, String workflow, JsonNode inputs) implements Waiting {}
+
+  /**
+   * {@code custom_action} (M8.4d-4a): 게시한 사용자 정의 액션의 그 버전을 자식 실행으로 실행하고 끝나면 출력을 받는다
+   *
+   * @param action 액션 이름
+   * @param version 워크플로우를 게시할 때 고정한 액션 버전 번호
+   * @param inputs 치환 전 입력 (입력 이름 → 값)
+   */
+  record CallAction(String id, String action, int version, JsonNode inputs) implements Waiting {}
+
+  /**
+   * 사용자 정의 액션 프로그램의 끝: 출력 값을 정해 context의 {@code outputs}에 둔다
+   *
+   * @param outputs 출력 이름 → 치환 전 값
+   */
+  record ActionEnd(JsonNode outputs) implements Instruction {}
 
   /**
    * 기다리기 (M8.4d-2). 출력 {@code timed_out}

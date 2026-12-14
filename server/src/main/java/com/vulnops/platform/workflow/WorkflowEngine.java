@@ -21,9 +21,11 @@ import com.vulnops.platform.script.ScriptConditions;
 import com.vulnops.platform.script.ScriptException;
 import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.platform.workflow.Program.Action;
+import com.vulnops.platform.workflow.Program.ActionEnd;
 import com.vulnops.platform.workflow.Program.Approval;
 import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.BranchEnd;
+import com.vulnops.platform.workflow.Program.CallAction;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
 import com.vulnops.platform.workflow.Program.ForEach;
@@ -194,6 +196,10 @@ class WorkflowEngine implements JobHandler {
   }
 
   Program program(RecordContext system, RecordData run) {
+    // 사용자 정의 액션의 자식 실행은 그 액션 버전 (M8.4d-4a)
+    if (run.get("action_version") instanceof UUID action) {
+      return cache.action(system.tenant(), action).program();
+    }
     return cache.program(system.tenant(), (UUID) run.get("version"));
   }
 
@@ -807,6 +813,23 @@ class WorkflowEngine implements JobHandler {
               return null;
             }
           }
+          case CallAction ca -> {
+            if (!callAction(ca)) {
+              return null;
+            }
+          }
+          case ActionEnd ae -> {
+            // 사용자 정의 액션의 출력: 부른 쪽이 자식 실행이 끝날 때 받는다
+            ObjectNode out;
+            try {
+              out = (ObjectNode) values().resolve(ae.outputs());
+            } catch (RuntimeException ex) {
+              fail("outputs", "custom_action", null, null, ex);
+              return null;
+            }
+            context.set("outputs", out);
+            position++;
+          }
           case TryEnd t -> {
             ArrayNode tries = tries();
             if (!tries.isEmpty()) {
@@ -1013,6 +1036,9 @@ class WorkflowEngine implements JobHandler {
 
     /** 실행 중인 프로그램 (모의 실행의 초안이면 초안) */
     private Program program() {
+      if (run.get("action_version") instanceof UUID action) {
+        return cache.action(tenant, action).program();
+      }
       Simulation sim = SIMULATION.get();
       return sim != null && sim.version != null && sim.version.equals(run.get("version"))
           ? sim.program
@@ -1143,14 +1169,87 @@ class WorkflowEngine implements JobHandler {
       return false;
     }
 
+    /** {@code custom_action}: 고정한 액션 버전을 자식 실행으로 시작하고 기다린다 (M8.4d-4a) */
+    private boolean callAction(CallAction ca) {
+      boolean simulation = SIMULATION.get() != null;
+      UUID child;
+      try {
+        child =
+            tenantJdbc.inSavepoint(
+                tenant,
+                j -> {
+                  WorkflowCache.ActionProgram action =
+                      cache
+                          .action(tenant, ca.action(), ca.version())
+                          .orElseThrow(() ->
+                              new JobFailedException(
+                                  "The action "
+                                      + ca.action()
+                                      + " version "
+                                      + ca.version()
+                                      + " is not published"));
+                  Map<String, Object> in = new LinkedHashMap<>();
+                  for (Map.Entry<String, JsonNode> e : action.defaults().properties()) {
+                    in.put(e.getKey(), WorkflowActions.plain(e.getValue()));
+                  }
+                  for (Map.Entry<String, JsonNode> e : values().resolve(ca.inputs()).properties()) {
+                    Object v = WorkflowActions.plain(e.getValue());
+                    if (v != null && !"".equals(v)) {
+                      in.put(e.getKey(), v);
+                    }
+                  }
+                  ObjectNode inputs = WorkflowService.variables(action.program().variables(), in);
+                  return runs.getObject()
+                      .startAction(
+                          system,
+                          run,
+                          new WorkflowRuns.Start(
+                              new Published(
+                                  (UUID) run.get("workflow"),
+                                  workflowName(),
+                                  0,
+                                  null,
+                                  (UUID) run.get("version"),
+                                  action.program()),
+                              Program.ACTION,
+                              null,
+                              null,
+                              null,
+                              inputs,
+                              (UUID) run.get("started_by"),
+                              system.actor()),
+                          action.version(),
+                          simulation);
+                });
+      } catch (RuntimeException ex) {
+        return flowError(ca.id(), "custom_action", ex);
+      }
+      ObjectNode w = context.putObject("waiting");
+      w.put("step", ca.id());
+      w.put("join", "custom_action");
+      w.putObject("children").put(child.toString(), 0);
+      save(Map.of("status", WorkflowRuns.WAITING));
+      return false;
+    }
+
     /**
      * 기다리던 자식 실행이 끝났다 (호출자가 부모를 잠그고 그 자식을 기다리는지 확인했다). 갈래는 출력·바꾼 변수를 합치고, 모두(any면 하나) 끝나면 이어 간다.
      * 자식이 실패·취소되면 다른 자식을 취소하고 이 스텝의 오류로 처리한다
      */
     void joinChild(RecordData child, int index, String status, String error) {
       Instruction ins = program().code().get(position);
-      String stepId = ins instanceof Parallel p ? p.id() : ((Subflow) ins).id();
-      String type = ins instanceof Parallel ? "parallel" : "subflow";
+      String stepId =
+          switch (ins) {
+            case Parallel p -> p.id();
+            case CallAction ca -> ca.id();
+            default -> ((Subflow) ins).id();
+          };
+      String type =
+          switch (ins) {
+            case Parallel p -> "parallel";
+            case CallAction ca -> "custom_action";
+            default -> "subflow";
+          };
       ObjectNode w = (ObjectNode) context.get("waiting");
       ObjectNode children = (ObjectNode) w.get("children");
       children.remove(child.sysId().toString());
@@ -1160,7 +1259,11 @@ class WorkflowEngine implements JobHandler {
         context.remove("waiting");
         RuntimeException ex =
             new JobFailedException(
-                (ins instanceof Parallel ? "Branch " + (index + 1) : "The subflow")
+                (switch (ins) {
+                      case Parallel p -> "Branch " + (index + 1);
+                      case CallAction ca -> "The action " + ca.action();
+                      default -> "The subflow";
+                    })
                     + " ended as "
                     + status
                     + (error == null ? "" : ": " + error));
@@ -1197,6 +1300,9 @@ class WorkflowEngine implements JobHandler {
         out.put("first", w.path("first").asInt());
         out.put("completed", completed);
         position = p.end();
+      } else if (ins instanceof CallAction) {
+        childContext.path("outputs").properties().forEach(e -> out.set(e.getKey(), e.getValue()));
+        position++;
       } else {
         Program sub = cache.program(tenant, (UUID) child.get("version"));
         for (String name : sub.trigger().outputs()) {
