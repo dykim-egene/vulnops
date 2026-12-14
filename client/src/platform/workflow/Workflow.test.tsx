@@ -150,6 +150,40 @@ describe('워크플로우 설계', () => {
     });
   });
 
+  it('REST 스텝의 오류 처리를 재시도로 바꾸고 try 안에 스텝을 넣는다', async () => {
+    let saved: { definition: WorkflowDefinition } | null = null;
+    serve({ onSave: (b) => (saved = b as typeof saved) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'try' } });
+    expect(screen.getByText(t('workflow.try.hint'))).toBeInTheDocument();
+    // 추가 목록 순서: try 본문, catch, 단계
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'rest' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t('workflow.rest.api') }), { target: { value: 'global.TicketApi' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t('workflow.rest.function') }), { target: { value: 'create' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.onError.action') }), { target: { value: 'retry' } });
+    expect(screen.getByRole('spinbutton', { name: t('workflow.onError.attempts') })).toHaveValue(3);
+    fireEvent.click(screen.getByRole('checkbox', { name: t('workflow.rest.retrySafe') }));
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    const body = saved as unknown as { definition: WorkflowDefinition };
+    expect(body.definition.stages[0]?.steps[1]).toEqual({
+      id: 'try',
+      type: 'try',
+      steps: [
+        {
+          id: 'rest',
+          type: 'action',
+          action: 'rest',
+          inputs: { api: 'global.TicketApi', function: 'create', retry_safe: true },
+          on_error: { action: 'retry', attempts: 3, interval: 60 },
+        },
+      ],
+      catch: [],
+    });
+  });
+
   it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {
     serve();
     open();

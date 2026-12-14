@@ -10,6 +10,7 @@ import com.vulnops.platform.job.JobHandler;
 import com.vulnops.platform.job.JobQueue;
 import com.vulnops.platform.job.JobRequest;
 import com.vulnops.platform.job.JobUserResolver;
+import com.vulnops.platform.notification.NotificationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -30,6 +31,8 @@ import com.vulnops.platform.workflow.Program.Instruction;
 import com.vulnops.platform.workflow.Program.Jump;
 import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.Stage;
+import com.vulnops.platform.workflow.Program.TryEnd;
+import com.vulnops.platform.workflow.Program.TryStart;
 import com.vulnops.platform.workflow.Program.UserTask;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -49,6 +52,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -87,6 +91,11 @@ class WorkflowEngine implements JobHandler {
   private final SyslogWriter syslog;
   private final WorkflowAssignment assignment;
   private final ObjectProvider<ApprovalService> approvals;
+  private final WorkflowOutbound outbound;
+  private final ObjectProvider<NotificationService> notifications;
+
+  /** 처리하지 못한 오류 알림 (baseline 호출형 알림) */
+  static final String ERROR_NOTIFICATION = "workflow.run.error";
 
   WorkflowEngine(
       TenantJdbc tenantJdbc,
@@ -98,7 +107,11 @@ class WorkflowEngine implements JobHandler {
       JobQueue queue,
       SyslogWriter syslog,
       WorkflowAssignment assignment,
-      ObjectProvider<ApprovalService> approvals) {
+      ObjectProvider<ApprovalService> approvals,
+      WorkflowOutbound outbound,
+      ObjectProvider<NotificationService> notifications) {
+    this.outbound = outbound;
+    this.notifications = notifications;
     this.assignment = assignment;
     this.approvals = approvals;
     this.tenantJdbc = tenantJdbc;
@@ -195,13 +208,25 @@ class WorkflowEngine implements JobHandler {
   }
 
   static JobRequest request(String workflow, UUID run, int position) {
+    return request(workflow, run, position, null);
+  }
+
+  /**
+   * @param runAt 재시도처럼 나중에 실행할 시각 (null이면 바로)
+   */
+  static JobRequest request(String workflow, UUID run, int position, OffsetDateTime runAt) {
     return new JobRequest(
         TYPE,
         "Workflow " + workflow,
         "{\"run\":\"" + run + "\",\"position\":" + position + "}",
-        null,
+        runAt,
         JobRequest.DEFAULT_PRIORITY,
-        "workflow:" + run);
+        group(run));
+  }
+
+  /** 실행 하나의 작업은 등록한 순서대로 하나씩 (스텝·REST 호출) */
+  static String group(UUID run) {
+    return "workflow:" + run;
   }
 
   @Override
@@ -216,7 +241,8 @@ class WorkflowEngine implements JobHandler {
 
   @Override
   public Duration timeout() {
-    return Duration.ofSeconds(60);
+    // 스크립트 스텝은 최대 60초 (P-13 §7.1)
+    return Duration.ofSeconds(90);
   }
 
   @Override
@@ -243,6 +269,43 @@ class WorkflowEngine implements JobHandler {
           advanceOrFail(system, run);
           return null;
         });
+  }
+
+  /**
+   * REST 호출 작업의 결과를 받아 이어 간다 (호출자의 트랜잭션). 실행이 그 스텝에서 기다리지 않으면(취소 등) 아무것도 하지 않는다.
+   *
+   * @param error 호출 실패 (성공이면 null)
+   */
+  void afterRest(
+      RecordContext system, UUID runId, String stepId, ObjectNode outputs, RuntimeException error) {
+    RecordData run = lock(system, runId);
+    if (!waitingAt(run, stepId) || !"rest".equals(waiting(run).path("external").asString(null))) {
+      return;
+    }
+    Program program = cache.program(system.tenant(), (UUID) run.get("version"));
+    int position = ((Number) run.get("position")).intValue();
+    if (position >= program.code().size()
+        || !(program.code().get(position) instanceof Action a)
+        || !stepId.equals(a.id())) {
+      return;
+    }
+    JsonNode inputs = waiting(run).path("inputs");
+    try {
+      tenantJdbc.inSavepoint(
+          system.tenant(),
+          j -> {
+            new Execution(system, run).external(a, inputs, outputs, error);
+            return null;
+          });
+    } catch (RuntimeException e) {
+      log.warn("Workflow run {} failed after a REST call: {}", runId, e.getClass().getSimpleName());
+      tenantJdbc.inSavepoint(
+          system.tenant(),
+          j -> {
+            new Execution(system, run).fail(stepId, "action", "rest", inputs, e);
+            return null;
+          });
+    }
   }
 
   /** 다음 액션까지 진행한다. 실패하면 실행을 error로 남긴다 */
@@ -418,7 +481,11 @@ class WorkflowEngine implements JobHandler {
             try {
               target = tenantJdbc.inSavepoint(tenant, j -> branch(f, out));
             } catch (RuntimeException ex) {
-              fail(f.id(), "if", null, null, ex);
+              if (caught(f.id(), "if", null, null, truncate(describe(ex)))) {
+                continueLater();
+              } else {
+                fail(f.id(), "if", null, null, ex);
+              }
               return null;
             }
             stepRun(f.id(), "if", null, "completed", null, null, out, null);
@@ -427,11 +494,53 @@ class WorkflowEngine implements JobHandler {
             position = target;
           }
           case Action a -> {
+            if ("set_variable".equals(a.action())) {
+              if (!setVariable(a)) {
+                return null;
+              }
+              continue;
+            }
             action(a);
             return null;
           }
+          case TryStart t -> {
+            ObjectNode handler = tries().addObject();
+            handler.put("id", t.id());
+            handler.put("catch", t.catchTarget());
+            position++;
+          }
+          case TryEnd t -> {
+            ArrayNode tries = tries();
+            if (!tries.isEmpty()) {
+              tries.remove(tries.size() - 1);
+            }
+            position = t.target();
+          }
         }
       }
+    }
+
+    /** 변수 설정: 실행 기록만 바꾸므로 같은 트랜잭션에서 이어서 진행한다. 실패하면 false */
+    private boolean setVariable(Action a) {
+      JsonNode inputs;
+      try {
+        inputs = tenantJdbc.inSavepoint(tenant, j -> inputs(a));
+      } catch (RuntimeException ex) {
+        return handleError(a, null, ex);
+      }
+      ObjectNode vars = (ObjectNode) context.get("variables");
+      for (Map.Entry<String, JsonNode> e : inputs.path("values").properties()) {
+        vars.set(e.getKey(), e.getValue());
+      }
+      stepRun(a.id(), "action", a.action(), "completed", null, inputs, null, null);
+      stepsRun++;
+      position++;
+      return true;
+    }
+
+    private ArrayNode tries() {
+      JsonNode t = context.get("tries");
+      return t instanceof ArrayNode a ? a : context.putArray("tries");
     }
 
     private void action(Action a) {
@@ -439,10 +548,26 @@ class WorkflowEngine implements JobHandler {
       final JsonNode inputs;
       try {
         // 실패해도 바깥 트랜잭션을 rollback-only로 만들지 않도록 savepoint 안에서
-        user = tenantJdbc.inSavepoint(tenant, j -> runUser(a.runAsSystem()));
+        // 스크립트 스텝은 system으로 실행하지 않는다 (권한 상승 API 금지, P-13 §7.1)
+        boolean asSystem = a.runAsSystem() && !"script".equals(a.action());
+        user = tenantJdbc.inSavepoint(tenant, j -> runUser(asSystem));
         inputs = tenantJdbc.inSavepoint(tenant, j -> inputs(a));
       } catch (RuntimeException ex) {
-        fail(a.id(), "action", a.action(), null, ex);
+        if (handleError(a, null, ex)) {
+          continueLater();
+        }
+        return;
+      }
+      if ("rest".equals(a.action()) && SIMULATION.get() == null) {
+        // 외부 호출은 트랜잭션 밖에서 (ADR-011 결정 3): 기다리는 상태로 저장하고 호출 작업을 등록한다
+        ObjectNode w = context.putObject("waiting");
+        w.put("step", a.id());
+        w.put("external", "rest");
+        w.set("inputs", inputs);
+        w.put("key", id + ":" + a.id() + ":" + stepsRun);
+        save(Map.of("status", WorkflowRuns.WAITING));
+        queue.enqueueDerived(
+            system, outbound.request(tenant, workflowName(), id, a.id(), position, inputs, null));
         return;
       }
       ObjectNode outputs;
@@ -451,6 +576,10 @@ class WorkflowEngine implements JobHandler {
             tenantJdbc.inSavepoint(
                 tenant,
                 j -> {
+                  if ("rest".equals(a.action())) {
+                    // 모의 실행: DryRun이 외부 호출을 막고 정해 둔 응답을 준다
+                    return outbound.call(user, inputs, id + ":" + a.id());
+                  }
                   CURRENT.set(new Current(id, ((Number) run.get("depth")).intValue()));
                   try {
                     return actions.run(
@@ -458,22 +587,131 @@ class WorkflowEngine implements JobHandler {
                         a.action(),
                         inputs,
                         (String) run.get("table_name"),
-                        (UUID) run.get("document"));
+                        (UUID) run.get("document"),
+                        new WorkflowActions.Step(
+                            id,
+                            (UUID) run.get("version"),
+                            workflowName() + "/" + a.id(),
+                            system,
+                            record()));
                   } finally {
                     CURRENT.remove();
                   }
                 });
       } catch (RuntimeException ex) {
-        fail(a.id(), "action", a.action(), inputs, ex);
+        if (handleError(a, inputs, ex)) {
+          continueLater();
+        }
         return;
       }
-      stepRun(a.id(), "action", a.action(), "completed", user.actor(), inputs, outputs, null);
+      completed(a, user.actor(), inputs, outputs);
+      continueLater();
+    }
+
+    /** 액션 스텝을 마쳤다 */
+    void completed(Action a, String runUser, JsonNode inputs, ObjectNode outputs) {
+      stepRun(a.id(), "action", a.action(), "completed", runUser, inputs, outputs, null);
       steps().set(a.id(), kept(outputs));
+      retries().remove(a.id());
       stepsRun++;
       position++;
-      save(Map.of());
+    }
+
+    /** 위치를 저장하고 다음 스텝 작업을 등록한다 (모의 실행은 호출자가 이어서 진행한다) */
+    void continueLater() {
+      save(Map.of("status", WorkflowRuns.RUNNING));
       if (SIMULATION.get() == null) {
         queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position));
+      }
+    }
+
+    private ObjectNode retries() {
+      JsonNode r = context.get("retries");
+      return r instanceof ObjectNode o ? o : context.putObject("retries");
+    }
+
+    /**
+     * 액션 스텝의 오류 처리 (P-13 §7.3): 재시도 → 계속 → try → 실행 실패. 계속 진행할 수 있으면 true (위치는 다음 스텝 또는 catch).
+     *
+     * @return true면 호출자가 {@link #continueLater}로 이어 간다. 재시도는 여기서 등록하고 false
+     */
+    boolean handleError(Action a, JsonNode inputs, RuntimeException ex) {
+      Program.ErrorPolicy policy = a.onError() == null ? Program.ErrorPolicy.DEFAULT : a.onError();
+      String error = truncate(describe(ex));
+      if (Program.ErrorPolicy.RETRY.equals(policy.mode()) && SIMULATION.get() == null) {
+        int attempt = retries().path(a.id()).asInt(1);
+        if (attempt < policy.attempts()) {
+          retries().put(a.id(), attempt + 1);
+          stepRun(a.id(), "action", a.action(), "retrying", null, inputs, null, error);
+          OffsetDateTime at =
+              OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(policy.intervalSeconds());
+          retry(a, inputs, at);
+          return false;
+        }
+      }
+      retries().remove(a.id());
+      if (Program.ErrorPolicy.CONTINUE.equals(policy.mode())) {
+        ObjectNode out = WorkflowValues.JSON.createObjectNode();
+        out.put("error", error);
+        stepRun(a.id(), "action", a.action(), "error", null, inputs, out, error);
+        steps().set(a.id(), out);
+        stepsRun++;
+        position++;
+        return true;
+      }
+      if (caught(a.id(), "action", a.action(), inputs, error)) {
+        return true;
+      }
+      fail(a.id(), "action", a.action(), inputs, ex);
+      return false;
+    }
+
+    /** 같은 스텝을 나중에 다시 실행한다 */
+    private void retry(Action a, JsonNode inputs, OffsetDateTime at) {
+      if ("rest".equals(a.action())) {
+        ObjectNode w = context.putObject("waiting");
+        w.put("step", a.id());
+        w.put("external", "rest");
+        w.set("inputs", inputs);
+        w.put("key", id + ":" + a.id() + ":" + stepsRun);
+        save(Map.of("status", WorkflowRuns.WAITING));
+        queue.enqueueDerived(
+            system, outbound.request(tenant, workflowName(), id, a.id(), position, inputs, at));
+        return;
+      }
+      save(Map.of("status", WorkflowRuns.RUNNING));
+      queue.enqueueDerived(system, WorkflowEngine.request(workflowName(), id, position, at));
+    }
+
+    /** 처리하지 못한 오류를 가장 안쪽 try가 받는다. 받으면 위치를 catch로 옮기고 true */
+    private boolean caught(
+        String stepId, String type, String action, JsonNode inputs, String error) {
+      ArrayNode tries = tries();
+      if (tries.isEmpty()) {
+        return false;
+      }
+      JsonNode handler = tries.remove(tries.size() - 1);
+      stepRun(stepId, type, action, "error", null, inputs, null, error);
+      ObjectNode out = WorkflowValues.JSON.createObjectNode();
+      out.put("error", error);
+      out.put("failed_step", stepId);
+      String tryId = handler.path("id").asString(null);
+      if (tryId != null) {
+        steps().set(tryId, out);
+      }
+      stepsRun++;
+      position = handler.path("catch").asInt();
+      return true;
+    }
+
+    /** REST 호출 작업의 결과 (호출자가 실행을 잠그고 이 스텝에서 기다리는지 확인했다) */
+    void external(Action a, JsonNode inputs, ObjectNode outputs, RuntimeException error) {
+      context.remove("waiting");
+      if (error == null) {
+        completed(a, users.byId(tenant, (UUID) run.get("run_as")).actor(), inputs, outputs);
+        continueLater();
+      } else if (handleError(a, inputs, error)) {
+        continueLater();
       }
     }
 
@@ -517,7 +755,7 @@ class WorkflowEngine implements JobHandler {
                               uuid(next.path("user")), uuid(next.path("group")))
                           : null;
                   WorkflowAssignment.Assigned a =
-                      assignment.task(system, j, t.assignee(), record(), chosen);
+                      assignment.task(system, j, assignee(t.assignee()), record(), chosen);
                   Map<String, Object> v = new HashMap<>();
                   v.put("run", id);
                   v.put("workflow", run.get("workflow"));
@@ -594,7 +832,7 @@ class WorkflowEngine implements JobHandler {
                     for (Map.Entry<String, JsonNode> e : a.chosen().properties()) {
                       chosen.put(
                           Integer.parseInt(e.getKey()),
-                          assignment.approvers(system, j, e.getValue(), record));
+                          assignment.approvers(system, j, assignee(e.getValue()), record));
                     }
                   }
                   UUID startedBy = (UUID) run.get("started_by");
@@ -696,6 +934,13 @@ class WorkflowEngine implements JobHandler {
         records.update(writer, table, document, v, null, false);
         return null;
       });
+    }
+
+    /** 앞 스텝의 출력을 쓰는 담당자 지정({@code value})은 값을 치환한다 */
+    private JsonNode assignee(JsonNode spec) {
+      return "value".equals(WorkflowCompiler.text(spec.path("type")))
+          ? values().resolve(spec)
+          : spec;
     }
 
     private static UUID uuid(JsonNode n) {
@@ -832,6 +1077,46 @@ class WorkflowEngine implements JobHandler {
                       + (stepId == null ? "" : " at step " + stepId)
                       + ": "
                       + error)));
+      notifyAdmins(stepId, error);
+    }
+
+    /** 처리하지 못한 오류를 워크플로우 관리자에게 알린다 (P-13 §7.3). 알림이 실패해도 실행 기록은 남긴다 */
+    private void notifyAdmins(String stepId, String error) {
+      try {
+        tenantJdbc.inSavepoint(
+            tenant,
+            j -> {
+              List<UUID> admins =
+                  j.sql(
+                          """
+                          SELECT DISTINCT u."sys_id" FROM "sys_user" u
+                            JOIN "sys_user_has_role" h ON h."user" = u."sys_id"
+                            JOIN "sys_user_role" r ON r."sys_id" = h."role"
+                           WHERE r."name" = ? AND u."active"
+                          """)
+                      .param(WorkflowService.WORKFLOW_ADMIN)
+                      .query(UUID.class)
+                      .list();
+              if (admins.isEmpty()) {
+                return null;
+              }
+              Map<String, Object> vars = new HashMap<>();
+              vars.put("workflow", workflowName());
+              vars.put("step", stepId == null ? "" : stepId);
+              vars.put("error", error);
+              notifications
+                  .getObject()
+                  .call(
+                      system, ERROR_NOTIFICATION, WorkflowService.RUN, id, admins, List.of(), vars);
+              return null;
+            });
+      } catch (RuntimeException e) {
+        log.warn(
+            "Cannot notify workflow admins about run {} of {}: {}",
+            id,
+            tenant,
+            e.getClass().getSimpleName());
+      }
     }
 
     void save(Map<String, Object> extra) {

@@ -98,6 +98,10 @@ public class ScriptRunner implements ScriptHost {
   @Override
   public RestMessageService.Result restMessage(RestMessageService.Call call) {
     ScriptExecution ex = ScriptExecution.active();
+    if (ex.outboundDenied()) {
+      return RestMessageService.Result.error(
+          "NOT_ALLOWED", "Workflow script steps cannot make outbound calls. Use a REST step");
+    }
     RestMessageService service = restMessages.getObject();
     int max = service.maxCalls(ex.tenant());
     if (ex.nextOutboundCall() > max) {
@@ -527,6 +531,37 @@ public class ScriptRunner implements ScriptHost {
               current == null ? null : RecordHandle.async(this, table, current, current.copy());
           fn.execute(ex.api().getMember("frozen").execute(eventJson), wrap(ex, cur));
           return null;
+        });
+  }
+
+  /**
+   * 워크플로우 스크립트 스텝 (P-13 §7.1, ADR-011 결정 4). 실행 사용자(system 아님)의 ACL을 따르고 외부 호출은 막는다. 호출자의 트랜잭션에서
+   * 실행한다.
+   *
+   * @param inputsJson 스크립트의 {@code inputs} (읽기 전용)
+   * @return 스크립트가 채운 {@code outputs}의 JSON
+   */
+  public String runWorkflowScript(
+      RecordContext ctx,
+      UUID version,
+      String source,
+      String script,
+      String inputsJson,
+      Duration timeout) {
+    String table = "sys_workflow_version";
+    return run(
+        ctx,
+        new FrameSpec("workflow:" + source, table, version, null),
+        false,
+        null,
+        timeout,
+        ex -> {
+          ex.denyOutbound();
+          Value fn = eval(ex, ScriptKind.WORKFLOW_SCRIPT, script, "workflow/" + source + ".js");
+          Value outputs = ex.api().getMember("newObject").execute();
+          fn.execute(ex.api().getMember("frozen").execute(inputsJson), outputs);
+          Value json = ex.api().getMember("stringify").execute(outputs);
+          return json.isNull() ? "{}" : json.asString();
         });
   }
 

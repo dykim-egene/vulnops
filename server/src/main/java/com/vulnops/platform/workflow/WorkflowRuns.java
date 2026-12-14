@@ -39,6 +39,9 @@ class WorkflowRuns {
   static final String CANCELLED = "cancelled";
   static final String ERROR = "error";
 
+  /** 외부 호출 중 서버가 꺼져 성공 여부를 알 수 없다 (P-13 §11) */
+  static final String NEEDS_CHECK = "needs_check";
+
   /** 진행 중 */
   static final String ACTIVE_QUERY = "statusINrunning,waiting";
 

@@ -103,9 +103,33 @@ class WorkflowAssignment {
           case "field" -> byField(system, jdbc, record, value);
           case "role" -> new Assigned(value == null ? null : leastBusyWithRole(jdbc, value), null);
           case "manual" -> chosen == null ? new Assigned(null, null) : chosen;
+          case "value" -> byValue(jdbc, value);
           default -> new Assigned(null, null);
         };
     return new Found(a, null);
+  }
+
+  /** 앞 스텝의 출력(치환한 값): 활성 사용자 또는 그룹의 sys_id */
+  private static Assigned byValue(JdbcClient jdbc, String value) {
+    UUID id;
+    try {
+      id = value == null ? null : UUID.fromString(value.strip());
+    } catch (IllegalArgumentException e) {
+      return new Assigned(null, null);
+    }
+    if (id == null) {
+      return new Assigned(null, null);
+    }
+    if (active(jdbc, id)) {
+      return new Assigned(id, null);
+    }
+    boolean group =
+        jdbc.sql("SELECT \"active\" FROM \"sys_user_group\" WHERE \"sys_id\" = ?")
+            .param(id)
+            .query(Boolean.class)
+            .optional()
+            .orElse(false);
+    return new Assigned(null, group ? id : null);
   }
 
   private Assigned byField(RecordContext system, JdbcClient jdbc, RecordData record, String path) {

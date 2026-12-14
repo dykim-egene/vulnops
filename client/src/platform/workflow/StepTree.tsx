@@ -7,6 +7,7 @@ import { actionLabel, stepLabel, triggerLabel } from './labels';
 import {
   addStage,
   branchKey,
+  catchKey,
   elseKey,
   insertStep,
   locate,
@@ -17,6 +18,7 @@ import {
   shiftStage,
   shiftStep,
   stageKey,
+  tryKey,
   type ContainerKey,
   type NewStepKind,
 } from './model';
@@ -164,6 +166,7 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
       <option value="user_task">{t('workflow.step.user_task')}</option>
       <option value="approval">{t('workflow.step.approval')}</option>
       <option value="if">{t('workflow.step.if')}</option>
+      <option value="try">{t('workflow.step.try')}</option>
       <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>
       <option value="end">{t('workflow.step.end')}</option>
     </select>
@@ -218,6 +221,14 @@ function StepCard(p: TreeProps & { step: Step }) {
           ))}
           <div className={styles.branchLabel}>{t('workflow.if.else')}</div>
           <StepList {...p} containerKey={elseKey(step.id)} steps={step.else ?? []} />
+        </div>
+      )}
+      {step.type === 'try' && (
+        <div className={styles.nested}>
+          <div className={styles.branchLabel}>{t('workflow.try.steps')}</div>
+          <StepList {...p} containerKey={tryKey(step.id)} steps={step.steps} />
+          <div className={styles.branchLabel}>{t('workflow.try.catch')}</div>
+          <StepList {...p} containerKey={catchKey(step.id)} steps={step.catch ?? []} />
         </div>
       )}
     </div>

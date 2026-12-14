@@ -1,9 +1,10 @@
-import type { ActionName, Stage, Step, WorkflowDefinition } from '../../api/workflow';
+import type { ActionInputs, ActionName, Stage, Step, WorkflowDefinition } from '../../api/workflow';
 
 /**
  * 설계 화면의 정의 편집 (P-13 §12). 모두 새 정의를 돌려주는 순수 함수다.
  *
- * 스텝 목록(컨테이너)은 키로 가리킨다: 단계 `s:{단계 순서}`, if 가지 `b:{if 스텝 id}:{가지 순서}`, else `e:{if 스텝 id}`.
+ * 스텝 목록(컨테이너)은 키로 가리킨다: 단계 `s:{단계 순서}`, if 가지 `b:{if 스텝 id}:{가지 순서}`, else `e:{if 스텝 id}`,
+ * try 본문 `t:{try 스텝 id}`, catch `c:{try 스텝 id}`.
  */
 
 export type ContainerKey = string;
@@ -11,6 +12,15 @@ export type ContainerKey = string;
 export const stageKey = (index: number): ContainerKey => `s:${index}`;
 export const branchKey = (ifId: string, index: number): ContainerKey => `b:${ifId}:${index}`;
 export const elseKey = (ifId: string): ContainerKey => `e:${ifId}`;
+export const tryKey = (tryId: string): ContainerKey => `t:${tryId}`;
+export const catchKey = (tryId: string): ContainerKey => `c:${tryId}`;
+
+/** 스텝 안의 스텝 목록 (if 가지·else, try 본문·catch) */
+function children(s: Step): Step[][] {
+  if (s.type === 'if') return [...s.branches.map((b) => b.steps), s.else ?? []];
+  if (s.type === 'try') return [s.steps, s.catch ?? []];
+  return [];
+}
 
 const clone = (def: WorkflowDefinition): WorkflowDefinition => structuredClone(def);
 
@@ -28,6 +38,12 @@ function containers(def: WorkflowDefinition, create = false): Map<ContainerKey, 
         if (create) s.else ??= [];
         out.set(elseKey(s.id), s.else ?? []);
         walk(s.else ?? []);
+      } else if (s.type === 'try') {
+        out.set(tryKey(s.id), s.steps);
+        walk(s.steps);
+        if (create) s.catch ??= [];
+        out.set(catchKey(s.id), s.catch ?? []);
+        walk(s.catch ?? []);
       }
     }
   };
@@ -57,10 +73,7 @@ export function stepIds(def: WorkflowDefinition): string[] {
   const walk = (steps: Step[]) => {
     for (const s of steps) {
       out.push(s.id);
-      if (s.type === 'if') {
-        s.branches.forEach((b) => walk(b.steps));
-        walk(s.else ?? []);
-      }
+      children(s).forEach(walk);
     }
   };
   def.stages.forEach((st) => walk(st.steps));
@@ -73,10 +86,7 @@ export function allSteps(def: WorkflowDefinition): Step[] {
   const walk = (steps: Step[]) => {
     for (const s of steps) {
       out.push(s);
-      if (s.type === 'if') {
-        s.branches.forEach((b) => walk(b.steps));
-        walk(s.else ?? []);
-      }
+      children(s).forEach(walk);
     }
   };
   def.stages.forEach((st) => walk(st.steps));
@@ -92,7 +102,27 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try';
+
+/** 새 액션 스텝의 기본 입력 */
+const ACTION_DEFAULTS: Partial<Record<ActionName, () => ActionInputs>> = {
+  update_record: () => ({ values: {} }),
+  delete_record: () => ({}),
+  script: () => ({ script: '', inputs: {}, outputs: [] }),
+  rest: () => ({ api: '', function: '' }),
+  send_notification: () => ({ notification: '', users: [], groups: [], variables: {} }),
+  fire_event: () => ({ event: '' }),
+  set_variable: () => ({ values: {} }),
+  log: () => ({ level: 'info', message: '' }),
+  assign: () => ({ assignee: { type: 'group', value: '', fallback_group: '' } }),
+};
+
+const ACTION_IDS: Partial<Record<ActionName, string>> = {
+  lookup_records: 'lookups',
+  send_notification: 'notify',
+  fire_event: 'event',
+  set_variable: 'set',
+};
 
 export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   const ids = stepIds(def);
@@ -120,8 +150,9 @@ export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
     };
   if (kind === 'approval') return { id: uniqueId(ids, 'approval'), type: 'approval', template: '' };
   if (kind === 'go_to_stage') return { id: uniqueId(ids, 'back'), type: 'go_to_stage', stage: def.stages[0]?.id ?? '' };
-  const base = kind === 'lookup_records' ? 'lookups' : kind.replace('_record', '');
-  const inputs = kind === 'update_record' ? { values: {} } : kind === 'delete_record' ? {} : { table: '' };
+  if (kind === 'try') return { id: uniqueId(ids, 'try'), type: 'try', steps: [], catch: [] };
+  const base = ACTION_IDS[kind] ?? kind.replace('_record', '');
+  const inputs = ACTION_DEFAULTS[kind]?.() ?? { table: '' };
   return { id: uniqueId(ids, base), type: 'action', action: kind, inputs };
 }
 
@@ -155,7 +186,7 @@ export function updateStep(def: WorkflowDefinition, stepId: string, change: (ste
 export function moveStep(def: WorkflowDefinition, stepId: string, toKey: ContainerKey, toIndex: number): WorkflowDefinition {
   const step = findStep(def, stepId);
   if (!step) return def;
-  if (step.type === 'if' && insideStep(step, toKey)) return def;
+  if ((step.type === 'if' || step.type === 'try') && insideStep(step, toKey)) return def;
   const from = locate(def, stepId);
   let next = removeStep(def, stepId);
   let index = toIndex;
@@ -166,9 +197,11 @@ export function moveStep(def: WorkflowDefinition, stepId: string, toKey: Contain
 }
 
 function insideStep(step: Step, key: ContainerKey): boolean {
-  if (step.type !== 'if') return false;
-  if (key === elseKey(step.id) || step.branches.some((_, i) => key === branchKey(step.id, i))) return true;
-  return [...step.branches.flatMap((b) => b.steps), ...(step.else ?? [])].some((s) => insideStep(s, key));
+  if (step.type === 'if' && (key === elseKey(step.id) || step.branches.some((_, i) => key === branchKey(step.id, i)))) return true;
+  if (step.type === 'try' && (key === tryKey(step.id) || key === catchKey(step.id))) return true;
+  return children(step)
+    .flat()
+    .some((s) => insideStep(s, key));
 }
 
 /** 키보드: 같은 목록 안에서 한 칸 위·아래로 */
@@ -218,7 +251,7 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
   let stageIndex = -1;
   let list: Step[] | undefined;
   let current = null as Step | null;
-  for (const m of path.matchAll(/(stages|steps|branches|else)\[(\d+)]/g)) {
+  for (const m of path.matchAll(/(stages|steps|branches|else|catch)\[(\d+)]/g)) {
     const n = Number(m[2]);
     if (m[1] === 'stages') {
       stageIndex = n;
@@ -226,7 +259,17 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
     } else if (m[1] === 'branches') {
       list = current?.type === 'if' ? current.branches[n]?.steps : undefined;
     } else {
-      const from: Step[] | undefined = m[1] === 'else' ? (current?.type === 'if' ? current.else : undefined) : list;
+      const nested = m[1] === 'steps' && current?.type === 'try' && list === undefined ? current.steps : undefined;
+      const from: Step[] | undefined =
+        m[1] === 'else'
+          ? current?.type === 'if'
+            ? current.else
+            : undefined
+          : m[1] === 'catch'
+            ? current?.type === 'try'
+              ? current.catch
+              : undefined
+            : (nested ?? list);
       const step: Step | undefined = from?.[n];
       if (!step) break;
       current = step;

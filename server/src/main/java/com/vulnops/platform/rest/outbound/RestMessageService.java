@@ -170,6 +170,15 @@ public class RestMessageService {
     }
   }
 
+  /** REST 메시지 함수의 HTTP 메서드 (워크플로우 REST 스텝의 재시도 판단, P-13 §7.3). 메시지·함수가 없으면 비어 있다. */
+  public Optional<String> method(TenantKey tenant, String api, String function) {
+    try {
+      return Optional.ofNullable(function(tenant, message(tenant, api), function).method());
+    } catch (OutboundException e) {
+      return Optional.empty();
+    }
+  }
+
   private Message message(TenantKey tenant, String api) {
     int dot = api == null ? -1 : api.indexOf('.');
     if (dot <= 0 || dot == api.length() - 1) {

@@ -41,6 +41,7 @@ public final class ScriptExecution {
   private long deadlineNanos = Long.MAX_VALUE;
   private Duration timeout = Duration.ZERO;
   private int outboundCalls;
+  private boolean outboundDenied;
   private boolean logsTruncated;
   private boolean timeoutLogged;
   private final Set<Throwable> logged = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -166,6 +167,15 @@ public final class ScriptExecution {
   /** 실행 시간 제한까지 남은 시간 (Outbound 호출 timeout 상한, P-10 §6.6) */
   public long remainingMillis() {
     return Math.max(0, (deadlineNanos - System.nanoTime()) / 1_000_000);
+  }
+
+  /** 외부 호출을 막는다 (워크플로우 스크립트 스텝: 외부 호출은 REST 스텝으로, P-13 §7.1) */
+  public void denyOutbound() {
+    outboundDenied = true;
+  }
+
+  public boolean outboundDenied() {
+    return outboundDenied;
   }
 
   /** 이번 실행의 Outbound 호출 수를 하나 올리고 그 값을 돌려준다 */
