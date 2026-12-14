@@ -52,7 +52,10 @@ export function SimulateDialog({
   const [inputs, setInputs] = useState('');
   const [outcomes, setOutcomes] = useState<Record<string, string>>({});
   const [approvals, setApprovals] = useState<Record<string, ApprovalResultName>>({});
-  const human = allSteps(definition).filter((s) => s.type === 'user_task' || s.type === 'approval');
+  const [waits, setWaits] = useState<Record<string, 'met' | 'timed_out'>>({});
+  const human = allSteps(definition).filter(
+    (s) => s.type === 'user_task' || s.type === 'approval' || (s.type === 'wait' && (s.mode === 'condition' || s.mode === 'event')),
+  );
   const parsedValues = parseObject(values);
   const parsedInputs = parseObject(inputs);
   const hasTable = !!definition.trigger.table;
@@ -65,6 +68,7 @@ export function SimulateDialog({
         inputs: parsedInputs ?? {},
         outcomes,
         approvals,
+        waits,
       }),
     onSuccess: onResult,
   });
@@ -122,6 +126,14 @@ export function SimulateDialog({
                         {t(RESULTS[r])}
                       </option>
                     ))}
+                  </select>
+                </label>
+              ) : s.type === 'wait' ? (
+                <label key={s.id}>
+                  {t('workflow.sim.waitOf', { step: s.id })}
+                  <select value={waits[s.id] ?? 'met'} onChange={(e) => setWaits({ ...waits, [s.id]: e.target.value as 'met' | 'timed_out' })}>
+                    <option value="met">{t('workflow.sim.waitMet')}</option>
+                    <option value="timed_out">{t('workflow.sim.waitTimedOut')}</option>
                   </select>
                 </label>
               ) : null,

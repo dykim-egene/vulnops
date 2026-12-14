@@ -4,8 +4,10 @@ import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.DryRun;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
+import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.RecordValidator;
 import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.pipeline.SchemaWriteHook;
@@ -18,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 진행 중인 실행이 있는 레코드 (P-13 §5·§14.3). 정의의 {@code protected_fields}는 워크플로우만 바꿀 수 있다 (409). 레코드를 저장하면
- * {@code complete_when}에 맞는 작업을 완료하고, 지우면 진행 중인 실행을 취소한다.
+ * {@code complete_when}에 맞는 작업을 완료하고 조건을 기다리는 wait를 깨우며, 지우면 진행 중인 실행을 취소한다.
  */
 @Component
 class WorkflowProtectHook implements SchemaWriteHook {
@@ -26,9 +28,17 @@ class WorkflowProtectHook implements SchemaWriteHook {
   private final WorkflowCache cache;
   private final ObjectProvider<WorkflowTasks> tasks;
   private final ObjectProvider<WorkflowRuns> runs;
+  private final ObjectProvider<WorkflowEngine> engine;
+  private final ObjectProvider<RecordService> records;
 
   WorkflowProtectHook(
-      WorkflowCache cache, ObjectProvider<WorkflowTasks> tasks, ObjectProvider<WorkflowRuns> runs) {
+      WorkflowCache cache,
+      ObjectProvider<WorkflowTasks> tasks,
+      ObjectProvider<WorkflowRuns> runs,
+      ObjectProvider<WorkflowEngine> engine,
+      ObjectProvider<RecordService> records) {
+    this.engine = engine;
+    this.records = records;
     this.cache = cache;
     this.tasks = tasks;
     this.runs = runs;
@@ -91,6 +101,33 @@ class WorkflowProtectHook implements SchemaWriteHook {
     }
     if (e.current() != null) {
       tasks.getObject().completeByCondition(system, e.jdbc(), e.table(), e.current());
+      waitingByCondition(system, e);
+    }
+  }
+
+  /** 조건을 기다리는 wait (M8.4d-2): 저장한 뒤의 전체 값으로 본다 */
+  private void waitingByCondition(RecordContext system, Event e) {
+    long waiting =
+        e.jdbc()
+            .sql(
+                """
+                SELECT count(*) FROM "sys_workflow_run"
+                 WHERE "document" = ? AND "status" = 'waiting'
+                   AND "context" -> 'waiting' ->> 'wait' = 'condition'
+                """)
+            .param(e.current().sysId())
+            .query(Long.class)
+            .single();
+    if (waiting == 0) {
+      return;
+    }
+    RecordData saved =
+        records
+            .getObject()
+            .get(system, e.table().name(), e.current().sysId(), DisplayMode.FALSE)
+            .orElse(null);
+    if (saved != null) {
+      engine.getObject().wakeByCondition(system, e.jdbc(), e.table(), saved);
     }
   }
 

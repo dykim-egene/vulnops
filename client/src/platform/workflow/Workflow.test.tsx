@@ -184,6 +184,29 @@ describe('워크플로우 설계', () => {
     });
   });
 
+  it('항목마다 반복과 기다리기를 설정해 저장한다', async () => {
+    let saved: { definition: WorkflowDefinition } | null = null;
+    serve({ onSave: (b) => (saved = b as typeof saved) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'for_each' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t('workflow.loop.items') }), { target: { value: '{{steps.find.sys_ids}}' } });
+    // 추가 목록 순서: 반복 본문, 단계
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'wait' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.wait.mode') }), { target: { value: 'condition' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t('workflow.wait.recordCondition') }), { target: { value: 'state=done' } });
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    const body = saved as unknown as { definition: WorkflowDefinition };
+    expect(body.definition.stages[0]?.steps[1]).toEqual({
+      id: 'each',
+      type: 'for_each',
+      items: '{{steps.find.sys_ids}}',
+      steps: [{ id: 'wait', type: 'wait', mode: 'condition', timeout: 86400, condition: 'state=done' }],
+    });
+  });
+
   it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {
     serve();
     open();

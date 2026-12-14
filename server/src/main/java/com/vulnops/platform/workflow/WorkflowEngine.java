@@ -25,19 +25,26 @@ import com.vulnops.platform.workflow.Program.Approval;
 import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.ForEach;
 import com.vulnops.platform.workflow.Program.GoTo;
 import com.vulnops.platform.workflow.Program.If;
 import com.vulnops.platform.workflow.Program.Instruction;
 import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Loop;
 import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.Stage;
 import com.vulnops.platform.workflow.Program.TryEnd;
 import com.vulnops.platform.workflow.Program.TryStart;
+import com.vulnops.platform.workflow.Program.UntilCheck;
+import com.vulnops.platform.workflow.Program.UntilStart;
 import com.vulnops.platform.workflow.Program.UserTask;
+import com.vulnops.platform.workflow.Program.Wait;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -50,6 +57,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -308,6 +316,102 @@ class WorkflowEngine implements JobHandler {
     }
   }
 
+  // ---------------------------------------------------------------- wait 깨우기 (M8.4d-2)
+
+  /**
+   * 기다리던 wait를 마친다 (호출자의 트랜잭션). 실행이 지금 그 wait의 그 회차({@code key})를 기다리지 않으면(이미 깨웠거나 취소) 아무것도 하지 않는다.
+   *
+   * @param key 기다리기 시작할 때의 스텝 수 (반복 안의 wait가 앞 회차의 작업으로 깨지 않게). null이면 확인하지 않는다
+   */
+  void wake(RecordContext system, UUID runId, String stepId, Integer key, boolean timedOut) {
+    RecordData run = lock(system, runId);
+    if (!waitingAt(run, stepId)) {
+      return;
+    }
+    JsonNode w = waiting(run);
+    if (w.path("wait").isMissingNode() || (key != null && w.path("key").asInt(-1) != key)) {
+      return;
+    }
+    ObjectNode out = WorkflowValues.JSON.createObjectNode();
+    out.put("timed_out", timedOut);
+    resume(system, run, stepId, "wait", out, null, Map.of(), Program.NEXT, null);
+  }
+
+  /** 레코드를 저장한 뒤: 이 레코드의 조건을 기다리는 실행 중 조건에 맞는 것을 깨운다 */
+  void wakeByCondition(RecordContext system, JdbcClient jdbc, TableMeta table, RecordData saved) {
+    for (Map.Entry<UUID, String> e :
+        waitingRuns(jdbc, saved.sysId(), "condition", null).entrySet()) {
+      RecordData run = lock(system, e.getKey());
+      if (!waitingAt(run, e.getValue())) {
+        continue;
+      }
+      Program program = program(system, run);
+      int position = ((Number) run.get("position")).intValue();
+      if (position < program.code().size()
+          && program.code().get(position) instanceof Wait w
+          && w.id().equals(e.getValue())
+          && table.name().equals(run.get("table_name"))
+          && conditionMet(system, w, saved)) {
+        wake(system, run.sysId(), w.id(), null, false);
+      }
+    }
+  }
+
+  /** 이벤트를 나눌 때: 이 레코드에서 이 이벤트를 기다리는 실행을 깨운다 */
+  void wakeByEvent(RecordContext system, JdbcClient jdbc, UUID document, String eventName) {
+    for (Map.Entry<UUID, String> e : waitingRuns(jdbc, document, "event", eventName).entrySet()) {
+      wake(system, e.getKey(), e.getValue(), null, false);
+    }
+  }
+
+  /** 레코드에서 wait로 기다리는 실행 → 스텝 id */
+  private static Map<UUID, String> waitingRuns(
+      JdbcClient jdbc, UUID document, String mode, String event) {
+    Map<UUID, String> out = new LinkedHashMap<>();
+    jdbc.sql(
+            """
+            SELECT "sys_id", "context" -> 'waiting' ->> 'step' AS "step" FROM "sys_workflow_run"
+             WHERE "document" = :document AND "status" = 'waiting'
+               AND "context" -> 'waiting' ->> 'wait' = :mode
+               AND (CAST(:event AS varchar) IS NULL OR "context" -> 'waiting' ->> 'event' = :event)
+             ORDER BY "started_on"
+            """)
+        .param("document", document)
+        .param("mode", mode)
+        .param("event", event)
+        .query((rs, i) -> Map.entry(rs.getObject("sys_id", UUID.class), rs.getString("step")))
+        .list()
+        .forEach(e -> out.put(e.getKey(), e.getValue()));
+    return out;
+  }
+
+  /** 레코드가 wait 조건에 맞는지 (system 권한, 작업의 complete_when과 같다) */
+  boolean conditionMet(RecordContext system, Wait w, RecordData record) {
+    if (record == null) {
+      return false;
+    }
+    TableMeta table = records.table(system, record.table());
+    return conditions.matches(system, table, w.condition(), record, "Workflow wait " + w.id());
+  }
+
+  /** 날짜·시간 필드 값 → UTC 시각 (날짜는 그날 0시) */
+  static OffsetDateTime time(Object v) {
+    return switch (v) {
+      case null -> null;
+      case OffsetDateTime t -> t;
+      case Instant i -> i.atOffset(ZoneOffset.UTC);
+      case LocalDate d -> d.atStartOfDay().atOffset(ZoneOffset.UTC);
+      case java.sql.Timestamp t -> t.toInstant().atOffset(ZoneOffset.UTC);
+      default -> {
+        try {
+          yield OffsetDateTime.parse(v.toString());
+        } catch (RuntimeException e) {
+          yield null;
+        }
+      }
+    };
+  }
+
   /** 다음 액션까지 진행한다. 실패하면 실행을 error로 남긴다 */
   private void advanceOrFail(RecordContext system, RecordData run) {
     TenantKey tenant = system.tenant();
@@ -349,15 +453,20 @@ class WorkflowEngine implements JobHandler {
     /** 결재 스텝 id → 결과 (없으면 approved) */
     final Map<String, String> approvals;
 
+    /** 조건·이벤트 wait 스텝 id → {@code met}(기본) 또는 {@code timed_out} */
+    final Map<String, String> waits;
+
     Simulation(
         Program program,
         Duration limit,
         Map<String, String> outcomes,
-        Map<String, String> approvals) {
+        Map<String, String> approvals,
+        Map<String, String> waits) {
       this.program = program;
       this.deadlineNanos = System.nanoTime() + limit.toNanos();
       this.outcomes = outcomes == null ? Map.of() : Map.copyOf(outcomes);
       this.approvals = approvals == null ? Map.of() : Map.copyOf(approvals);
+      this.waits = waits == null ? Map.of() : Map.copyOf(waits);
     }
   }
 
@@ -507,7 +616,30 @@ class WorkflowEngine implements JobHandler {
             ObjectNode handler = tries().addObject();
             handler.put("id", t.id());
             handler.put("catch", t.catchTarget());
+            // catch로 가면 try 안에서 시작한 반복을 지운다
+            ArrayNode active = handler.putArray("loops");
+            loops().propertyNames().forEach(active::add);
             position++;
+          }
+          case ForEach f -> {
+            if (!forEach(f)) {
+              return null;
+            }
+          }
+          case Loop l -> position = l.target();
+          case UntilStart u -> {
+            loops().putObject(u.id()).put("count", 0);
+            position++;
+          }
+          case UntilCheck u -> {
+            if (!untilCheck(u)) {
+              return null;
+            }
+          }
+          case Wait w -> {
+            if (!waitStep(w)) {
+              return null;
+            }
           }
           case TryEnd t -> {
             ArrayNode tries = tries();
@@ -541,6 +673,179 @@ class WorkflowEngine implements JobHandler {
     private ArrayNode tries() {
       JsonNode t = context.get("tries");
       return t instanceof ArrayNode a ? a : context.putArray("tries");
+    }
+
+    /** 진행 중인 반복: 스텝 id → 상태 ({@code for_each}: items·index, {@code until}: count) */
+    private ObjectNode loops() {
+      JsonNode l = context.get("loops");
+      return l instanceof ObjectNode o ? o : context.putObject("loops");
+    }
+
+    /** 반복·wait 스텝의 오류: try가 받으면 catch로 이어 가고, 아니면 실행 실패. 이어 갈 수 있으면 true */
+    private boolean flowError(String stepId, String type, RuntimeException ex) {
+      if (caught(stepId, type, null, null, truncate(describe(ex)))) {
+        return true;
+      }
+      fail(stepId, type, null, null, ex);
+      return false;
+    }
+
+    /** {@code for_each} 한 회차. 같은 작업에서 계속 진행하면 true */
+    private boolean forEach(ForEach f) {
+      ObjectNode loops = loops();
+      if (!(loops.get(f.id()) instanceof ObjectNode)) {
+        ArrayNode items;
+        try {
+          items = tenantJdbc.inSavepoint(tenant, j -> items(f));
+        } catch (RuntimeException ex) {
+          return flowError(f.id(), "for_each", ex);
+        }
+        ObjectNode st = loops.putObject(f.id());
+        st.set("items", items);
+        st.put("index", -1);
+      }
+      ObjectNode st = (ObjectNode) loops.get(f.id());
+      ArrayNode items = (ArrayNode) st.get("items");
+      int index = st.path("index").asInt() + 1;
+      ObjectNode out = WorkflowValues.JSON.createObjectNode();
+      if (index >= items.size()) {
+        loops.remove(f.id());
+        JsonNode last = steps().get(f.id());
+        out.set("item", last == null ? WorkflowValues.JSON.nullNode() : last.path("item"));
+        out.set("index", last == null ? WorkflowValues.JSON.nullNode() : last.path("index"));
+        out.put("count", items.size());
+        steps().set(f.id(), out);
+        stepRun(f.id(), "for_each", null, "completed", null, null, out, null);
+        stepsRun++;
+        position = f.end();
+        return true;
+      }
+      st.put("index", index);
+      out.set("item", items.get(index));
+      out.put("index", index);
+      out.put("count", items.size());
+      steps().set(f.id(), out);
+      position++;
+      return true;
+    }
+
+    /** 반복할 목록: 배열, 쉼표로 구분한 글자, 값 하나. 비면 빈 목록 */
+    private ArrayNode items(ForEach f) {
+      JsonNode v = values().resolveText(f.items());
+      ArrayNode out = WorkflowValues.JSON.createArrayNode();
+      if (v.isArray()) {
+        v.forEach(out::add);
+      } else if (v.isString()) {
+        for (String part : v.asString().split(",")) {
+          if (!part.isBlank()) {
+            out.add(part.strip());
+          }
+        }
+      } else if (!v.isNull() && !v.isMissingNode()) {
+        out.add(v);
+      }
+      if (out.size() > Program.MAX_ITEMS) {
+        throw new JobFailedException(
+            "The list has " + out.size() + " items. The limit is " + Program.MAX_ITEMS);
+      }
+      return out;
+    }
+
+    /** {@code until} 본문 끝. 같은 작업에서 계속 진행하면 true */
+    private boolean untilCheck(UntilCheck u) {
+      ObjectNode loops = loops();
+      JsonNode st = loops.get(u.id());
+      int count = (st == null ? 0 : st.path("count").asInt()) + 1;
+      // 조건은 이번 회차까지의 횟수를 본다
+      ObjectNode out = WorkflowValues.JSON.createObjectNode();
+      out.put("count", count);
+      steps().set(u.id(), out);
+      boolean met;
+      try {
+        met = tenantJdbc.inSavepoint(tenant, j -> matches(u.condition(), values()));
+      } catch (RuntimeException ex) {
+        loops.remove(u.id());
+        return flowError(u.id(), "until", ex);
+      }
+      if (met) {
+        loops.remove(u.id());
+        stepRun(u.id(), "until", null, "completed", null, null, out, null);
+        stepsRun++;
+        position++;
+        return true;
+      }
+      if (count >= Program.MAX_UNTIL) {
+        loops.remove(u.id());
+        return flowError(
+            u.id(),
+            "until",
+            new JobFailedException(
+                "The condition was not met after " + Program.MAX_UNTIL + " rounds"));
+      }
+      loops.putObject(u.id()).put("count", count);
+      position = u.start();
+      return true;
+    }
+
+    /** {@code wait}: 바로 지나가면 true, 기다리면 실행을 waiting으로 저장하고 깨울 작업을 등록한 뒤 false */
+    private boolean waitStep(Wait w) {
+      Simulation sim = SIMULATION.get();
+      boolean timeoutWait = "condition".equals(w.mode()) || "event".equals(w.mode());
+      if (sim != null) {
+        // 모의 실행: 시간은 바로 지나가고, 조건·이벤트는 고른 결과(기본: 충족)
+        waited(w, timeoutWait && "timed_out".equals(sim.waits.get(w.id())));
+        return true;
+      }
+      OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+      OffsetDateTime wake;
+      try {
+        wake =
+            tenantJdbc.inSavepoint(
+                tenant,
+                j ->
+                    switch (w.mode()) {
+                      case "duration" -> now.plusSeconds(w.seconds());
+                      case "field" -> {
+                        RecordData r = record();
+                        OffsetDateTime at = r == null ? null : time(r.get(w.field()));
+                        yield at == null || !at.isAfter(now) ? null : at;
+                      }
+                      case "condition" ->
+                          conditionMet(w, record()) ? null : now.plusSeconds(w.timeoutSeconds());
+                      default -> now.plusSeconds(w.timeoutSeconds());
+                    });
+      } catch (RuntimeException ex) {
+        return flowError(w.id(), "wait", ex);
+      }
+      if (wake == null) {
+        waited(w, false);
+        return true;
+      }
+      ObjectNode n = context.putObject("waiting");
+      n.put("step", w.id());
+      n.put("wait", w.mode());
+      if (w.event() != null) {
+        n.put("event", w.event());
+      }
+      n.put("key", stepsRun);
+      save(Map.of("status", WorkflowRuns.WAITING));
+      queue.enqueueDerived(
+          system, WorkflowWake.request(workflowName(), id, w.id(), stepsRun, timeoutWait, wake));
+      return false;
+    }
+
+    private boolean conditionMet(Wait w, RecordData record) {
+      return WorkflowEngine.this.conditionMet(system, w, record);
+    }
+
+    /** wait를 마치고 다음으로 */
+    private void waited(Wait w, boolean timedOut) {
+      ObjectNode out = WorkflowValues.JSON.createObjectNode();
+      out.put("timed_out", timedOut);
+      steps().set(w.id(), out);
+      stepRun(w.id(), "wait", null, "completed", null, null, out, null);
+      stepsRun++;
+      position++;
     }
 
     private void action(Action a) {
@@ -691,6 +996,10 @@ class WorkflowEngine implements JobHandler {
         return false;
       }
       JsonNode handler = tries.remove(tries.size() - 1);
+      // try 안에서 시작한 반복은 끝난 것으로 한다
+      java.util.Set<String> kept = new java.util.HashSet<>();
+      handler.path("loops").forEach(n -> kept.add(n.asString()));
+      loops().retain(kept);
       stepRun(stepId, type, action, "error", null, inputs, null, error);
       ObjectNode out = WorkflowValues.JSON.createObjectNode();
       out.put("error", error);

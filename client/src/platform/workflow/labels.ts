@@ -53,5 +53,9 @@ export function stepLabel(step: Step): string {
   if (step.type === 'approval') return t('workflow.step.approval');
   if (step.type === 'go_to_stage') return `${t('workflow.step.go_to_stage')} → ${step.stage}`;
   if (step.type === 'try') return t('workflow.step.try');
+  if (step.type === 'switch') return t('workflow.step.switch');
+  if (step.type === 'for_each') return t('workflow.step.for_each');
+  if (step.type === 'until') return t('workflow.step.until');
+  if (step.type === 'wait') return t('workflow.step.wait');
   return actionLabel(step.action);
 }

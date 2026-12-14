@@ -211,6 +211,52 @@ record Program(
   /** 가지가 끝나면 if 다음으로 */
   record Jump(int target) implements Instruction {}
 
+  /** 반복 상한 (P-13 §8) */
+  static final int MAX_ITEMS = 500;
+
+  static final int MAX_UNTIL = 100;
+
+  /**
+   * {@code for_each} 한 회차 시작 (M8.4d-2). 처음 오면 목록을 정하고, 올 때마다 다음 항목을 출력 {@code item}·{@code index}에
+   * 담는다. 항목이 끝나면 {@code end}로 간다
+   *
+   * @param items 치환 전 목록 ({@code {{…}}})
+   */
+  record ForEach(String id, String items, int end) implements Instruction {}
+
+  /** 반복 본문 끝: 반복 시작({@code target})으로 돌아간다 */
+  record Loop(String id, int target) implements Instruction {}
+
+  /** {@code until} 시작: 회차를 센다 */
+  record UntilStart(String id) implements Instruction {}
+
+  /**
+   * {@code until} 본문 끝: 조건에 맞으면 다음으로, 아니면 본문 시작({@code start})으로
+   *
+   * @param condition 조건 (위치는 쓰지 않는다)
+   */
+  record UntilCheck(String id, Branch condition, int start) implements Instruction {}
+
+  /**
+   * 기다리기 (M8.4d-2). 출력 {@code timed_out}
+   *
+   * @param mode {@code duration} / {@code field} / {@code condition} / {@code event}
+   * @param seconds 기다릴 시간 (duration)
+   * @param field 대상 레코드의 날짜·시간 필드 (field)
+   * @param condition 대상 레코드의 Encoded Query (condition)
+   * @param event 같은 레코드에 일어날 이벤트 이름 (event)
+   * @param timeoutSeconds 조건·이벤트를 기다리는 최대 시간
+   */
+  record Wait(
+      String id,
+      String mode,
+      int seconds,
+      String field,
+      String condition,
+      String event,
+      int timeoutSeconds)
+      implements Waiting {}
+
   /**
    * @param state {@code completed} 또는 {@code cancelled}
    */

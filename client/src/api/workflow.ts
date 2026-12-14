@@ -205,7 +205,65 @@ export interface GoToStageStep {
   stage: string;
 }
 
-export type Step = ActionStep | IfStep | EndStep | UserTaskStep | ApprovalStep | GoToStageStep | TryStep;
+/** 값이 같은 첫 case로, 없으면 default로 (출력 branch) */
+export interface SwitchCase {
+  equals: string;
+  steps: Step[];
+}
+
+export interface SwitchStep {
+  id: string;
+  type: 'switch';
+  value: string;
+  cases: SwitchCase[];
+  default?: Step[];
+}
+
+/** 목록을 하나씩 (최대 500건). 본문에서 steps.{id}.item·index, 끝나면 count */
+export interface ForEachStep {
+  id: string;
+  type: 'for_each';
+  items: string;
+  steps: Step[];
+}
+
+/** 본문을 실행한 뒤 조건에 맞을 때까지 (최대 100회). 출력 count */
+export interface UntilStep {
+  id: string;
+  type: 'until';
+  match?: 'all' | 'any';
+  conditions?: Comparison[];
+  record_condition?: string;
+  steps: Step[];
+}
+
+export const WAIT_MODES = ['duration', 'field', 'condition', 'event'] as const;
+export type WaitMode = (typeof WAIT_MODES)[number];
+
+/** 기다리기. 조건·이벤트는 최대 시간(timeout, 초) 필수. 출력 timed_out */
+export interface WaitStep {
+  id: string;
+  type: 'wait';
+  mode: WaitMode;
+  seconds?: number;
+  field?: string;
+  condition?: string;
+  event?: string;
+  timeout?: number;
+}
+
+export type Step =
+  | ActionStep
+  | IfStep
+  | EndStep
+  | UserTaskStep
+  | ApprovalStep
+  | GoToStageStep
+  | TryStep
+  | SwitchStep
+  | ForEachStep
+  | UntilStep
+  | WaitStep;
 
 export interface Stage {
   id: string;
@@ -276,6 +334,8 @@ export interface SimulationRequest {
   outcomes?: Record<string, string>;
   /** 결재 스텝 id → 결과 (없으면 approved) */
   approvals?: Record<string, ApprovalResultName>;
+  /** 조건·이벤트 wait 스텝 id → 충족(met, 기본) 또는 최대 시간 지남(timed_out) */
+  waits?: Record<string, 'met' | 'timed_out'>;
 }
 
 export interface SimulatedStep {

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.20.0",
+    "version" : "1.21.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:7e66ceed6d2389215452215e8e8cbf2315e1cf7206a8b58b68c8953484dd58b5"
+    "checksum" : "sha256:701ca094bc818363d8f5976f26420ddfa3cc3f827b8210095187f27e95361d49"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -28885,6 +28885,336 @@
       "key" : "workflow.onError.continueHint",
       "language" : "ko",
       "message" : "다음 스텝을 실행합니다. 오류는 출력 error에 남습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ee4-7268-8721-f7ccf423565b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.loopStage",
+      "language" : "ko",
+      "message" : "반복 안의 스텝은 다른 단계로 옮길 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ee5-7d6c-99f1-96f48d30eef2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.switch",
+      "language" : "ko",
+      "message" : "값으로 나누기(switch)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ee7-7f13-ba4a-cbfe81d640f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.for_each",
+      "language" : "ko",
+      "message" : "항목마다 반복"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ee8-7eb6-9977-76b5ab385b23",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.until",
+      "language" : "ko",
+      "message" : "조건까지 반복"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ee9-7898-935a-07b28c41b374",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.wait",
+      "language" : "ko",
+      "message" : "기다리기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7eeb-7878-bb33-607c7b81f552",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.case",
+      "language" : "ko",
+      "message" : "경우: {value}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7eec-7a22-a24a-5b263e1cb84d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.default",
+      "language" : "ko",
+      "message" : "그 밖"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7eed-70b0-8dec-6bb4f8ce6ee3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.value",
+      "language" : "ko",
+      "message" : "비교할 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7eef-72fd-9be5-5b2d0ffb2af9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.cases",
+      "language" : "ko",
+      "message" : "경우"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef0-7cfd-8c1b-48cf1da1ad7a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.equals",
+      "language" : "ko",
+      "message" : "경우 {n} 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef1-7da6-b46f-448c0be479e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.removeCase",
+      "language" : "ko",
+      "message" : "경우 {n} 삭제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef3-70ba-b515-9a4c150168db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.addCase",
+      "language" : "ko",
+      "message" : "경우 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef4-797d-a9d5-15e681cabf2a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.switch.hint",
+      "language" : "ko",
+      "message" : "값이 같은 첫 경우를 실행합니다. 맞는 경우가 없으면 \"그 밖\" 아래 스텝을 실행합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef5-7665-88f1-1c4ca63962c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.eachBody",
+      "language" : "ko",
+      "message" : "항목마다 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef7-759f-9b2a-a663f5e6d637",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.untilBody",
+      "language" : "ko",
+      "message" : "반복할 스텝"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef8-72a3-a597-17cf2513f064",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.items",
+      "language" : "ko",
+      "message" : "목록"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7ef9-77ed-8057-6dbb2f4a6a60",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.itemsHint",
+      "language" : "ko",
+      "message" : "조회 결과의 sys_ids처럼 앞 스텝의 목록이나 쉼표로 구분한 글자. 최대 500건. 안에서 {{steps.{id}.item}}, {{steps.{id}.index}}를 씁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7efb-783d-a970-2f146fe57444",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.untilCondition",
+      "language" : "ko",
+      "message" : "멈출 조건"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7efc-741d-8e81-7f91a991af5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.loop.untilHint",
+      "language" : "ko",
+      "message" : "회차를 마칠 때마다 조건을 봅니다. {{steps.{id}.count}}는 지금까지의 회차 수입니다. 최대 100회"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7efd-7afe-aa5b-8037486c785d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.mode",
+      "language" : "ko",
+      "message" : "기다릴 것"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7eff-7718-8879-0824031f97fb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.duration",
+      "language" : "ko",
+      "message" : "일정 시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f00-75b4-b21c-493e4309e461",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.field",
+      "language" : "ko",
+      "message" : "날짜 필드의 시각"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f01-7cc0-84d5-3ee1084154c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.condition",
+      "language" : "ko",
+      "message" : "레코드가 조건에 맞을 때"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f03-7470-be66-824fdd66ea9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.event",
+      "language" : "ko",
+      "message" : "레코드의 이벤트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f04-75d4-b13f-0e371b3ea43c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.seconds",
+      "language" : "ko",
+      "message" : "초"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f05-76b2-b43f-d924e07373d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.dateField",
+      "language" : "ko",
+      "message" : "날짜 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f07-7c3f-853d-a1bf34a5c2fb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.fieldHint",
+      "language" : "ko",
+      "message" : "필드가 비었거나 시각이 지났으면 바로 진행합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f08-7505-ac2a-ecbd5d45d4cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.recordCondition",
+      "language" : "ko",
+      "message" : "레코드 조건(Encoded Query)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f09-73ab-a677-651811c9820c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.timeout",
+      "language" : "ko",
+      "message" : "최대 대기 시간(초)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f0a-7bd0-92ef-a27e12d59fbe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.wait.timeoutHint",
+      "language" : "ko",
+      "message" : "이 시간이 지나면 {{steps.{id}.timed_out}} = true로 진행합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f0c-795d-bd18-57da186cf9cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.waitOf",
+      "language" : "ko",
+      "message" : "기다리기 {step}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f0d-76fd-9f34-12dbf8058a54",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.waitMet",
+      "language" : "ko",
+      "message" : "조건 충족"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27262-7f0f-73bf-ab45-3db6d4911f50",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.waitTimedOut",
+      "language" : "ko",
+      "message" : "시간 초과"
     }
   } ]
 }
