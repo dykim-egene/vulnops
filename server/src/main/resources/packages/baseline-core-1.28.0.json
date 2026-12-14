@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.27.0",
+    "version" : "1.28.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:1c17dbc837b03f6bf43b21a558668bc7da29582ba558f9b1adb087a0b051d2f4"
+    "checksum" : "sha256:2f390a93f0353f3db70d520fe20da0ebd9049709d08243a07ede4d9c4fbed81f"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -33367,6 +33367,44 @@
       "unique" : false,
       "display" : false,
       "default_value" : "true",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2731d-573f-7608-a7bd-a52d86aaba2f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "due_on",
+      "column_label" : "Due",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2731d-5741-7443-ba85-c716cacf249b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "overdue",
+      "column_label" : "Overdue",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "false",
       "active" : true
     }
   }, {

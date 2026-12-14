@@ -40,6 +40,7 @@ export function WorkflowBar({ table, sysId, dirty, fieldValues, onChanged }: Pro
   const status = useQuery({ queryKey: taskKeys.record(table, sysId), queryFn: () => fetchRecordWorkflow(table, sysId) });
   const [error, setError] = useState<string | null>(null);
   const [completing, setCompleting] = useState<{ task: WorkflowTask; outcome: TaskOutcomeView } | null>(null);
+  const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
 
   const refresh = () => {
     void client.invalidateQueries({ queryKey: taskKeys.all });
@@ -75,6 +76,11 @@ export function WorkflowBar({ table, sysId, dirty, fieldValues, onChanged }: Pro
       {open.map((task) => (
         <div key={task.sys_id} className={styles.task}>
           <span className={styles.taskLabel}>{task.label}</span>
+          {task.due_on && (
+            <span className={task.overdue ? styles.badge : styles.muted}>
+              {task.overdue ? t('workflow.work.overdue') : t('workflow.work.due', { time: formatDateTime(task.due_on, dates) })}
+            </span>
+          )}
           <span className={styles.muted}>
             {task.assigned_to_name
               ? t('workflow.work.assignedTo', { name: task.assigned_to_name })

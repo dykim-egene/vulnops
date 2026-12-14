@@ -61,6 +61,7 @@ export function stepLabel(step: Step): string {
   if (step.type === 'until') return t('workflow.step.until');
   if (step.type === 'wait') return t('workflow.step.wait');
   if (step.type === 'parallel') return t('workflow.step.parallel');
+  if (step.type === 'sub_tasks') return t('workflow.step.sub_tasks');
   if (step.type === 'subflow') return step.workflow ? `${t('workflow.step.subflow')}: ${step.workflow}` : t('workflow.step.subflow');
   return actionLabel(step.action);
 }

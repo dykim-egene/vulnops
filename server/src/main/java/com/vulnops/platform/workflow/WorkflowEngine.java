@@ -35,6 +35,7 @@ import com.vulnops.platform.workflow.Program.Loop;
 import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.Parallel;
 import com.vulnops.platform.workflow.Program.Stage;
+import com.vulnops.platform.workflow.Program.SubTasks;
 import com.vulnops.platform.workflow.Program.Subflow;
 import com.vulnops.platform.workflow.Program.TryEnd;
 import com.vulnops.platform.workflow.Program.TryStart;
@@ -321,6 +322,88 @@ class WorkflowEngine implements JobHandler {
             return null;
           });
     }
+  }
+
+  // ---------------------------------------------------------------- 하위 작업 (M8.4d-3b)
+
+  /** 하위 작업 레코드를 저장·삭제했을 때: 그 레코드를 기다리는 실행이 끝났는지 본다 (호출자의 트랜잭션) */
+  void subTaskChanged(RecordContext system, JdbcClient jdbc, UUID record) {
+    List<UUID> waitingRuns =
+        jdbc.sql(
+                """
+                SELECT "sys_id" FROM "sys_workflow_run"
+                 WHERE "status" = 'waiting'
+                   AND CAST("context" -> 'waiting' -> 'sub_tasks' AS jsonb)
+                       @> jsonb_build_array(CAST(:id AS text))
+                 ORDER BY "started_on"
+                """)
+            .param("id", record.toString())
+            .query(UUID.class)
+            .list();
+    for (UUID runId : waitingRuns) {
+      RecordData run = lock(system, runId);
+      if (run == null || !WorkflowRuns.WAITING.equals(run.get("status"))) {
+        continue;
+      }
+      Program program = program(system, run);
+      int position = ((Number) run.get("position")).intValue();
+      JsonNode w = waiting(run);
+      if (position >= program.code().size()
+          || !(program.code().get(position) instanceof SubTasks st)
+          || !st.id().equals(w.path("step").asString(null))) {
+        continue;
+      }
+      List<UUID> ids = new ArrayList<>();
+      w.path("sub_tasks").forEach(n -> ids.add(UUID.fromString(n.asString())));
+      int[] counted = subTasksDone(system, st, ids);
+      if (subTasksFinished(st, counted[0], counted[1])) {
+        resume(
+            system,
+            run,
+            st.id(),
+            "sub_tasks",
+            subTaskOutputs(ids, counted[0]),
+            null,
+            Map.of(),
+            Program.NEXT,
+            null);
+      }
+    }
+  }
+
+  /**
+   * 완료 조건에 맞는 하위 작업 수와 남아 있는 수 (system 권한). 지운 레코드는 기다리지 않는다
+   *
+   * @return {완료, 남아 있는 레코드}
+   */
+  private int[] subTasksDone(RecordContext system, SubTasks st, List<UUID> ids) {
+    int done = 0;
+    int existing = 0;
+    for (UUID id : ids) {
+      RecordData r = records.get(system, st.table(), id, DisplayMode.FALSE).orElse(null);
+      if (r == null) {
+        continue;
+      }
+      existing++;
+      TableMeta table = records.table(system, r.table());
+      if (conditions.matches(
+          system, table, st.completeWhen(), r, "Workflow sub tasks " + st.id())) {
+        done++;
+      }
+    }
+    return new int[] {done, existing};
+  }
+
+  private static boolean subTasksFinished(SubTasks st, int done, int existing) {
+    return "any".equals(st.mode()) ? done > 0 || existing == 0 : done >= existing;
+  }
+
+  private static ObjectNode subTaskOutputs(List<UUID> ids, int done) {
+    ObjectNode out = WorkflowValues.JSON.createObjectNode();
+    ArrayNode list = out.putArray("sys_ids");
+    ids.forEach(i -> list.add(i.toString()));
+    out.put("completed", done);
+    return out;
   }
 
   // ---------------------------------------------------------------- 자식 실행 (M8.4d-2b)
@@ -636,6 +719,11 @@ class WorkflowEngine implements JobHandler {
           case UserTask t -> {
             userTask(t);
             return null;
+          }
+          case SubTasks st -> {
+            if (!subTasks(st)) {
+              return null;
+            }
           }
           case Approval a -> {
             approval(a);
@@ -1351,6 +1439,8 @@ class WorkflowEngine implements JobHandler {
         return;
       }
       UUID task;
+      OffsetDateTime[] due = new OffsetDateTime[1];
+      JsonNode[] dueAssignee = new JsonNode[1];
       try {
         task =
             tenantJdbc.inSavepoint(
@@ -1374,6 +1464,13 @@ class WorkflowEngine implements JobHandler {
                   v.put("state", WorkflowTasks.OPEN);
                   v.put("assigned_to", a.user());
                   v.put("assignment_group", a.group());
+                  if (t.due() != null) {
+                    due[0] = dueOn(t.due());
+                    v.put("due_on", due[0]);
+                    if (t.due().assignee() != null) {
+                      dueAssignee[0] = assignee(t.due().assignee());
+                    }
+                  }
                   return records.insert(system, WorkflowService.TASK, v).sysId();
                 });
       } catch (RuntimeException ex) {
@@ -1383,8 +1480,70 @@ class WorkflowEngine implements JobHandler {
       ObjectNode w = context.putObject("waiting");
       w.put("step", t.id());
       w.put("task", task.toString());
+      if (dueAssignee[0] != null) {
+        w.set("due_assignee", dueAssignee[0]);
+      }
       context.remove("next_assignee");
       save(Map.of("status", WorkflowRuns.WAITING));
+      if (due[0] != null) {
+        queue.enqueueDerived(
+            system, WorkflowTaskDue.request(workflowName(), id, task, t.id(), due[0]));
+      }
+    }
+
+    /** 작업 기한: 만든 뒤 N시간 또는 대상 레코드의 날짜 필드 (비었으면 기한 없음) */
+    private OffsetDateTime dueOn(Program.Due d) {
+      if (d.afterHours() != null) {
+        // DB는 마이크로초까지 저장한다: 작업에 담은 기한과 기한 작업의 값이 같게 초 단위로
+        return OffsetDateTime.now(ZoneOffset.UTC)
+            .plusHours(d.afterHours())
+            .truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+      }
+      RecordData r = record();
+      return r == null ? null : time(r.get(d.field()));
+    }
+
+    /**
+     * {@code sub_tasks}: 실행 사용자 권한으로 레코드를 만들고 완료 조건을 기다린다. 만들 때 이미 끝났으면(모의 실행은 항상) 바로 이어 간다
+     *
+     * @return 이어서 진행하면 true
+     */
+    private boolean subTasks(SubTasks st) {
+      boolean simulation = SIMULATION.get() != null;
+      List<UUID> ids = new ArrayList<>();
+      try {
+        tenantJdbc.inSavepoint(
+            tenant,
+            j -> {
+              RecordContext ctx = runUser(false);
+              Object document = run.get("document");
+              for (JsonNode v : st.records()) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                for (Map.Entry<String, JsonNode> e : values().resolve(v).properties()) {
+                  m.put(e.getKey(), WorkflowActions.plain(e.getValue()));
+                }
+                if (st.parentField() != null) {
+                  m.put(st.parentField(), document);
+                }
+                ids.add(records.insert(ctx, st.table(), m).sysId());
+              }
+              return null;
+            });
+      } catch (RuntimeException ex) {
+        return flowError(st.id(), "sub_tasks", ex);
+      }
+      int done = simulation ? ids.size() : subTasksDone(system, st, ids)[0];
+      if (simulation || subTasksFinished(st, done, ids.size())) {
+        complete(
+            st.id(), "sub_tasks", subTaskOutputs(ids, done), null, Map.of(), Program.NEXT, null);
+        return !failed;
+      }
+      ObjectNode w = context.putObject("waiting");
+      w.put("step", st.id());
+      ArrayNode list = w.putArray("sub_tasks");
+      ids.forEach(i -> list.add(i.toString()));
+      save(Map.of("status", WorkflowRuns.WAITING));
+      return false;
     }
 
     private void approval(Approval a) {

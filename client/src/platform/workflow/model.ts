@@ -125,7 +125,7 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait' | 'parallel' | 'subflow';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait' | 'parallel' | 'subflow' | 'sub_tasks';
 
 /** 새 액션 스텝의 기본 입력 */
 const ACTION_DEFAULTS: Partial<Record<ActionName, () => ActionInputs>> = {
@@ -181,6 +181,8 @@ export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   if (kind === 'wait') return { id: uniqueId(ids, 'wait'), type: 'wait', mode: 'duration', seconds: 3600 };
   if (kind === 'parallel') return { id: uniqueId(ids, 'parallel'), type: 'parallel', mode: 'all', branches: [{ steps: [] }, { steps: [] }] };
   if (kind === 'subflow') return { id: uniqueId(ids, 'subflow'), type: 'subflow', workflow: '', inputs: {} };
+  if (kind === 'sub_tasks')
+    return { id: uniqueId(ids, 'subtasks'), type: 'sub_tasks', table: '', records: [{ values: {} }], complete_when: '', mode: 'all' };
   const base = ACTION_IDS[kind] ?? kind.replace('_record', '');
   const inputs = ACTION_DEFAULTS[kind]?.() ?? { table: '' };
   return { id: uniqueId(ids, base), type: 'action', action: kind, inputs };

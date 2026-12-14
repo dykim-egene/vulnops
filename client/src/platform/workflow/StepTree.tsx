@@ -176,6 +176,7 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
       <option value="wait">{t('workflow.step.wait')}</option>
       <option value="parallel">{t('workflow.step.parallel')}</option>
       <option value="subflow">{t('workflow.step.subflow')}</option>
+      <option value="sub_tasks">{t('workflow.step.sub_tasks')}</option>
       <option value="try">{t('workflow.step.try')}</option>
       <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>
       <option value="end">{t('workflow.step.end')}</option>

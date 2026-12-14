@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.23.0",
+    "version" : "1.24.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:855c0adb547ecfa4cf7759fe91bf37121ef89b36ac034d6911e6fcd04b198aed"
+    "checksum" : "sha256:7299419fbcaa2fec7ee5c9609036636c2742ddc41f7e0c920995cad96bee85fd"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -13096,6 +13096,28 @@
       "element" : "active",
       "language" : "ko",
       "label" : "사용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2731d-5742-74b1-8bc4-df0a1a4f8798",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "due_on",
+      "language" : "ko",
+      "label" : "기한"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2731d-5744-703d-a27b-b9282b97a3ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_task",
+      "element" : "overdue",
+      "language" : "ko",
+      "label" : "기한 지남"
     }
   }, {
     "table" : "sys_language",
@@ -29645,6 +29667,246 @@
       "key" : "workflow.sim.parm2",
       "language" : "ko",
       "message" : "이벤트 parm2"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5745-7fe6-ac7f-79bc2b789cad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.sub_tasks",
+      "language" : "ko",
+      "message" : "하위 작업 만들고 기다리기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5747-796e-9e76-1b09d5e26d6c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.parentField",
+      "language" : "ko",
+      "message" : "부모 참조 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5748-7d79-9b0f-63a86193693a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.record",
+      "language" : "ko",
+      "message" : "레코드 {n}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5749-7471-b3b0-dafbe0901209",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.addRecord",
+      "language" : "ko",
+      "message" : "레코드 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-574b-765d-b18c-f39b74195daf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.removeRecord",
+      "language" : "ko",
+      "message" : "레코드 {n} 삭제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-574c-79e9-8ac4-276ffe329331",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.completeWhen",
+      "language" : "ko",
+      "message" : "완료 조건"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-574e-788a-a055-6766dfe62781",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.all",
+      "language" : "ko",
+      "message" : "모든 레코드가 완료되면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-574f-7859-861e-61d3c352377c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.any",
+      "language" : "ko",
+      "message" : "레코드 하나가 완료되면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5750-7eb8-b544-83a68c4e8346",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subTasks.hint",
+      "language" : "ko",
+      "message" : "레코드는 실행 사용자 권한으로 만든다(최대 50건). 부모 참조 필드에는 대상 레코드가 들어간다. 지운 레코드는 기다리지 않는다. 출력: {{steps.{id}.sys_ids}}, {{steps.{id}.completed}}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5752-74e4-b701-b8240b569f7c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.title",
+      "language" : "ko",
+      "message" : "기한"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5753-7ef7-8ff8-51af67ae3967",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.enabled",
+      "language" : "ko",
+      "message" : "기한 설정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5754-72be-9254-17a64c9294dd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.from",
+      "language" : "ko",
+      "message" : "기한"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5755-7a90-a4ae-a51faf8cf4cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.afterHours",
+      "language" : "ko",
+      "message" : "작업을 만든 뒤 시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5757-764c-9091-e93ac87a7c8b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.field",
+      "language" : "ko",
+      "message" : "레코드의 날짜 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5758-726b-876a-a78a498d22ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.hours",
+      "language" : "ko",
+      "message" : "시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5759-75a6-ba32-e70f8d77cf20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.action",
+      "language" : "ko",
+      "message" : "기한이 지나면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-575a-73c7-a8d5-19672d555fa4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.notify",
+      "language" : "ko",
+      "message" : "담당자에게 알림 보내기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-575c-71ce-8155-ed163aa7dab0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.reassign",
+      "language" : "ko",
+      "message" : "다른 담당자에게 지정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-575d-7a31-9f88-71f87d7a0c02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.goToStage",
+      "language" : "ko",
+      "message" : "작업을 끝내고 단계로 이동"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-575e-776f-9097-6a7f3382dd57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.newAssignee",
+      "language" : "ko",
+      "message" : "새 담당자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-575f-796b-993d-8473eff3c5ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.due.hint",
+      "language" : "ko",
+      "message" : "단계로 이동하면 작업은 결과 \"overdue\"로 끝난다. 날짜 필드가 비었으면 기한이 없다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5761-7858-bdf3-794a88055ec5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.work.col.due",
+      "language" : "ko",
+      "message" : "기한"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5762-7e3d-8e75-7ed731d301dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.work.overdue",
+      "language" : "ko",
+      "message" : "기한 지남"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2731d-5763-719e-b50e-83473a031e77",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.work.due",
+      "language" : "ko",
+      "message" : "기한 {time}"
     }
   } ]
 }
