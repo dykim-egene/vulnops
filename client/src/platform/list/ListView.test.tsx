@@ -96,6 +96,32 @@ describe('범용 리스트', () => {
     await waitFor(() => expect(lastQuery?.get('offset')).toBe('20'));
   });
 
+  it('현재 단계 컬럼은 조회 필드에서 빼고 화면의 행만 워크플로우 API로 묻는다', async () => {
+    const asked: { table: string; ids: string[] }[] = [];
+    server.use(
+      http.get('/api/v1/ui/list/c_task', () =>
+        HttpResponse.json({
+          result: {
+            ...bundle,
+            columns: [...bundle.columns, { field: '$workflow_stage', label: 'Workflow stage', type: 'workflow_stage', reference: null, sortable: false }],
+          },
+        }),
+      ),
+      http.post('/api/v1/workflow/stages', async ({ request }) => {
+        asked.push((await request.json()) as { table: string; ids: string[] });
+        return HttpResponse.json({ result: { stages: { [id(1)]: 'Triage' } } });
+      }),
+    );
+    renderWithShell('/app/c_task/list', routes);
+    expect(await screen.findByText('Triage')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Triage');
+    expect(screen.getByRole('columnheader', { name: 'Workflow stage' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Workflow stage/ })).not.toBeInTheDocument();
+    expect(lastQuery?.get('fields')).toBe('number,state,owner,flag,sys_id');
+    expect(asked[0]?.table).toBe('c_task');
+    expect(asked[0]?.ids).toHaveLength(20);
+  });
+
   it('머리글 클릭은 오름 → 내림 순환 정렬을 URL에 반영한다', async () => {
     renderWithShell('/app/c_task/list?query=state%3Dopen', routes);
     fireEvent.click(await screen.findByRole('button', { name: '번호 오름차순 정렬' }));

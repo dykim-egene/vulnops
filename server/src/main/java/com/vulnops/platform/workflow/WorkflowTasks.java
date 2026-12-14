@@ -6,6 +6,7 @@ import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.TableMeta;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -97,12 +98,15 @@ class WorkflowTasks {
   private final RecordService records;
   private final WorkflowEngine engine;
   private final ScriptConditions conditions;
+  private final TranslationService translations;
 
   WorkflowTasks(
       TenantJdbc tenantJdbc,
       RecordService records,
       WorkflowEngine engine,
-      ScriptConditions conditions) {
+      ScriptConditions conditions,
+      TranslationService translations) {
+    this.translations = translations;
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.engine = engine;
@@ -204,7 +208,7 @@ class WorkflowTasks {
                 .map(o ->
                     new OutcomeView(
                         o.id(),
-                        o.label(),
+                        translations.text(ctx, null, o.label()),
                         o.commentRequired(),
                         o.mandatoryFields(),
                         o.chooseGroups() != null,
@@ -227,7 +231,7 @@ class WorkflowTasks {
     UUID workflow = (UUID) t.get("workflow");
     return new TaskView(
         t.sysId(),
-        (String) t.get("label"),
+        translations.text(ctx, null, (String) t.get("label")),
         (String) t.get("state"),
         (String) t.get("step_id"),
         workflow,
@@ -616,7 +620,7 @@ class WorkflowTasks {
   }
 
   /** 고정 테이블·컬럼의 이름 (화면 표시용) */
-  private static String name(JdbcClient jdbc, String table, String column, UUID id) {
+  static String name(JdbcClient jdbc, String table, String column, UUID id) {
     if (id == null) {
       return null;
     }

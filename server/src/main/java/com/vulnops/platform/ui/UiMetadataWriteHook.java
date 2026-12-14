@@ -176,10 +176,11 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
       JsonNode f = c.isObject() && c.size() == 1 ? c.get("field") : null;
       String path = f != null && f.isString() ? f.asString() : null;
       boolean ok =
-          path != null
-              && FieldPaths.resolve(table, path, all)
-                  .filter(chain -> !chain.getLast().type().isSecret())
-                  .isPresent();
+          ListBundleService.WORKFLOW_STAGE.equals(path)
+              || path != null
+                  && FieldPaths.resolve(table, path, all)
+                      .filter(chain -> !chain.getLast().type().isSecret())
+                      .isPresent();
       if (!ok) {
         errors.add(new FieldError("columns", Msg.of("server.ui.columns.missing", i)));
       } else if (!seen.add(path)) {

@@ -42,6 +42,10 @@ class WorkflowRuns {
   /** 진행 중 */
   static final String ACTIVE_QUERY = "statusINrunning,waiting";
 
+  static boolean isActive(String status) {
+    return RUNNING.equals(status) || WAITING.equals(status);
+  }
+
   /**
    * @param table 대상 레코드의 실제 테이블 (대상이 없으면 null)
    * @param startedBy 시작한 사용자 (system이면 null)

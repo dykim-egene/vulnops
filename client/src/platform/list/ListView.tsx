@@ -1,9 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/http';
 import { deleteRecord, displayText, type DisplayRecord } from '../../api/table';
 import type { ListBundle, ListColumn } from '../../api/ui';
+import { fetchStageLabels, taskKeys } from '../../api/workflow';
 import { useCurrentUser, useDateSettings } from '../../app/shell/queries';
 import { usePage } from '../../app/shell/usePage';
 import { DEFAULT_DATE_SETTINGS, type DateSettings } from '../../shared/format/datetime';
@@ -24,6 +25,9 @@ import { cellText, conditionLabel, effectiveOrder, PAGE_SIZES, withFixed } from 
 import { resetPersonal, savePersonal, saveViewDefault } from './listSettings';
 import styles from './list.module.css';
 import { useListBundle, useTableRows } from './queries';
+
+/** 목록의 현재 단계 컬럼 (서버 `ListBundleService.WORKFLOW_STAGE`) */
+const WORKFLOW_STAGE = '$workflow_stage';
 
 interface ListViewProps {
   table: string;
@@ -86,7 +90,7 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const fields = useMemo(() => {
-    const set = new Set(bundle.columns.map((c) => c.field));
+    const set = new Set(bundle.columns.map((c) => c.field).filter((f) => f !== WORKFLOW_STAGE));
     set.add('sys_id');
     if (bundle.display_field) set.add(bundle.display_field);
     return [...set];
@@ -94,6 +98,14 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
   const rows = useTableRows(table, apiQuery, fields, pageSize, offset, parsed !== null);
   const data = rows.data?.rows ?? [];
   const total = rows.data?.total ?? 0;
+  // 현재 단계 컬럼(P-13 §5)은 딕셔너리 필드가 아니라 워크플로우 API로 따로 묻는다
+  const hasStage = bundle.columns.some((c) => c.field === WORKFLOW_STAGE);
+  const rowIds = data.map((row) => String(row.sys_id?.value ?? '')).filter(Boolean);
+  const stages = useQuery({
+    queryKey: taskKeys.stages(table, rowIds),
+    queryFn: () => fetchStageLabels(table, rowIds),
+    enabled: hasStage && rowIds.length > 0,
+  });
 
   const applyQuery = (next: ParsedQuery) => {
     const q = serializeQuery(next);
@@ -284,7 +296,11 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
                   )}
                   {bundle.columns.map((c, ci) => (
                     <td key={c.field}>
-                      <Cell column={c} row={row} first={ci === 0} table={table} sysId={id} view={view} dates={dates} />
+                      {c.field === WORKFLOW_STAGE ? (
+                        (stages.data?.[id] ?? '')
+                      ) : (
+                        <Cell column={c} row={row} first={ci === 0} table={table} sysId={id} view={view} dates={dates} />
+                      )}
                     </td>
                   ))}
                 </tr>

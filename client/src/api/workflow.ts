@@ -283,3 +283,126 @@ export const fetchValues = (id: string, definition: WorkflowDefinition, step: st
 
 export const simulateWorkflow = (id: string, request: SimulationRequest): Promise<SimulationResult> =>
   apiFetch<SimulationResult>(`${base(id)}/simulate`, post(request));
+
+// ---------------------------------------------------------------- 업무 화면 (M8.4c-2)
+
+export interface StageProgress {
+  id: string;
+  label: string;
+  state: 'done' | 'current' | 'pending';
+  completed_by?: string;
+  completed_on?: string;
+  entered_on?: string;
+  assignee?: string;
+}
+
+export interface RunProgress {
+  run: string;
+  workflow: string;
+  name: string | null;
+  status: string;
+  /** 결재를 기다리는 중이면 결재 문서 */
+  approval?: string;
+  stages: StageProgress[];
+}
+
+export interface TaskOutcomeView {
+  id: string;
+  label: string;
+  comment_required: boolean;
+  mandatory_fields?: string[];
+  choose_next: boolean;
+  /** 다음 담당자로 고를 수 있는 그룹 이름 (없으면 모든 그룹) */
+  groups?: string[];
+}
+
+export interface WorkflowTask {
+  sys_id: string;
+  label: string;
+  state: 'open' | 'completed' | 'cancelled';
+  step_id: string;
+  workflow: string;
+  workflow_name?: string;
+  table_name?: string;
+  document?: string;
+  display?: string;
+  assigned_to?: string;
+  assigned_to_name?: string;
+  assignment_group?: string;
+  assignment_group_name?: string;
+  outcome?: string;
+  outcomes?: TaskOutcomeView[];
+  created: string;
+  completed_on?: string;
+  can_complete: boolean;
+  can_claim: boolean;
+  can_assign: boolean;
+}
+
+export interface RecordWorkflow {
+  runs: { sys_id: string; workflow: string; name: string | null; status: string; stage: string | null; started_on: string }[];
+  manual: { sys_id: string; name: string }[];
+  tasks: WorkflowTask[];
+  progress?: RunProgress | null;
+}
+
+export interface HistoryEntry {
+  type: 'stage' | 'task' | 'cancelled';
+  label: string;
+  outcome?: string;
+  by?: string;
+  on: string;
+}
+
+export interface RunHistory {
+  run: string;
+  name: string | null;
+  status: string;
+  started_on: string;
+  ended_on?: string;
+  entries: HistoryEntry[];
+}
+
+export type TaskFilter = 'mine' | 'group' | 'done';
+export const TASK_FILTERS: TaskFilter[] = ['mine', 'group', 'done'];
+
+export interface TaskList {
+  tasks: WorkflowTask[];
+  counts: { mine: number; group: number };
+}
+
+export interface CompleteTaskInput {
+  outcome: string;
+  comments?: string;
+  fields?: Record<string, unknown>;
+  next?: { user?: string; group?: string };
+}
+
+export const taskKeys = {
+  all: ['workflow', 'task'] as const,
+  list: (filter: TaskFilter) => ['workflow', 'task', filter] as const,
+  record: (table: string, sysId: string) => ['workflow', 'task', 'record', table, sysId] as const,
+  history: (table: string, sysId: string) => ['workflow', 'task', 'history', table, sysId] as const,
+  stages: (table: string, ids: string[]) => ['workflow', 'task', 'stages', table, ids] as const,
+};
+
+const record = (table: string, sysId: string) => `/api/v1/workflow/record/${encodeURIComponent(table)}/${encodeURIComponent(sysId)}`;
+const task = (id: string) => `/api/v1/workflow/task/${encodeURIComponent(id)}`;
+
+export const fetchRecordWorkflow = (table: string, sysId: string): Promise<RecordWorkflow> => apiFetch<RecordWorkflow>(record(table, sysId));
+
+export const fetchRecordHistory = (table: string, sysId: string): Promise<RunHistory[]> =>
+  apiFetch<{ runs: RunHistory[] }>(`${record(table, sysId)}/history`).then((r) => r.runs);
+
+export const fetchTasks = (filter: TaskFilter): Promise<TaskList> => apiFetch<TaskList>(`/api/v1/workflow/task?filter=${filter}`);
+
+export const claimTask = (id: string): Promise<unknown> => apiFetch<unknown>(`${task(id)}/claim`, post({}));
+
+export const completeTask = (id: string, input: CompleteTaskInput): Promise<unknown> => apiFetch<unknown>(`${task(id)}/complete`, post(input));
+
+export const startWorkflow = (id: string, table: string, sysId: string): Promise<{ run: string }> =>
+  apiFetch<{ run: string }>(`${base(id)}/start`, post({ table, sys_id: sysId, inputs: {} }));
+
+/** 목록의 현재 단계 컬럼: sys_id → 단계 이름 (읽을 수 있고 단계가 있는 레코드만) */
+export const fetchStageLabels = (table: string, ids: string[]): Promise<Record<string, string>> =>
+  apiFetch<{ stages: Record<string, string> }>('/api/v1/workflow/stages', post({ table, ids })).then((r) => r.stages);
