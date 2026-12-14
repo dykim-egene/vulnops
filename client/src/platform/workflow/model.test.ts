@@ -15,6 +15,7 @@ import {
   loopKey,
   moveStep,
   newStep,
+  parallelKey,
   problemTarget,
   removeStep,
   shiftStage,
@@ -149,5 +150,20 @@ describe('workflow 설계 모델', () => {
     expect(problemTarget(d, 'stages[0].steps[3].cases[0].steps[0].seconds')).toEqual({ kind: 'step', id: 'wait' });
     expect(problemTarget(d, 'stages[0].steps[3].default[0].steps[0].steps[0].inputs.message')).toEqual({ kind: 'step', id: 'log' });
     expect(problemTarget(d, 'stages[0].steps[3].default[0].items')).toEqual({ kind: 'step', id: 'each' });
+  });
+
+  it('parallel 갈래에 스텝을 넣고, 검사 경로를 가리킨다', () => {
+    let d = def();
+    const par = newStep(d, 'parallel');
+    expect(par).toEqual({ id: 'parallel', type: 'parallel', mode: 'all', branches: [{ steps: [] }, { steps: [] }] });
+    d = insertStep(d, stageKey(0), par);
+    d = insertStep(d, parallelKey('parallel', 0), newStep(d, 'log'));
+    d = insertStep(d, parallelKey('parallel', 1), newStep(d, 'subflow'));
+    expect(locate(d, 'subflow')).toEqual({ key: parallelKey('parallel', 1), index: 0 });
+    expect(findStep(d, 'subflow')).toEqual({ id: 'subflow', type: 'subflow', workflow: '', inputs: {} });
+    // parallel을 자기 갈래 안으로는 옮기지 않는다
+    expect(moveStep(d, 'parallel', parallelKey('parallel', 0), 0)).toBe(d);
+    expect(problemTarget(d, 'stages[0].steps[3].branches[1].steps[0].workflow')).toEqual({ kind: 'step', id: 'subflow' });
+    expect(problemTarget(d, 'stages[0].steps[3].branches[0].steps[0]')).toEqual({ kind: 'step', id: 'log' });
   });
 });

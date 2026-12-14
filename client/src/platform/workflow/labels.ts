@@ -7,6 +7,7 @@ const TRIGGERS: Record<TriggerType, MessageKey> = {
   record_created_or_updated: 'workflow.trigger.record_created_or_updated',
   manual: 'workflow.trigger.manual',
   api: 'workflow.trigger.api',
+  subflow: 'workflow.trigger.subflow',
 };
 
 const STATUSES: Record<WorkflowStatus, MessageKey> = {
@@ -57,5 +58,7 @@ export function stepLabel(step: Step): string {
   if (step.type === 'for_each') return t('workflow.step.for_each');
   if (step.type === 'until') return t('workflow.step.until');
   if (step.type === 'wait') return t('workflow.step.wait');
+  if (step.type === 'parallel') return t('workflow.step.parallel');
+  if (step.type === 'subflow') return step.workflow ? `${t('workflow.step.subflow')}: ${step.workflow}` : t('workflow.step.subflow');
   return actionLabel(step.action);
 }

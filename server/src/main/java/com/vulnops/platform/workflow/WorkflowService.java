@@ -231,7 +231,24 @@ public class WorkflowService {
       RecordContext ctx, UUID workflow, JsonNode definition, String step) {
     workflowFor(ctx, workflow);
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
-    return WorkflowCompiler.values(definition, new Lookup(tables::get, null), step);
+    return WorkflowCompiler.values(
+        definition,
+        new Lookup(tables::get, null, null, null, null, null, null, null, subflows(ctx)),
+        step);
+  }
+
+  /** 부를 수 있는 하위 워크플로우: 게시한 subflow 트리거 워크플로우 */
+  private Map<String, WorkflowCompiler.SubflowInfo> subflows(RecordContext ctx) {
+    Map<String, WorkflowCompiler.SubflowInfo> out = new HashMap<>();
+    for (WorkflowCache.Published p : cache.active(ctx.tenant())) {
+      Program.Trigger t = p.program().trigger();
+      if (Program.SUBFLOW.equals(t.type())) {
+        out.put(
+            p.name(),
+            new WorkflowCompiler.SubflowInfo(t.table(), p.program().variables(), t.outputs()));
+      }
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- 초안
@@ -700,7 +717,15 @@ public class WorkflowService {
         WorkflowCompiler.compile(
             definition,
             new Lookup(
-                tables::get, roles, groups, users, templates, notifications, events, restMethods));
+                tables::get,
+                roles,
+                groups,
+                users,
+                templates,
+                notifications,
+                events,
+                restMethods,
+                subflows(ctx)));
     // 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다)
     List<Problem> problems = new ArrayList<>(result.problems());
     for (Map.Entry<String, String> e : scripts(definition).entrySet()) {

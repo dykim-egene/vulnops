@@ -207,6 +207,30 @@ describe('워크플로우 설계', () => {
     });
   });
 
+  it('parallel 갈래를 늘리고 갈래 안에 하위 워크플로우를 넣어 저장한다', async () => {
+    let saved: { definition: WorkflowDefinition } | null = null;
+    serve({ onSave: (b) => (saved = b as typeof saved) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'parallel' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.parallel.mode') }), { target: { value: 'any' } });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.parallel.addBranch') }));
+    expect(screen.getByRole('button', { name: t('workflow.parallel.removeBranch', { n: 1 }) })).toBeEnabled();
+    // 추가 목록 순서: 갈래 1·2·3, 단계
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[1] as HTMLElement, { target: { value: 'subflow' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.subflow.workflow') }), { target: { value: 'notify_owner' } });
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    const body = saved as unknown as { definition: WorkflowDefinition };
+    expect(body.definition.stages[0]?.steps[1]).toEqual({
+      id: 'parallel',
+      type: 'parallel',
+      mode: 'any',
+      branches: [{ steps: [] }, { steps: [{ id: 'subflow', type: 'subflow', workflow: 'notify_owner', inputs: {} }] }, { steps: [] }],
+    });
+  });
+
   it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {
     serve();
     open();

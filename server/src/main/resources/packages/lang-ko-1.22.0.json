@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.21.0",
+    "version" : "1.22.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:701ca094bc818363d8f5976f26420ddfa3cc3f827b8210095187f27e95361d49"
+    "checksum" : "sha256:e9f85bd0ee389863802365d999f4ddc7b5468eb4a366311238b7c99233abad56"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -29215,6 +29215,206 @@
       "key" : "workflow.sim.waitTimedOut",
       "language" : "ko",
       "message" : "시간 초과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4de-7d63-8632-e8d989b91a05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.branchStage",
+      "language" : "ko",
+      "message" : "병렬 갈래 안의 스텝은 다른 단계로 옮길 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e0-7605-9561-edd963d48991",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.branchEnd",
+      "language" : "ko",
+      "message" : "병렬 갈래에서는 워크플로우를 끝낼 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e1-7e4d-8e9e-9331fd9c222e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.subflow",
+      "language" : "ko",
+      "message" : "게시한 하위 워크플로우 {0}이(가) 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e2-7750-9f80-3db54c5176b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.subflowTable",
+      "language" : "ko",
+      "message" : "하위 워크플로우 {0}은(는) {1} 테이블에서 실행합니다. 같은 테이블의 워크플로우에서 사용하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e4-7c19-aa1d-4e6910d437df",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.subflow",
+      "language" : "ko",
+      "message" : "다른 워크플로우에서 호출(하위 워크플로우)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e5-72cb-99dd-a0085a8fb75c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.outputs",
+      "language" : "ko",
+      "message" : "출력"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e6-794a-a967-241fdcd2ebf8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.outputsHint",
+      "language" : "ko",
+      "message" : "끝날 때 호출한 워크플로우에 돌려줄 변수 (쉼표로 구분)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e8-78d3-b2e0-6066f989b67f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.parallel",
+      "language" : "ko",
+      "message" : "병렬 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4e9-77b4-a4da-613e1dc974f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.step.subflow",
+      "language" : "ko",
+      "message" : "하위 워크플로우 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4eb-7953-8b62-388e1ad8cc0f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.mode",
+      "language" : "ko",
+      "message" : "이어 갈 때"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4ec-7a43-97e8-31a9eae078aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.all",
+      "language" : "ko",
+      "message" : "모든 갈래가 끝나면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4ed-7b98-8970-79502eb50d65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.any",
+      "language" : "ko",
+      "message" : "한 갈래가 끝나면 (나머지는 취소)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4ef-73f0-8088-7027384007ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.branches",
+      "language" : "ko",
+      "message" : "갈래"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f0-762a-98fa-9cf9ba328cbe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.branch",
+      "language" : "ko",
+      "message" : "갈래 {n}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f1-7cee-877b-cb5969e41d4c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.addBranch",
+      "language" : "ko",
+      "message" : "갈래 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f2-76b9-a9c0-aa9ccd248f91",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.removeBranch",
+      "language" : "ko",
+      "message" : "갈래 {n} 삭제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f3-787f-baeb-9f718877046a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.parallel.hint",
+      "language" : "ko",
+      "message" : "갈래마다 따로 실행하며 다른 갈래의 값은 쓸 수 없습니다. 이후에는 끝난 갈래의 출력을 쓸 수 있습니다. {{steps.{id}.first}}는 먼저 끝난 갈래(0부터)입니다. 갈래에서는 다른 단계로 옮기거나 워크플로우를 끝낼 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f5-74a5-a054-bd88bc3fc008",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subflow.workflow",
+      "language" : "ko",
+      "message" : "워크플로우"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f6-750b-b358-c24d65e98e61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subflow.inputs",
+      "language" : "ko",
+      "message" : "입력"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a272aa-d4f7-7918-99f5-e3ab1b69cae0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.subflow.hint",
+      "language" : "ko",
+      "message" : "트리거가 '다른 워크플로우에서 호출'인 게시 워크플로우입니다. 출력은 {{steps.{id}.…}}로 씁니다"
     }
   } ]
 }

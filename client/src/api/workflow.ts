@@ -2,8 +2,8 @@ import { apiFetch } from './http';
 
 /** 워크플로우 API (P-13 §14.1·§14.2) */
 
-export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api';
-export const TRIGGER_TYPES: TriggerType[] = ['record_created', 'record_updated', 'record_created_or_updated', 'manual', 'api'];
+export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow';
+export const TRIGGER_TYPES: TriggerType[] = ['record_created', 'record_updated', 'record_created_or_updated', 'manual', 'api', 'subflow'];
 export const FREQUENCIES = ['on_match', 'on_change', 'first_only', 'every'] as const;
 export const IF_RUNNING = ['skip', 'restart', 'parallel'] as const;
 export const SOURCES = ['all', 'ui', 'api'] as const;
@@ -49,6 +49,8 @@ export interface WorkflowTrigger {
   if_running?: (typeof IF_RUNNING)[number];
   source?: (typeof SOURCES)[number];
   roles?: string[];
+  /** subflow: 끝날 때 부른 쪽에 돌려줄 변수 이름 */
+  outputs?: string[];
 }
 
 export interface WorkflowVariable {
@@ -252,6 +254,22 @@ export interface WaitStep {
   timeout?: number;
 }
 
+/** 갈래마다 따로 실행하고 모두(all) 또는 하나(any)가 끝나면 이어 간다 (2~10갈래). 출력 first·completed */
+export interface ParallelStep {
+  id: string;
+  type: 'parallel';
+  mode?: 'all' | 'any';
+  branches: { steps: Step[] }[];
+}
+
+/** 트리거가 subflow인 게시 워크플로우를 실행하고 끝나면 그 출력 변수를 받는다 */
+export interface SubflowStep {
+  id: string;
+  type: 'subflow';
+  workflow: string;
+  inputs?: Record<string, string>;
+}
+
 export type Step =
   | ActionStep
   | IfStep
@@ -263,7 +281,9 @@ export type Step =
   | SwitchStep
   | ForEachStep
   | UntilStep
-  | WaitStep;
+  | WaitStep
+  | ParallelStep
+  | SubflowStep;
 
 export interface Stage {
   id: string;

@@ -14,6 +14,7 @@ import {
   insertStep,
   locate,
   loopKey,
+  parallelKey,
   moveStep,
   newStep,
   removeStage,
@@ -173,6 +174,8 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
       <option value="for_each">{t('workflow.step.for_each')}</option>
       <option value="until">{t('workflow.step.until')}</option>
       <option value="wait">{t('workflow.step.wait')}</option>
+      <option value="parallel">{t('workflow.step.parallel')}</option>
+      <option value="subflow">{t('workflow.step.subflow')}</option>
       <option value="try">{t('workflow.step.try')}</option>
       <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>
       <option value="end">{t('workflow.step.end')}</option>
@@ -246,6 +249,16 @@ function StepCard(p: TreeProps & { step: Step }) {
         <div className={styles.nested}>
           <div className={styles.branchLabel}>{t(step.type === 'for_each' ? 'workflow.loop.eachBody' : 'workflow.loop.untilBody')}</div>
           <StepList {...p} containerKey={loopKey(step.id)} steps={step.steps} />
+        </div>
+      )}
+      {step.type === 'parallel' && (
+        <div className={styles.nested}>
+          {step.branches.map((b, i) => (
+            <div key={i}>
+              <div className={styles.branchLabel}>{t('workflow.parallel.branch', { n: i + 1 })}</div>
+              <StepList {...p} containerKey={parallelKey(step.id, i)} steps={b.steps} />
+            </div>
+          ))}
         </div>
       )}
       {step.type === 'try' && (
