@@ -2,15 +2,42 @@ import { apiFetch } from './http';
 
 /** 워크플로우 API (P-13 §14.1·§14.2) */
 
-export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api';
-export const TRIGGER_TYPES: TriggerType[] = ['record_created', 'record_updated', 'record_created_or_updated', 'manual', 'api'];
+export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow';
+export const TRIGGER_TYPES: TriggerType[] = ['record_created', 'record_updated', 'record_created_or_updated', 'manual', 'api', 'subflow'];
 export const FREQUENCIES = ['on_match', 'on_change', 'first_only', 'every'] as const;
 export const IF_RUNNING = ['skip', 'restart', 'parallel'] as const;
 export const SOURCES = ['all', 'ui', 'api'] as const;
 export const VARIABLE_TYPES = ['string', 'integer', 'boolean', 'reference'] as const;
 export const OPERATORS = ['=', '!=', '>', '>=', '<', '<=', 'empty', 'not_empty', 'contains'] as const;
-export type ActionName = 'lookup_record' | 'lookup_records' | 'create_record' | 'update_record' | 'delete_record';
-export const ACTIONS: ActionName[] = ['lookup_record', 'lookup_records', 'create_record', 'update_record', 'delete_record'];
+export type ActionName =
+  | 'lookup_record'
+  | 'lookup_records'
+  | 'create_record'
+  | 'update_record'
+  | 'delete_record'
+  | 'script'
+  | 'rest'
+  | 'send_notification'
+  | 'fire_event'
+  | 'set_variable'
+  | 'log'
+  | 'assign';
+export const ACTIONS: ActionName[] = [
+  'lookup_record',
+  'lookup_records',
+  'create_record',
+  'update_record',
+  'delete_record',
+  'assign',
+  'set_variable',
+  'send_notification',
+  'fire_event',
+  'rest',
+  'script',
+  'log',
+];
+export const LOG_LEVELS = ['info', 'warn', 'error'] as const;
+export const ERROR_MODES = ['stop', 'continue', 'retry'] as const;
 
 export interface WorkflowTrigger {
   type: TriggerType;
@@ -22,6 +49,8 @@ export interface WorkflowTrigger {
   if_running?: (typeof IF_RUNNING)[number];
   source?: (typeof SOURCES)[number];
   roles?: string[];
+  /** subflow: 끝날 때 부른 쪽에 돌려줄 변수 이름 */
+  outputs?: string[];
 }
 
 export interface WorkflowVariable {
@@ -45,10 +74,48 @@ export interface Branch {
 
 export interface ActionInputs {
   table?: string;
-  query?: string;
+  /** 레코드 조회는 Encoded Query, REST는 쿼리 변수 */
+  query?: string | Record<string, string>;
   limit?: number;
   sys_id?: string;
   values?: Record<string, string>;
+  /** 스크립트: 입력 값, 출력 이름, 시간 상한(초) */
+  script?: string;
+  inputs?: Record<string, string>;
+  outputs?: string[];
+  timeout?: number;
+  /** REST: `scope.메시지` + 함수, 경로·쿼리·헤더 변수, 본문, 응답 값 추출(JSON pointer) */
+  api?: string;
+  function?: string;
+  params?: Record<string, string>;
+  headers?: Record<string, string>;
+  body?: string;
+  extract?: Record<string, string>;
+  retry_safe?: boolean;
+  /** 알림 */
+  notification?: string;
+  users?: string[];
+  groups?: string[];
+  variables?: Record<string, string>;
+  /** 이벤트 */
+  event?: string;
+  parm1?: string;
+  parm2?: string;
+  /** 로그 */
+  level?: (typeof LOG_LEVELS)[number];
+  message?: string;
+  /** 담당자 지정 */
+  assignee?: Assignee;
+  user_field?: string;
+  group_field?: string;
+}
+
+/** 오류 처리 (P-13 §7.3) */
+export interface ErrorPolicy {
+  action: (typeof ERROR_MODES)[number];
+  attempts?: number;
+  /** 초 */
+  interval?: number;
 }
 
 export interface ActionStep {
@@ -57,6 +124,15 @@ export interface ActionStep {
   action: ActionName;
   inputs: ActionInputs;
   run_as_system?: boolean;
+  on_error?: ErrorPolicy;
+}
+
+/** 오류를 받는 묶음: steps에서 처리하지 못한 오류가 나면 catch로 */
+export interface TryStep {
+  id: string;
+  type: 'try';
+  steps: Step[];
+  catch?: Step[];
 }
 
 export interface IfStep {
@@ -72,7 +148,7 @@ export interface EndStep {
   state?: 'completed' | 'cancelled';
 }
 
-export const ASSIGNEE_TYPES = ['user', 'group', 'field', 'role', 'rule', 'manual'] as const;
+export const ASSIGNEE_TYPES = ['user', 'group', 'field', 'role', 'rule', 'value', 'manual'] as const;
 export type AssigneeType = (typeof ASSIGNEE_TYPES)[number];
 export const PICKS = ['group', 'least_busy'] as const;
 
@@ -131,7 +207,83 @@ export interface GoToStageStep {
   stage: string;
 }
 
-export type Step = ActionStep | IfStep | EndStep | UserTaskStep | ApprovalStep | GoToStageStep;
+/** 값이 같은 첫 case로, 없으면 default로 (출력 branch) */
+export interface SwitchCase {
+  equals: string;
+  steps: Step[];
+}
+
+export interface SwitchStep {
+  id: string;
+  type: 'switch';
+  value: string;
+  cases: SwitchCase[];
+  default?: Step[];
+}
+
+/** 목록을 하나씩 (최대 500건). 본문에서 steps.{id}.item·index, 끝나면 count */
+export interface ForEachStep {
+  id: string;
+  type: 'for_each';
+  items: string;
+  steps: Step[];
+}
+
+/** 본문을 실행한 뒤 조건에 맞을 때까지 (최대 100회). 출력 count */
+export interface UntilStep {
+  id: string;
+  type: 'until';
+  match?: 'all' | 'any';
+  conditions?: Comparison[];
+  record_condition?: string;
+  steps: Step[];
+}
+
+export const WAIT_MODES = ['duration', 'field', 'condition', 'event'] as const;
+export type WaitMode = (typeof WAIT_MODES)[number];
+
+/** 기다리기. 조건·이벤트는 최대 시간(timeout, 초) 필수. 출력 timed_out */
+export interface WaitStep {
+  id: string;
+  type: 'wait';
+  mode: WaitMode;
+  seconds?: number;
+  field?: string;
+  condition?: string;
+  event?: string;
+  timeout?: number;
+}
+
+/** 갈래마다 따로 실행하고 모두(all) 또는 하나(any)가 끝나면 이어 간다 (2~10갈래). 출력 first·completed */
+export interface ParallelStep {
+  id: string;
+  type: 'parallel';
+  mode?: 'all' | 'any';
+  branches: { steps: Step[] }[];
+}
+
+/** 트리거가 subflow인 게시 워크플로우를 실행하고 끝나면 그 출력 변수를 받는다 */
+export interface SubflowStep {
+  id: string;
+  type: 'subflow';
+  workflow: string;
+  inputs?: Record<string, string>;
+}
+
+export type Step =
+  | ActionStep
+  | IfStep
+  | EndStep
+  | UserTaskStep
+  | ApprovalStep
+  | GoToStageStep
+  | TryStep
+  | SwitchStep
+  | ForEachStep
+  | UntilStep
+  | WaitStep
+  | ParallelStep
+  | SubflowStep;
 
 export interface Stage {
   id: string;
@@ -202,6 +354,8 @@ export interface SimulationRequest {
   outcomes?: Record<string, string>;
   /** 결재 스텝 id → 결과 (없으면 approved) */
   approvals?: Record<string, ApprovalResultName>;
+  /** 조건·이벤트 wait 스텝 id → 충족(met, 기본) 또는 최대 시간 지남(timed_out) */
+  waits?: Record<string, 'met' | 'timed_out'>;
 }
 
 export interface SimulatedStep {

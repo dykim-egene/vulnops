@@ -18,7 +18,7 @@ type Editor = ReturnType<Monaco['editor']['create']>;
 export function CodeEditorField(p: FieldWidgetProps) {
   const language = p.info.type === 'json' ? 'json' : 'javascript';
   const declared = p.info.attributes.script_api;
-  const api: ScriptApi = declared === 'client' || declared === 'rest' || declared === 'event' ? declared : 'server';
+  const api: ScriptApi = declared === 'client' || declared === 'rest' || declared === 'event' || declared === 'workflow' ? declared : 'server';
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<Editor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);

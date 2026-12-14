@@ -39,6 +39,9 @@ class WorkflowRuns {
   static final String CANCELLED = "cancelled";
   static final String ERROR = "error";
 
+  /** 외부 호출 중 서버가 꺼져 성공 여부를 알 수 없다 (P-13 §11) */
+  static final String NEEDS_CHECK = "needs_check";
+
   /** 진행 중 */
   static final String ACTIVE_QUERY = "statusINrunning,waiting";
 
@@ -77,13 +80,16 @@ class WorkflowRuns {
   private final SyslogWriter syslog;
   private final TenantJdbc tenantJdbc;
   private final ObjectProvider<ApprovalService> approvals;
+  private final ObjectProvider<WorkflowEngine> engine;
 
   WorkflowRuns(
       RecordService records,
       JobQueue queue,
       SyslogWriter syslog,
       TenantJdbc tenantJdbc,
-      ObjectProvider<ApprovalService> approvals) {
+      ObjectProvider<ApprovalService> approvals,
+      ObjectProvider<WorkflowEngine> engine) {
+    this.engine = engine;
     this.tenantJdbc = tenantJdbc;
     this.approvals = approvals;
     this.records = records;
@@ -146,8 +152,58 @@ class WorkflowRuns {
     return insert(system, s, runAs, 0, null);
   }
 
-  /** 실행 기록 (실행 시작 시점의 값을 context에 담는다) */
+  /**
+   * 자식 실행 (parallel 갈래·subflow, M8.4d-2b). 부모의 트랜잭션에서 만들고, 모의 실행이 아니면 첫 작업을 등록한다.
+   *
+   * @param position 시작 위치 (갈래 시작, subflow는 0)
+   * @param context 갈래는 부모 context의 복사본, subflow는 null(새로 만든다)
+   */
+  UUID startChild(
+      RecordContext system,
+      RecordData parent,
+      Start s,
+      int position,
+      ObjectNode context,
+      boolean simulation) {
+    int depth = ((Number) parent.get("depth")).intValue() + 1;
+    if (depth > MAX_DEPTH) {
+      throw new com.vulnops.platform.job.JobFailedException(
+          "Workflows started each other more than " + MAX_DEPTH + " times");
+    }
+    UUID id =
+        insert(system, s, (UUID) parent.get("run_as"), depth, parent.sysId(), position, context);
+    if (!simulation) {
+      queue.enqueueDerived(system, WorkflowEngine.request(s.workflow().name(), id, position));
+    }
+    return id;
+  }
+
+  /** 진행 중인 자식 실행 */
+  List<RecordData> activeChildren(RecordContext system, UUID parent) {
+    return records
+        .query(
+            system,
+            WorkflowService.RUN,
+            EncodedQuery.parse("parent_run=" + parent + "^" + ACTIVE_QUERY),
+            RecordService.MAX_LIMIT,
+            0,
+            DisplayMode.FALSE)
+        .rows();
+  }
+
   private UUID insert(RecordContext system, Start s, UUID runAs, int depth, UUID parentRun) {
+    return insert(system, s, runAs, depth, parentRun, 0, null);
+  }
+
+  /** 실행 기록 (실행 시작 시점의 값을 context에 담는다) */
+  private UUID insert(
+      RecordContext system,
+      Start s,
+      UUID runAs,
+      int depth,
+      UUID parentRun,
+      int position,
+      ObjectNode branchContext) {
     Published wf = s.workflow();
     UUID document = s.record() == null ? null : s.record().sysId();
     UUID id = SysIds.newId();
@@ -173,6 +229,9 @@ class WorkflowRuns {
     run.put("started_on", now.toString());
     run.put("table_name", s.table() == null ? null : s.table().name());
     run.put("document", document == null ? null : document.toString());
+    if (branchContext != null) {
+      context = branchContext;
+    }
 
     Map<String, Object> v = new HashMap<>();
     v.put("sys_id", id);
@@ -181,7 +240,7 @@ class WorkflowRuns {
     v.put("table_name", s.table() == null ? null : s.table().name());
     v.put("document", document);
     v.put("status", RUNNING);
-    v.put("position", 0);
+    v.put("position", position);
     v.put("started_by", s.startedBy());
     v.put("run_as", runAs);
     v.put("trigger_type", s.triggerType());
@@ -209,7 +268,7 @@ class WorkflowRuns {
         (workflow == null ? "" : "workflow=" + workflow + "^")
             + "document="
             + document
-            + "^"
+            + "^parent_runISEMPTY^"
             + ACTIVE_QUERY;
     List<RecordData> active =
         records
@@ -237,6 +296,13 @@ class WorkflowRuns {
         Map.of("status", CANCELLED, "ended_on", now),
         null,
         false);
+    // 자식 실행(갈래·subflow)도 취소한다. 부모가 기다리던 자식이면 부모에게 알린다
+    for (RecordData child : activeChildren(system, run.sysId())) {
+      cancel(system, child, true);
+    }
+    if (run.get("parent_run") != null) {
+      engine.getObject().childEnded(system, run.sysId(), CANCELLED, "The run was cancelled");
+    }
     for (RecordData t :
         records
             .query(

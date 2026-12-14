@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.26.0",
+    "version" : "1.27.0",
     "type" : "baseline",
     "dependsOn" : [ ],
-    "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:5fa4515a09b28386ec280ab4f23b7b1ca1b7258439c610115b03935a48530bf3"
+    "createdOn" : "2026-12-14T00:00:00Z",
+    "checksum" : "sha256:1c17dbc837b03f6bf43b21a558668bc7da29582ba558f9b1adb087a0b051d2f4"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -5325,6 +5325,20 @@
       "value" : "least_busy",
       "label" : "Least busy member",
       "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2721c-dc82-79aa-80d6-cf554cfedb74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_step_run",
+      "element" : "status",
+      "value" : "retrying",
+      "label" : "Retrying",
+      "sequence" : 50,
       "language" : "en",
       "inactive" : false
     }

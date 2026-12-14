@@ -21,8 +21,11 @@ record Program(
   static final String MANUAL = "manual";
   static final String API = "api";
 
+  /** 다른 워크플로우의 subflow 스텝으로만 시작한다 (M8.4d-2b) */
+  static final String SUBFLOW = "subflow";
+
   static final Set<String> TRIGGER_TYPES =
-      Set.of(RECORD_CREATED, RECORD_UPDATED, RECORD_CREATED_OR_UPDATED, MANUAL, API);
+      Set.of(RECORD_CREATED, RECORD_UPDATED, RECORD_CREATED_OR_UPDATED, MANUAL, API, SUBFLOW);
 
   Program {
     variables = List.copyOf(variables);
@@ -43,6 +46,7 @@ record Program(
   /**
    * @param table 대상 테이블. {@code api}는 비울 수 있다
    * @param roles {@code manual}·{@code api}를 시작할 수 있는 Role. 비우면 admin만
+   * @param outputs {@code subflow}: 끝날 때 부른 쪽에 돌려줄 변수 이름
    */
   record Trigger(
       String type,
@@ -53,11 +57,13 @@ record Program(
       List<String> changeFields,
       String ifRunning,
       String source,
-      List<String> roles) {
+      List<String> roles,
+      List<String> outputs) {
 
     Trigger {
       changeFields = List.copyOf(changeFields);
       roles = List.copyOf(roles);
+      outputs = List.copyOf(outputs);
     }
 
     boolean onRecord() {
@@ -157,9 +163,34 @@ record Program(
 
   /**
    * @param inputs 치환 전 입력
+   * @param onError 스텝이 실패했을 때 (P-13 §7.3)
    */
-  record Action(String id, String action, JsonNode inputs, boolean runAsSystem)
+  record Action(String id, String action, JsonNode inputs, boolean runAsSystem, ErrorPolicy onError)
       implements Instruction {}
+
+  /**
+   * 스텝 오류 처리 (P-13 §7.3, M8.4d-1)
+   *
+   * @param mode {@code stop}(기본) / {@code continue}(출력 {@code error}에 이유를 담고 계속) / {@code retry}
+   * @param attempts 재시도를 포함한 최대 시도 횟수 (retry)
+   * @param intervalSeconds 재시도 간격 (retry)
+   */
+  record ErrorPolicy(String mode, int attempts, int intervalSeconds) {
+    static final String STOP = "stop";
+    static final String CONTINUE = "continue";
+    static final String RETRY = "retry";
+    static final ErrorPolicy DEFAULT = new ErrorPolicy(STOP, 1, 0);
+  }
+
+  /**
+   * {@code try} 블록 시작: 안의 스텝이 처리하지 못한 오류를 내면 {@code catchTarget}으로 간다 (P-13 §7.3)
+   *
+   * @param catchTarget 오류가 났을 때 갈 위치 ({@code catch} 스텝의 시작)
+   */
+  record TryStart(String id, int catchTarget) implements Instruction {}
+
+  /** {@code try} 블록 끝: 오류 없이 지나면 {@code catch}를 건너뛴다 */
+  record TryEnd(String id, int target) implements Instruction {}
 
   /**
    * @param branches 순서대로 검사해 맞는 첫 가지로 간다
@@ -185,6 +216,80 @@ record Program(
 
   /** 가지가 끝나면 if 다음으로 */
   record Jump(int target) implements Instruction {}
+
+  /** 반복 상한 (P-13 §8) */
+  static final int MAX_ITEMS = 500;
+
+  static final int MAX_UNTIL = 100;
+
+  /**
+   * {@code for_each} 한 회차 시작 (M8.4d-2). 처음 오면 목록을 정하고, 올 때마다 다음 항목을 출력 {@code item}·{@code index}에
+   * 담는다. 항목이 끝나면 {@code end}로 간다
+   *
+   * @param items 치환 전 목록 ({@code {{…}}})
+   */
+  record ForEach(String id, String items, int end) implements Instruction {}
+
+  /** 반복 본문 끝: 반복 시작({@code target})으로 돌아간다 */
+  record Loop(String id, int target) implements Instruction {}
+
+  /** {@code until} 시작: 회차를 센다 */
+  record UntilStart(String id) implements Instruction {}
+
+  /**
+   * {@code until} 본문 끝: 조건에 맞으면 다음으로, 아니면 본문 시작({@code start})으로
+   *
+   * @param condition 조건 (위치는 쓰지 않는다)
+   */
+  record UntilCheck(String id, Branch condition, int start) implements Instruction {}
+
+  /** 갈래 수 상한 (P-13 §8) */
+  static final int MAX_BRANCHES = 10;
+
+  /**
+   * {@code parallel} (M8.4d-2b): 갈래마다 자식 실행을 만들어 {@code starts}부터 실행하고, 모두({@code all}) 또는
+   * 하나({@code any})가 끝나면 {@code end}로 간다. 출력 {@code first}(먼저 끝난 갈래 순서)·{@code completed}
+   *
+   * @param stepIds 갈래마다 그 안의 스텝 id (끝난 갈래의 출력만 부모로 합친다)
+   */
+  record Parallel(String id, String mode, List<Integer> starts, List<Set<String>> stepIds, int end)
+      implements Waiting {
+    Parallel {
+      starts = List.copyOf(starts);
+      stepIds = stepIds.stream().map(Set::copyOf).toList();
+    }
+  }
+
+  /** 갈래 끝: 자식 실행이 여기에 오면 완료 */
+  record BranchEnd(String id) implements Instruction {}
+
+  /**
+   * {@code subflow} (M8.4d-2b): 트리거가 {@code subflow}인 게시 워크플로우를 자식 실행으로 시작하고 끝나면 그 출력 변수를 받는다
+   *
+   * @param workflow 부를 워크플로우 이름
+   * @param inputs 치환 전 입력 (변수 이름 → 값)
+   */
+  record Subflow(String id, String workflow, JsonNode inputs) implements Waiting {}
+
+  /**
+   * 기다리기 (M8.4d-2). 출력 {@code timed_out}
+   *
+   * @param mode {@code duration} / {@code field} / {@code condition} / {@code event}
+   * @param seconds 기다릴 시간 (duration)
+   * @param field 대상 레코드의 날짜·시간 필드 (field)
+   * @param condition 대상 레코드의 Encoded Query (condition)
+   * @param event 같은 레코드에 일어날 이벤트 이름 (event)
+   * @param timeoutSeconds 조건·이벤트를 기다리는 최대 시간
+   */
+  record Wait(
+      String id,
+      String mode,
+      int seconds,
+      String field,
+      String condition,
+      String event,
+      int timeoutSeconds)
+      implements Waiting {}
 
   /**
    * @param state {@code completed} 또는 {@code cancelled}

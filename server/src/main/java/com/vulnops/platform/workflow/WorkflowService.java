@@ -14,6 +14,8 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.script.ScriptConditions;
+import com.vulnops.platform.script.ScriptKind;
+import com.vulnops.platform.script.ScriptRunner;
 import com.vulnops.platform.workflow.Program.Trigger;
 import com.vulnops.platform.workflow.Program.Variable;
 import com.vulnops.platform.workflow.WorkflowCache.Published;
@@ -30,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
@@ -50,6 +53,7 @@ public class WorkflowService {
 
   public static final String ADMIN = "admin";
   public static final String WORKFLOW_ADMIN = "workflow_admin";
+  static final String SCRIPT_ADMIN = "script_admin";
 
   /** 초안 정의의 크기 상한 */
   static final int MAX_DEFINITION = 512 * 1024;
@@ -90,6 +94,7 @@ public class WorkflowService {
   private final WorkflowCache cache;
   private final WorkflowRuns runs;
   private final ScriptConditions conditions;
+  private final ObjectProvider<ScriptRunner> scriptRunner;
 
   WorkflowService(
       RecordService records,
@@ -97,7 +102,9 @@ public class WorkflowService {
       TenantJdbc tenantJdbc,
       WorkflowCache cache,
       WorkflowRuns runs,
-      ScriptConditions conditions) {
+      ScriptConditions conditions,
+      ObjectProvider<ScriptRunner> scriptRunner) {
+    this.scriptRunner = scriptRunner;
     this.records = records;
     this.dictionary = dictionary;
     this.tenantJdbc = tenantJdbc;
@@ -224,7 +231,24 @@ public class WorkflowService {
       RecordContext ctx, UUID workflow, JsonNode definition, String step) {
     workflowFor(ctx, workflow);
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
-    return WorkflowCompiler.values(definition, new Lookup(tables::get, null), step);
+    return WorkflowCompiler.values(
+        definition,
+        new Lookup(tables::get, null, null, null, null, null, null, null, subflows(ctx)),
+        step);
+  }
+
+  /** 부를 수 있는 하위 워크플로우: 게시한 subflow 트리거 워크플로우 */
+  private Map<String, WorkflowCompiler.SubflowInfo> subflows(RecordContext ctx) {
+    Map<String, WorkflowCompiler.SubflowInfo> out = new HashMap<>();
+    for (WorkflowCache.Published p : cache.active(ctx.tenant())) {
+      Program.Trigger t = p.program().trigger();
+      if (Program.SUBFLOW.equals(t.type())) {
+        out.put(
+            p.name(),
+            new WorkflowCompiler.SubflowInfo(t.table(), p.program().variables(), t.outputs()));
+      }
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- 초안
@@ -250,7 +274,7 @@ public class WorkflowService {
 
   /** 초안 저장. 게시한 버전에는 영향이 없다. 다른 사람이 먼저 저장했으면 409 */
   Draft saveDraft(RecordContext ctx, UUID workflow, JsonNode definition, int modCount) {
-    workflowFor(ctx, workflow);
+    RecordData wf = workflowFor(ctx, workflow);
     if (definition == null || !definition.isObject()) {
       throw RecordErrors.badRequest("WORKFLOW_DEFINITION", Msg.of("server.workflow.invalid.json"));
     }
@@ -264,6 +288,11 @@ public class WorkflowService {
         ctx.tenant(),
         jdbc -> {
           Optional<RecordData> existing = draftRecord(system, workflow);
+          JsonNode before =
+              existing
+                  .map(d -> parse((String) d.get("definition")))
+                  .orElseGet(() -> currentDefinition(system, wf));
+          checkScriptEdit(ctx, before, definition);
           RecordData saved;
           if (existing.isEmpty()) {
             if (modCount != 0) {
@@ -629,6 +658,9 @@ public class WorkflowService {
     Set<String> groups = new HashSet<>();
     Set<String> users = new HashSet<>();
     Set<String> templates = new HashSet<>();
+    Set<String> notifications = new HashSet<>();
+    Set<String> events = new HashSet<>();
+    Map<String, String> restMethods = new HashMap<>();
     tenantJdbc.inTenant(
         ctx.tenant(),
         jdbc -> {
@@ -655,10 +687,112 @@ public class WorkflowService {
                   .param(arr)
                   .query(String.class)
                   .list());
+          // 액션이 부르는 알림·이벤트·REST 메시지 (M8.4d-1)
+          notifications.addAll(
+              jdbc.sql(
+                      "SELECT \"name\" FROM \"sysevent_email_action\" WHERE \"send_when\" = 'called' AND \"name\" = ANY(?)")
+                  .param(arr)
+                  .query(String.class)
+                  .list());
+          events.addAll(
+              jdbc.sql("SELECT \"name\" FROM \"sysevent_register\" WHERE \"name\" = ANY(?)")
+                  .param(arr)
+                  .query(String.class)
+                  .list());
+          jdbc.sql(
+                  """
+                  SELECT s."scope" || '.' || m."name" || '#' || f."name" AS "key", f."http_method"
+                    FROM "sys_rest_message" m
+                    JOIN "sys_scope" s ON s."sys_id" = m."sys_scope"
+                    JOIN "sys_rest_message_fn" f ON f."rest_message" = m."sys_id"
+                   WHERE m."active" AND s."scope" || '.' || m."name" = ANY(?)
+                  """)
+              .param(arr)
+              .query((rs, i) -> Map.entry(rs.getString("key"), rs.getString("http_method")))
+              .list()
+              .forEach(e -> restMethods.put(e.getKey(), e.getValue()));
           return null;
         });
-    return WorkflowCompiler.compile(
-        definition, new Lookup(tables::get, roles, groups, users, templates));
+    WorkflowCompiler.Result result =
+        WorkflowCompiler.compile(
+            definition,
+            new Lookup(
+                tables::get,
+                roles,
+                groups,
+                users,
+                templates,
+                notifications,
+                events,
+                restMethods,
+                subflows(ctx)));
+    // 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다)
+    List<Problem> problems = new ArrayList<>(result.problems());
+    for (Map.Entry<String, String> e : scripts(definition).entrySet()) {
+      for (ScriptRunner.SyntaxProblem p :
+          scriptRunner.getObject().validate(ScriptKind.WORKFLOW_SCRIPT, e.getValue())) {
+        problems.add(
+            new Problem(
+                e.getKey(),
+                "SCRIPT_SYNTAX",
+                Msg.of("server.workflow.invalid.script", p.line(), p.column(), p.message())));
+      }
+    }
+    return problems.size() == result.problems().size()
+        ? result
+        : new WorkflowCompiler.Result(null, List.copyOf(problems));
+  }
+
+  /** 게시한 현재 버전의 정의 (없으면 null) */
+  private JsonNode currentDefinition(RecordContext system, RecordData wf) {
+    UUID current = (UUID) wf.get("current_version");
+    return current == null
+        ? null
+        : records
+            .get(system, VERSION, current, DisplayMode.FALSE)
+            .map(v -> parse((String) v.get("definition")))
+            .orElse(null);
+  }
+
+  /** 정의 안의 스크립트 스텝: 경로 → 스크립트 (편집 권한·구문 검사) */
+  static Map<String, String> scripts(JsonNode definition) {
+    Map<String, String> out = new java.util.LinkedHashMap<>();
+    collectScripts(definition, "", out);
+    return out;
+  }
+
+  private static void collectScripts(JsonNode node, String path, Map<String, String> out) {
+    if (node == null) {
+      return;
+    }
+    if (node.isObject()) {
+      if ("action".equals(node.path("type").asString(null))
+          && "script".equals(node.path("action").asString(null))
+          && node.path("inputs").path("script").isString()) {
+        String id = node.path("id").asString("");
+        out.put(
+            path.isEmpty() ? id : path + ".inputs.script",
+            node.path("inputs").path("script").asString());
+      }
+      for (Map.Entry<String, JsonNode> e : node.properties()) {
+        collectScripts(e.getValue(), path + (path.isEmpty() ? "" : ".") + e.getKey(), out);
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        collectScripts(node.get(i), path + "[" + i + "]", out);
+      }
+    }
+  }
+
+  /** 스크립트 스텝을 바꾸려면 script_admin 또는 admin (P-13 §13) */
+  private static void checkScriptEdit(RecordContext ctx, JsonNode before, JsonNode after) {
+    if (ctx.system() || ctx.hasRole(ADMIN) || ctx.hasRole(SCRIPT_ADMIN)) {
+      return;
+    }
+    if (!new HashSet<>(scripts(before).values()).equals(new HashSet<>(scripts(after).values()))) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "WORKFLOW_SCRIPT_ROLE", Msg.of("server.workflow.scriptRole"));
+    }
   }
 
   /** 정의 안의 모든 문자열 (이름 확인용) */

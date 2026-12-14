@@ -7,6 +7,7 @@ const TRIGGERS: Record<TriggerType, MessageKey> = {
   record_created_or_updated: 'workflow.trigger.record_created_or_updated',
   manual: 'workflow.trigger.manual',
   api: 'workflow.trigger.api',
+  subflow: 'workflow.trigger.subflow',
 };
 
 const STATUSES: Record<WorkflowStatus, MessageKey> = {
@@ -21,6 +22,13 @@ const ACTION_LABELS: Record<ActionName, MessageKey> = {
   create_record: 'workflow.action.create_record',
   update_record: 'workflow.action.update_record',
   delete_record: 'workflow.action.delete_record',
+  script: 'workflow.action.script',
+  rest: 'workflow.action.rest',
+  send_notification: 'workflow.action.send_notification',
+  fire_event: 'workflow.action.fire_event',
+  set_variable: 'workflow.action.set_variable',
+  log: 'workflow.action.log',
+  assign: 'workflow.action.assign',
 };
 
 const RUN_STATES: Record<string, MessageKey> = {
@@ -29,6 +37,8 @@ const RUN_STATES: Record<string, MessageKey> = {
   completed: 'workflow.run.completed',
   cancelled: 'workflow.run.cancelled',
   error: 'workflow.run.error',
+  needs_check: 'workflow.run.needs_check',
+  retrying: 'workflow.run.retrying',
 };
 
 export const triggerLabel = (type: TriggerType): string => t(TRIGGERS[type] ?? 'workflow.trigger.api');
@@ -43,5 +53,12 @@ export function stepLabel(step: Step): string {
   if (step.type === 'user_task') return step.label ? `${t('workflow.step.user_task')}: ${step.label}` : t('workflow.step.user_task');
   if (step.type === 'approval') return t('workflow.step.approval');
   if (step.type === 'go_to_stage') return `${t('workflow.step.go_to_stage')} → ${step.stage}`;
+  if (step.type === 'try') return t('workflow.step.try');
+  if (step.type === 'switch') return t('workflow.step.switch');
+  if (step.type === 'for_each') return t('workflow.step.for_each');
+  if (step.type === 'until') return t('workflow.step.until');
+  if (step.type === 'wait') return t('workflow.step.wait');
+  if (step.type === 'parallel') return t('workflow.step.parallel');
+  if (step.type === 'subflow') return step.workflow ? `${t('workflow.step.subflow')}: ${step.workflow}` : t('workflow.step.subflow');
   return actionLabel(step.action);
 }
