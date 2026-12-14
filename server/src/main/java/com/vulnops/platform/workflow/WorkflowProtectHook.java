@@ -97,11 +97,37 @@ class WorkflowProtectHook implements SchemaWriteHook {
       if (e.previous() != null && active(e, e.previous().sysId())) {
         runs.getObject().cancelActive(system, null, e.previous().sysId());
       }
+      if (e.previous() != null) {
+        subTasks(system, e, e.previous().sysId());
+      }
       return;
     }
     if (e.current() != null) {
       tasks.getObject().completeByCondition(system, e.jdbc(), e.table(), e.current());
       waitingByCondition(system, e);
+      subTasks(system, e, e.current().sysId());
+    }
+  }
+
+  /** 하위 작업 (M8.4d-3b): 이 레코드를 기다리는 실행이 있으면 완료 조건을 다시 본다. 워크플로우가 하는 저장은 보지 않는다 */
+  private void subTasks(RecordContext system, Event e, UUID record) {
+    if (WorkflowEngine.workflowWriting()) {
+      return;
+    }
+    long waiting =
+        e.jdbc()
+            .sql(
+                """
+                SELECT count(*) FROM "sys_workflow_run"
+                 WHERE "status" = 'waiting'
+                   AND CAST("context" -> 'waiting' -> 'sub_tasks' AS jsonb)
+                       @> jsonb_build_array(CAST(? AS text))
+                """)
+            .param(record.toString())
+            .query(Long.class)
+            .single();
+    if (waiting > 0) {
+      engine.getObject().subTaskChanged(system, e.jdbc(), record);
     }
   }
 

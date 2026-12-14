@@ -259,6 +259,39 @@ describe('워크플로우 설계', () => {
     });
   });
 
+  it('하위 작업 스텝과 작업 기한을 설정해 저장한다', async () => {
+    let saved: { definition: WorkflowDefinition } | null = null;
+    serve({ onSave: (b) => (saved = b as typeof saved) });
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.designer.addStep') }), { target: { value: 'sub_tasks' } });
+    fireEvent.change(screen.getByLabelText(t('workflow.field.table')), { target: { value: 'x_vuln_fix' } });
+    fireEvent.change(screen.getByLabelText(t('workflow.subTasks.parentField')), { target: { value: 'parent' } });
+    fireEvent.change(screen.getByLabelText(t('workflow.subTasks.completeWhen')), { target: { value: 'state=done' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.parallel.mode') }), { target: { value: 'any' } });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.subTasks.addRecord') }));
+    expect(screen.getByRole('button', { name: t('workflow.subTasks.removeRecord', { n: 2 }) })).toBeEnabled();
+
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'user_task' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: t('workflow.due.enabled') }));
+    fireEvent.change(screen.getByLabelText(t('workflow.due.hours')), { target: { value: '8' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.due.action') }), { target: { value: 'go_to_stage' } });
+
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    expect(await screen.findByText(t('workflow.designer.saved'))).toBeInTheDocument();
+    const steps = (saved as unknown as { definition: WorkflowDefinition }).definition.stages[0]?.steps ?? [];
+    expect(steps.find((x) => x.type === 'sub_tasks')).toEqual({
+      id: 'subtasks',
+      type: 'sub_tasks',
+      table: 'x_vuln_fix',
+      parent_field: 'parent',
+      complete_when: 'state=done',
+      mode: 'any',
+      records: [{ values: {} }, { values: {} }],
+    });
+    expect(steps.find((x) => x.type === 'user_task')).toMatchObject({ due: { after_hours: 8, action: 'go_to_stage' } });
+  });
+
   it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {
     serve();
     open();

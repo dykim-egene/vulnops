@@ -7,6 +7,7 @@ import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.i18n.TranslationService;
+import com.vulnops.platform.notification.NotificationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
@@ -23,13 +24,16 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -45,6 +49,9 @@ class WorkflowTasks {
 
   /** 레코드 조건으로 완료한 작업의 결과 */
   static final String CONDITION = "condition";
+
+  /** 기한이 지나 다른 단계로 옮긴 작업의 결과 (M8.4d-3b) */
+  static final String OVERDUE = "overdue";
 
   /** 목록 최대 건수 */
   static final int LIMIT = 200;
@@ -77,6 +84,8 @@ class WorkflowTasks {
       List<OutcomeView> outcomes,
       OffsetDateTime created,
       @JsonProperty("completed_on") OffsetDateTime completedOn,
+      @JsonProperty("due_on") OffsetDateTime dueOn,
+      boolean overdue,
       @JsonProperty("can_complete") boolean canComplete,
       @JsonProperty("can_claim") boolean canClaim,
       @JsonProperty("can_assign") boolean canAssign) {}
@@ -99,13 +108,19 @@ class WorkflowTasks {
   private final WorkflowEngine engine;
   private final ScriptConditions conditions;
   private final TranslationService translations;
+  private final WorkflowAssignment assignment;
+  private final ObjectProvider<NotificationService> notifications;
 
   WorkflowTasks(
       TenantJdbc tenantJdbc,
       RecordService records,
       WorkflowEngine engine,
       ScriptConditions conditions,
-      TranslationService translations) {
+      TranslationService translations,
+      WorkflowAssignment assignment,
+      ObjectProvider<NotificationService> notifications) {
+    this.assignment = assignment;
+    this.notifications = notifications;
     this.translations = translations;
     this.tenantJdbc = tenantJdbc;
     this.records = records;
@@ -247,6 +262,8 @@ class WorkflowTasks {
         outcomes,
         (OffsetDateTime) t.get("sys_created_on"),
         (OffsetDateTime) t.get("completed_on"),
+        (OffsetDateTime) t.get("due_on"),
+        Boolean.TRUE.equals(t.get("overdue")),
         canComplete,
         canClaim,
         canAssign);
@@ -440,6 +457,86 @@ class WorkflowTasks {
           Map.of(),
           Program.NEXT,
           null);
+    }
+  }
+
+  // ---------------------------------------------------------------- 기한 (M8.4d-3b)
+
+  /**
+   * 기한이 지난 작업 (호출자의 트랜잭션, system 권한). 아직 열려 있고 그 기한 그대로일 때만 지남 표시를 하고 정의의 처리를 한다: 알림, 담당자 다시 지정, 결과
+   * {@code overdue}로 끝내고 단계 이동
+   *
+   * @param due 작업을 등록할 때의 기한 (그 사이 바뀌었으면 하지 않는다)
+   */
+  void overdue(RecordContext system, JdbcClient jdbc, UUID id, OffsetDateTime due) {
+    jdbc.sql("SELECT 1 FROM \"sys_workflow_task\" WHERE \"sys_id\" = ? FOR UPDATE")
+        .param(id)
+        .query()
+        .listOfRows();
+    RecordData t = records.get(system, WorkflowService.TASK, id, DisplayMode.FALSE).orElse(null);
+    if (t == null
+        || !OPEN.equals(t.get("state"))
+        || Boolean.TRUE.equals(t.get("overdue"))
+        || !(t.get("due_on") instanceof OffsetDateTime on)
+        || !on.toInstant()
+            .truncatedTo(java.time.temporal.ChronoUnit.MICROS)
+            .equals(due.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MICROS))) {
+      return;
+    }
+    RecordData run = waitingRun(system, t);
+    UserTask task = taskStep(system, t);
+    if (run == null || task == null || task.due() == null) {
+      return;
+    }
+    records.update(system, WorkflowService.TASK, id, Map.of("overdue", true), null, false);
+    Program.Due d = task.due();
+    String table = (String) t.get("table_name");
+    UUID document = (UUID) t.get("document");
+    switch (d.action()) {
+      case "notify" -> {
+        UUID user = (UUID) t.get("assigned_to");
+        UUID group = (UUID) t.get("assignment_group");
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put("task", t.get("label"));
+        variables.put("due_on", on.toString());
+        notifications
+            .getObject()
+            .call(
+                system,
+                d.notification(),
+                table,
+                document,
+                user == null ? List.of() : List.of(user),
+                user == null && group != null ? List.of(group) : List.of(),
+                variables);
+      }
+      case "reassign" -> {
+        JsonNode spec = WorkflowEngine.waiting(run).path("due_assignee");
+        RecordData record =
+            table == null || document == null
+                ? null
+                : records.get(system, table, document, DisplayMode.FALSE).orElse(null);
+        Assigned a =
+            assignment.task(system, jdbc, spec.isObject() ? spec : d.assignee(), record, null);
+        Map<String, Object> v = new HashMap<>();
+        v.put("assigned_to", a.user());
+        v.put("assignment_group", a.group());
+        records.update(system, WorkflowService.TASK, id, v, null, false);
+      }
+      case "go_to_stage" -> {
+        finish(system, t, OVERDUE, null, null);
+        engine.resume(
+            system,
+            run,
+            task.id(),
+            "user_task",
+            outputs(OVERDUE, null, null, t),
+            null,
+            Map.of(),
+            d.target(),
+            null);
+      }
+      default -> {}
     }
   }
 

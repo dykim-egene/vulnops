@@ -22,6 +22,9 @@ import {
   SCHEDULE_TYPES,
   type TriggerSchedule,
   type ParallelStep,
+  type SubTasksStep,
+  type TaskDue,
+  DUE_ACTIONS,
   type SubflowStep,
   type SwitchStep,
   type UntilStep,
@@ -353,6 +356,7 @@ function StepSettings(p: PanelProps & { id: string }) {
       {step.type === 'wait' && <WaitSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'parallel' && <ParallelSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'subflow' && <SubflowSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'sub_tasks' && <SubTasksSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'go_to_stage' && (
         <StageSelect
           label={t('workflow.goToStage.stage')}
@@ -836,6 +840,159 @@ function ScheduleFields({ value, onChange }: { value: TriggerSchedule; onChange:
   );
 }
 
+const DUE_LABELS: Record<TaskDue['action'], MessageKey> = {
+  notify: 'workflow.due.notify',
+  reassign: 'workflow.due.reassign',
+  go_to_stage: 'workflow.due.goToStage',
+};
+
+/** 작업 기한 (없으면 기한 없음) */
+function DueFields({
+  value,
+  definition,
+  onChange,
+}: {
+  value: TaskDue | undefined;
+  definition: WorkflowDefinition;
+  onChange: (v: TaskDue | undefined) => void;
+}) {
+  const set = (patch: Partial<TaskDue>) => onChange({ action: 'notify', ...value, ...patch });
+  const byField = value?.field !== undefined;
+  return (
+    <fieldset>
+      <legend>{t('workflow.due.title')}</legend>
+      <label className={styles.row}>
+        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked ? { after_hours: 24, action: 'notify' } : undefined)} />
+        {t('workflow.due.enabled')}
+      </label>
+      {value && (
+        <>
+          <label>
+            {t('workflow.due.from')}
+            <select
+              value={byField ? 'field' : 'hours'}
+              onChange={(e) =>
+                onChange({ ...value, after_hours: e.target.value === 'hours' ? 24 : undefined, field: e.target.value === 'field' ? '' : undefined })
+              }
+            >
+              <option value="hours">{t('workflow.due.afterHours')}</option>
+              <option value="field">{t('workflow.due.field')}</option>
+            </select>
+          </label>
+          {byField ? (
+            <label>
+              {t('workflow.wait.dateField')}
+              <input value={value.field ?? ''} onChange={(e) => set({ field: e.target.value })} />
+            </label>
+          ) : (
+            <label>
+              {t('workflow.due.hours')}
+              <input
+                type="number"
+                min={1}
+                value={value.after_hours ?? ''}
+                onChange={(e) => set({ after_hours: e.target.value ? Number(e.target.value) : undefined })}
+              />
+            </label>
+          )}
+          <label>
+            {t('workflow.due.action')}
+            <select
+              value={value.action}
+              onChange={(e) =>
+                onChange({ after_hours: value.after_hours, field: value.field, action: e.target.value as TaskDue['action'] })
+              }
+            >
+              {DUE_ACTIONS.map((a) => (
+                <option key={a} value={a}>
+                  {t(DUE_LABELS[a])}
+                </option>
+              ))}
+            </select>
+          </label>
+          {value.action === 'notify' && (
+            <NameInput
+              label={t('workflow.notify.notification')}
+              table="sysevent_email_action"
+              query="send_when=called"
+              value={value.notification}
+              onChange={(notification) => set({ notification: notification || undefined })}
+            />
+          )}
+          {value.action === 'reassign' && (
+            <AssigneeEditor
+              legend={t('workflow.due.newAssignee')}
+              value={value.assignee ?? { type: 'group', value: '', fallback_group: '' }}
+              onChange={(assignee) => set({ assignee })}
+              task
+            />
+          )}
+          {value.action === 'go_to_stage' && (
+            <StageSelect
+              label={t('workflow.goToStage.stage')}
+              definition={definition}
+              value={value.stage}
+              required
+              onChange={(stage) => set({ stage })}
+            />
+          )}
+          <span className={styles.muted}>{t('workflow.due.hint')}</span>
+        </>
+      )}
+    </fieldset>
+  );
+}
+
+function SubTasksSettings({ step, change, workflowId, definition }: StepProps<SubTasksStep>) {
+  const set = (patch: Partial<SubTasksStep>) => change((s) => ({ ...(s as SubTasksStep), ...patch }));
+  const picker = { workflowId, definition, step: step.id };
+  return (
+    <>
+      <label>
+        {t('workflow.field.table')}
+        <input value={step.table} onChange={(e) => set({ table: e.target.value })} />
+      </label>
+      <label>
+        {t('workflow.subTasks.parentField')}
+        <input value={step.parent_field ?? ''} onChange={(e) => set({ parent_field: e.target.value || undefined })} />
+      </label>
+      {step.records.map((r, i) => (
+        <div key={i}>
+          <ValuesEditor
+            legend={t('workflow.subTasks.record', { n: i + 1 })}
+            values={r.values}
+            onChange={(values) => set({ records: step.records.map((x, j) => (j === i ? { values: values ?? {} } : x)) })}
+            picker={picker}
+          />
+          <button
+            type="button"
+            disabled={step.records.length <= 1}
+            aria-label={t('workflow.subTasks.removeRecord', { n: i + 1 })}
+            onClick={() => set({ records: step.records.filter((_, j) => j !== i) })}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <button type="button" disabled={step.records.length >= 50} onClick={() => set({ records: [...step.records, { values: {} }] })}>
+        {t('workflow.subTasks.addRecord')}
+      </button>
+      <label>
+        {t('workflow.subTasks.completeWhen')}
+        <input placeholder="state=closed" value={step.complete_when} onChange={(e) => set({ complete_when: e.target.value })} />
+      </label>
+      <label>
+        {t('workflow.parallel.mode')}
+        <select value={step.mode ?? 'all'} onChange={(e) => set({ mode: e.target.value as 'all' | 'any' })}>
+          <option value="all">{t('workflow.subTasks.all')}</option>
+          <option value="any">{t('workflow.subTasks.any')}</option>
+        </select>
+      </label>
+      <span className={styles.muted}>{t('workflow.subTasks.hint', { id: step.id })}</span>
+    </>
+  );
+}
+
 function ParallelSettings({ step, change }: StepProps<ParallelStep>) {
   const set = (patch: Partial<ParallelStep>) => change((s) => ({ ...(s as ParallelStep), ...patch }));
   return (
@@ -1165,6 +1322,7 @@ function UserTaskSettings({ step, change, workflowId, definition }: StepProps<Us
         {t('workflow.task.completeWhen')}
         <input value={step.complete_when ?? ''} onChange={(e) => set({ complete_when: e.target.value || undefined })} />
       </label>
+      <DueFields value={step.due} definition={definition} onChange={(due) => set({ due })} />
       {outcomes.map((o, i) => (
         <fieldset key={i} aria-label={t('workflow.task.outcome', { n: i + 1 })}>
           <legend>{t('workflow.task.outcome', { n: i + 1 })}</legend>

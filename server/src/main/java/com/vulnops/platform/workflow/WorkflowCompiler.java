@@ -685,6 +685,7 @@ final class WorkflowCompiler {
       case "wait" -> waitStep(path, id, s);
       case "parallel" -> parallel(path, id, s);
       case "subflow" -> subflow(path, id, s);
+      case "sub_tasks" -> subTasks(path, id, s);
       case "go_to_stage" -> {
         String stage = text(s.path("stage"));
         int target = stageTarget(path + ".stage", stage);
@@ -731,7 +732,144 @@ final class WorkflowCompiler {
         }
       }
     }
-    code.add(new UserTask(id, label == null ? id : label, assignee, outcomes, completeWhen));
+    Program.Due due = null;
+    if (!s.path("due").isMissingNode() && !s.path("due").isNull()) {
+      due = due(path + ".due", s.path("due"));
+    }
+    code.add(new UserTask(id, label == null ? id : label, assignee, outcomes, completeWhen, due));
+  }
+
+  /** 작업 기한 (M8.4d-3b) */
+  private Program.Due due(String path, JsonNode d) {
+    if (!d.isObject()) {
+      invalid(path, "due");
+      return null;
+    }
+    Integer hours = null;
+    String field = text(d.path("field"));
+    if (!d.path("after_hours").isMissingNode() && !d.path("after_hours").isNull()) {
+      int h = d.path("after_hours").asInt(-1);
+      if (h < 1 || h > 24 * 365) {
+        problem(path + ".after_hours", "OUT_OF_RANGE", Msg.of("server.field.range", 24 * 365));
+      }
+      hours = h;
+    }
+    if ((hours == null) == (field == null)) {
+      required(path + ".after_hours");
+    }
+    if (field != null) {
+      needsTable(path + ".field");
+      if (table != null) {
+        FieldMeta f = table.activeField(field).orElse(null);
+        if (f == null
+            || (f.type() != com.vulnops.platform.dictionary.FieldType.DATE_TIME
+                && f.type() != com.vulnops.platform.dictionary.FieldType.DATE)) {
+          problem(
+              path + ".field",
+              "UNKNOWN_FIELD",
+              Msg.of("server.workflow.invalid.field", field, table.name()));
+        }
+      }
+    }
+    String action = defaulted(d.path("action"), "notify");
+    String notification = null;
+    JsonNode assignee = null;
+    int target = NEXT;
+    switch (action) {
+      case "notify" -> {
+        notification = text(d.path("notification"));
+        if (notification == null) {
+          required(path + ".notification");
+        } else if (lookup.notifications() != null
+            && !lookup.notifications().contains(notification)) {
+          problem(
+              path + ".notification",
+              "UNKNOWN_NOTIFICATION",
+              Msg.of("server.workflow.invalid.notification", notification));
+        }
+      }
+      case "reassign" -> {
+        assignee = d.path("assignee");
+        assignee(path + ".assignee", assignee, true);
+      }
+      case "go_to_stage" -> {
+        String stage = text(d.path("stage"));
+        if (stage == null) {
+          required(path + ".stage");
+        } else {
+          target = stageTarget(path + ".stage", stage);
+        }
+      }
+      default -> invalid(path + ".action", action);
+    }
+    return new Program.Due(hours, field, action, notification, assignee, target);
+  }
+
+  /** {@code sub_tasks}: 다른 테이블에 레코드를 만들고 완료 조건을 기다린다 (M8.4d-3b) */
+  private void subTasks(String path, String id, JsonNode s) {
+    String tableName = text(s.path("table"));
+    TableMeta target = null;
+    if (tableName == null) {
+      required(path + ".table");
+    } else {
+      target = literalTable(path + ".table", tableName);
+    }
+    JsonNode list = s.path("records");
+    List<JsonNode> recs = new ArrayList<>();
+    if (!list.isArray() || list.isEmpty()) {
+      required(path + ".records");
+    } else if (list.size() > Program.MAX_SUB_TASKS) {
+      invalid(path + ".records", String.valueOf(list.size()));
+    } else {
+      for (int i = 0; i < list.size(); i++) {
+        String p = path + ".records[" + i + "]";
+        JsonNode values = list.get(i).path("values");
+        if (!values.isObject() || values.isEmpty()) {
+          required(p + ".values");
+          continue;
+        }
+        references(p + ".values", values);
+        if (target != null) {
+          for (String f : values.propertyNames()) {
+            field(p + ".values." + f, target, f);
+          }
+        }
+        recs.add(values);
+      }
+    }
+    String parentField = text(s.path("parent_field"));
+    if (parentField != null) {
+      needsTable(path + ".parent_field");
+      if (target != null) {
+        FieldMeta f = target.activeField(parentField).orElse(null);
+        if (f == null || f.reference() == null) {
+          problem(
+              path + ".parent_field",
+              "UNKNOWN_FIELD",
+              Msg.of("server.workflow.invalid.field", parentField, target.name()));
+        }
+      }
+    }
+    String completeWhen = text(s.path("complete_when"));
+    if (completeWhen == null) {
+      required(path + ".complete_when");
+    } else if (target != null) {
+      condition(path + ".complete_when", completeWhen, target);
+    }
+    String mode = defaulted(s.path("mode"), "all");
+    if (!Set.of("all", "any").contains(mode)) {
+      invalid(path + ".mode", mode);
+    }
+    if (id != null) {
+      outputs.put(id, Set.of("sys_ids", "completed"));
+      kinds.put(id, "sub_tasks");
+      typedOutputs.put(
+          id,
+          List.of(
+              new Value("sys_ids", "list", null, null),
+              new Value("completed", "integer", null, null)));
+    }
+    code.add(new Program.SubTasks(id, tableName, recs, parentField, completeWhen, mode));
   }
 
   private Outcome outcome(String path, JsonNode o, Set<String> seen) {
@@ -742,7 +880,7 @@ final class WorkflowCompiler {
     String id = text(o.path("id"));
     if (id == null) {
       required(path + ".id");
-    } else if (!ID.matcher(id).matches() || "condition".equals(id)) {
+    } else if (!ID.matcher(id).matches() || "condition".equals(id) || "overdue".equals(id)) {
       problem(path + ".id", "INVALID_ID", Msg.of("server.workflow.invalid.id", id));
     } else if (!seen.add(id)) {
       problem(path + ".id", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", id));

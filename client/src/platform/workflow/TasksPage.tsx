@@ -78,6 +78,7 @@ export function TasksPage() {
                 <th>{t('workflow.work.col.workflow')}</th>
                 <th>{t('workflow.work.col.assignee')}</th>
                 <th>{filter === 'done' ? t('workflow.work.col.completed') : t('workflow.work.col.created')}</th>
+                <th>{t('workflow.work.col.due')}</th>
                 <th />
               </tr>
             </thead>
@@ -95,6 +96,10 @@ export function TasksPage() {
                   <td>{task.workflow_name ?? ''}</td>
                   <td>{task.assigned_to_name ?? task.assignment_group_name ?? ''}</td>
                   <td>{formatDateTime(filter === 'done' ? (task.completed_on ?? null) : task.created, dates)}</td>
+                  <td>
+                    {formatDateTime(task.due_on ?? null, dates)}
+                    {task.overdue && <span className={styles.badge}> {t('workflow.work.overdue')}</span>}
+                  </td>
                   <td>
                     {task.can_claim && (
                       <button type="button" disabled={claim.isPending} onClick={() => claim.mutate(task.sys_id)}>

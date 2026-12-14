@@ -207,6 +207,30 @@ export interface UserTaskStep {
   assignee: Assignee;
   outcomes: TaskOutcome[];
   complete_when?: string;
+  due?: TaskDue;
+}
+
+export const DUE_ACTIONS = ['notify', 'reassign', 'go_to_stage'] as const;
+
+/** 작업 기한: 만든 뒤 N시간 또는 날짜 필드. 지나면 알림·담당자 다시 지정·단계 이동 */
+export interface TaskDue {
+  after_hours?: number;
+  field?: string;
+  action: (typeof DUE_ACTIONS)[number];
+  notification?: string;
+  assignee?: Assignee;
+  stage?: string;
+}
+
+/** 다른 테이블에 레코드를 만들고 완료 조건을 모두(all) 또는 하나(any)가 맞을 때까지 기다린다. 출력 sys_ids·completed */
+export interface SubTasksStep {
+  id: string;
+  type: 'sub_tasks';
+  table: string;
+  records: { values: Record<string, string> }[];
+  parent_field?: string;
+  complete_when: string;
+  mode?: 'all' | 'any';
 }
 
 export const APPROVAL_RESULTS = ['approved', 'rejected', 'withdrawn'] as const;
@@ -311,7 +335,8 @@ export type Step =
   | UntilStep
   | WaitStep
   | ParallelStep
-  | SubflowStep;
+  | SubflowStep
+  | SubTasksStep;
 
 export interface Stage {
   id: string;
@@ -518,6 +543,8 @@ export interface WorkflowTask {
   outcomes?: TaskOutcomeView[];
   created: string;
   completed_on?: string;
+  due_on?: string;
+  overdue?: boolean;
   can_complete: boolean;
   can_claim: boolean;
   can_assign: boolean;

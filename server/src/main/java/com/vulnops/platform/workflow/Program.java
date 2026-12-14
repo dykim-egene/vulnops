@@ -134,9 +134,15 @@ record Program(
    * 작업 (P-13 §6.1·§14.3)
    *
    * @param completeWhen 대상 레코드가 이 조건에 맞으면 결과 {@code condition}으로 완료 (없으면 null)
+   * @param due 기한 (없으면 null, M8.4d-3b)
    */
   record UserTask(
-      String id, String label, JsonNode assignee, List<Outcome> outcomes, String completeWhen)
+      String id,
+      String label,
+      JsonNode assignee,
+      List<Outcome> outcomes,
+      String completeWhen,
+      Due due)
       implements Waiting {
     UserTask {
       outcomes = List.copyOf(outcomes);
@@ -144,6 +150,47 @@ record Program(
 
     Outcome outcome(String outcomeId) {
       return outcomes.stream().filter(o -> o.id().equals(outcomeId)).findFirst().orElse(null);
+    }
+  }
+
+  /**
+   * 작업 기한 (P-13 §6.1, M8.4d-3b). 지나면 {@code action}: {@code notify}(알림을 담당자·그룹에), {@code
+   * reassign}(담당자 다시 지정), {@code go_to_stage}(결과 {@code overdue}로 끝내고 단계 이동)
+   *
+   * @param afterHours 작업을 만든 뒤 시간 (field와 하나만)
+   * @param field 대상 레코드의 날짜·날짜시간 필드
+   * @param notification {@code notify}: 알림 이름
+   * @param assignee {@code reassign}: 담당자 지정
+   * @param target {@code go_to_stage}: 단계 위치
+   */
+  record Due(
+      Integer afterHours,
+      String field,
+      String action,
+      String notification,
+      JsonNode assignee,
+      int target) {}
+
+  /** 하위 작업 상한 */
+  static final int MAX_SUB_TASKS = 50;
+
+  /**
+   * {@code sub_tasks} (P-13 §6.1, M8.4d-3b): 다른 테이블에 레코드를 만들고 {@code completeWhen}에 모두({@code all})
+   * 또는 하나({@code any})가 맞을 때까지 기다린다. 출력 {@code sys_ids}·{@code completed}
+   *
+   * @param records 레코드마다 치환 전 값
+   * @param parentField 대상 레코드를 넣을 참조 필드 (없으면 null)
+   */
+  record SubTasks(
+      String id,
+      String table,
+      List<JsonNode> records,
+      String parentField,
+      String completeWhen,
+      String mode)
+      implements Waiting {
+    SubTasks {
+      records = List.copyOf(records);
     }
   }
 

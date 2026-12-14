@@ -223,7 +223,10 @@ describe('내 작업', () => {
         const filter = new URL(request.url).searchParams.get('filter') ?? '';
         filters.push(filter);
         const list: TaskList = {
-          tasks: filter === 'group' ? [task({ can_claim: true, label: 'Group task' })] : [task({ assigned_to_name: 'me' })],
+          tasks:
+            filter === 'group'
+              ? [task({ can_claim: true, label: 'Group task' })]
+              : [task({ assigned_to_name: 'me', due_on: '2026-12-11T01:00:00Z', overdue: true })],
           counts: { mine: 1, group: 2 },
         };
         return HttpResponse.json({ result: list });
@@ -236,6 +239,8 @@ describe('내 작업', () => {
     renderWithShell('/app/tasks', [{ path: '/app/tasks', element: <TasksPage /> }]);
     expect(await screen.findByRole('link', { name: 'INC0001' })).toHaveAttribute('href', `/app/c_incident/${DOC}`);
     expect(screen.getByLabelText(t('workflow.work.waiting', { n: 2 }))).toHaveTextContent('2');
+    expect(screen.getByRole('columnheader', { name: t('workflow.work.col.due') })).toBeInTheDocument();
+    expect(screen.getByText(t('workflow.work.overdue'))).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: new RegExp(t('workflow.work.filter.group')) }));
     expect(await screen.findByText('Group task')).toBeInTheDocument();
