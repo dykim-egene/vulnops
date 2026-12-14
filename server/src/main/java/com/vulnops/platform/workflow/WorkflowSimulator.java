@@ -53,7 +53,8 @@ class WorkflowSimulator {
       Map<String, Object> values,
       Map<String, Object> inputs,
       Map<String, String> outcomes,
-      Map<String, String> approvals) {}
+      Map<String, String> approvals,
+      Map<String, String> waits) {}
 
   @JsonInclude(JsonInclude.Include.NON_NULL)
   record Change(
@@ -234,7 +235,7 @@ class WorkflowSimulator {
                 ctx.actor()),
             ctx.userSysId());
     WorkflowEngine.Simulation sim =
-        new WorkflowEngine.Simulation(program, LIMIT, req.outcomes(), req.approvals());
+        new WorkflowEngine.Simulation(program, LIMIT, req.outcomes(), req.approvals(), req.waits());
     engine.simulate(system, run, sim);
     RecordData done =
         records.get(system, WorkflowService.RUN, run, DisplayMode.FALSE).orElseThrow();

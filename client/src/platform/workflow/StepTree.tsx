@@ -7,10 +7,13 @@ import { actionLabel, stepLabel, triggerLabel } from './labels';
 import {
   addStage,
   branchKey,
+  caseKey,
   catchKey,
+  defaultKey,
   elseKey,
   insertStep,
   locate,
+  loopKey,
   moveStep,
   newStep,
   removeStage,
@@ -166,6 +169,10 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
       <option value="user_task">{t('workflow.step.user_task')}</option>
       <option value="approval">{t('workflow.step.approval')}</option>
       <option value="if">{t('workflow.step.if')}</option>
+      <option value="switch">{t('workflow.step.switch')}</option>
+      <option value="for_each">{t('workflow.step.for_each')}</option>
+      <option value="until">{t('workflow.step.until')}</option>
+      <option value="wait">{t('workflow.step.wait')}</option>
       <option value="try">{t('workflow.step.try')}</option>
       <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>
       <option value="end">{t('workflow.step.end')}</option>
@@ -221,6 +228,24 @@ function StepCard(p: TreeProps & { step: Step }) {
           ))}
           <div className={styles.branchLabel}>{t('workflow.if.else')}</div>
           <StepList {...p} containerKey={elseKey(step.id)} steps={step.else ?? []} />
+        </div>
+      )}
+      {step.type === 'switch' && (
+        <div className={styles.nested}>
+          {step.cases.map((c, i) => (
+            <div key={i}>
+              <div className={styles.branchLabel}>{t('workflow.switch.case', { value: c.equals })}</div>
+              <StepList {...p} containerKey={caseKey(step.id, i)} steps={c.steps} />
+            </div>
+          ))}
+          <div className={styles.branchLabel}>{t('workflow.switch.default')}</div>
+          <StepList {...p} containerKey={defaultKey(step.id)} steps={step.default ?? []} />
+        </div>
+      )}
+      {(step.type === 'for_each' || step.type === 'until') && (
+        <div className={styles.nested}>
+          <div className={styles.branchLabel}>{t(step.type === 'for_each' ? 'workflow.loop.eachBody' : 'workflow.loop.untilBody')}</div>
+          <StepList {...p} containerKey={loopKey(step.id)} steps={step.steps} />
         </div>
       )}
       {step.type === 'try' && (

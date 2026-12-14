@@ -4,7 +4,7 @@ import type { ActionInputs, ActionName, Stage, Step, WorkflowDefinition } from '
  * 설계 화면의 정의 편집 (P-13 §12). 모두 새 정의를 돌려주는 순수 함수다.
  *
  * 스텝 목록(컨테이너)은 키로 가리킨다: 단계 `s:{단계 순서}`, if 가지 `b:{if 스텝 id}:{가지 순서}`, else `e:{if 스텝 id}`,
- * try 본문 `t:{try 스텝 id}`, catch `c:{try 스텝 id}`.
+ * try 본문 `t:{try 스텝 id}`, catch `c:{try 스텝 id}`, switch case `w:{스텝 id}:{case 순서}`, default `d:{스텝 id}`, 반복 본문 `l:{스텝 id}`.
  */
 
 export type ContainerKey = string;
@@ -14,11 +14,16 @@ export const branchKey = (ifId: string, index: number): ContainerKey => `b:${ifI
 export const elseKey = (ifId: string): ContainerKey => `e:${ifId}`;
 export const tryKey = (tryId: string): ContainerKey => `t:${tryId}`;
 export const catchKey = (tryId: string): ContainerKey => `c:${tryId}`;
+export const caseKey = (switchId: string, index: number): ContainerKey => `w:${switchId}:${index}`;
+export const defaultKey = (switchId: string): ContainerKey => `d:${switchId}`;
+export const loopKey = (loopId: string): ContainerKey => `l:${loopId}`;
 
 /** 스텝 안의 스텝 목록 (if 가지·else, try 본문·catch) */
 function children(s: Step): Step[][] {
   if (s.type === 'if') return [...s.branches.map((b) => b.steps), s.else ?? []];
   if (s.type === 'try') return [s.steps, s.catch ?? []];
+  if (s.type === 'switch') return [...s.cases.map((c) => c.steps), s.default ?? []];
+  if (s.type === 'for_each' || s.type === 'until') return [s.steps];
   return [];
 }
 
@@ -44,6 +49,17 @@ function containers(def: WorkflowDefinition, create = false): Map<ContainerKey, 
         if (create) s.catch ??= [];
         out.set(catchKey(s.id), s.catch ?? []);
         walk(s.catch ?? []);
+      } else if (s.type === 'switch') {
+        s.cases.forEach((c, i) => {
+          out.set(caseKey(s.id, i), c.steps);
+          walk(c.steps);
+        });
+        if (create) s.default ??= [];
+        out.set(defaultKey(s.id), s.default ?? []);
+        walk(s.default ?? []);
+      } else if (s.type === 'for_each' || s.type === 'until') {
+        out.set(loopKey(s.id), s.steps);
+        walk(s.steps);
       }
     }
   };
@@ -102,7 +118,7 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait';
 
 /** 새 액션 스텝의 기본 입력 */
 const ACTION_DEFAULTS: Partial<Record<ActionName, () => ActionInputs>> = {
@@ -151,6 +167,11 @@ export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   if (kind === 'approval') return { id: uniqueId(ids, 'approval'), type: 'approval', template: '' };
   if (kind === 'go_to_stage') return { id: uniqueId(ids, 'back'), type: 'go_to_stage', stage: def.stages[0]?.id ?? '' };
   if (kind === 'try') return { id: uniqueId(ids, 'try'), type: 'try', steps: [], catch: [] };
+  if (kind === 'switch') return { id: uniqueId(ids, 'switch'), type: 'switch', value: '', cases: [{ equals: '', steps: [] }], default: [] };
+  if (kind === 'for_each') return { id: uniqueId(ids, 'each'), type: 'for_each', items: '', steps: [] };
+  if (kind === 'until')
+    return { id: uniqueId(ids, 'repeat'), type: 'until', match: 'all', conditions: [{ value: '', operator: '=', compare: '' }], steps: [] };
+  if (kind === 'wait') return { id: uniqueId(ids, 'wait'), type: 'wait', mode: 'duration', seconds: 3600 };
   const base = ACTION_IDS[kind] ?? kind.replace('_record', '');
   const inputs = ACTION_DEFAULTS[kind]?.() ?? { table: '' };
   return { id: uniqueId(ids, base), type: 'action', action: kind, inputs };
@@ -186,7 +207,7 @@ export function updateStep(def: WorkflowDefinition, stepId: string, change: (ste
 export function moveStep(def: WorkflowDefinition, stepId: string, toKey: ContainerKey, toIndex: number): WorkflowDefinition {
   const step = findStep(def, stepId);
   if (!step) return def;
-  if ((step.type === 'if' || step.type === 'try') && insideStep(step, toKey)) return def;
+  if (children(step).length > 0 && insideStep(step, toKey)) return def;
   const from = locate(def, stepId);
   let next = removeStep(def, stepId);
   let index = toIndex;
@@ -199,6 +220,8 @@ export function moveStep(def: WorkflowDefinition, stepId: string, toKey: Contain
 function insideStep(step: Step, key: ContainerKey): boolean {
   if (step.type === 'if' && (key === elseKey(step.id) || step.branches.some((_, i) => key === branchKey(step.id, i)))) return true;
   if (step.type === 'try' && (key === tryKey(step.id) || key === catchKey(step.id))) return true;
+  if (step.type === 'switch' && (key === defaultKey(step.id) || step.cases.some((_, i) => key === caseKey(step.id, i)))) return true;
+  if ((step.type === 'for_each' || step.type === 'until') && key === loopKey(step.id)) return true;
   return children(step)
     .flat()
     .some((s) => insideStep(s, key));
@@ -251,15 +274,20 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
   let stageIndex = -1;
   let list: Step[] | undefined;
   let current = null as Step | null;
-  for (const m of path.matchAll(/(stages|steps|branches|else|catch)\[(\d+)]/g)) {
+  for (const m of path.matchAll(/(stages|steps|branches|else|catch|cases|default)\[(\d+)]/g)) {
     const n = Number(m[2]);
     if (m[1] === 'stages') {
       stageIndex = n;
       list = def.stages[n]?.steps;
     } else if (m[1] === 'branches') {
       list = current?.type === 'if' ? current.branches[n]?.steps : undefined;
+    } else if (m[1] === 'cases') {
+      list = current?.type === 'switch' ? current.cases[n]?.steps : undefined;
     } else {
-      const nested = m[1] === 'steps' && current?.type === 'try' && list === undefined ? current.steps : undefined;
+      const nested =
+        m[1] === 'steps' && list === undefined && (current?.type === 'try' || current?.type === 'for_each' || current?.type === 'until')
+          ? current.steps
+          : undefined;
       const from: Step[] | undefined =
         m[1] === 'else'
           ? current?.type === 'if'
@@ -269,7 +297,11 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
             ? current?.type === 'try'
               ? current.catch
               : undefined
-            : (nested ?? list);
+            : m[1] === 'default'
+              ? current?.type === 'switch'
+                ? current.default
+                : undefined
+              : (nested ?? list);
       const step: Step | undefined = from?.[n];
       if (!step) break;
       current = step;

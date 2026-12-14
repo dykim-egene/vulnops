@@ -18,6 +18,12 @@ import {
   LOG_LEVELS,
   PICKS,
   type ErrorPolicy,
+  type ForEachStep,
+  type SwitchStep,
+  type UntilStep,
+  type WaitMode,
+  type WaitStep,
+  WAIT_MODES,
   type ActionName,
   type ActionStep,
   type ApprovalResultName,
@@ -308,6 +314,10 @@ function StepSettings(p: PanelProps & { id: string }) {
       {step.type === 'user_task' && <UserTaskSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'approval' && <ApprovalSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'try' && <p className={styles.muted}>{t('workflow.try.hint')}</p>}
+      {step.type === 'switch' && <SwitchSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'for_each' && <ForEachSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'until' && <UntilSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'wait' && <WaitSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'go_to_stage' && (
         <StageSelect
           label={t('workflow.goToStage.stage')}
@@ -390,7 +400,7 @@ function ValueInput({
   onChange: (v: string) => void;
   workflowId: string;
   definition: WorkflowDefinition;
-  step: string;
+  step: string | null;
 }) {
   return (
     <div className={styles.row}>
@@ -550,103 +560,17 @@ function IfSettings({ step, change, workflowId, definition }: StepProps<IfStep>)
   const picker = { workflowId, definition, step: step.id };
   return (
     <>
-      {step.branches.map((b, i) => {
-        const conds = b.conditions ?? [];
-        const setConds = (c: Comparison[]) => setBranch(i, { conditions: c });
-        const byRecord = b.record_condition !== undefined;
-        return (
-          <fieldset key={i}>
-            <legend>{t('workflow.if.branch', { n: i + 1 })}</legend>
-            <label className={styles.row}>
-              <input
-                type="checkbox"
-                checked={byRecord}
-                onChange={(e) =>
-                  setBranch(
-                    i,
-                    e.target.checked
-                      ? { record_condition: '', conditions: undefined }
-                      : {
-                          record_condition: undefined,
-                          conditions: [{ value: '', operator: '=', compare: '' }],
-                        },
-                  )
-                }
-              />
-              {t('workflow.if.byRecord')}
-            </label>
-            {byRecord ? (
-              <ValueInput
-                label={t('workflow.if.recordCondition')}
-                value={b.record_condition}
-                onChange={(v) => setBranch(i, { record_condition: v })}
-                {...picker}
-              />
-            ) : (
-              <>
-                <label>
-                  {t('workflow.if.match')}
-                  <select value={b.match ?? 'all'} onChange={(e) => setBranch(i, { match: e.target.value as Branch['match'] })}>
-                    <option value="all">{t('workflow.if.all')}</option>
-                    <option value="any">{t('workflow.if.any')}</option>
-                  </select>
-                </label>
-                {conds.map((c, j) => (
-                  <div key={j} className={styles.row}>
-                    <ValueInput
-                      label={t('workflow.if.value')}
-                      value={c.value}
-                      onChange={(v) => setConds(conds.map((x, k) => (k === j ? { ...x, value: v } : x)))}
-                      {...picker}
-                    />
-                    <select
-                      aria-label={t('workflow.if.operator')}
-                      value={c.operator}
-                      onChange={(e) =>
-                        setConds(
-                          conds.map((x, k) =>
-                            k === j
-                              ? {
-                                  ...x,
-                                  operator: e.target.value as Comparison['operator'],
-                                }
-                              : x,
-                          ),
-                        )
-                      }
-                    >
-                      {OPERATORS.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
-                    </select>
-                    {c.operator !== 'empty' && c.operator !== 'not_empty' && (
-                      <ValueInput
-                        label={t('workflow.if.compare')}
-                        value={c.compare}
-                        onChange={(v) => setConds(conds.map((x, k) => (k === j ? { ...x, compare: v } : x)))}
-                        {...picker}
-                      />
-                    )}
-                    <button type="button" aria-label={t('workflow.remove')} onClick={() => setConds(conds.filter((_, k) => k !== j))}>
-                      ×
-                    </button>
-                  </div>
-                ))}
-                <button type="button" onClick={() => setConds([...conds, { value: '', operator: '=', compare: '' }])}>
-                  {t('workflow.if.addCondition')}
-                </button>
-              </>
-            )}
-            {step.branches.length > 1 && (
-              <button type="button" onClick={() => setBranches(step.branches.filter((_, j) => j !== i))}>
-                {t('workflow.if.removeBranch')}
-              </button>
-            )}
-          </fieldset>
-        );
-      })}
+      {step.branches.map((b, i) => (
+        <fieldset key={i}>
+          <legend>{t('workflow.if.branch', { n: i + 1 })}</legend>
+          <ConditionFields value={b} onChange={(patch) => setBranch(i, patch)} picker={picker} />
+          {step.branches.length > 1 && (
+            <button type="button" onClick={() => setBranches(step.branches.filter((_, j) => j !== i))}>
+              {t('workflow.if.removeBranch')}
+            </button>
+          )}
+        </fieldset>
+      ))}
       <button
         type="button"
         onClick={() =>
@@ -666,12 +590,221 @@ function IfSettings({ step, change, workflowId, definition }: StepProps<IfStep>)
   );
 }
 
+type ConditionValue = Pick<Branch, 'match' | 'conditions' | 'record_condition'>;
+
+/** if 가지·until의 조건: 값 비교 또는 대상 레코드 조건 */
+function ConditionFields({ value: b, onChange, picker }: { value: ConditionValue; onChange: (patch: ConditionValue) => void; picker: Picker }) {
+  const conds = b.conditions ?? [];
+  const setConds = (c: Comparison[]) => onChange({ conditions: c });
+  const byRecord = b.record_condition !== undefined;
+  return (
+    <>
+      <label className={styles.row}>
+        <input
+          type="checkbox"
+          checked={byRecord}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? { record_condition: '', conditions: undefined }
+                : {
+                    record_condition: undefined,
+                    conditions: [{ value: '', operator: '=', compare: '' }],
+                  },
+            )
+          }
+        />
+        {t('workflow.if.byRecord')}
+      </label>
+      {byRecord ? (
+        <ValueInput label={t('workflow.if.recordCondition')} value={b.record_condition} onChange={(v) => onChange({ record_condition: v })} {...picker} />
+      ) : (
+        <>
+          <label>
+            {t('workflow.if.match')}
+            <select value={b.match ?? 'all'} onChange={(e) => onChange({ match: e.target.value as Branch['match'] })}>
+              <option value="all">{t('workflow.if.all')}</option>
+              <option value="any">{t('workflow.if.any')}</option>
+            </select>
+          </label>
+          {conds.map((c, j) => (
+            <div key={j} className={styles.row}>
+              <ValueInput
+                label={t('workflow.if.value')}
+                value={c.value}
+                onChange={(v) => setConds(conds.map((x, k) => (k === j ? { ...x, value: v } : x)))}
+                {...picker}
+              />
+              <select
+                aria-label={t('workflow.if.operator')}
+                value={c.operator}
+                onChange={(e) => setConds(conds.map((x, k) => (k === j ? { ...x, operator: e.target.value as Comparison['operator'] } : x)))}
+              >
+                {OPERATORS.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+              {c.operator !== 'empty' && c.operator !== 'not_empty' && (
+                <ValueInput
+                  label={t('workflow.if.compare')}
+                  value={c.compare}
+                  onChange={(v) => setConds(conds.map((x, k) => (k === j ? { ...x, compare: v } : x)))}
+                  {...picker}
+                />
+              )}
+              <button type="button" aria-label={t('workflow.remove')} onClick={() => setConds(conds.filter((_, k) => k !== j))}>
+                ×
+              </button>
+            </div>
+          ))}
+          <button type="button" onClick={() => setConds([...conds, { value: '', operator: '=', compare: '' }])}>
+            {t('workflow.if.addCondition')}
+          </button>
+        </>
+      )}
+    </>
+  );
+}
+
+function SwitchSettings({ step, change, workflowId, definition }: StepProps<SwitchStep>) {
+  const set = (patch: Partial<SwitchStep>) => change((s) => ({ ...(s as SwitchStep), ...patch }));
+  const picker = { workflowId, definition, step: step.id };
+  return (
+    <>
+      <ValueInput label={t('workflow.switch.value')} value={step.value} onChange={(value) => set({ value })} {...picker} />
+      <fieldset>
+        <legend>{t('workflow.switch.cases')}</legend>
+        {step.cases.map((c, i) => (
+          <div key={i} className={styles.row}>
+            <input
+              aria-label={t('workflow.switch.equals', { n: i + 1 })}
+              placeholder={t('workflow.switch.equals', { n: i + 1 })}
+              value={c.equals}
+              onChange={(e) => set({ cases: step.cases.map((x, j) => (j === i ? { ...x, equals: e.target.value } : x)) })}
+            />
+            {step.cases.length > 1 && (
+              <button
+                type="button"
+                aria-label={t('workflow.switch.removeCase', { n: i + 1 })}
+                onClick={() => set({ cases: step.cases.filter((_, j) => j !== i) })}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        ))}
+        <button type="button" onClick={() => set({ cases: [...step.cases, { equals: '', steps: [] }] })}>
+          {t('workflow.switch.addCase')}
+        </button>
+      </fieldset>
+      <span className={styles.muted}>{t('workflow.switch.hint')}</span>
+    </>
+  );
+}
+
+function ForEachSettings({ step, change, workflowId, definition }: StepProps<ForEachStep>) {
+  return (
+    <>
+      <ValueInput
+        label={t('workflow.loop.items')}
+        value={step.items}
+        onChange={(items) => change((s) => ({ ...(s as ForEachStep), items }))}
+        workflowId={workflowId}
+        definition={definition}
+        step={step.id}
+      />
+      <span className={styles.muted}>{t('workflow.loop.itemsHint', { id: step.id })}</span>
+    </>
+  );
+}
+
+function UntilSettings({ step, change, workflowId, definition }: StepProps<UntilStep>) {
+  return (
+    <fieldset>
+      <legend>{t('workflow.loop.untilCondition')}</legend>
+      {/* 조건은 본문을 마친 뒤 본다: 본문의 값과 이 스텝의 count를 쓸 수 있다 */}
+      <ConditionFields
+        value={step}
+        onChange={(patch) => change((s) => ({ ...(s as UntilStep), ...patch }))}
+        picker={{ workflowId, definition, step: null }}
+      />
+      <span className={styles.muted}>{t('workflow.loop.untilHint', { id: step.id })}</span>
+    </fieldset>
+  );
+}
+
+const WAIT_LABELS: Record<WaitMode, MessageKey> = {
+  duration: 'workflow.wait.duration',
+  field: 'workflow.wait.field',
+  condition: 'workflow.wait.condition',
+  event: 'workflow.wait.event',
+};
+
+function WaitSettings({ step, change }: StepProps<WaitStep>) {
+  const set = (patch: Partial<WaitStep>) => change((s) => ({ ...(s as WaitStep), ...patch }));
+  const number = (v: string) => (v ? Number(v) : undefined);
+  const timeout = step.mode === 'condition' || step.mode === 'event';
+  return (
+    <>
+      <label>
+        {t('workflow.wait.mode')}
+        <select
+          value={step.mode}
+          onChange={(e) => {
+            const mode = e.target.value as WaitMode;
+            const defaults = mode === 'duration' ? { seconds: 3600 } : mode === 'condition' || mode === 'event' ? { timeout: 86400 } : {};
+            change((s) => ({ id: s.id, type: 'wait', mode, ...defaults }));
+          }}
+        >
+          {WAIT_MODES.map((m) => (
+            <option key={m} value={m}>
+              {t(WAIT_LABELS[m])}
+            </option>
+          ))}
+        </select>
+      </label>
+      {step.mode === 'duration' && (
+        <label>
+          {t('workflow.wait.seconds')}
+          <input type="number" min={1} value={step.seconds ?? ''} onChange={(e) => set({ seconds: number(e.target.value) })} />
+        </label>
+      )}
+      {step.mode === 'field' && (
+        <label>
+          {t('workflow.wait.dateField')}
+          <input value={step.field ?? ''} onChange={(e) => set({ field: e.target.value || undefined })} />
+          <span className={styles.muted}>{t('workflow.wait.fieldHint')}</span>
+        </label>
+      )}
+      {step.mode === 'condition' && (
+        <label>
+          {t('workflow.wait.recordCondition')}
+          <input placeholder="state=resolved" value={step.condition ?? ''} onChange={(e) => set({ condition: e.target.value || undefined })} />
+        </label>
+      )}
+      {step.mode === 'event' && (
+        <NameInput label={t('workflow.action.event')} table="sysevent_register" value={step.event} onChange={(event) => set({ event: event || undefined })} />
+      )}
+      {timeout && (
+        <label>
+          {t('workflow.wait.timeout')}
+          <input type="number" min={1} value={step.timeout ?? ''} onChange={(e) => set({ timeout: number(e.target.value) })} />
+          <span className={styles.muted}>{t('workflow.wait.timeoutHint', { id: step.id })}</span>
+        </label>
+      )}
+    </>
+  );
+}
+
 // ---------------------------------------------------------------- 값 목록·단계·담당자 (M8.4c)
 
 interface Picker {
   workflowId: string;
   definition: WorkflowDefinition;
-  step: string;
+  /** 이 스텝 앞에서 쓸 수 있는 값 (null이면 정의 전체) */
+  step: string | null;
 }
 
 /**

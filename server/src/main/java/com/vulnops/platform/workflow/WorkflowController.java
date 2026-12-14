@@ -104,7 +104,9 @@ class WorkflowController {
         simulator.simulate(
             RecordContext.currentUser(),
             id,
-            in == null ? new WorkflowSimulator.Request(null, null, null, null, null, null) : in));
+            in == null
+                ? new WorkflowSimulator.Request(null, null, null, null, null, null, null)
+                : in));
   }
 
   @GetMapping("/api/v1/workflow/{id}/draft")

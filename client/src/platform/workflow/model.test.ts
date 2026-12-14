@@ -4,12 +4,15 @@ import {
   addStage,
   allSteps,
   branchKey,
+  caseKey,
   catchKey,
+  defaultKey,
   elseKey,
   findStep,
   flatten,
   insertStep,
   locate,
+  loopKey,
   moveStep,
   newStep,
   problemTarget,
@@ -128,5 +131,23 @@ describe('workflow 설계 모델', () => {
     expect(problemTarget(d, 'stages[0].steps[2].steps[1].inputs.api')).toEqual({ kind: 'step', id: 'rest' });
     expect(newStep(d, 'send_notification').id).toBe('notify');
     expect(newStep(d, 'assign')).toMatchObject({ inputs: { assignee: { type: 'group' } } });
+  });
+
+  it('switch case·default와 반복 본문에 스텝을 넣고, 검사 경로를 가리킨다', () => {
+    let d = def();
+    const sw = newStep(d, 'switch');
+    expect(sw).toEqual({ id: 'switch', type: 'switch', value: '', cases: [{ equals: '', steps: [] }], default: [] });
+    d = insertStep(d, stageKey(0), sw);
+    d = insertStep(d, caseKey('switch', 0), newStep(d, 'wait'));
+    d = insertStep(d, defaultKey('switch'), newStep(d, 'for_each'));
+    d = insertStep(d, loopKey('each'), newStep(d, 'until'));
+    d = insertStep(d, loopKey('repeat'), newStep(d, 'log'));
+    expect(stepIds(d).slice(4)).toEqual(['switch', 'wait', 'each', 'repeat', 'log']);
+    expect(locate(d, 'log')).toEqual({ key: loopKey('repeat'), index: 0 });
+    // 반복을 자기 본문 안으로는 옮기지 않는다
+    expect(moveStep(d, 'each', loopKey('repeat'), 0)).toBe(d);
+    expect(problemTarget(d, 'stages[0].steps[3].cases[0].steps[0].seconds')).toEqual({ kind: 'step', id: 'wait' });
+    expect(problemTarget(d, 'stages[0].steps[3].default[0].steps[0].steps[0].inputs.message')).toEqual({ kind: 'step', id: 'log' });
+    expect(problemTarget(d, 'stages[0].steps[3].default[0].items')).toEqual({ kind: 'step', id: 'each' });
   });
 });

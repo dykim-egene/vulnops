@@ -14,18 +14,23 @@ import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
 import com.vulnops.platform.workflow.Program.ErrorPolicy;
+import com.vulnops.platform.workflow.Program.ForEach;
 import com.vulnops.platform.workflow.Program.GoTo;
 import com.vulnops.platform.workflow.Program.If;
 import com.vulnops.platform.workflow.Program.Instruction;
 import com.vulnops.platform.workflow.Program.Jump;
+import com.vulnops.platform.workflow.Program.Loop;
 import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.ResultStep;
 import com.vulnops.platform.workflow.Program.Stage;
 import com.vulnops.platform.workflow.Program.Trigger;
 import com.vulnops.platform.workflow.Program.TryEnd;
 import com.vulnops.platform.workflow.Program.TryStart;
+import com.vulnops.platform.workflow.Program.UntilCheck;
+import com.vulnops.platform.workflow.Program.UntilStart;
 import com.vulnops.platform.workflow.Program.UserTask;
 import com.vulnops.platform.workflow.Program.Variable;
+import com.vulnops.platform.workflow.Program.Wait;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -171,6 +176,15 @@ final class WorkflowCompiler {
 
   /** 지금 try 블록 안인지 (단계 이동은 try 밖에서만) */
   private int tryDepth;
+
+  /** 지금 반복(for_each·until) 안인지 (단계 이동은 반복 밖에서만) */
+  private int loopDepth;
+
+  /** wait 방식 (M8.4d-2) */
+  static final Set<String> WAIT_MODES = Set.of("duration", "field", "condition", "event");
+
+  /** 기다리는 최대 시간 (30일) */
+  static final int MAX_WAIT_SECONDS = 30 * 24 * 3600;
 
   /** 값 목록을 구할 스텝 (그 스텝 앞에서 쓸 수 있는 값). null이면 정의 끝 */
   private String at;
@@ -561,6 +575,12 @@ final class WorkflowCompiler {
       case "try" -> {
         return tryStep(path, id, s);
       }
+      case "switch" -> {
+        return switchStep(path, id, s);
+      }
+      case "for_each" -> forEach(path, id, s);
+      case "until" -> until(path, id, s);
+      case "wait" -> waitStep(path, id, s);
       case "go_to_stage" -> {
         String stage = text(s.path("stage"));
         int target = stageTarget(path + ".stage", stage);
@@ -856,6 +876,10 @@ final class WorkflowCompiler {
     if (tryDepth > 0) {
       // try의 오류 처리 범위를 벗어나는 이동은 실행 중 try 상태를 어긋나게 한다
       problem(path, "TRY_STAGE", Msg.of("server.workflow.invalid.tryStage"));
+      return NEXT;
+    }
+    if (loopDepth > 0) {
+      problem(path, "LOOP_STAGE", Msg.of("server.workflow.invalid.loopStage"));
       return NEXT;
     }
     Integer at = stagePositions.get(stage);
@@ -1263,46 +1287,12 @@ final class WorkflowCompiler {
       before.restore(this);
       JsonNode b = list.get(i);
       String p = path + ".branches[" + i + "]";
-      String match = defaulted(b.path("match"), "all");
-      if (!Set.of("all", "any").contains(match)) {
-        invalid(p + ".match", match);
-      }
-      String recordCondition = text(b.path("record_condition"));
-      List<Comparison> comparisons = new ArrayList<>();
-      JsonNode conds = b.path("conditions");
-      if (recordCondition != null) {
-        if (table == null && lookup.tables() != null) {
-          problem(
-              p + ".record_condition",
-              "INVALID_REFERENCE",
-              Msg.of("server.workflow.invalid.reference", "record"));
-        }
-        references(p + ".record_condition", b.path("record_condition"));
-        if (!recordCondition.contains("{{")) {
-          condition(p + ".record_condition", recordCondition, table);
-        }
-      } else if (!conds.isArray() || conds.isEmpty()) {
-        required(p + ".conditions");
-      } else {
-        for (int j = 0; j < conds.size(); j++) {
-          JsonNode c = conds.get(j);
-          String cp = p + ".conditions[" + j + "]";
-          String op = text(c.path("operator"));
-          if (op == null) {
-            required(cp + ".operator");
-          } else if (!OPERATORS.contains(op)) {
-            invalid(cp + ".operator", op);
-          }
-          references(cp, c);
-          comparisons.add(new Comparison(text(c.path("value")), op, text(c.path("compare"))));
-        }
-      }
-      int target = code.size();
+      Branch condition = condition(p, b, code.size());
       allEnd &= steps(p + ".steps", b.path("steps"));
       after.add(scope());
       jumps.add(code.size());
       code.add(null);
-      branches.add(new Branch(match, comparisons, recordCondition, target));
+      branches.add(condition);
     }
     int elseTarget = code.size();
     JsonNode otherwise = s.path("else");
@@ -1316,6 +1306,244 @@ final class WorkflowCompiler {
     }
     code.set(at, new If(id, branches, elseTarget));
     return allEnd;
+  }
+
+  /** if 가지·until의 조건: {@code match}·{@code conditions} 또는 {@code record_condition} */
+  private Branch condition(String p, JsonNode b, int target) {
+    String match = defaulted(b.path("match"), "all");
+    if (!Set.of("all", "any").contains(match)) {
+      invalid(p + ".match", match);
+    }
+    String recordCondition = text(b.path("record_condition"));
+    List<Comparison> comparisons = new ArrayList<>();
+    JsonNode conds = b.path("conditions");
+    if (recordCondition != null) {
+      if (table == null && lookup.tables() != null) {
+        problem(
+            p + ".record_condition",
+            "INVALID_REFERENCE",
+            Msg.of("server.workflow.invalid.reference", "record"));
+      }
+      references(p + ".record_condition", b.path("record_condition"));
+      if (!recordCondition.contains("{{")) {
+        condition(p + ".record_condition", recordCondition, table);
+      }
+    } else if (!conds.isArray() || conds.isEmpty()) {
+      required(p + ".conditions");
+    } else {
+      for (int j = 0; j < conds.size(); j++) {
+        JsonNode c = conds.get(j);
+        String cp = p + ".conditions[" + j + "]";
+        String op = text(c.path("operator"));
+        if (op == null) {
+          required(cp + ".operator");
+        } else if (!OPERATORS.contains(op)) {
+          invalid(cp + ".operator", op);
+        }
+        references(cp, c);
+        comparisons.add(new Comparison(text(c.path("value")), op, text(c.path("compare"))));
+      }
+    }
+    return new Branch(match, comparisons, recordCondition, target);
+  }
+
+  // ------------------------------------------------------------------ 흐름 제어 (M8.4d-2)
+
+  /** {@code switch}: 값이 같은 첫 case로, 없으면 default로. if와 같은 명령으로 펼친다(출력 branch = case 순서 또는 else) */
+  private boolean switchStep(String path, String id, JsonNode s) {
+    String value = text(s.path("value"));
+    if (value == null) {
+      required(path + ".value");
+    } else {
+      references(path + ".value", s.path("value"));
+    }
+    JsonNode list = s.path("cases");
+    if (!list.isArray() || list.isEmpty()) {
+      required(path + ".cases");
+      return false;
+    }
+    int at = code.size();
+    code.add(null);
+    if (id != null) {
+      outputs.put(id, Set.of("branch"));
+      kinds.put(id, "if");
+    }
+    List<Integer> jumps = new ArrayList<>();
+    List<Branch> branches = new ArrayList<>();
+    boolean allEnd = true;
+    Scope before = scope();
+    Scope after = scope();
+    for (int i = 0; i < list.size(); i++) {
+      before.restore(this);
+      JsonNode c = list.get(i);
+      String p = path + ".cases[" + i + "]";
+      if (!c.has("equals")) {
+        required(p + ".equals");
+      }
+      references(p + ".equals", c.path("equals"));
+      int target = code.size();
+      allEnd &= steps(p + ".steps", c.path("steps"));
+      after.add(scope());
+      jumps.add(code.size());
+      code.add(null);
+      branches.add(
+          new Branch(
+              "all", List.of(new Comparison(value, "=", text(c.path("equals")))), null, target));
+    }
+    int elseTarget = code.size();
+    JsonNode otherwise = s.path("default");
+    before.restore(this);
+    allEnd &= steps(path + ".default", otherwise) && otherwise.isArray() && !otherwise.isEmpty();
+    after.add(scope());
+    after.restore(this);
+    int end = code.size();
+    for (int j : jumps) {
+      code.set(j, new Jump(end));
+    }
+    code.set(at, new If(id, branches, elseTarget));
+    return allEnd;
+  }
+
+  /**
+   * {@code for_each}: 목록(조회 결과의 sys_ids 등)을 하나씩. 본문에서 {@code steps.{id}.item}·{@code index}, 끝나면
+   * {@code count}. 본문의 출력은 반복 뒤에도 마지막 회차 값으로 남는다
+   */
+  private void forEach(String path, String id, JsonNode s) {
+    String items = text(s.path("items"));
+    String reference = null;
+    if (items == null) {
+      required(path + ".items");
+    } else if (!PLACEHOLDER.matcher(items).matches()) {
+      invalid(path + ".items", items);
+    } else {
+      references(path + ".items", s.path("items"));
+      // 조회 결과의 sys_ids면 항목은 그 테이블의 참조
+      String[] parts = PLACEHOLDER.matcher(items).replaceAll("$1").split("\\.");
+      if (parts.length == 3 && "steps".equals(parts[0]) && "sys_ids".equals(parts[2])) {
+        reference = lookupTables.get(parts[1]);
+      }
+    }
+    JsonNode body = s.path("steps");
+    if (!body.isArray() || body.isEmpty()) {
+      required(path + ".steps");
+      return;
+    }
+    int start = code.size();
+    code.add(null);
+    if (id != null) {
+      outputs.put(id, Set.of("item", "index", "count"));
+      kinds.put(id, "for_each");
+      typedOutputs.put(
+          id,
+          List.of(
+              new Value("item", reference == null ? "string" : "reference", null, reference),
+              new Value("index", "integer", null, null),
+              new Value("count", "integer", null, null)));
+    }
+    loopDepth++;
+    steps(path + ".steps", body);
+    loopDepth--;
+    code.add(new Loop(id, start));
+    code.set(start, new ForEach(id, items, code.size()));
+  }
+
+  /** {@code until}: 본문을 실행한 뒤 조건에 맞을 때까지 되풀이 (최대 100회). 출력 {@code count} */
+  private void until(String path, String id, JsonNode s) {
+    JsonNode body = s.path("steps");
+    if (!body.isArray() || body.isEmpty()) {
+      required(path + ".steps");
+      return;
+    }
+    code.add(new UntilStart(id));
+    int start = code.size();
+    if (id != null) {
+      outputs.put(id, Set.of("count"));
+      kinds.put(id, "until");
+      typedOutputs.put(id, List.of(new Value("count", "integer", null, null)));
+    }
+    loopDepth++;
+    steps(path + ".steps", body);
+    loopDepth--;
+    // 조건은 본문의 출력을 쓸 수 있다
+    code.add(new UntilCheck(id, condition(path, s, NEXT), start));
+  }
+
+  /** {@code wait} (P-13 §8): 시간·날짜 필드·레코드 조건·이벤트. 조건·이벤트는 최대 시간이 필요하다 */
+  private void waitStep(String path, String id, JsonNode s) {
+    String mode = text(s.path("mode"));
+    int seconds = 0;
+    int timeout = 0;
+    String field = null;
+    String condition = null;
+    String event = null;
+    if (mode == null) {
+      required(path + ".mode");
+    } else if (!WAIT_MODES.contains(mode)) {
+      invalid(path + ".mode", mode);
+    } else {
+      switch (mode) {
+        case "duration" -> seconds = seconds(path + ".seconds", s.path("seconds"), true);
+        case "field" -> {
+          field = text(s.path("field"));
+          needsTable(path + ".field");
+          if (field == null) {
+            required(path + ".field");
+          } else if (table != null) {
+            FieldMeta f = table.activeField(field).orElse(null);
+            if (f == null
+                || (f.type() != com.vulnops.platform.dictionary.FieldType.DATE_TIME
+                    && f.type() != com.vulnops.platform.dictionary.FieldType.DATE)) {
+              problem(
+                  path + ".field",
+                  "UNKNOWN_FIELD",
+                  Msg.of("server.workflow.invalid.field", field, table.name()));
+            }
+          }
+        }
+        case "condition" -> {
+          condition = text(s.path("condition"));
+          needsTable(path + ".condition");
+          if (condition == null) {
+            required(path + ".condition");
+          } else {
+            condition(path + ".condition", condition, table);
+          }
+          timeout = seconds(path + ".timeout", s.path("timeout"), true);
+        }
+        default -> {
+          event = text(s.path("event"));
+          needsTable(path + ".event");
+          if (event == null) {
+            required(path + ".event");
+          } else if (lookup.events() != null && !lookup.events().contains(event)) {
+            problem(
+                path + ".event", "UNKNOWN_EVENT", Msg.of("server.workflow.invalid.event", event));
+          }
+          timeout = seconds(path + ".timeout", s.path("timeout"), true);
+        }
+      }
+    }
+    if (id != null) {
+      outputs.put(id, Set.of("timed_out"));
+      kinds.put(id, "wait");
+      typedOutputs.put(id, List.of(new Value("timed_out", "boolean", null, null)));
+    }
+    code.add(new Wait(id, mode, seconds, field, condition, event, timeout));
+  }
+
+  /** 초 (1초 ~ 30일) */
+  private int seconds(String path, JsonNode n, boolean mandatory) {
+    if (n.isMissingNode() || n.isNull()) {
+      if (mandatory) {
+        required(path);
+      }
+      return 0;
+    }
+    if (!n.isIntegralNumber() || n.asInt() < 1 || n.asInt() > MAX_WAIT_SECONDS) {
+      invalid(path, n.asString(""));
+      return 0;
+    }
+    return n.asInt();
   }
 
   /** 지금 위치에서 쓸 수 있는 스텝 출력 (if 가지마다 따로 둔다) */
