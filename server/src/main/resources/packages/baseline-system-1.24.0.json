@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.23.0",
+    "version" : "1.24.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:4f705f1026156461656cf40ee785cb961789d3f08cb6e6121d16231e9d696f33"
+    "checksum" : "sha256:5a928877c423390a18319a14e43d3c746f8f32778bea68b4800bdc3c6d7849b0"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -6201,6 +6201,55 @@
         "mandatory" : false,
         "default" : null,
         "example" : "1"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a2721c-b47c-73d3-a733-8be0c0dced99",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "workflow.run.error",
+      "description" : "Sent to workflow admins when a workflow run stops with an error it did not handle",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : "sys_workflow_run",
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : true,
+      "template" : null,
+      "subject" : "Workflow error: ${var.workflow}",
+      "body" : "<p>The workflow ${var.workflow} stopped because of an error it did not handle.</p><p>Step: ${var.step}</p><p>${var.error}</p>",
+      "variables" : [ {
+        "name" : "workflow",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Vulnerability triage"
+      }, {
+        "name" : "step",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "notify_owner"
+      }, {
+        "name" : "error",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "REST call returned HTTP 500"
       } ]
     }
   } ]

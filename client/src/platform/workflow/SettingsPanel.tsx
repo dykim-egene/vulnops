@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { queryValues } from '../../api/table';
+import { DEFAULT_DATE_SETTINGS } from '../../shared/format/datetime';
+import { CodeEditorField } from '../fields/CodeEditorField';
+import type { FieldInfo } from '../../api/ui';
 import {
   ACTIONS,
   FREQUENCIES,
@@ -9,7 +14,10 @@ import {
   VARIABLE_TYPES,
   APPROVAL_RESULTS,
   ASSIGNEE_TYPES,
+  ERROR_MODES,
+  LOG_LEVELS,
   PICKS,
+  type ErrorPolicy,
   type ActionName,
   type ActionStep,
   type ApprovalResultName,
@@ -299,6 +307,7 @@ function StepSettings(p: PanelProps & { id: string }) {
       {step.type === 'if' && <IfSettings {...p} step={step} change={change} />}
       {step.type === 'user_task' && <UserTaskSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'approval' && <ApprovalSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'try' && <p className={styles.muted}>{t('workflow.try.hint')}</p>}
       {step.type === 'go_to_stage' && (
         <StageSelect
           label={t('workflow.goToStage.stage')}
@@ -396,6 +405,7 @@ function ActionSettings({ step, change, workflowId, definition }: StepProps<Acti
   const setInputs = (patch: Partial<ActionStep['inputs']>) => change((s) => ({ ...(s as ActionStep), inputs: { ...inputs, ...patch } }));
   const lookup = step.action === 'lookup_record' || step.action === 'lookup_records';
   const target = step.action === 'update_record' || step.action === 'delete_record';
+  const record = lookup || target || step.action === 'create_record';
   const picker = { workflowId, definition, step: step.id };
   return (
     <>
@@ -417,16 +427,23 @@ function ActionSettings({ step, change, workflowId, definition }: StepProps<Acti
           ))}
         </select>
       </label>
-      <label>
-        {t('workflow.field.table')}
-        <input value={inputs.table ?? ''} onChange={(e) => setInputs({ table: e.target.value || undefined })} />
-        {target && <span className={styles.muted}>{t('workflow.action.targetHint')}</span>}
-      </label>
+      {record && (
+        <label>
+          {t('workflow.field.table')}
+          <input value={inputs.table ?? ''} onChange={(e) => setInputs({ table: e.target.value || undefined })} />
+          {target && <span className={styles.muted}>{t('workflow.action.targetHint')}</span>}
+        </label>
+      )}
       {target && (
         <ValueInput label={t('workflow.action.sysId')} value={inputs.sys_id} onChange={(v) => setInputs({ sys_id: v || undefined })} {...picker} />
       )}
       {lookup && (
-        <ValueInput label={t('workflow.action.query')} value={inputs.query} onChange={(v) => setInputs({ query: v || undefined })} {...picker} />
+        <ValueInput
+          label={t('workflow.action.query')}
+          value={typeof inputs.query === 'string' ? inputs.query : undefined}
+          onChange={(v) => setInputs({ query: v || undefined })}
+          {...picker}
+        />
       )}
       {step.action === 'lookup_records' && (
         <label>
@@ -447,6 +464,69 @@ function ActionSettings({ step, change, workflowId, definition }: StepProps<Acti
       {(step.action === 'create_record' || step.action === 'update_record') && (
         <ValuesEditor legend={t('workflow.action.values')} values={inputs.values} onChange={(v) => setInputs({ values: v ?? {} })} picker={picker} />
       )}
+      {step.action === 'script' && <ScriptInputs inputs={inputs} setInputs={setInputs} picker={picker} />}
+      {step.action === 'rest' && <RestInputs inputs={inputs} setInputs={setInputs} picker={picker} />}
+      {step.action === 'send_notification' && <NotificationInputs inputs={inputs} setInputs={setInputs} picker={picker} />}
+      {step.action === 'fire_event' && (
+        <>
+          <NameInput label={t('workflow.action.event')} table="sysevent_register" value={inputs.event} onChange={(event) => setInputs({ event })} />
+          <ValueInput label={t('workflow.action.parm1')} value={inputs.parm1} onChange={(v) => setInputs({ parm1: v || undefined })} {...picker} />
+          <ValueInput label={t('workflow.action.parm2')} value={inputs.parm2} onChange={(v) => setInputs({ parm2: v || undefined })} {...picker} />
+        </>
+      )}
+      {step.action === 'set_variable' && (
+        <ValuesEditor
+          legend={t('workflow.action.variables')}
+          keyLabel={t('workflow.action.variable')}
+          values={inputs.values}
+          onChange={(v) => setInputs({ values: v ?? {} })}
+          picker={picker}
+        />
+      )}
+      {step.action === 'log' && (
+        <>
+          <label>
+            {t('workflow.action.level')}
+            <select value={inputs.level ?? 'info'} onChange={(e) => setInputs({ level: e.target.value as (typeof LOG_LEVELS)[number] })}>
+              {LOG_LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ValueInput label={t('workflow.action.message')} value={inputs.message} onChange={(v) => setInputs({ message: v })} {...picker} />
+        </>
+      )}
+      {step.action === 'assign' && (
+        <>
+          <AssigneeEditor
+            legend={t('workflow.assignee.legend')}
+            value={inputs.assignee}
+            onChange={(assignee) => setInputs({ assignee })}
+            task
+            noManual
+            picker={picker}
+          />
+          <label>
+            {t('workflow.action.userField')}
+            <input placeholder="assigned_to" value={inputs.user_field ?? ''} onChange={(e) => setInputs({ user_field: e.target.value || undefined })} />
+          </label>
+          <label>
+            {t('workflow.action.groupField')}
+            <input
+              placeholder="assignment_group"
+              value={inputs.group_field ?? ''}
+              onChange={(e) => setInputs({ group_field: e.target.value || undefined })}
+            />
+          </label>
+        </>
+      )}
+      <ErrorPolicyEditor
+        value={step.on_error}
+        rest={step.action === 'rest'}
+        onChange={(on_error) => change((s) => ({ ...(s as ActionStep), on_error }))}
+      />
       <label className={styles.row}>
         <input
           type="checkbox"
@@ -600,11 +680,14 @@ interface Picker {
  */
 function ValuesEditor({
   legend,
+  keyLabel,
   values: initial,
   onChange,
   picker,
 }: {
   legend: string;
+  /** 왼쪽 칸 이름 (기본: 필드) */
+  keyLabel?: string;
   values: Record<string, string> | undefined;
   onChange: (values: Record<string, string> | undefined) => void;
   picker: Picker;
@@ -622,8 +705,8 @@ function ValuesEditor({
       {values.map(([field, value], i) => (
         <div key={i} className={styles.row}>
           <input
-            aria-label={t('workflow.action.field')}
-            placeholder={t('workflow.action.field')}
+            aria-label={keyLabel ?? t('workflow.action.field')}
+            placeholder={keyLabel ?? t('workflow.action.field')}
             value={field}
             onChange={(e) => setValues(values.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))}
           />
@@ -694,15 +777,23 @@ function AssigneeEditor({
   value,
   onChange,
   task,
+  noManual,
+  picker,
 }: {
   legend: string;
   value: Assignee | undefined;
   onChange: (a: Assignee) => void;
   task: boolean;
+  /** 담당자 지정 액션: 사람이 고르는 방식은 없다 */
+  noManual?: boolean;
+  /** 있으면 '앞 스텝의 값' 방식에서 값 선택기를 쓴다 */
+  picker?: Picker;
 }) {
   const a: Assignee = value ?? { type: task ? 'group' : 'user' };
   const set = (patch: Partial<Assignee>) => onChange({ ...a, ...patch });
-  const types = task ? ASSIGNEE_TYPES : ASSIGNEE_TYPES.filter((x) => x !== 'rule' && x !== 'manual');
+  const types = (task ? ASSIGNEE_TYPES : ASSIGNEE_TYPES.filter((x) => x !== 'rule' && x !== 'manual')).filter(
+    (x) => !(noManual && x === 'manual') && (x !== 'value' || picker),
+  );
   const needsValue = a.type !== 'rule' && a.type !== 'manual';
   return (
     <fieldset>
@@ -719,10 +810,14 @@ function AssigneeEditor({
       </label>
       {needsValue && (
         <>
-          <label>
-            {t('workflow.assignee.value')}
-            <input value={a.value ?? ''} onChange={(e) => set({ value: e.target.value || undefined })} />
-          </label>
+          {a.type === 'value' && picker ? (
+            <ValueInput label={t('workflow.assignee.value')} value={a.value} onChange={(v) => set({ value: v || undefined })} {...picker} />
+          ) : (
+            <label>
+              {t('workflow.assignee.value')}
+              <input value={a.value ?? ''} onChange={(e) => set({ value: e.target.value || undefined })} />
+            </label>
+          )}
           <span className={styles.muted}>{t(ASSIGNEE_HINTS[a.type])}</span>
         </>
       )}
@@ -754,6 +849,7 @@ const ASSIGNEE_LABELS: Record<AssigneeType, MessageKey> = {
   field: 'workflow.assignee.type.field',
   role: 'workflow.assignee.type.role',
   rule: 'workflow.assignee.type.rule',
+  value: 'workflow.assignee.type.value',
   manual: 'workflow.assignee.type.manual',
 };
 
@@ -763,6 +859,7 @@ const ASSIGNEE_HINTS: Record<AssigneeType, MessageKey> = {
   field: 'workflow.assignee.hint.field',
   role: 'workflow.assignee.hint.role',
   rule: 'workflow.assignee.hint.group',
+  value: 'workflow.assignee.hint.value',
   manual: 'workflow.assignee.hint.group',
 };
 
@@ -967,5 +1064,292 @@ function ApprovalSettings({ step, change, workflowId, definition }: StepProps<Ap
         );
       })}
     </>
+  );
+}
+
+type Inputs = ActionStep['inputs'];
+interface InputsProps {
+  inputs: Inputs;
+  setInputs: (patch: Partial<Inputs>) => void;
+  picker: Picker;
+}
+
+const SCRIPT_FIELD: FieldInfo = {
+  label: 'Script',
+  type: 'script',
+  mandatory: true,
+  read_only: false,
+  max_length: null,
+  choices: null,
+  reference: null,
+  reference_display: null,
+  attributes: { script_api: 'workflow' },
+  default_value: null,
+  auto_number: false,
+  can_read: true,
+  can_write: true,
+};
+
+/** 스크립트 스텝 (P-13 §7.1): 입력 값은 값 선택기로, 스크립트 안에서는 {{…}} 대신 inputs를 쓴다 */
+function ScriptInputs({ inputs, setInputs, picker }: InputsProps) {
+  const id = useId();
+  return (
+    <>
+      <ValuesEditor
+        legend={t('workflow.script.inputs')}
+        keyLabel={t('workflow.script.inputName')}
+        values={inputs.inputs}
+        onChange={(v) => setInputs({ inputs: v ?? {} })}
+        picker={picker}
+      />
+      <label>
+        {t('workflow.script.outputs')}
+        <input value={(inputs.outputs ?? []).join(', ')} onChange={(e) => setInputs({ outputs: list(e.target.value) })} />
+        <span className={styles.muted}>{t('workflow.script.outputsHint')}</span>
+      </label>
+      <label htmlFor={id}>{t('workflow.script.script')}</label>
+      <div className={styles.editor}>
+        <CodeEditorField
+          id={id}
+          name="script"
+          info={{ ...SCRIPT_FIELD, label: t('workflow.script.script') }}
+          value={inputs.script ?? ''}
+          display=""
+          readOnly={false}
+          mandatory
+          invalid={false}
+          values={{}}
+          dates={DEFAULT_DATE_SETTINGS}
+          onChange={(v) => setInputs({ script: typeof v === 'string' ? v : '' })}
+        />
+      </div>
+      <span className={styles.muted}>{t('workflow.script.hint')}</span>
+      <label>
+        {t('workflow.script.timeout')}
+        <input
+          type="number"
+          min={1}
+          max={60}
+          placeholder="10"
+          value={inputs.timeout ?? ''}
+          onChange={(e) => setInputs({ timeout: e.target.value ? Number(e.target.value) : undefined })}
+        />
+      </label>
+    </>
+  );
+}
+
+/** REST 스텝: 등록한 REST 메시지의 함수를 부른다 (허용 호스트·자격증명은 REST 메시지 설정) */
+function RestInputs({ inputs, setInputs, picker }: InputsProps) {
+  const query = typeof inputs.query === 'object' ? inputs.query : undefined;
+  return (
+    <>
+      <label>
+        {t('workflow.rest.api')}
+        <input placeholder="global.TicketApi" value={inputs.api ?? ''} onChange={(e) => setInputs({ api: e.target.value })} />
+      </label>
+      <label>
+        {t('workflow.rest.function')}
+        <input value={inputs.function ?? ''} onChange={(e) => setInputs({ function: e.target.value })} />
+      </label>
+      <ValuesEditor
+        legend={t('workflow.rest.params')}
+        keyLabel={t('workflow.rest.name')}
+        values={inputs.params}
+        onChange={(v) => setInputs({ params: v })}
+        picker={picker}
+      />
+      <ValuesEditor
+        legend={t('workflow.rest.query')}
+        keyLabel={t('workflow.rest.name')}
+        values={query}
+        onChange={(v) => setInputs({ query: v })}
+        picker={picker}
+      />
+      <ValuesEditor
+        legend={t('workflow.rest.headers')}
+        keyLabel={t('workflow.rest.name')}
+        values={inputs.headers}
+        onChange={(v) => setInputs({ headers: v })}
+        picker={picker}
+      />
+      <ValueInput label={t('workflow.rest.body')} value={inputs.body} onChange={(v) => setInputs({ body: v || undefined })} {...picker} />
+      <KeyTextEditor
+        legend={t('workflow.rest.extract')}
+        keyLabel={t('workflow.rest.valueName')}
+        valueLabel={t('workflow.rest.pointer')}
+        values={inputs.extract}
+        onChange={(extract) => setInputs({ extract })}
+      />
+      <label className={styles.row}>
+        <input type="checkbox" checked={inputs.retry_safe ?? false} onChange={(e) => setInputs({ retry_safe: e.target.checked || undefined })} />
+        {t('workflow.rest.retrySafe')}
+      </label>
+      <span className={styles.muted}>{t('workflow.rest.retrySafeHint')}</span>
+    </>
+  );
+}
+
+function NotificationInputs({ inputs, setInputs, picker }: InputsProps) {
+  return (
+    <>
+      <NameInput
+        label={t('workflow.notify.notification')}
+        table="sysevent_email_action"
+        query="send_when=called^active=true"
+        value={inputs.notification}
+        onChange={(notification) => setInputs({ notification })}
+      />
+      <ValueInput
+        label={t('workflow.notify.users')}
+        value={(inputs.users ?? []).join(', ')}
+        onChange={(v) => setInputs({ users: list(v) })}
+        {...picker}
+      />
+      <ValueInput
+        label={t('workflow.notify.groups')}
+        value={(inputs.groups ?? []).join(', ')}
+        onChange={(v) => setInputs({ groups: list(v) })}
+        {...picker}
+      />
+      <span className={styles.muted}>{t('workflow.notify.hint')}</span>
+      <ValuesEditor
+        legend={t('workflow.notify.variables')}
+        keyLabel={t('workflow.notify.variable')}
+        values={inputs.variables}
+        onChange={(v) => setInputs({ variables: v })}
+        picker={picker}
+      />
+    </>
+  );
+}
+
+/** 이름 입력 + 그 테이블의 이름 목록 (알림·이벤트) */
+function NameInput({
+  label,
+  table,
+  query,
+  value,
+  onChange,
+}: {
+  label: string;
+  table: string;
+  query?: string;
+  value: string | undefined;
+  onChange: (v: string) => void;
+}) {
+  const listId = useId();
+  const names = useQuery({
+    queryKey: ['table', table, query ?? '', ['name']],
+    queryFn: () => queryValues(table, { query: `${query ? `${query}^` : ''}ORDERBYname`, fields: ['name'], limit: 200 }),
+    staleTime: 60_000,
+  });
+  return (
+    <label>
+      {label}
+      <input list={listId} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+      <datalist id={listId}>
+        {(names.data?.rows ?? []).map((r) => (
+          <option key={String(r.name)} value={String(r.name)} />
+        ))}
+      </datalist>
+    </label>
+  );
+}
+
+/** 이름 → 글자 (값 선택기 없음) */
+function KeyTextEditor({
+  legend,
+  keyLabel,
+  valueLabel,
+  values,
+  onChange,
+}: {
+  legend: string;
+  keyLabel: string;
+  valueLabel: string;
+  values: Record<string, string> | undefined;
+  onChange: (v: Record<string, string> | undefined) => void;
+}) {
+  const [rows, setRows] = useState<[string, string][]>(() => Object.entries(values ?? {}));
+  const set = (next: [string, string][]) => {
+    setRows(next);
+    const kept = next.filter(([k]) => k.trim());
+    onChange(kept.length ? Object.fromEntries(kept) : undefined);
+  };
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      {rows.map(([k, v], i) => (
+        <div key={i} className={styles.row}>
+          <input aria-label={keyLabel} placeholder={keyLabel} value={k} onChange={(e) => set(rows.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} />
+          <input aria-label={valueLabel} placeholder="/id" value={v} onChange={(e) => set(rows.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} />
+          <button type="button" aria-label={t('workflow.remove')} onClick={() => set(rows.filter((_, j) => j !== i))}>
+            ×
+          </button>
+        </div>
+      ))}
+      <button type="button" onClick={() => set([...rows, ['', '']])}>
+        {t('workflow.action.addValue')}
+      </button>
+    </fieldset>
+  );
+}
+
+const ERROR_LABELS: Record<ErrorPolicy['action'], MessageKey> = {
+  stop: 'workflow.onError.stop',
+  continue: 'workflow.onError.continue',
+  retry: 'workflow.onError.retry',
+};
+
+/** 오류 처리 (P-13 §7.3): 멈춤(try가 있으면 catch로), 계속(출력 error), 재시도 */
+function ErrorPolicyEditor({ value, rest, onChange }: { value: ErrorPolicy | undefined; rest: boolean; onChange: (v: ErrorPolicy | undefined) => void }) {
+  const mode = value?.action ?? 'stop';
+  return (
+    <fieldset>
+      <legend>{t('workflow.onError.legend')}</legend>
+      <label>
+        {t('workflow.onError.action')}
+        <select
+          value={mode}
+          onChange={(e) => {
+            const action = e.target.value as ErrorPolicy['action'];
+            onChange(action === 'stop' ? undefined : action === 'retry' ? { action, attempts: 3, interval: 60 } : { action });
+          }}
+        >
+          {ERROR_MODES.map((m) => (
+            <option key={m} value={m}>
+              {t(ERROR_LABELS[m])}
+            </option>
+          ))}
+        </select>
+      </label>
+      {mode === 'retry' && value && (
+        <>
+          <label>
+            {t('workflow.onError.attempts')}
+            <input
+              type="number"
+              min={2}
+              max={5}
+              value={value.attempts ?? 3}
+              onChange={(e) => onChange({ ...value, attempts: Number(e.target.value) })}
+            />
+          </label>
+          <label>
+            {t('workflow.onError.interval')}
+            <input
+              type="number"
+              min={10}
+              max={3600}
+              value={value.interval ?? 60}
+              onChange={(e) => onChange({ ...value, interval: Number(e.target.value) })}
+            />
+          </label>
+          {rest && <span className={styles.muted}>{t('workflow.rest.retrySafeHint')}</span>}
+        </>
+      )}
+      {mode === 'continue' && <span className={styles.muted}>{t('workflow.onError.continueHint')}</span>}
+    </fieldset>
   );
 }

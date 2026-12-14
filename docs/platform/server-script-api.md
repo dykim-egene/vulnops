@@ -138,6 +138,20 @@ response.setBody({ number: r.getValue('number'), state: r.getValue('state') }); 
 - 트랜잭션은 레코드 엔진 호출마다 커밋 (요청 단위 원자성 없음).
 - 구문 검사 type: `rest_operation` (`POST /api/v1/script/validate`).
 
+## 워크플로우 스크립트 스텝 (P-13 §7.1, M8.4d-1)
+```js
+// 함수 본문. inputs = 스텝 설정의 입력({{…}} 치환 후, 읽기 전용), outputs = 다음 스텝에 남길 값
+var gr = new Record('sys_user');
+gr.addQuery('user_name', inputs.requester);
+gr.query();
+outputs.manager = gr.next() ? String(gr.getValue('manager')) : null;
+outputs.score = include('RiskScore').calc(inputs.severity);   // Script Include는 include()로
+```
+- 실행 사용자(워크플로우 `run_as` 또는 시작한 사용자) 권한으로 실행하고 ACL·BR이 그대로 적용된다
+- 스텝 설정에 선언한 `outputs` 이름만 남는다. 기본 10초, 최대 60초
+- `RestMessage`는 실행하지 않고 `haveError()=true`, 오류 코드 `NOT_ALLOWED`를 돌려준다. 외부 호출은 REST 스텝을 쓴다
+- 스크립트 글에 `{{…}}`를 쓸 수 없다. 값은 입력으로 넘긴다
+
 ## RestMessage (Outbound, M7.3 — P-10 §6)
 ```js
 const res = new RestMessage('x_vuln.NvdApi', 'getCve')   // sys_rest_message scope.name + 함수 이름

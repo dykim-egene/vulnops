@@ -9,8 +9,35 @@ export const IF_RUNNING = ['skip', 'restart', 'parallel'] as const;
 export const SOURCES = ['all', 'ui', 'api'] as const;
 export const VARIABLE_TYPES = ['string', 'integer', 'boolean', 'reference'] as const;
 export const OPERATORS = ['=', '!=', '>', '>=', '<', '<=', 'empty', 'not_empty', 'contains'] as const;
-export type ActionName = 'lookup_record' | 'lookup_records' | 'create_record' | 'update_record' | 'delete_record';
-export const ACTIONS: ActionName[] = ['lookup_record', 'lookup_records', 'create_record', 'update_record', 'delete_record'];
+export type ActionName =
+  | 'lookup_record'
+  | 'lookup_records'
+  | 'create_record'
+  | 'update_record'
+  | 'delete_record'
+  | 'script'
+  | 'rest'
+  | 'send_notification'
+  | 'fire_event'
+  | 'set_variable'
+  | 'log'
+  | 'assign';
+export const ACTIONS: ActionName[] = [
+  'lookup_record',
+  'lookup_records',
+  'create_record',
+  'update_record',
+  'delete_record',
+  'assign',
+  'set_variable',
+  'send_notification',
+  'fire_event',
+  'rest',
+  'script',
+  'log',
+];
+export const LOG_LEVELS = ['info', 'warn', 'error'] as const;
+export const ERROR_MODES = ['stop', 'continue', 'retry'] as const;
 
 export interface WorkflowTrigger {
   type: TriggerType;
@@ -45,10 +72,48 @@ export interface Branch {
 
 export interface ActionInputs {
   table?: string;
-  query?: string;
+  /** 레코드 조회는 Encoded Query, REST는 쿼리 변수 */
+  query?: string | Record<string, string>;
   limit?: number;
   sys_id?: string;
   values?: Record<string, string>;
+  /** 스크립트: 입력 값, 출력 이름, 시간 상한(초) */
+  script?: string;
+  inputs?: Record<string, string>;
+  outputs?: string[];
+  timeout?: number;
+  /** REST: `scope.메시지` + 함수, 경로·쿼리·헤더 변수, 본문, 응답 값 추출(JSON pointer) */
+  api?: string;
+  function?: string;
+  params?: Record<string, string>;
+  headers?: Record<string, string>;
+  body?: string;
+  extract?: Record<string, string>;
+  retry_safe?: boolean;
+  /** 알림 */
+  notification?: string;
+  users?: string[];
+  groups?: string[];
+  variables?: Record<string, string>;
+  /** 이벤트 */
+  event?: string;
+  parm1?: string;
+  parm2?: string;
+  /** 로그 */
+  level?: (typeof LOG_LEVELS)[number];
+  message?: string;
+  /** 담당자 지정 */
+  assignee?: Assignee;
+  user_field?: string;
+  group_field?: string;
+}
+
+/** 오류 처리 (P-13 §7.3) */
+export interface ErrorPolicy {
+  action: (typeof ERROR_MODES)[number];
+  attempts?: number;
+  /** 초 */
+  interval?: number;
 }
 
 export interface ActionStep {
@@ -57,6 +122,15 @@ export interface ActionStep {
   action: ActionName;
   inputs: ActionInputs;
   run_as_system?: boolean;
+  on_error?: ErrorPolicy;
+}
+
+/** 오류를 받는 묶음: steps에서 처리하지 못한 오류가 나면 catch로 */
+export interface TryStep {
+  id: string;
+  type: 'try';
+  steps: Step[];
+  catch?: Step[];
 }
 
 export interface IfStep {
@@ -72,7 +146,7 @@ export interface EndStep {
   state?: 'completed' | 'cancelled';
 }
 
-export const ASSIGNEE_TYPES = ['user', 'group', 'field', 'role', 'rule', 'manual'] as const;
+export const ASSIGNEE_TYPES = ['user', 'group', 'field', 'role', 'rule', 'value', 'manual'] as const;
 export type AssigneeType = (typeof ASSIGNEE_TYPES)[number];
 export const PICKS = ['group', 'least_busy'] as const;
 
@@ -131,7 +205,7 @@ export interface GoToStageStep {
   stage: string;
 }
 
-export type Step = ActionStep | IfStep | EndStep | UserTaskStep | ApprovalStep | GoToStageStep;
+export type Step = ActionStep | IfStep | EndStep | UserTaskStep | ApprovalStep | GoToStageStep | TryStep;
 
 export interface Stage {
   id: string;

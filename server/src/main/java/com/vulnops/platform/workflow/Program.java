@@ -157,9 +157,34 @@ record Program(
 
   /**
    * @param inputs 치환 전 입력
+   * @param onError 스텝이 실패했을 때 (P-13 §7.3)
    */
-  record Action(String id, String action, JsonNode inputs, boolean runAsSystem)
+  record Action(String id, String action, JsonNode inputs, boolean runAsSystem, ErrorPolicy onError)
       implements Instruction {}
+
+  /**
+   * 스텝 오류 처리 (P-13 §7.3, M8.4d-1)
+   *
+   * @param mode {@code stop}(기본) / {@code continue}(출력 {@code error}에 이유를 담고 계속) / {@code retry}
+   * @param attempts 재시도를 포함한 최대 시도 횟수 (retry)
+   * @param intervalSeconds 재시도 간격 (retry)
+   */
+  record ErrorPolicy(String mode, int attempts, int intervalSeconds) {
+    static final String STOP = "stop";
+    static final String CONTINUE = "continue";
+    static final String RETRY = "retry";
+    static final ErrorPolicy DEFAULT = new ErrorPolicy(STOP, 1, 0);
+  }
+
+  /**
+   * {@code try} 블록 시작: 안의 스텝이 처리하지 못한 오류를 내면 {@code catchTarget}으로 간다 (P-13 §7.3)
+   *
+   * @param catchTarget 오류가 났을 때 갈 위치 ({@code catch} 스텝의 시작)
+   */
+  record TryStart(String id, int catchTarget) implements Instruction {}
+
+  /** {@code try} 블록 끝: 오류 없이 지나면 {@code catch}를 건너뛴다 */
+  record TryEnd(String id, int target) implements Instruction {}
 
   /**
    * @param branches 순서대로 검사해 맞는 첫 가지로 간다

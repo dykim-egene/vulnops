@@ -23,7 +23,9 @@ public enum ScriptKind {
   /** 예약 작업 (P-12 §A.5): 인자 없는 함수 본문 */
   SCHEDULED_JOB("(function () {", "\n})"),
   /** 이벤트 스크립트 액션 (P-12 §A.7): 함수 본문, 인자 event·current */
-  SCRIPT_ACTION("(function (event, current) {", "\n})");
+  SCRIPT_ACTION("(function (event, current) {", "\n})"),
+  /** 워크플로우 스크립트 스텝 (P-13 §7.1): 함수 본문, 인자 inputs(읽기 전용)·outputs */
+  WORKFLOW_SCRIPT("(function (inputs, outputs) {", "\n})");
 
   private final String prefix;
   private final String suffix;

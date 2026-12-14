@@ -13,6 +13,7 @@ import com.vulnops.platform.workflow.Program.Approval;
 import com.vulnops.platform.workflow.Program.Branch;
 import com.vulnops.platform.workflow.Program.Comparison;
 import com.vulnops.platform.workflow.Program.End;
+import com.vulnops.platform.workflow.Program.ErrorPolicy;
 import com.vulnops.platform.workflow.Program.GoTo;
 import com.vulnops.platform.workflow.Program.If;
 import com.vulnops.platform.workflow.Program.Instruction;
@@ -21,6 +22,8 @@ import com.vulnops.platform.workflow.Program.Outcome;
 import com.vulnops.platform.workflow.Program.ResultStep;
 import com.vulnops.platform.workflow.Program.Stage;
 import com.vulnops.platform.workflow.Program.Trigger;
+import com.vulnops.platform.workflow.Program.TryEnd;
+import com.vulnops.platform.workflow.Program.TryStart;
 import com.vulnops.platform.workflow.Program.UserTask;
 import com.vulnops.platform.workflow.Program.Variable;
 import java.util.ArrayList;
@@ -53,16 +56,33 @@ final class WorkflowCompiler {
    * @param tables null이면 딕셔너리 검사를 하지 않는다
    * @param roles 있는 Role 이름. null이면 검사하지 않는다
    */
+  /**
+   * @param notifications 호출형 알림 이름 (null이면 검사하지 않는다)
+   * @param events 등록된 이벤트 이름 (null이면 검사하지 않는다)
+   * @param restMethods {@code 메시지#함수} → HTTP 메서드 (null이면 검사하지 않는다)
+   */
   record Lookup(
       Function<String, TableMeta> tables,
       Set<String> roles,
       Set<String> groups,
       Set<String> users,
-      Set<String> templates) {
+      Set<String> templates,
+      Set<String> notifications,
+      Set<String> events,
+      Map<String, String> restMethods) {
     static final Lookup NONE = new Lookup(null, null, null, null, null);
 
     Lookup(Function<String, TableMeta> tables, Set<String> roles) {
       this(tables, roles, null, null, null);
+    }
+
+    Lookup(
+        Function<String, TableMeta> tables,
+        Set<String> roles,
+        Set<String> groups,
+        Set<String> users,
+        Set<String> templates) {
+      this(tables, roles, groups, users, templates, null, null, null);
     }
   }
 
@@ -70,7 +90,7 @@ final class WorkflowCompiler {
   static final int MAX_RETURNS = 10;
 
   static final Set<String> ASSIGNEE_TYPES =
-      Set.of("user", "group", "field", "role", "rule", "manual");
+      Set.of("user", "group", "field", "role", "rule", "manual", "value");
   static final Set<String> PICKS = Set.of("group", "least_busy");
   static final Set<String> APPROVAL_RESULTS = Set.of("approved", "rejected", "withdrawn");
 
@@ -89,14 +109,37 @@ final class WorkflowCompiler {
       Set.of("=", "!=", ">", ">=", "<", "<=", "empty", "not_empty", "contains");
   static final Set<String> END_STATES = Set.of("completed", "cancelled");
 
-  /** 기본 액션과 출력 (M8.4a: 레코드 액션) */
+  /** 기본 액션과 출력 (M8.4a 레코드 액션, M8.4d-1 스크립트·REST·알림·이벤트·변수·로그·담당자). 스크립트의 출력은 정의가 정한다 */
   static final Map<String, Set<String>> ACTIONS =
-      Map.of(
-          "lookup_record", Set.of("found", "sys_id", "values"),
-          "lookup_records", Set.of("count", "sys_ids"),
-          "create_record", Set.of("sys_id"),
-          "update_record", Set.of("sys_id"),
-          "delete_record", Set.of("sys_id"));
+      Map.ofEntries(
+          Map.entry("lookup_record", Set.of("found", "sys_id", "values")),
+          Map.entry("lookup_records", Set.of("count", "sys_ids")),
+          Map.entry("create_record", Set.of("sys_id")),
+          Map.entry("update_record", Set.of("sys_id")),
+          Map.entry("delete_record", Set.of("sys_id")),
+          Map.entry("script", Set.of()),
+          Map.entry("rest", Set.of("status", "body", "values")),
+          Map.entry("send_notification", Set.of("sent", "emails")),
+          Map.entry("fire_event", Set.of("fired")),
+          Map.entry("set_variable", Set.of()),
+          Map.entry("log", Set.of()),
+          Map.entry("assign", Set.of("assigned_to", "assignment_group")));
+
+  static final Set<String> LOG_LEVELS = Set.of("info", "warn", "error");
+
+  /** 스크립트 스텝 시간 제한 (초, P-13 §7.1) */
+  static final int SCRIPT_TIMEOUT = 10;
+
+  static final int SCRIPT_TIMEOUT_MAX = 60;
+
+  /** 재시도 (P-13 §7.3) */
+  static final int MAX_ATTEMPTS = 5;
+
+  static final int MIN_INTERVAL = 10;
+  static final int MAX_INTERVAL = 3600;
+
+  /** 다시 보내면 결과가 달라질 수 있는 메서드: "다시 보내도 안전함"을 켜야 재시도한다 */
+  static final Set<String> UNSAFE_METHODS = Set.of("POST", "PATCH");
 
   static final Set<String> RUN_VALUES =
       Set.of("sys_id", "started_by", "started_on", "table_name", "document");
@@ -123,6 +166,12 @@ final class WorkflowCompiler {
   /** lookup_record 스텝 id → 조회한 테이블 (values.필드의 타입) */
   private final Map<String, String> lookupTables = new HashMap<>();
 
+  /** 출력을 정의가 정하는 스텝(스크립트·REST·try 등) id → 출력 (값 목록의 타입) */
+  private final Map<String, List<Value>> typedOutputs = new HashMap<>();
+
+  /** 지금 try 블록 안인지 (단계 이동은 try 밖에서만) */
+  private int tryDepth;
+
   /** 값 목록을 구할 스텝 (그 스텝 앞에서 쓸 수 있는 값). null이면 정의 끝 */
   private String at;
 
@@ -144,7 +193,8 @@ final class WorkflowCompiler {
       TableMeta table,
       List<Variable> variables,
       Map<String, String> steps,
-      Map<String, String> lookupTables) {
+      Map<String, String> lookupTables,
+      Map<String, List<Value>> typedOutputs) {
 
     List<Value> values(Lookup lookup) {
       List<Value> out = new ArrayList<>();
@@ -167,19 +217,15 @@ final class WorkflowCompiler {
       out.add(new Value("run.document", "string", null, null));
       for (Map.Entry<String, String> e : steps.entrySet()) {
         String p = "steps." + e.getKey() + ".";
+        List<Value> typed = typedOutputs.get(e.getKey());
+        if (typed != null) {
+          typed.forEach(v -> out.add(new Value(p + v.path(), v.type(), v.label(), v.reference())));
+          continue;
+        }
         switch (e.getValue()) {
           case "if" -> out.add(new Value(p + "branch", "string", null, null));
-          case "lookup_record" -> {
-            String t = lookupTables.get(e.getKey());
-            out.add(new Value(p + "found", "boolean", null, null));
-            out.add(new Value(p + "sys_id", "reference", null, t));
-            TableMeta meta = t == null || lookup.tables() == null ? null : lookup.tables().apply(t);
-            fields(out, p + "values", meta);
-          }
-          case "lookup_records" -> {
-            out.add(new Value(p + "count", "integer", null, null));
-            out.add(new Value(p + "sys_ids", "list", null, null));
-          }
+          case "lookup_record", "lookup_records" ->
+              recordActionValues(out, p, e.getValue(), lookupTables.get(e.getKey()), lookup);
           case "user_task" -> {
             out.add(new Value(p + "outcome", "string", null, null));
             out.add(new Value(p + "completed_by", "reference", null, "sys_user"));
@@ -197,6 +243,25 @@ final class WorkflowCompiler {
         }
       }
       return out;
+    }
+
+    /** 레코드 액션의 출력 */
+    static void recordActionValues(
+        List<Value> out, String p, String action, String table, Lookup lookup) {
+      switch (action) {
+        case "lookup_record" -> {
+          out.add(new Value(p + "found", "boolean", null, null));
+          out.add(new Value(p + "sys_id", "reference", null, table));
+          TableMeta meta =
+              table == null || lookup.tables() == null ? null : lookup.tables().apply(table);
+          fields(out, p + "values", meta);
+        }
+        case "lookup_records" -> {
+          out.add(new Value(p + "count", "integer", null, null));
+          out.add(new Value(p + "sys_ids", "list", null, null));
+        }
+        default -> out.add(new Value(p + "sys_id", "string", null, null));
+      }
     }
 
     /** 일반 필드만. 비밀 필드는 넣지 않는다 */
@@ -238,7 +303,8 @@ final class WorkflowCompiler {
               table,
               List.copyOf(declared),
               new java.util.LinkedHashMap<>(kinds),
-              Map.copyOf(lookupTables));
+              Map.copyOf(lookupTables),
+              Map.copyOf(typedOutputs));
     }
   }
 
@@ -492,6 +558,9 @@ final class WorkflowCompiler {
       }
       case "user_task" -> userTask(path, id, s);
       case "approval" -> approval(path, id, s);
+      case "try" -> {
+        return tryStep(path, id, s);
+      }
       case "go_to_stage" -> {
         String stage = text(s.path("stage"));
         int target = stageTarget(path + ".stage", stage);
@@ -724,6 +793,16 @@ final class WorkflowCompiler {
           }
         }
         case "rule" -> needsTable(path);
+        case "value" -> {
+          // 앞 스텝(스크립트 등)의 출력: 사용자 또는 그룹 sys_id
+          if (value == null) {
+            required(path + ".value");
+          } else if (!value.contains("{{")) {
+            invalid(path + ".value", value);
+          } else {
+            references(path + ".value", a.path("value"));
+          }
+        }
         default -> {}
       }
     }
@@ -774,6 +853,11 @@ final class WorkflowCompiler {
     if (stage == null) {
       return NEXT;
     }
+    if (tryDepth > 0) {
+      // try의 오류 처리 범위를 벗어나는 이동은 실행 중 try 상태를 어긋나게 한다
+      problem(path, "TRY_STAGE", Msg.of("server.workflow.invalid.tryStage"));
+      return NEXT;
+    }
     Integer at = stagePositions.get(stage);
     if (at == null) {
       problem(path, "INVALID_STAGE", Msg.of("server.workflow.invalid.stage", stage));
@@ -806,6 +890,28 @@ final class WorkflowCompiler {
     }
     String in = path + ".inputs";
     references(in, inputs);
+    if (!RECORD_ACTIONS.contains(name)) {
+      ErrorPolicy onError = errorPolicy(path + ".on_error", s.path("on_error"), name, inputs);
+      Map<String, String> typed = otherAction(in, name, inputs);
+      if (id != null) {
+        Set<String> names = new HashSet<>(typed.keySet());
+        List<Value> list = new ArrayList<>();
+        typed.forEach((k, v) -> list.add(typedValue(k, v)));
+        if (ErrorPolicy.CONTINUE.equals(onError.mode())) {
+          names.add("error");
+          list.add(new Value("error", "string", null, null));
+        }
+        if ("rest".equals(name)) {
+          names.add("values");
+        }
+        outputs.put(id, names);
+        kinds.put(id, name);
+        typedOutputs.put(id, list);
+      }
+      code.add(new Action(id, name, inputs, s.path("run_as_system").asBoolean(), onError));
+      return;
+    }
+    ErrorPolicy onError = errorPolicy(path + ".on_error", s.path("on_error"), name, inputs);
     String tableName = text(inputs.path("table"));
     TableMeta target = null;
     switch (name) {
@@ -855,13 +961,284 @@ final class WorkflowCompiler {
       }
     }
     if (id != null) {
-      outputs.put(id, ACTIONS.get(name));
+      Set<String> names = new HashSet<>(ACTIONS.get(name));
+      outputs.put(id, names);
       kinds.put(id, name);
       if ("lookup_record".equals(name) && tableName != null && !tableName.contains("{{")) {
         lookupTables.put(id, tableName);
       }
+      if (ErrorPolicy.CONTINUE.equals(onError.mode())) {
+        // 레코드 액션은 kinds로 타입을 정하므로 error를 더하려면 목록을 따로 담는다
+        names.add("error");
+        List<Value> list = new ArrayList<>();
+        Available.recordActionValues(list, "", name, lookupTables.get(id), lookup);
+        list.add(new Value("error", "string", null, null));
+        typedOutputs.put(id, list);
+      }
     }
-    code.add(new Action(id, name, inputs, s.path("run_as_system").asBoolean()));
+    code.add(new Action(id, name, inputs, s.path("run_as_system").asBoolean(), onError));
+  }
+
+  static final Set<String> RECORD_ACTIONS =
+      Set.of("lookup_record", "lookup_records", "create_record", "update_record", "delete_record");
+
+  private static Value typedValue(String name, String type) {
+    int colon = type.indexOf(':');
+    return colon < 0
+        ? new Value(name, type, null, null)
+        : new Value(name, type.substring(0, colon), null, type.substring(colon + 1));
+  }
+
+  /**
+   * 레코드 액션이 아닌 기본 액션의 입력 검사 (M8.4d-1)
+   *
+   * @return 출력 이름 → 타입 ({@code reference:테이블}이면 참조)
+   */
+  private Map<String, String> otherAction(String in, String name, JsonNode inputs) {
+    Map<String, String> out = new java.util.LinkedHashMap<>();
+    switch (name) {
+      case "script" -> {
+        JsonNode script = inputs.path("script");
+        if (!script.isString() || script.asString().isBlank()) {
+          required(in + ".script");
+        } else if (script.asString().contains("{{")) {
+          // 스크립트 본문은 값을 치환하지 않는다. 값은 inputs로 넘긴다
+          problem(
+              in + ".script",
+              "SCRIPT_PLACEHOLDER",
+              Msg.of("server.workflow.invalid.scriptPlaceholder"));
+        }
+        object(in + ".inputs", inputs.path("inputs"));
+        for (String o : strings(in + ".outputs", inputs.path("outputs"))) {
+          if (!ID.matcher(o).matches()) {
+            problem(in + ".outputs", "INVALID_ID", Msg.of("server.workflow.invalid.id", o));
+          } else {
+            out.put(o, "string");
+          }
+        }
+        if (inputs.has("timeout")) {
+          int t = inputs.path("timeout").asInt(0);
+          if (t < 1 || t > SCRIPT_TIMEOUT_MAX) {
+            invalid(in + ".timeout", text(inputs.path("timeout")));
+          }
+        }
+      }
+      case "rest" -> {
+        String api = text(inputs.path("api"));
+        String fn = text(inputs.path("function"));
+        if (api == null) {
+          required(in + ".api");
+        }
+        if (fn == null) {
+          required(in + ".function");
+        }
+        if (api != null
+            && fn != null
+            && lookup.restMethods() != null
+            && !lookup.restMethods().containsKey(api + "#" + fn)) {
+          problem(
+              in + ".function", "UNKNOWN_REST", Msg.of("server.workflow.invalid.rest", api, fn));
+        }
+        for (String part : List.of("params", "query", "headers")) {
+          object(in + "." + part, inputs.path(part));
+        }
+        JsonNode extract = inputs.path("extract");
+        if (object(in + ".extract", extract)) {
+          for (Map.Entry<String, JsonNode> e : extract.properties()) {
+            String pointer = text(e.getValue());
+            if (!ID.matcher(e.getKey()).matches()) {
+              problem(
+                  in + ".extract", "INVALID_ID", Msg.of("server.workflow.invalid.id", e.getKey()));
+            } else if (pointer == null || !pointer.startsWith("/")) {
+              invalid(in + ".extract." + e.getKey(), pointer);
+            } else {
+              out.put("values." + e.getKey(), "string");
+            }
+          }
+        }
+        out.put("status", "integer");
+        out.put("body", "string");
+      }
+      case "send_notification" -> {
+        String n = text(inputs.path("notification"));
+        if (n == null) {
+          required(in + ".notification");
+        } else if (lookup.notifications() != null && !lookup.notifications().contains(n)) {
+          problem(
+              in + ".notification",
+              "UNKNOWN_NOTIFICATION",
+              Msg.of("server.workflow.invalid.notification", n));
+        }
+        List<String> users = strings(in + ".users", inputs.path("users"));
+        for (int i = 0; i < users.size(); i++) {
+          String u = users.get(i);
+          if (!u.contains("{{") && lookup.users() != null && !lookup.users().contains(u)) {
+            problem(
+                in + ".users[" + i + "]",
+                "UNKNOWN_USER",
+                Msg.of("server.workflow.invalid.user", u));
+          }
+        }
+        List<String> groups = strings(in + ".groups", inputs.path("groups"));
+        for (int i = 0; i < groups.size(); i++) {
+          if (!groups.get(i).contains("{{")) {
+            group(in + ".groups[" + i + "]", groups.get(i));
+          }
+        }
+        object(in + ".variables", inputs.path("variables"));
+        out.put("sent", "boolean");
+        out.put("emails", "integer");
+      }
+      case "fire_event" -> {
+        String e = text(inputs.path("event"));
+        if (e == null) {
+          required(in + ".event");
+        } else if (lookup.events() != null && !lookup.events().contains(e)) {
+          problem(in + ".event", "UNKNOWN_EVENT", Msg.of("server.workflow.invalid.event", e));
+        }
+        out.put("fired", "boolean");
+      }
+      case "set_variable" -> {
+        JsonNode values = inputs.path("values");
+        if (!values.isObject() || values.isEmpty()) {
+          required(in + ".values");
+        } else {
+          for (String v : values.propertyNames()) {
+            if (!variables.contains(v)) {
+              problem(
+                  in + ".values." + v,
+                  "INVALID_REFERENCE",
+                  Msg.of("server.workflow.invalid.reference", "variables." + v));
+            }
+          }
+        }
+      }
+      case "log" -> {
+        if (text(inputs.path("message")) == null) {
+          required(in + ".message");
+        }
+        String level = defaulted(inputs.path("level"), "info");
+        if (!LOG_LEVELS.contains(level)) {
+          invalid(in + ".level", level);
+        }
+      }
+      case "assign" -> {
+        needsTable(in);
+        assignee(in + ".assignee", inputs.path("assignee"), true);
+        if ("manual".equals(text(inputs.path("assignee").path("type")))) {
+          invalid(in + ".assignee.type", "manual");
+        }
+        for (String[] f :
+            List.of(
+                new String[] {"user_field", "assigned_to", "sys_user"},
+                new String[] {"group_field", "assignment_group", "sys_user_group"})) {
+          String element = defaulted(inputs.path(f[0]), f[1]);
+          if (table != null) {
+            FieldMeta meta = table.activeField(element).orElse(null);
+            if (meta == null || !f[2].equals(meta.reference())) {
+              problem(
+                  in + "." + f[0],
+                  "UNKNOWN_FIELD",
+                  Msg.of("server.workflow.invalid.field", element, table.name()));
+            }
+          }
+        }
+        out.put("assigned_to", "reference:sys_user");
+        out.put("assignment_group", "reference:sys_user_group");
+      }
+      default -> throw new IllegalStateException(name);
+    }
+    return out;
+  }
+
+  /** 객체이거나 없어야 하는 입력. 객체면 true */
+  private boolean object(String path, JsonNode node) {
+    if (node.isMissingNode() || node.isNull()) {
+      return false;
+    }
+    if (!node.isObject()) {
+      invalid(path, path.substring(path.lastIndexOf('.') + 1));
+      return false;
+    }
+    return true;
+  }
+
+  /** 스텝 오류 처리 (P-13 §7.3) */
+  private ErrorPolicy errorPolicy(String path, JsonNode e, String action, JsonNode inputs) {
+    if (e.isMissingNode() || e.isNull()) {
+      return ErrorPolicy.DEFAULT;
+    }
+    if (!e.isObject()) {
+      invalid(path, "on_error");
+      return ErrorPolicy.DEFAULT;
+    }
+    String mode = defaulted(e.path("action"), ErrorPolicy.STOP);
+    if (!Set.of(ErrorPolicy.STOP, ErrorPolicy.CONTINUE, ErrorPolicy.RETRY).contains(mode)) {
+      invalid(path + ".action", mode);
+      return ErrorPolicy.DEFAULT;
+    }
+    if (!ErrorPolicy.RETRY.equals(mode)) {
+      return new ErrorPolicy(mode, 1, 0);
+    }
+    int attempts = e.has("attempts") ? e.path("attempts").asInt(0) : 3;
+    if (attempts < 2 || attempts > MAX_ATTEMPTS) {
+      invalid(path + ".attempts", text(e.path("attempts")));
+    }
+    int interval = e.has("interval") ? e.path("interval").asInt(0) : 60;
+    if (interval < MIN_INTERVAL || interval > MAX_INTERVAL) {
+      invalid(path + ".interval", text(e.path("interval")));
+    }
+    if ("rest".equals(action) && !inputs.path("retry_safe").asBoolean()) {
+      String method =
+          lookup.restMethods() == null
+              ? null
+              : lookup
+                  .restMethods()
+                  .get(text(inputs.path("api")) + "#" + text(inputs.path("function")));
+      if (method != null && UNSAFE_METHODS.contains(method.toUpperCase(java.util.Locale.ROOT))) {
+        problem(path + ".action", "RETRY_UNSAFE", Msg.of("server.workflow.invalid.retryUnsafe"));
+      }
+    }
+    return new ErrorPolicy(
+        mode,
+        Math.clamp(attempts, 2, MAX_ATTEMPTS),
+        Math.clamp(interval, MIN_INTERVAL, MAX_INTERVAL));
+  }
+
+  /** {@code try}: 안의 스텝이 처리하지 못한 오류를 내면 {@code catch} 스텝으로 (P-13 §7.3) */
+  private boolean tryStep(String path, String id, JsonNode s) {
+    JsonNode body = s.path("steps");
+    if (!body.isArray() || body.isEmpty()) {
+      required(path + ".steps");
+      return false;
+    }
+    int at = code.size();
+    code.add(null);
+    Scope before = scope();
+    tryDepth++;
+    boolean ended = steps(path + ".steps", body);
+    tryDepth--;
+    Scope after = scope();
+    int end = code.size();
+    code.add(null);
+    int catchTarget = code.size();
+    before.restore(this);
+    if (id != null) {
+      outputs.put(id, Set.of("error", "failed_step"));
+      kinds.put(id, "try");
+      typedOutputs.put(
+          id,
+          List.of(
+              new Value("error", "string", null, null),
+              new Value("failed_step", "string", null, null)));
+    }
+    JsonNode handler = s.path("catch");
+    boolean caught = steps(path + ".catch", handler) && handler.isArray() && !handler.isEmpty();
+    after.add(scope());
+    after.restore(this);
+    code.set(at, new TryStart(id, catchTarget));
+    code.set(end, new TryEnd(id, code.size()));
+    return ended && caught;
   }
 
   private boolean ifStep(String path, String id, JsonNode s) {

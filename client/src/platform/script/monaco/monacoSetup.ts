@@ -13,14 +13,15 @@ import clientLib from '../types/client.d.ts?raw';
 import eventLib from '../types/event.d.ts?raw';
 import restLib from '../types/rest.d.ts?raw';
 import serverLib from '../types/server.d.ts?raw';
+import workflowLib from '../types/workflow.d.ts?raw';
 
 /**
  * Monaco 설정 (P-08 §9.3). 지연 로드 청크로만 import한다 (`loadMonaco`). 래퍼 라이브러리 없이 Vite `?worker`로 언어 Worker를 연결한다.
  * Monaco Worker는 같은 출처 파일이라 페이지 CSP `worker-src 'self'`로 동작한다.
  */
 
-/** rest = Scripted REST operation (서버 API + request/response), event = 이벤트 스크립트 액션 (서버 API + event) */
-export type ScriptApi = 'server' | 'client' | 'rest' | 'event';
+/** rest = Scripted REST operation (서버 API + request/response), event = 이벤트 스크립트 액션 (서버 API + event), workflow = 워크플로우 스크립트 스텝 (서버 API + inputs/outputs) */
+export type ScriptApi = 'server' | 'client' | 'rest' | 'event' | 'workflow';
 export type Monaco = typeof monaco;
 
 interface JsDefaults {
@@ -34,6 +35,7 @@ const LIBS: Record<ScriptApi, string> = {
   client: clientLib,
   rest: `${serverLib}\n${restLib}`,
   event: `${serverLib}\n${eventLib}`,
+  workflow: `${serverLib}\n${workflowLib}`,
 };
 
 /** 버전에 따라 `monaco.typescript` 또는 `monaco.languages.typescript`에 있다 */
