@@ -53,17 +53,26 @@ class WorkflowController {
 
   record ValueList(List<WorkflowCompiler.Value> values) {}
 
+  record StagesInput(String table, List<UUID> ids) {}
+
+  record StageLabels(Map<UUID, String> stages) {}
+
+  record History(List<WorkflowProgress.RunHistory> runs) {}
+
   private final WorkflowService service;
   private final WorkflowSimulator simulator;
   private final MessageResolver messages;
   private final WorkflowTasks tasks;
+  private final WorkflowProgress progress;
 
   WorkflowController(
       WorkflowService service,
       WorkflowSimulator simulator,
       MessageResolver messages,
-      WorkflowTasks tasks) {
+      WorkflowTasks tasks,
+      WorkflowProgress progress) {
     this.tasks = tasks;
+    this.progress = progress;
     this.service = service;
     this.simulator = simulator;
     this.messages = messages;
@@ -163,7 +172,27 @@ class WorkflowController {
     WorkflowService.RecordStatus status = service.recordStatus(ctx, table, sysId);
     return ApiResult.of(
         new WorkflowService.RecordStatus(
-            status.runs(), status.manual(), tasks.forRecord(ctx, sysId)));
+            status.runs(),
+            status.manual(),
+            tasks.forRecord(ctx, sysId),
+            progress.progress(ctx, sysId)));
+  }
+
+  /** 진행 기록 탭: 실행마다 들어간 단계와 끝낸 작업 (스텝 입력·출력은 없다) */
+  @GetMapping("/api/v1/workflow/record/{table}/{sysId}/history")
+  ApiResult<History> history(@PathVariable String table, @PathVariable UUID sysId) {
+    RecordContext ctx = RecordContext.currentUser();
+    service.readable(ctx, table, sysId);
+    return ApiResult.of(new History(progress.history(ctx, sysId)));
+  }
+
+  /** 목록의 현재 단계 컬럼: 읽을 수 있는 레코드만 답한다 */
+  @PostMapping("/api/v1/workflow/stages")
+  ApiResult<StageLabels> stages(@RequestBody StagesInput in) {
+    return ApiResult.of(
+        new StageLabels(
+            progress.stageLabels(
+                RecordContext.currentUser(), in.table(), in.ids() == null ? List.of() : in.ids())));
   }
 
   // ---------------------------------------------------------------- 작업 (M8.4c)

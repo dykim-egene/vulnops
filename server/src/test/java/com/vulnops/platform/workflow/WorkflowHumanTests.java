@@ -475,6 +475,107 @@ class WorkflowHumanTests extends AbstractIntegrationTest {
 
   // ------------------------------------------------------------------ 도움
 
+  // ------------------------------------------------------------------ 업무 화면 (M8.4c-2)
+
+  @Test
+  void progressBarHistoryAndStageColumn() {
+    UUID u1 = user("p1");
+    UUID u2 = user("p2");
+    String group = group(u2);
+    // 워크플로우가 없을 때 만든 레코드: 폼에 워크플로우 영역이 없다
+    String before = create(table, Map.of("title", "B"));
+    assertThat(formFlag(before)).isFalse();
+
+    workflowWith(
+        """
+        {"trigger": {"type": "record_created", "table": "%s"},
+         "stages": [
+           {"id": "triage", "label": "Triage", "steps": [
+             {"id": "t1", "type": "user_task", "label": "Check",
+              "assignee": {"type": "user", "value": "%s", "fallback_group": "%s"},
+              "outcomes": [{"id": "ok", "label": "OK"}]}]},
+           {"id": "work", "label": "Work", "steps": [
+             {"id": "t2", "type": "user_task", "label": "Fix",
+              "assignee": {"type": "group", "value": "%s", "fallback_group": "%s"},
+              "outcomes": [{"id": "fixed", "label": "Fixed"}]}]},
+           {"id": "done", "label": "Done", "steps": []}]}
+        """
+            .formatted(table, userName(u1), name(group), name(group), name(group)));
+    // 게시된 워크플로우가 있는 테이블이면 실행 없는 레코드도 영역을 보인다
+    assertThat(formFlag(before)).isTrue();
+    String doc = create(table, Map.of("title", "P1"));
+    runJobs();
+
+    String status = body(send("GET", "/api/v1/workflow/record/" + table + "/" + doc, null, admin));
+    assertThat((List<String>) JsonPath.read(status, "$.result.progress.stages[*].state"))
+        .containsExactly("current", "pending", "pending");
+    assertThat((String) JsonPath.read(status, "$.result.progress.stages[0].assignee"))
+        .isEqualTo(userName(u1));
+    assertThat((String) JsonPath.read(status, "$.result.progress.status")).isEqualTo("waiting");
+
+    assertThat(status(complete(openTask(doc), login(u1), Map.of("outcome", "ok")))).isEqualTo(200);
+    runJobs();
+    status = body(send("GET", "/api/v1/workflow/record/" + table + "/" + doc, null, admin));
+    assertThat((List<String>) JsonPath.read(status, "$.result.progress.stages[*].state"))
+        .containsExactly("done", "current", "pending");
+    assertThat((String) JsonPath.read(status, "$.result.progress.stages[0].completed_by"))
+        .isEqualTo(userName(u1));
+    assertThat((String) JsonPath.read(status, "$.result.progress.stages[0].completed_on"))
+        .isNotNull();
+    assertThat((String) JsonPath.read(status, "$.result.progress.stages[1].assignee"))
+        .isEqualTo(name(group));
+
+    // 진행 기록: 단계 진입과 끝낸 작업 (스텝 입력·출력 없음)
+    String history =
+        body(send("GET", "/api/v1/workflow/record/" + table + "/" + doc + "/history", null, admin));
+    assertThat((List<String>) JsonPath.read(history, "$.result.runs[0].entries[*].type"))
+        .containsExactly("stage", "task", "stage");
+    assertThat((String) JsonPath.read(history, "$.result.runs[0].entries[1].outcome"))
+        .isEqualTo("OK");
+    assertThat(history).doesNotContain("inputs").doesNotContain("outputs");
+
+    // 목록의 현재 단계: 읽을 수 있는 레코드만
+    Map<String, Object> ask = Map.of("table", table, "ids", List.of(doc, before));
+    String stages = body(send("POST", "/api/v1/workflow/stages", ask, admin));
+    assertThat((Map<String, String>) JsonPath.read(stages, "$.result.stages"))
+        .containsExactly(Map.entry(doc, "Work"));
+    String noRead = body(send("POST", "/api/v1/workflow/stages", ask, login(u2)));
+    assertThat((Map<String, String>) JsonPath.read(noRead, "$.result.stages")).isEmpty();
+    assertThat(
+            status(
+                send(
+                    "GET",
+                    "/api/v1/workflow/record/" + table + "/" + doc + "/history",
+                    null,
+                    login(u2))))
+        .isEqualTo(404);
+
+    // 목록 컬럼으로 고를 수 있고 저장된다
+    String bundle = body(send("GET", "/api/v1/ui/list/" + table, null, admin));
+    assertThat((List<String>) JsonPath.read(bundle, "$.result.available_fields[*].field"))
+        .contains("$workflow_stage");
+    String view = text("SELECT sys_id::text FROM sys_ui_view WHERE name = 'default'");
+    create(
+        "sys_ui_list",
+        Map.of(
+            "table",
+            table,
+            "view",
+            view,
+            "columns",
+            List.of(Map.of("field", "title"), Map.of("field", "$workflow_stage"))));
+    bundle = body(send("GET", "/api/v1/ui/list/" + table, null, admin));
+    assertThat((List<String>) JsonPath.read(bundle, "$.result.columns[*].field"))
+        .containsExactly("title", "$workflow_stage");
+    assertThat((Boolean) JsonPath.read(bundle, "$.result.columns[1].sortable")).isFalse();
+  }
+
+  private boolean formFlag(String doc) {
+    MvcTestResult r = send("GET", "/api/v1/ui/form/" + table + "?sys_id=" + doc, null, admin);
+    assertThat(status(r)).as(body(r)).isEqualTo(200);
+    return JsonPath.read(body(r), "$.result.tabs.workflow");
+  }
+
   private String workflowWith(String definition) {
     String wf = create("sys_workflow", Map.of("name", unique("wf"), "table_name", table));
     MvcTestResult d = send("GET", "/api/v1/workflow/" + wf + "/draft", null, admin);

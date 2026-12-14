@@ -79,7 +79,10 @@ public class WorkflowService {
   record Startable(@JsonProperty("sys_id") UUID sysId, String name) {}
 
   record RecordStatus(
-      List<RunSummary> runs, List<Startable> manual, List<WorkflowTasks.TaskView> tasks) {}
+      List<RunSummary> runs,
+      List<Startable> manual,
+      List<WorkflowTasks.TaskView> tasks,
+      WorkflowProgress.Progress progress) {}
 
   private final RecordService records;
   private final DictionaryService dictionary;
@@ -490,11 +493,17 @@ public class WorkflowService {
   }
 
   /** 폼용: 레코드의 실행과 지금 시작할 수 있는 수동 워크플로우 */
-  RecordStatus recordStatus(RecordContext ctx, String tableName, UUID document) {
+  /** 사용자가 읽을 수 있는 레코드인지 (아니면 404) */
+  TableMeta readable(RecordContext ctx, String tableName, UUID document) {
     TableMeta table = records.table(ctx, tableName);
     records
         .get(ctx, table.name(), document, DisplayMode.FALSE)
         .orElseThrow(RecordErrors::recordNotFound);
+    return table;
+  }
+
+  RecordStatus recordStatus(RecordContext ctx, String tableName, UUID document) {
+    TableMeta table = readable(ctx, tableName, document);
     RecordContext system = system(ctx);
     RecordData record =
         records.get(system, table.name(), document, DisplayMode.FALSE).orElseThrow();
@@ -542,7 +551,7 @@ public class WorkflowService {
         // 조건 오류는 버튼을 보여 주지 않는다 (시작할 때 오류로 알린다)
       }
     }
-    return new RecordStatus(list, manual, List.of());
+    return new RecordStatus(list, manual, List.of(), null);
   }
 
   // ---------------------------------------------------------------- 도움

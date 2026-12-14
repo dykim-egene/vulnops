@@ -1,6 +1,7 @@
 package com.vulnops.platform.ui;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.vulnops.common.Msg;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -12,6 +13,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.workflow.WorkflowProgress;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -29,6 +31,9 @@ public class ListBundleService {
   /** 정렬·필터에 쓰지 않는 타입 */
   static final Set<String> UNSORTABLE =
       Set.of("json", "script", "html", "translated_html", "journal", "conditions");
+
+  /** 목록의 현재 단계 컬럼 (P-13 §5): 딕셔너리 필드가 아닌 가상 컬럼. 값은 화면이 워크플로우 API로 따로 묻는다 */
+  public static final String WORKFLOW_STAGE = "$workflow_stage";
 
   public record Column(
       String field, String label, String type, String reference, boolean sortable) {}
@@ -63,6 +68,7 @@ public class ListBundleService {
   private final UiLayoutResolver layouts;
   private final ChoiceLoader choices;
   private final TranslationService translations;
+  private final WorkflowProgress workflows;
 
   public ListBundleService(
       RecordService records,
@@ -70,8 +76,10 @@ public class ListBundleService {
       AccessEvaluator access,
       UiLayoutResolver layouts,
       ChoiceLoader choices,
-      TranslationService translations) {
+      TranslationService translations,
+      WorkflowProgress workflows) {
     this.translations = translations;
+    this.workflows = workflows;
     this.records = records;
     this.dictionary = dictionary;
     this.access = access;
@@ -88,10 +96,17 @@ public class ListBundleService {
     UiLayoutResolver.ListLayout layout =
         layouts.list(ctx.tenant(), table, viewName, ctx.userSysId());
     List<Column> columns = new ArrayList<>();
-    for (String path : visibleColumns(ctx, table, layout.columns(), all)) {
-      column(ctx, table, path, all).ifPresent(columns::add);
+    for (String path : layout.columns().stream().distinct().toList()) {
+      if (WORKFLOW_STAGE.equals(path)) {
+        columns.add(stageColumn(ctx));
+      } else if (visible(ctx, table, path, all)) {
+        column(ctx, table, path, all).ifPresent(columns::add);
+      }
     }
     List<Column> available = new ArrayList<>();
+    if (workflows.hasStages(ctx, table)) {
+      available.add(stageColumn(ctx));
+    }
     List<FilterField> filters = new ArrayList<>();
     for (FieldMeta f : table.allFields()) {
       if (!f.active()
@@ -180,14 +195,24 @@ public class ListBundleService {
 
   private List<String> visibleColumns(
       RecordContext ctx, TableMeta table, List<String> paths, Map<String, TableMeta> all) {
-    return paths.stream()
-        .distinct()
-        .filter(p ->
-            FieldPaths.resolve(table, p, all)
-                .filter(chain -> !chain.getLast().type().isSecret())
-                .isPresent())
-        .filter(p -> access.canQueryField(ctx, table, p))
-        .toList();
+    return paths.stream().distinct().filter(p -> visible(ctx, table, p, all)).toList();
+  }
+
+  private boolean visible(
+      RecordContext ctx, TableMeta table, String path, Map<String, TableMeta> all) {
+    return FieldPaths.resolve(table, path, all)
+            .filter(chain -> !chain.getLast().type().isSecret())
+            .isPresent()
+        && access.canQueryField(ctx, table, path);
+  }
+
+  private Column stageColumn(RecordContext ctx) {
+    return new Column(
+        WORKFLOW_STAGE,
+        translations.message(ctx, Msg.of("server.workflow.stageColumn")),
+        "workflow_stage",
+        null,
+        false);
   }
 
   private Optional<Column> column(

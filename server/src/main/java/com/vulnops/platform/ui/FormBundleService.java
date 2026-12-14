@@ -13,6 +13,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.workflow.WorkflowProgress;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -65,8 +66,14 @@ public class FormBundleService {
   /**
    * @param approval 결재 탭 (P-23 §7: 양식이 있는 테이블이거나 결재 문서가 있는 레코드)
    * @param approvalLines 결재선 편집 패널 (P-23 §7: 결재 양식 레코드)
+   * @param workflow 진행 표시줄·작업 버튼·진행 기록 탭 (P-13 §12: 게시된 워크플로우가 있는 테이블이거나 실행이 있는 레코드)
    */
-  public record Tabs(boolean history, boolean versions, boolean approval, boolean approvalLines) {}
+  public record Tabs(
+      boolean history,
+      boolean versions,
+      boolean approval,
+      boolean approvalLines,
+      boolean workflow) {}
 
   /** P-08 §7: 액션 값은 {@code true}/{@code false}/{@code leave} */
   public record PolicyAction(
@@ -120,6 +127,7 @@ public class FormBundleService {
   private final TranslationService translations;
 
   private final ApprovalService approvals;
+  private final WorkflowProgress workflows;
 
   public FormBundleService(
       RecordService records,
@@ -129,8 +137,10 @@ public class FormBundleService {
       ChoiceLoader choices,
       UiMetadataCache cache,
       TranslationService translations,
-      ApprovalService approvals) {
+      ApprovalService approvals,
+      WorkflowProgress workflows) {
     this.approvals = approvals;
+    this.workflows = workflows;
     this.translations = translations;
     this.cache = cache;
     this.records = records;
@@ -218,7 +228,8 @@ public class FormBundleService {
             existing && !table.noAudit(),
             existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")),
             existing && sysId != null && approvals.showTab(ctx, table, sysId),
-            existing && ApprovalService.TEMPLATE.equals(table.name()));
+            existing && ApprovalService.TEMPLATE.equals(table.name()),
+            existing && sysId != null && workflows.show(ctx, table, sysId));
     return new FormBundle(
         table.name(),
         translations.tableLabel(ctx, table),

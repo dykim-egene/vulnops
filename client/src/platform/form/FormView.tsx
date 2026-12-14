@@ -22,6 +22,7 @@ import { FormSections } from './FormSections';
 import { formExtensions } from '../admin/formExtensions';
 import { isTranslated } from '../fields/types';
 import { RequestButton } from '../approval/ApprovalTab';
+import { WorkflowBar } from '../workflow/WorkflowBar';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
 import styles from './form.module.css';
@@ -384,6 +385,18 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
             ))}
           </ul>
         </div>
+      )}
+      {!isNew && sysId && bundle.tabs.workflow && (
+        <WorkflowBar
+          table={bundle.table}
+          sysId={sysId}
+          dirty={dirty}
+          fieldValues={(names) => {
+            const changed = changedValues(bundle, initial.values, dyn.currentValues(), dates, false);
+            return Object.fromEntries(names.filter((n) => n in changed).map((n) => [n, changed[n]]));
+          }}
+          onChanged={() => onReload(null)}
+        />
       )}
       <form
         ref={formRef}
