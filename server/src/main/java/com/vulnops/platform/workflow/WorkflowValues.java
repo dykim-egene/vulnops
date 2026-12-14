@@ -103,7 +103,11 @@ record WorkflowValues(ObjectNode context, ObjectNode record) {
 
   JsonNode value(String expr) {
     String[] parts = expr.split("\\.", -1);
-    JsonNode node = "record".equals(parts[0]) ? record : context.path(parts[0]);
+    // 사용자 정의 액션의 입력은 실행의 변수로 둔다 (M8.4d-4a)
+    JsonNode node =
+        "record".equals(parts[0])
+            ? record
+            : context.path("inputs".equals(parts[0]) ? "variables" : parts[0]);
     for (int i = 1; i < parts.length && node != null; i++) {
       node = node.path(parts[i]);
     }

@@ -41,6 +41,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 정의 JSON → {@link Program} (P-13 §14.1). 게시 전 검사도 여기서 한다: 구조, 없는 테이블·필드·Role, 비밀 필드, 앞에서 나오지 않은 값,
@@ -75,8 +76,32 @@ final class WorkflowCompiler {
       Set<String> notifications,
       Set<String> events,
       Map<String, String> restMethods,
-      Map<String, SubflowInfo> subflows) {
+      Map<String, SubflowInfo> subflows,
+      Map<String, ActionInfo> actions) {
     static final Lookup NONE = new Lookup(null, null, null, null, null);
+
+    Lookup(
+        Function<String, TableMeta> tables,
+        Set<String> roles,
+        Set<String> groups,
+        Set<String> users,
+        Set<String> templates,
+        Set<String> notifications,
+        Set<String> events,
+        Map<String, String> restMethods,
+        Map<String, SubflowInfo> subflows) {
+      this(
+          tables,
+          roles,
+          groups,
+          users,
+          templates,
+          notifications,
+          events,
+          restMethods,
+          subflows,
+          null);
+    }
 
     Lookup(
         Function<String, TableMeta> tables,
@@ -110,6 +135,28 @@ final class WorkflowCompiler {
    * @param table 대상 테이블 (없으면 레코드 없이 실행)
    */
   record SubflowInfo(String table, List<Variable> inputs, List<String> outputs) {}
+
+  /**
+   * 부를 수 있는 사용자 정의 액션 (게시·활성, M8.4d-4a)
+   *
+   * @param version 지금 게시한 버전 번호 (워크플로우를 게시할 때 고정한다)
+   * @param defaulted 기본값이 있는 입력 (필수여도 비울 수 있다)
+   */
+  record ActionInfo(
+      int version, List<Variable> inputs, Set<String> defaulted, List<Value> outputs) {}
+
+  /** 사용자 정의 액션 안에서 쓸 수 없는 스텝: 사람·결재·단계·종료·기다림·자식 실행 */
+  static final Set<String> ACTION_FORBIDDEN_STEPS =
+      Set.of(
+          "user_task",
+          "approval",
+          "go_to_stage",
+          "end",
+          "wait",
+          "parallel",
+          "subflow",
+          "sub_tasks",
+          "custom_action");
 
   /** 되돌아가기 상한 (P-13 §5) */
   static final int MAX_RETURNS = 10;
@@ -172,7 +219,7 @@ final class WorkflowCompiler {
   static final Set<String> RUN_VALUES =
       Set.of("sys_id", "started_by", "started_on", "table_name", "document");
 
-  private static final Pattern ID = Pattern.compile("^[a-z][a-z0-9_]{0,99}$");
+  static final Pattern ID = Pattern.compile("^[a-z][a-z0-9_]{0,99}$");
   static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([^{}]*?)\\s*}}");
 
   private final Lookup lookup;
@@ -217,6 +264,9 @@ final class WorkflowCompiler {
 
   /** 기다리는 최대 시간 (30일) */
   static final int MAX_WAIT_SECONDS = 30 * 24 * 3600;
+
+  /** 사용자 정의 액션의 정의를 읽는 중 ({@code inputs.x}만, 레코드·단계 없음) */
+  private boolean actionMode;
 
   /** 값 목록을 구할 스텝 (그 스텝 앞에서 쓸 수 있는 값). null이면 정의 끝 */
   private String at;
@@ -382,6 +432,183 @@ final class WorkflowCompiler {
     return new Result(c.problems.isEmpty() ? program : null, List.copyOf(c.problems));
   }
 
+  // ------------------------------------------------------------------ 사용자 정의 액션 (M8.4d-4a)
+
+  /**
+   * 사용자 정의 액션 정의: {@code {inputs: [{name, label, type, mandatory, default, choices}], steps,
+   * outputs: [{name, label, type, value}]}}. 스텝은 기본 액션과 흐름 제어만 쓰고 값은 {@code inputs.x}와 앞 스텝 출력만 쓴다
+   */
+  static Result compileAction(JsonNode definition, Lookup lookup) {
+    WorkflowCompiler c = new WorkflowCompiler(lookup);
+    c.actionMode = true;
+    if (definition == null || !definition.isObject()) {
+      c.problem("", "INVALID_DEFINITION", Msg.of("server.workflow.invalid.json"));
+      return new Result(null, c.problems);
+    }
+    c.trigger = Program.ACTION_TRIGGER;
+    List<Variable> inputs = c.variables("inputs", definition.path("inputs"));
+    c.inputExtras(definition.path("inputs"));
+    c.steps("steps", definition.path("steps"));
+    c.code.add(new Program.ActionEnd(c.actionOutputs(definition.path("outputs"))));
+    Program program = new Program(c.trigger, inputs, c.code, List.of());
+    return new Result(c.problems.isEmpty() ? program : null, List.copyOf(c.problems));
+  }
+
+  /** 실행용: 이미 게시한 액션 정의 */
+  static Program loadAction(JsonNode definition) {
+    Result r = compileAction(definition, Lookup.NONE);
+    if (!r.ok()) {
+      throw new IllegalStateException(
+          "Published workflow action definition is not valid: " + r.problems());
+    }
+    return r.program();
+  }
+
+  /** 게시한 액션 정의의 입력·출력 (부르는 쪽의 검사·값 선택기) */
+  static ActionInfo actionInfo(JsonNode definition, int version) {
+    List<Variable> inputs = new ArrayList<>();
+    Set<String> defaulted = new HashSet<>();
+    for (JsonNode i : definition.path("inputs")) {
+      String name = text(i.path("name"));
+      if (name == null) {
+        continue;
+      }
+      inputs.add(
+          new Variable(name, defaulted(i.path("type"), "string"), i.path("mandatory").asBoolean()));
+      if (!i.path("default").isMissingNode() && !i.path("default").isNull()) {
+        defaulted.add(name);
+      }
+    }
+    List<Value> outputs = new ArrayList<>();
+    for (JsonNode o : definition.path("outputs")) {
+      String name = text(o.path("name"));
+      if (name != null) {
+        outputs.add(
+            new Value(name, defaulted(o.path("type"), "string"), text(o.path("label")), null));
+      }
+    }
+    return new ActionInfo(
+        version, List.copyOf(inputs), Set.copyOf(defaulted), List.copyOf(outputs));
+  }
+
+  /** 입력의 라벨·기본값·선택값 */
+  private void inputExtras(JsonNode list) {
+    if (!list.isArray()) {
+      return;
+    }
+    for (int i = 0; i < list.size(); i++) {
+      JsonNode v = list.get(i);
+      String path = "inputs[" + i + "]";
+      JsonNode def = v.path("default");
+      if (!def.isMissingNode() && !def.isNull() && !def.isValueNode()) {
+        invalid(path + ".default", "default");
+      }
+      JsonNode choices = v.path("choices");
+      if (choices.isMissingNode() || choices.isNull()) {
+        continue;
+      }
+      List<String> values = strings(path + ".choices", choices);
+      if (!def.isMissingNode() && !def.isNull() && !values.contains(def.asString())) {
+        invalid(path + ".default", def.asString());
+      }
+    }
+  }
+
+  /** 액션 출력: 이름 → 값 (정의 끝에서 쓸 수 있는 값) */
+  private ObjectNode actionOutputs(JsonNode list) {
+    ObjectNode out = WorkflowValues.JSON.createObjectNode();
+    if (list.isMissingNode() || list.isNull()) {
+      return out;
+    }
+    if (!list.isArray()) {
+      invalid("outputs", "outputs");
+      return out;
+    }
+    for (int i = 0; i < list.size(); i++) {
+      JsonNode o = list.get(i);
+      String path = "outputs[" + i + "]";
+      String name = text(o.path("name"));
+      if (name == null) {
+        required(path + ".name");
+      } else if (!ID.matcher(name).matches()) {
+        problem(path + ".name", "INVALID_ID", Msg.of("server.workflow.invalid.id", name));
+      } else if (out.has(name)) {
+        problem(
+            path + ".name", "DUPLICATE_ID", Msg.of("server.workflow.invalid.duplicateId", name));
+      }
+      String type = defaulted(o.path("type"), "string");
+      if (!VARIABLE_TYPES.contains(type)) {
+        invalid(path + ".type", type);
+      }
+      JsonNode value = o.path("value");
+      if (!value.isString() || value.asString().isBlank()) {
+        required(path + ".value");
+      } else {
+        references(path + ".value", value);
+      }
+      if (name != null) {
+        out.set(name, value.isString() ? value : WorkflowValues.JSON.nullNode());
+      }
+    }
+    return out;
+  }
+
+  /** {@code custom_action}: 게시한 사용자 정의 액션 부르기. 게시한 워크플로우는 액션 버전 번호를 담고 있다 */
+  private void customAction(String path, String id, JsonNode s) {
+    String name = text(s.path("action"));
+    JsonNode inputs = s.path("inputs");
+    if (!inputs.isMissingNode() && !inputs.isNull() && !inputs.isObject()) {
+      invalid(path + ".inputs", "inputs");
+    }
+    references(path + ".inputs", inputs);
+    ActionInfo info = null;
+    int version = s.path("version").isIntegralNumber() ? s.path("version").asInt() : 0;
+    if (name == null) {
+      required(path + ".action");
+    } else if (lookup.actions() != null) {
+      info = lookup.actions().get(name);
+      if (info == null) {
+        problem(path + ".action", "UNKNOWN_ACTION", Msg.of("server.workflow.invalid.action", name));
+      } else {
+        version = info.version();
+      }
+    } else if (version < 1) {
+      required(path + ".version");
+    }
+    if (info != null) {
+      Set<String> declaredNames = new HashSet<>();
+      for (Variable v : info.inputs()) {
+        declaredNames.add(v.name());
+        if (v.mandatory()
+            && !info.defaulted().contains(v.name())
+            && text(inputs.path(v.name())) == null) {
+          required(path + ".inputs." + v.name());
+        }
+      }
+      for (Map.Entry<String, JsonNode> e :
+          inputs.isObject() ? inputs.properties() : Set.<Map.Entry<String, JsonNode>>of()) {
+        if (!declaredNames.contains(e.getKey())) {
+          invalid(path + ".inputs." + e.getKey(), e.getKey());
+        }
+      }
+    }
+    if (id != null) {
+      List<Value> typed = info == null ? List.of() : info.outputs();
+      outputs.put(id, typed.stream().map(Value::path).collect(java.util.stream.Collectors.toSet()));
+      kinds.put(id, "custom_action");
+      typedOutputs.put(id, typed);
+      if (lookup.actions() == null) {
+        openOutputs.add(id);
+      }
+    }
+    code.add(
+        new Program.CallAction(
+            id,
+            name,
+            version,
+            inputs.isObject() ? inputs : WorkflowValues.JSON.createObjectNode()));
+  }
+
   /** 실행용: 이미 게시한 정의 */
   static Program load(JsonNode definition) {
     Result r = compile(definition, Lookup.NONE);
@@ -523,17 +750,24 @@ final class WorkflowCompiler {
   }
 
   private List<Variable> variables(JsonNode list) {
+    return variables("variables", list);
+  }
+
+  /**
+   * @param root {@code variables} (워크플로우) 또는 {@code inputs} (사용자 정의 액션)
+   */
+  private List<Variable> variables(String root, JsonNode list) {
     List<Variable> out = new ArrayList<>();
     if (list.isMissingNode() || list.isNull()) {
       return out;
     }
     if (!list.isArray()) {
-      invalid("variables", "variables");
+      invalid(root, root);
       return out;
     }
     for (int i = 0; i < list.size(); i++) {
       JsonNode v = list.get(i);
-      String path = "variables[" + i + "]";
+      String path = root + "[" + i + "]";
       String name = text(v.path("name"));
       if (name == null) {
         required(path + ".name");
@@ -656,8 +890,13 @@ final class WorkflowCompiler {
       required(path + ".type");
       return false;
     }
+    if (actionMode && ACTION_FORBIDDEN_STEPS.contains(type)) {
+      problem(path + ".type", "ACTION_STEP", Msg.of("server.workflow.invalid.actionStep", type));
+      return false;
+    }
     switch (type) {
       case "action" -> action(path, id, s);
+      case "custom_action" -> customAction(path, id, s);
       case "if" -> {
         return ifStep(path, id, s);
       }
@@ -1969,7 +2208,8 @@ final class WorkflowCompiler {
                           || (parts[1].equals("previous") && triggerIs(Trigger::onUpdate)))
                       && triggerIs(Trigger::onRecord)
                       && recordField(path, parts[2]);
-          case "variables" -> parts.length == 2 && variables.contains(parts[1]);
+          case "variables" -> !actionMode && parts.length == 2 && variables.contains(parts[1]);
+          case "inputs" -> actionMode && parts.length == 2 && variables.contains(parts[1]);
           case "run" -> parts.length == 2 && RUN_VALUES.contains(parts[1]);
           case "steps" ->
               parts.length >= 3

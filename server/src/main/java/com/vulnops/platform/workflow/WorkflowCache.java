@@ -20,6 +20,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 게시해서 켜 둔 워크플로우 (테넌트별). 레코드 저장마다 트리거를 찾으므로 메모리에 두고 정의나 버전이 바뀐 트랜잭션이 커밋되면 비운다. 버전의 실행 형태는 바뀌지 않으므로
@@ -33,12 +35,21 @@ class WorkflowCache implements RecordCommitListener {
    */
   record Published(UUID sysId, String name, int order, UUID runAs, UUID version, Program program) {}
 
+  /**
+   * 사용자 정의 액션의 게시 버전 (M8.4d-4a)
+   *
+   * @param version 액션 버전 sys_id
+   * @param defaults 입력 이름 → 기본값
+   */
+  record ActionProgram(UUID version, String name, Program program, ObjectNode defaults) {}
+
   private static final Logger log = LoggerFactory.getLogger(WorkflowCache.class);
 
   private final ObjectProvider<RecordService> records;
   private final ObjectProvider<com.vulnops.platform.job.JobWorker> worker;
   private final Map<TenantKey, List<Published>> active = new ConcurrentHashMap<>();
   private final Map<TenantKey, Map<UUID, Program>> programs = new ConcurrentHashMap<>();
+  private final Map<TenantKey, Map<UUID, ActionProgram>> actions = new ConcurrentHashMap<>();
 
   /** 비울 때마다 는다. 읽는 동안 비웠으면 읽은 목록을 넣지 않는다 (게시·중지 직후 이전 목록이 남지 않게) */
   private final Map<TenantKey, AtomicLong> generations = new ConcurrentHashMap<>();
@@ -127,6 +138,70 @@ class WorkflowCache implements RecordCommitListener {
                           () -> new IllegalStateException("Workflow version " + v + " is missing"));
               return WorkflowCompiler.load(WorkflowService.parse((String) r.get("definition")));
             });
+  }
+
+  /** 사용자 정의 액션 버전 (바뀌지 않으므로 sys_id로 둔다) */
+  ActionProgram action(TenantKey tenant, UUID version) {
+    return actions
+        .computeIfAbsent(tenant, t -> new ConcurrentHashMap<>())
+        .computeIfAbsent(
+            version,
+            v -> {
+              RecordContext system = RecordContext.system(tenant);
+              RecordData r =
+                  records
+                      .getObject()
+                      .get(system, WorkflowService.ACTION_VERSION, v, DisplayMode.FALSE)
+                      .orElseThrow(() ->
+                          new IllegalStateException(
+                              "Workflow action version " + v + " is missing"));
+              String name =
+                  records
+                      .getObject()
+                      .get(
+                          system, WorkflowService.ACTION, (UUID) r.get("action"), DisplayMode.FALSE)
+                      .map(a -> (String) a.get("name"))
+                      .orElse(null);
+              JsonNode definition = WorkflowService.parse((String) r.get("definition"));
+              ObjectNode defaults = WorkflowValues.JSON.createObjectNode();
+              for (JsonNode i : definition.path("inputs")) {
+                JsonNode d = i.path("default");
+                if (i.path("name").isString() && !d.isMissingNode() && !d.isNull()) {
+                  defaults.set(i.path("name").asString(), d);
+                }
+              }
+              return new ActionProgram(v, name, WorkflowCompiler.loadAction(definition), defaults);
+            });
+  }
+
+  /** 이름과 버전 번호로 (게시한 워크플로우가 고정한 버전). 없으면 empty */
+  Optional<ActionProgram> action(TenantKey tenant, String name, int number) {
+    RecordContext system = RecordContext.system(tenant);
+    RecordService rs = records.getObject();
+    return rs
+        .query(
+            system,
+            WorkflowService.ACTION,
+            EncodedQuery.parse("name=" + name),
+            1,
+            0,
+            DisplayMode.FALSE)
+        .rows()
+        .stream()
+        .findFirst()
+        .flatMap(a ->
+            rs
+                .query(
+                    system,
+                    WorkflowService.ACTION_VERSION,
+                    EncodedQuery.parse("action=" + a.sysId() + "^version=" + number),
+                    1,
+                    0,
+                    DisplayMode.FALSE)
+                .rows()
+                .stream()
+                .findFirst())
+        .map(v -> action(tenant, v.sysId()));
   }
 
   private List<Published> load(TenantKey tenant) {

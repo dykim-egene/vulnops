@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.20.0",
+    "version" : "1.21.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:de9dfce7d093c31921966514304d53b9f3854a54035b453e12cec6afc42aaf08"
+    "checksum" : "sha256:156bcfadf52c16d66aba22d2b40340bea07e891be42185b635f6e610abc86c84"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -3564,6 +3564,156 @@
       "description" : "Assignment rules: workflow_admin manages (P-13 §6.3)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeb3-7ef9-b726-41ca33abfe1b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeb4-7ffd-ad8e-6071efaa726e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeb6-7f55-ae06-c12da68a28af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeb7-7720-9ab3-9f50f1eb584d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeb9-77e1-9f47-ce395803232c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eeba-7732-9cb0-4bbf00347896",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow actions: workflow_admin designs, admin publishes (P-13 §7.2, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eebb-735e-9d15-efc164e5f8c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action_version",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow action versions and drafts: workflow_admin reads; only the workflow action API writes (P-13 §7.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eebd-7978-80c6-e42b779a3bfd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action_version.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow action versions and drafts: workflow_admin reads; only the workflow action API writes (P-13 §7.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eebe-7cd2-88b2-07aefbb21c37",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action_draft",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow action versions and drafts: workflow_admin reads; only the workflow action API writes (P-13 §7.2)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a2737e-eebf-7103-8400-a031cfa8efa9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_action_draft.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Workflow action versions and drafts: workflow_admin reads; only the workflow action API writes (P-13 §7.2)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -6081,6 +6231,96 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a25ede-c682-70be-b2fc-6467cdc5106e",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec1-73eb-83e5-c574908cd6c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeb3-7ef9-b726-41ca33abfe1b",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec2-7b84-8c09-b199136f7ae5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeb4-7ffd-ad8e-6071efaa726e",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec3-75c8-8787-1028c9947e05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeb6-7f55-ae06-c12da68a28af",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec5-7021-91f3-2a50b101207c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeb7-7720-9ab3-9f50f1eb584d",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec6-7c9f-b92b-df2abd4737b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeb9-77e1-9f47-ce395803232c",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec7-7e95-9303-bc46328b25da",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eeba-7732-9cb0-4bbf00347896",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eec9-7480-9c69-a229b7bad3cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eebb-735e-9d15-efc164e5f8c2",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eeca-7e4f-9e6b-b9f02c57e4ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eebd-7978-80c6-e42b779a3bfd",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eecc-7789-be34-49e6e70ff1ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eebe-7cd2-88b2-07aefbb21c37",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a2737e-eecd-74c5-b664-42c092959392",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a2737e-eebf-7103-8400-a031cfa8efa9",
       "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
     }
   }, {
