@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.21.0",
+    "version" : "1.22.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:156bcfadf52c16d66aba22d2b40340bea07e891be42185b635f6e610abc86c84"
+    "checksum" : "sha256:675c38487f0b4af70b664163cef848a7abb797222aa00109bc97f67f94bca231"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -3714,6 +3714,96 @@
       "description" : "Workflow action versions and drafts: workflow_admin reads; only the workflow action API writes (P-13 §7.2)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27743-a97a-7d4b-8f8a-85f75680a942",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27743-a97d-7c28-a2b7-746222f65378",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27743-a980-76ff-ad6b-b3c894718dd0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a277a2-2478-7920-97be-9f1a4ad6e7c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a277a2-247b-7f9e-9217-c5ce2a0a2672",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a277a2-247e-7cbd-bef7-ed5cc94ba6be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -6321,6 +6411,60 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a2737e-eebf-7103-8400-a031cfa8efa9",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27743-a97b-7ff1-8571-941a91c4991a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27743-a97a-7d4b-8f8a-85f75680a942",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27743-a97e-7343-b282-269de6a15a52",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27743-a97d-7c28-a2b7-746222f65378",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27743-a981-75c4-ac57-73f93cacc943",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27743-a980-76ff-ad6b-b3c894718dd0",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a277a2-247a-7b2d-9f47-21144df1e36b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a277a2-2478-7920-97be-9f1a4ad6e7c6",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a277a2-247c-7471-9bcd-1685fdfc0a64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a277a2-247b-7f9e-9217-c5ce2a0a2672",
+      "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a277a2-247f-73f7-804e-e44fd641fc3f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a277a2-247e-7cbd-bef7-ed5cc94ba6be",
       "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
     }
   }, {

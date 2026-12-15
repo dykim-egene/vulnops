@@ -590,6 +590,70 @@ export const fetchActionValues = (id: string, definition: ActionDefinition, step
 export const testAction = (id: string, definition: ActionDefinition, inputs: Record<string, unknown>): Promise<ActionTestResult> =>
   apiFetch<ActionTestResult>(`${actionBase(id)}/simulate`, post({ definition, inputs }));
 
+// ---------------------------------------------------------------- 저장한 시험 (M8.4e-2a)
+
+/** 저장한 시험의 조건: 모의 실행 요청에서 정의를 뺀 것 */
+export type SavedTestRequest = Omit<SimulationRequest, 'definition'>;
+
+/** 기대 결과: 적은 항목만 비교한다 */
+export interface SavedTestExpected {
+  /** 끝 상태 (시작하지 않았으면 not_started) */
+  status?: string;
+  /** 지나간 단계 (순서대로) */
+  stages?: string[];
+  /** 지나야 하는 스텝 */
+  steps?: string[];
+  /** 대상 레코드의 마지막 필드 값 */
+  values?: Record<string, string>;
+}
+
+export interface SavedTest {
+  sys_id: string;
+  name: string;
+  active: boolean;
+  request: SavedTestRequest | null;
+  expected: SavedTestExpected | null;
+  last_result: 'passed' | 'failed' | null;
+  last_message: string | null;
+  last_run_on: string | null;
+}
+
+export interface TestMismatch {
+  path: string;
+  expected?: unknown;
+  actual?: unknown;
+}
+
+export interface TestResult {
+  sys_id: string;
+  name: string;
+  passed: boolean;
+  error?: string;
+  mismatches: TestMismatch[];
+}
+
+export const testKeys = {
+  list: (workflow: string) => ['workflow', workflow, 'tests'] as const,
+};
+
+export const runTests = (id: string, definition?: WorkflowDefinition): Promise<TestResult[]> =>
+  apiFetch<{ results: TestResult[] }>(`${base(id)}/tests/run`, post(definition ? { definition } : {})).then((r) => r.results);
+
+/** 모의 실행 결과 → 기대 결과 (끝 상태, 지나간 단계·스텝, 대상 레코드에서 바뀐 필드) */
+export function expectedFrom(definition: WorkflowDefinition, request: SavedTestRequest, r: SimulationResult): SavedTestExpected {
+  const stages = r.steps.filter((s) => s.step_type === 'stage').map((s) => s.step_id);
+  const steps = r.steps.filter((s) => s.step_type !== 'stage' && s.status === 'completed').map((s) => s.step_id);
+  const table = definition.trigger.table;
+  const target = (r.changes ?? []).find(
+    (c) => c.table === table && (request.sys_id ? c.sys_id === request.sys_id : c.operation === 'insert'),
+  );
+  const values: Record<string, string> = {};
+  for (const [k, v] of Object.entries(target?.fields ?? {})) {
+    if (v !== null && v !== undefined && v !== '') values[k] = typeof v === 'object' ? JSON.stringify(v) : String(v as string | number | boolean);
+  }
+  return { status: r.started ? r.status : 'not_started', stages, steps, values };
+}
+
 // ---------------------------------------------------------------- 실행 관리 (M8.4e-1)
 
 export interface RunStep {
