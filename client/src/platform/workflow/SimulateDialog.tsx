@@ -1,7 +1,17 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { ApiError } from '../../api/http';
-import { APPROVAL_RESULTS, simulateWorkflow, type ApprovalResultName, type SimulationResult, type WorkflowDefinition } from '../../api/workflow';
+import { createRecord } from '../../api/table';
+import {
+  APPROVAL_RESULTS,
+  expectedFrom,
+  simulateWorkflow,
+  testKeys,
+  type ApprovalResultName,
+  type SavedTestRequest,
+  type SimulationResult,
+  type WorkflowDefinition,
+} from '../../api/workflow';
 import { t, type MessageKey } from '../../shared/i18n';
 import { runStateLabel } from './labels';
 import { allSteps } from './model';
@@ -60,18 +70,17 @@ export function SimulateDialog({
   const parsedValues = parseObject(values);
   const parsedInputs = parseObject(inputs);
   const hasTable = !!definition.trigger.table;
+  const request: SavedTestRequest = {
+    sys_id: sysId.trim() || undefined,
+    values: parsedValues ?? {},
+    inputs: parsedInputs ?? {},
+    outcomes,
+    approvals,
+    waits,
+    ...(definition.trigger.type === 'event' ? { event } : {}),
+  };
   const run = useMutation({
-    mutationFn: () =>
-      simulateWorkflow(workflowId, {
-        definition,
-        sys_id: sysId.trim() || undefined,
-        values: parsedValues ?? {},
-        inputs: parsedInputs ?? {},
-        outcomes,
-        approvals,
-        waits,
-        ...(definition.trigger.type === 'event' ? { event } : {}),
-      }),
+    mutationFn: (req: SavedTestRequest) => simulateWorkflow(workflowId, { definition, ...req }),
     onSuccess: onResult,
   });
   const r = run.data;
@@ -159,7 +168,7 @@ export function SimulateDialog({
             type="button"
             className={styles.primary}
             disabled={run.isPending || parsedValues === null || parsedInputs === null}
-            onClick={() => run.mutate()}
+            onClick={() => run.mutate(request)}
           >
             {t('workflow.sim.run')}
           </button>
@@ -181,6 +190,7 @@ export function SimulateDialog({
             )}
           </div>
         )}
+        {r && run.variables && <SaveAsTest workflowId={workflowId} definition={definition} request={run.variables} result={r} />}
         {r && <SimulationReport result={r} />}
       </div>
     </div>
@@ -264,5 +274,54 @@ export function SimulationReport({ result: r }: { result: SimulationResult }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/** 이 모의 실행을 시험으로 저장한다: 조건은 그대로, 기대 결과는 이 결과로 채운다 (M8.4e-2a) */
+function SaveAsTest({
+  workflowId,
+  definition,
+  request,
+  result,
+}: {
+  workflowId: string;
+  definition: WorkflowDefinition;
+  request: SavedTestRequest;
+  result: SimulationResult;
+}) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState('');
+  const save = useMutation({
+    mutationFn: () =>
+      createRecord('sys_workflow_test', {
+        workflow: workflowId,
+        name: name.trim(),
+        request: { ...request },
+        expected: { ...expectedFrom(definition, request, result) },
+      }),
+    onSuccess: () => {
+      setName('');
+      void queryClient.invalidateQueries({ queryKey: testKeys.list(workflowId) });
+    },
+  });
+  return (
+    <form
+      className={styles.inlineForm}
+      aria-label={t('workflow.tests.saveAs')}
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <label>
+        {t('workflow.tests.name')}
+        <input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} required />
+      </label>
+      <button type="submit" disabled={!name.trim() || save.isPending}>
+        {t('workflow.tests.saveAs')}
+      </button>
+      {save.isSuccess && <span role="status">{t('workflow.tests.saved')}</span>}
+      {save.isError && <span role="alert">{save.error instanceof ApiError ? save.error.message : String(save.error)}</span>}
+    </form>
   );
 }

@@ -52,6 +52,7 @@ public class WorkflowService {
   public static final String RUN = "sys_workflow_run";
   public static final String STEP_RUN = "sys_workflow_step_run";
   public static final String TASK = "sys_workflow_task";
+  public static final String TEST = "sys_workflow_test";
   public static final String ASSIGNMENT_RULE = "sys_assignment_rule";
 
   public static final String ADMIN = "admin";
@@ -98,6 +99,7 @@ public class WorkflowService {
   private final WorkflowRuns runs;
   private final ScriptConditions conditions;
   private final ObjectProvider<ScriptRunner> scriptRunner;
+  private final ObjectProvider<WorkflowTestService> tests;
 
   WorkflowService(
       RecordService records,
@@ -106,8 +108,10 @@ public class WorkflowService {
       WorkflowCache cache,
       WorkflowRuns runs,
       ScriptConditions conditions,
-      ObjectProvider<ScriptRunner> scriptRunner) {
+      ObjectProvider<ScriptRunner> scriptRunner,
+      ObjectProvider<WorkflowTestService> tests) {
     this.scriptRunner = scriptRunner;
+    this.tests = tests;
     this.records = records;
     this.dictionary = dictionary;
     this.tenantJdbc = tenantJdbc;
@@ -395,6 +399,16 @@ public class WorkflowService {
           List.of(new FieldError("notes", Msg.of("server.workflow.notesRequired"))));
     }
     RecordContext system = system(ctx);
+    // 저장한 시험은 게시 트랜잭션 밖에서(모의 실행은 별도 트랜잭션) 초안으로 돌린다. 되돌리기 게시는 이미 게시했던 버전이므로 돌리지 않는다
+    JsonNode tested = null;
+    if (fromVersion == null) {
+      tested =
+          draftRecord(system, workflow).map(d -> parse((String) d.get("definition"))).orElse(null);
+      if (tested != null && compile(ctx, tested).ok()) {
+        tests.getObject().requirePassing(ctx, workflow, tested);
+      }
+    }
+    JsonNode testedDefinition = tested;
     return tenantJdbc.inTenant(
         ctx.tenant(),
         jdbc -> {
@@ -417,6 +431,10 @@ public class WorkflowService {
                     .orElseThrow(() ->
                         RecordErrors.badRequest(
                             "WORKFLOW_NO_DRAFT", Msg.of("server.workflow.noDraft")));
+            // 시험한 뒤 초안이 바뀌었으면 다시 게시하게 한다
+            if (testedDefinition != null && !testedDefinition.equals(definition)) {
+              throw RecordErrors.modCountConflict();
+            }
           }
           List<Problem> problems = new ArrayList<>(compile(ctx, definition).problems());
           // 예약 트리거는 시작한 사람이 없다: 실행 사용자가 있어야 한다 (P-13 §4.2)

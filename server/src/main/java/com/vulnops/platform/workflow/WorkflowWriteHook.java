@@ -83,7 +83,8 @@ class WorkflowWriteHook implements SchemaWriteHook {
           HttpStatus.CONFLICT, "WORKFLOW_IN_USE", Msg.of("server.workflow.inUse"));
     }
     RecordContext capture = e.ctx().elevated();
-    for (String table : List.of(WorkflowService.DRAFT, WorkflowService.VERSION)) {
+    for (String table :
+        List.of(WorkflowService.DRAFT, WorkflowService.VERSION, WorkflowService.TEST)) {
       for (RecordData r :
           rs.query(
                   system,
@@ -93,7 +94,8 @@ class WorkflowWriteHook implements SchemaWriteHook {
                   0,
                   DisplayMode.FALSE)
               .rows()) {
-        rs.delete(WorkflowService.VERSION.equals(table) ? capture : system, table, r.sysId(), null);
+        // 게시본·시험은 메타데이터라 Update Set에 삭제를 남긴다
+        rs.delete(WorkflowService.DRAFT.equals(table) ? system : capture, table, r.sysId(), null);
       }
     }
   }

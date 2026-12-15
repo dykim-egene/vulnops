@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.27.0",
+    "version" : "1.28.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:ff22bc857466a647066c062d1a1ffd62ae185fadcf70d79b4ca8dde5e695f9e3"
+    "checksum" : "sha256:0d7acd35aae07cf5af219b34d3e979a6391e7ae5bdb61f683759b5a1a1c298e9"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -4779,6 +4779,62 @@
       "value" : "protected",
       "label" : "보호됨",
       "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a277a2-2480-72b7-b8bb-315db7679595",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a277a2-2481-73e0-8da9-7ad136eec59b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a277a2-2483-7635-b298-f02be8b790c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "last_result",
+      "value" : "passed",
+      "label" : "통과",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a277a2-2484-77b0-8850-5f4a40fae5f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "last_result",
+      "value" : "failed",
+      "label" : "실패",
+      "sequence" : 20,
       "language" : "ko",
       "inactive" : false
     }
@@ -13372,6 +13428,105 @@
       "element" : "action_version",
       "language" : "ko",
       "label" : "액션 버전"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-2485-72b0-a93b-4f50fdf76674",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "",
+      "language" : "ko",
+      "label" : "워크플로우 시험"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-2487-7671-a3f5-00747bdfe84e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "workflow",
+      "language" : "ko",
+      "label" : "워크플로우"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-2488-7338-bade-2c33615bc83d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-2489-70a2-aa68-d65d65335ebc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "사용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-248b-7faa-b3ec-52b19d105e9e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "request",
+      "language" : "ko",
+      "label" : "시험 조건"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-248c-745b-8687-8f5fe3175742",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "expected",
+      "language" : "ko",
+      "label" : "기대 결과"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-248d-7c10-a4d9-08c6041d1232",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "last_result",
+      "language" : "ko",
+      "label" : "마지막 결과"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-248e-7ab3-91c1-9a236936fa5a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "last_message",
+      "language" : "ko",
+      "label" : "마지막 메시지"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-248f-7aaa-ad5c-6a95fc6d1612",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_test",
+      "element" : "last_run_on",
+      "language" : "ko",
+      "label" : "마지막 실행"
     }
   }, {
     "table" : "sys_language",
@@ -31063,6 +31218,276 @@
       "key" : "workflow.runDetail.cancelHint",
       "language" : "ko",
       "message" : "실행과 열린 작업·결재, 이 실행이 시작한 실행을 끝냅니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2491-7e20-a715-767f43977930",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.test.failed",
+      "language" : "ko",
+      "message" : "저장한 시험 {0}개가 실패했습니다. 워크플로우나 시험을 고친 뒤 다시 게시하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2492-7370-94a8-7c73baac25aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.test.error",
+      "language" : "ko",
+      "message" : "시험을 실행할 수 없습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2494-77d5-8a99-a48ebb0a57b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.test.mismatch",
+      "language" : "ko",
+      "message" : "기대 {0}, 실제 {1}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2495-78c2-a231-e2af458c7f1b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.open",
+      "language" : "ko",
+      "message" : "시험"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2496-759b-938f-4f551516e9c4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.title",
+      "language" : "ko",
+      "message" : "저장한 시험"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2498-78a6-a457-7f24f4e3c22a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.hint",
+      "language" : "ko",
+      "message" : "저장한 시험은 편집 중인 정의를 모의 실행하고 결과를 기대 결과와 비교합니다. 게시할 때 사용 중인 시험을 모두 먼저 실행하고, 하나라도 실패하면 게시하지 않습니다. 시험은 모의 실행 결과에서 저장합니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-2499-790b-b760-5bff3eb8c924",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.empty",
+      "language" : "ko",
+      "message" : "저장한 시험이 없습니다. 모의 실행 후 시험으로 저장하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-249a-76ae-b7ef-1fa6152c1454",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.name",
+      "language" : "ko",
+      "message" : "시험 이름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-249c-77b5-b9f5-f595c9d37ad2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.active",
+      "language" : "ko",
+      "message" : "사용"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-249d-74f9-bddb-ec5fe0e25ec6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.activeOf",
+      "language" : "ko",
+      "message" : "{name} 사용"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-249e-7d06-8c67-52d7d6487aad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.result",
+      "language" : "ko",
+      "message" : "결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-249f-7d59-98ce-e4da48bb28f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.runAll",
+      "language" : "ko",
+      "message" : "모든 시험 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a1-7037-820f-a9a1444f684b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.allPassed",
+      "language" : "ko",
+      "message" : "시험 {n}개가 모두 통과했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a2-7d23-8982-e7998be406c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.someFailed",
+      "language" : "ko",
+      "message" : "시험 {n}개가 실패했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a3-774e-8372-66708c178444",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.passed",
+      "language" : "ko",
+      "message" : "통과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a4-7946-83f9-49f7149600b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.failed",
+      "language" : "ko",
+      "message" : "실패"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a6-7463-b21a-cc4f8f9ee07c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.notRun",
+      "language" : "ko",
+      "message" : "아직 실행하지 않음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a7-7191-a1e5-a50c252f998c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.mismatches",
+      "language" : "ko",
+      "message" : "{name}에서 다른 항목"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24a8-77c1-9165-ffb116a6c753",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.mismatch",
+      "language" : "ko",
+      "message" : "기대 {expected}, 실제 {actual}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24aa-784c-a134-ecd3d4aafb11",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.editExpected",
+      "language" : "ko",
+      "message" : "기대 결과 편집"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24ab-7d76-99bc-4064a4450842",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.expected",
+      "language" : "ko",
+      "message" : "기대 결과 (JSON)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24ac-757e-9a92-d619bf6cc503",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.expectedHint",
+      "language" : "ko",
+      "message" : "남긴 항목만 비교합니다: status(끝 상태), stages(지나간 단계, 순서대로), steps(지나야 하는 스텝), values(레코드의 마지막 필드 값)."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24ae-792d-a249-475c38544b82",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.badJson",
+      "language" : "ko",
+      "message" : "JSON 객체를 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24af-7135-8018-83a95e07a709",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.delete",
+      "language" : "ko",
+      "message" : "삭제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24b0-7ca7-b511-5a7b9d8a93cc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.deleteConfirm",
+      "language" : "ko",
+      "message" : "시험 {name}을(를) 지울까요?"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24b2-7708-9cec-f41c3be49295",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.saveAs",
+      "language" : "ko",
+      "message" : "시험으로 저장"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24b3-70f6-a87c-e37a7bde3045",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.tests.saved",
+      "language" : "ko",
+      "message" : "시험으로 저장했습니다"
     }
   } ]
 }

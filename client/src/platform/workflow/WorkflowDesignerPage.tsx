@@ -22,6 +22,7 @@ import { problemTarget } from './model';
 import { PublishDialog } from './PublishDialog';
 import { SettingsPanel, type Selection } from './SettingsPanel';
 import { SimulateDialog } from './SimulateDialog';
+import { TestPanel } from './TestPanel';
 import { StepTree } from './StepTree';
 import styles from './workflow.module.css';
 
@@ -118,7 +119,7 @@ function Designer({
   const [selection, setSelection] = useState<Selection>({ kind: 'trigger' });
   const [problems, setProblems] = useState<Problem[] | null>(null);
   const [passed, setPassed] = useState<Set<string>>(new Set());
-  const [dialog, setDialog] = useState<'simulate' | 'publish' | null>(null);
+  const [dialog, setDialog] = useState<'simulate' | 'tests' | 'publish' | null>(null);
   const [notice, setNotice] = useState<string | null>(initialNotice);
   const dirty = JSON.stringify(definition) !== saved;
 
@@ -191,6 +192,9 @@ function Designer({
         <button type="button" onClick={() => setDialog('simulate')}>
           {t('workflow.designer.simulate')}
         </button>
+        <button type="button" onClick={() => setDialog('tests')}>
+          {t('workflow.tests.open')}
+        </button>
         {isAdmin && (
           <button type="button" onClick={() => setDialog('publish')}>
             {t('workflow.designer.publish')}
@@ -236,6 +240,7 @@ function Designer({
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog === 'tests' && <TestPanel workflowId={id} definition={definition} onClose={() => setDialog(null)} />}
       {dialog === 'publish' && (
         <PublishDialog
           workflowId={id}
