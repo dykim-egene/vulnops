@@ -41,6 +41,7 @@ const RUN_STATES: Record<string, MessageKey> = {
   error: 'workflow.run.error',
   needs_check: 'workflow.run.needs_check',
   retrying: 'workflow.run.retrying',
+  skipped: 'workflow.run.skipped',
 };
 
 export const triggerLabel = (type: TriggerType): string => t(TRIGGERS[type] ?? 'workflow.trigger.api');

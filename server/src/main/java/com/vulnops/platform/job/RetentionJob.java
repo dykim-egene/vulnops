@@ -38,6 +38,9 @@ public class RetentionJob implements JobHandler {
   private static final String CREATED = "\"sys_created_on\" < now() - make_interval(days => :days)";
   private static final String FINISHED = "\"finished_at\" < now() - make_interval(days => :days)";
   private static final String JOB_DAYS = "vulnops.jobs.retention_days";
+  private static final String WORKFLOW_RUN_DAYS = "vulnops.workflow.run.retention_days";
+  private static final String RUN_ENDED =
+      "\"status\" IN ('completed', 'cancelled', 'error') AND \"ended_on\" < now() - make_interval(days => :days)";
 
   private static final List<Target> TARGETS =
       List.of(
@@ -60,7 +63,14 @@ public class RetentionJob implements JobHandler {
               "\"state\" NOT IN ('ready', 'sending') AND " + CREATED,
               0),
           new Target("sys_email_log", "vulnops.mail.log.retention_days", CREATED, 0),
-          new Target("sys_audit", "vulnops.audit.retention_days", CREATED, 0));
+          new Target("sys_audit", "vulnops.audit.retention_days", CREATED, 0),
+          // 끝난 워크플로우 실행 (P-13 §11): 스텝 기록을 먼저, 그다음 실행. 확인이 필요한 실행(needs_check)은 남긴다. 작업·결재 기록은 남긴다
+          new Target(
+              "sys_workflow_step_run",
+              WORKFLOW_RUN_DAYS,
+              "\"run\" IN (SELECT \"sys_id\" FROM \"sys_workflow_run\" WHERE " + RUN_ENDED + ")",
+              0),
+          new Target("sys_workflow_run", WORKFLOW_RUN_DAYS, RUN_ENDED, 0));
 
   private final TenantJdbc tenantJdbc;
   private final SystemPropertyService properties;

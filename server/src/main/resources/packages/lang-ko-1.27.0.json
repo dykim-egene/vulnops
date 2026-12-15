@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.26.0",
+    "version" : "1.27.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:4e1589a1e1b4240c01cfca74078419574646b4d0591c4525bd58eefa06728fda"
+    "checksum" : "sha256:ff22bc857466a647066c062d1a1ffd62ae185fadcf70d79b4ca8dde5e695f9e3"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -30573,6 +30573,496 @@
       "key" : "workflow.actionTest.outputs",
       "language" : "ko",
       "message" : "출력"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a917-76e4-a9e2-536ca38ffde9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.run.reasonRequired",
+      "language" : "ko",
+      "message" : "이유를 입력하세요 (최대 {0}자)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a919-75fc-b212-f19506e48473",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.run.child",
+      "language" : "ko",
+      "message" : "다른 실행에 속한 실행입니다. 부모 실행을 재시도·건너뛰기·취소하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a91a-73a0-bc42-df7c9397e25d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.run.state",
+      "language" : "ko",
+      "message" : "상태가 {0}인 실행에는 {1}을(를) 할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a91b-7a0e-a609-e47d55e51190",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.run.cannotSkip",
+      "language" : "ko",
+      "message" : "이 스텝의 결과에 따라 다음 흐름이 정해지므로 건너뛸 수 없습니다. 재시도하거나 실행을 취소하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a91d-7fee-83c6-082810823be5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.run.userInactive",
+      "language" : "ko",
+      "message" : "실행 사용자가 비활성입니다. 사용자를 활성화한 뒤 재시도하거나 실행을 취소하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a91e-7ac5-9a63-faef5839845b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.run.skipped",
+      "language" : "ko",
+      "message" : "건너뜀"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a91f-70d2-91ec-243219d5f625",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.title",
+      "language" : "ko",
+      "message" : "워크플로우 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a921-746a-90ee-8619d7548b3c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.search",
+      "language" : "ko",
+      "message" : "실행 검색"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a922-7499-96e5-f4f0f3d96e2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.workflow",
+      "language" : "ko",
+      "message" : "워크플로우"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a924-7136-9b95-ec22933a3d46",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.all",
+      "language" : "ko",
+      "message" : "전체"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a925-7086-be3b-38157d1cef8a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.active",
+      "language" : "ko",
+      "message" : "진행 중·대기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a926-7518-991d-09b4f70e2733",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.stage",
+      "language" : "ko",
+      "message" : "단계"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a927-7a82-8099-d0c3c67e22da",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.record",
+      "language" : "ko",
+      "message" : "레코드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a929-7887-865e-b879c7a62f27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.from",
+      "language" : "ko",
+      "message" : "시작일부터"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a92a-7380-84b3-9a43b9b7b4e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.to",
+      "language" : "ko",
+      "message" : "시작일까지"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a92b-7e0c-bbf9-42df42a27e61",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.children",
+      "language" : "ko",
+      "message" : "다른 실행이 시작한 실행 포함"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a92d-73f8-a89a-e479819eb221",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.badDate",
+      "language" : "ko",
+      "message" : "날짜는 {format} 형식으로 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a92e-751d-a647-6ac964889b9e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.empty",
+      "language" : "ko",
+      "message" : "조건에 맞는 실행이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a930-7738-b3e5-43566bab9909",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.started",
+      "language" : "ko",
+      "message" : "시작"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a931-7cac-8911-dcf574a57f02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.ended",
+      "language" : "ko",
+      "message" : "끝남"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a932-7737-a62c-bd511646382b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.range",
+      "language" : "ko",
+      "message" : "{total}건 중 {from}–{to}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a934-7fb3-9632-c3926d460c4e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.previous",
+      "language" : "ko",
+      "message" : "이전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a935-7e0d-aec8-e023c335834a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runs.next",
+      "language" : "ko",
+      "message" : "다음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a937-7e17-beea-dc4e13d80e90",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.title",
+      "language" : "ko",
+      "message" : "워크플로우 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a938-7282-a91d-b22977c19a79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.back",
+      "language" : "ko",
+      "message" : "실행 목록"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a939-7ba1-a3e0-9b0127f263f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.summary",
+      "language" : "ko",
+      "message" : "실행 요약"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a93b-76ba-a6fa-1651142646cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.action",
+      "language" : "ko",
+      "message" : "액션"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a93c-788b-b7ca-e37022d16612",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.error",
+      "language" : "ko",
+      "message" : "오류"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a93d-7aa2-83e2-bdce2e37b33a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.needsCheck",
+      "language" : "ko",
+      "message" : "외부 호출이 상대 시스템에 도착했는지 알 수 없습니다. 상대 시스템에서 확인한 뒤 재시도(호출을 다시 보냄)하거나 스텝을 건너뛰세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a93f-77e5-bfd7-79f72d6bbc92",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.parent",
+      "language" : "ko",
+      "message" : "시작한 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a940-74a5-b82d-b88a975bf64b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.startedBy",
+      "language" : "ko",
+      "message" : "시작한 사람"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a942-76a9-aeac-fc7167aa7d57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.runAs",
+      "language" : "ko",
+      "message" : "실행 사용자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a943-75b8-a0a0-9c11c5852db4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.steps",
+      "language" : "ko",
+      "message" : "스텝"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a944-7a5e-bea1-2732c28dbea1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.truncated",
+      "language" : "ko",
+      "message" : "스텝 기록 앞 {n}건만 보여 줍니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a945-724e-8bb8-eca72a5a55b4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.started",
+      "language" : "ko",
+      "message" : "시작"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a947-7e7b-a3a9-9219e71ecff9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.user",
+      "language" : "ko",
+      "message" : "사용자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a948-75b5-be79-1320f23cc54f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.duration",
+      "language" : "ko",
+      "message" : "소요 시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a949-78f7-9370-d10880801573",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.values",
+      "language" : "ko",
+      "message" : "입력과 출력"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a94b-7396-a2bd-3939b2166fa9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.show",
+      "language" : "ko",
+      "message" : "보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a94d-7634-9eda-434566cc60ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.operation",
+      "language" : "ko",
+      "message" : "조작"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a94e-79b7-84c1-a919f5bc544d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.children",
+      "language" : "ko",
+      "message" : "이 실행이 시작한 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a94f-789b-a84f-e7baf8b8fdb6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.retry",
+      "language" : "ko",
+      "message" : "재시도"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a951-7060-a2b8-ab581ec51e09",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.skip",
+      "language" : "ko",
+      "message" : "스텝 건너뛰기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a952-72be-ba7b-da2e5227beb9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.skipStep",
+      "language" : "ko",
+      "message" : "{step} 건너뛰기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a953-7c0a-895e-c4412762730e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.cancel",
+      "language" : "ko",
+      "message" : "실행 취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a955-72a0-8ac3-9b46f620b8ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.reason",
+      "language" : "ko",
+      "message" : "이유"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a956-721c-af68-0cd94ec9cf6f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.retryHint",
+      "language" : "ko",
+      "message" : "실패한 스텝부터 다시 실행합니다. 이미 끝난 스텝은 다시 실행하지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a957-7a81-97f2-5fd60d5d30e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.skipHint",
+      "language" : "ko",
+      "message" : "실패한 스텝을 건너뛴 것으로 하고 다음 스텝부터 진행합니다. 뒤 스텝은 이 스텝의 출력을 받지 못합니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27743-a959-71a6-a885-4e63d5a8f43b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.runDetail.cancelHint",
+      "language" : "ko",
+      "message" : "실행과 열린 작업·결재, 이 실행이 시작한 실행을 끝냅니다."
     }
   } ]
 }
