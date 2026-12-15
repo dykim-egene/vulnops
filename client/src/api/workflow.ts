@@ -322,7 +322,17 @@ export interface SubflowStep {
   inputs?: Record<string, string>;
 }
 
+/** 게시한 사용자 정의 액션 부르기. 워크플로우를 게시할 때 서버가 version을 넣는다 (M8.4d-4) */
+export interface CustomActionStep {
+  id: string;
+  type: 'custom_action';
+  action: string;
+  inputs?: Record<string, string>;
+  version?: number;
+}
+
 export type Step =
+  | CustomActionStep
   | ActionStep
   | IfStep
   | EndStep
@@ -352,6 +362,54 @@ export interface WorkflowDefinition {
   /** 진행 중에는 워크플로우만 바꾸는 필드 */
   protected_fields?: string[];
   stages: Stage[];
+  /** 액션 편집 화면에서만: 단계 하나로 바꿔 편집하는 액션의 입력·출력 (서버에 보내지 않는다) */
+  action?: { inputs: ActionInput[]; outputs: ActionOutput[] };
+}
+
+// ---------------------------------------------------------------- 사용자 정의 액션 (M8.4d-4)
+
+export interface ActionInput {
+  name: string;
+  label?: string;
+  type?: (typeof VARIABLE_TYPES)[number];
+  mandatory?: boolean;
+  default?: string;
+  choices?: string[];
+}
+
+export interface ActionOutput {
+  name: string;
+  label?: string;
+  type?: (typeof VARIABLE_TYPES)[number];
+  value: string;
+}
+
+export interface ActionDefinition {
+  inputs: ActionInput[];
+  steps: Step[];
+  outputs: ActionOutput[];
+}
+
+export interface ActionSummary {
+  sys_id: string;
+  name: string;
+  label?: string | null;
+  description?: string | null;
+  active: boolean;
+  /** 게시한 버전 (없으면 초안만) */
+  version?: number | null;
+  inputs: { name: string; type: string; mandatory: boolean }[];
+  outputs: WorkflowValue[];
+  used_by: number;
+}
+
+export interface ActionDraft {
+  definition: ActionDefinition;
+  mod_count: number;
+}
+
+export interface ActionTestResult extends SimulationResult {
+  outputs?: Record<string, unknown>;
 }
 
 export interface Draft {
@@ -492,6 +550,45 @@ export const fetchValues = (id: string, definition: WorkflowDefinition, step: st
 
 export const simulateWorkflow = (id: string, request: SimulationRequest): Promise<SimulationResult> =>
   apiFetch<SimulationResult>(`${base(id)}/simulate`, post(request));
+
+const actionBase = (id: string) => `/api/v1/workflow/action/${encodeURIComponent(id)}`;
+
+export const actionKeys = {
+  all: ['workflow-action'] as const,
+  list: ['workflow-action', 'list'] as const,
+  draft: (id: string) => ['workflow-action', id, 'draft'] as const,
+  versions: (id: string) => ['workflow-action', id, 'versions'] as const,
+  usage: (id: string) => ['workflow-action', id, 'usage'] as const,
+  values: (id: string, step: string | null, definition: string) => ['workflow-action', id, 'values', step, definition] as const,
+};
+
+export const fetchActions = (): Promise<ActionSummary[]> =>
+  apiFetch<{ actions: ActionSummary[] }>('/api/v1/workflow/action').then((r) => r.actions);
+
+export const fetchActionDraft = (id: string): Promise<ActionDraft> => apiFetch<ActionDraft>(`${actionBase(id)}/draft`);
+
+export const saveActionDraft = (id: string, definition: ActionDefinition, modCount: number): Promise<ActionDraft> =>
+  apiFetch<ActionDraft>(`${actionBase(id)}/draft`, {
+    method: 'PUT',
+    body: JSON.stringify({ definition, mod_count: modCount }),
+  });
+
+export const validateAction = (id: string, definition: ActionDefinition): Promise<Problem[]> =>
+  apiFetch<{ errors: Problem[] }>(`${actionBase(id)}/validate`, post({ definition })).then((r) => r.errors);
+
+export const publishAction = (id: string, notes: string): Promise<VersionInfo> => apiFetch<VersionInfo>(`${actionBase(id)}/publish`, post({ notes }));
+
+export const fetchActionVersions = (id: string): Promise<VersionInfo[]> =>
+  apiFetch<{ versions: VersionInfo[] }>(`${actionBase(id)}/versions`).then((r) => r.versions);
+
+export const fetchActionUsage = (id: string): Promise<{ sys_id: string; name: string }[]> =>
+  apiFetch<{ workflows: { sys_id: string; name: string }[] }>(`${actionBase(id)}/usage`).then((r) => r.workflows);
+
+export const fetchActionValues = (id: string, definition: ActionDefinition, step: string | null): Promise<WorkflowValue[]> =>
+  apiFetch<{ values: WorkflowValue[] }>(`${actionBase(id)}/values`, post({ definition, step })).then((r) => r.values);
+
+export const testAction = (id: string, definition: ActionDefinition, inputs: Record<string, unknown>): Promise<ActionTestResult> =>
+  apiFetch<ActionTestResult>(`${actionBase(id)}/simulate`, post({ definition, inputs }));
 
 // ---------------------------------------------------------------- 업무 화면 (M8.4c-2)
 

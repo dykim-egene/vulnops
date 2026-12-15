@@ -221,6 +221,13 @@ class WorkflowActionService {
         WorkflowCompiler.compileAction(definition, workflows.lookup(ctx, definition)), definition);
   }
 
+  /** 스텝 앞에서 쓸 수 있는 값 (값 선택기) */
+  List<WorkflowCompiler.Value> values(
+      RecordContext ctx, UUID action, JsonNode definition, String step) {
+    actionFor(ctx, action);
+    return WorkflowCompiler.actionValues(definition, workflows.lookup(ctx, definition), step);
+  }
+
   // ---------------------------------------------------------------- 게시
 
   /** 게시 (admin). 초안으로 새 버전을 만든다. 검사에 실패하면 400. 이미 게시한 워크플로우는 다시 게시할 때까지 이전 버전을 쓴다 */

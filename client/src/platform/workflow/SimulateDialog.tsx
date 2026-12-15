@@ -187,7 +187,7 @@ export function SimulateDialog({
   );
 }
 
-function SimulationReport({ result: r }: { result: SimulationResult }) {
+export function SimulationReport({ result: r }: { result: SimulationResult }) {
   if (!r.started) return <p role="status">{t('workflow.sim.notStarted')}</p>;
   return (
     <div role="status" aria-label={t('workflow.sim.result')}>

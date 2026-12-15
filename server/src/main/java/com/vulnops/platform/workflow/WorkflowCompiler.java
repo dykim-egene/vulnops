@@ -308,8 +308,11 @@ final class WorkflowCompiler {
           out.add(new Value("trigger.event." + f, "string", null, null));
         }
       }
+      // 사용자 정의 액션의 입력은 inputs.x (M8.4d-4)
+      String root =
+          trigger != null && Program.ACTION.equals(trigger.type()) ? "inputs." : "variables.";
       for (Variable v : variables) {
-        out.add(new Value("variables." + v.name(), v.type(), v.name(), null));
+        out.add(new Value(root + v.name(), v.type(), v.name(), null));
       }
       out.add(new Value("run.sys_id", "string", null, null));
       out.add(new Value("run.started_by", "reference", null, "sys_user"));
@@ -391,6 +394,20 @@ final class WorkflowCompiler {
       c.trigger(definition.path("trigger"));
       c.variables(definition.path("variables"));
       c.stages(definition.path("stages"));
+    }
+    c.snapshot();
+    return c.available.values(lookup);
+  }
+
+  /** 사용자 정의 액션 정의에서 스텝 {@code step} 앞(없으면 끝, 출력 값)에서 쓸 수 있는 값 */
+  static List<Value> actionValues(JsonNode definition, Lookup lookup, String step) {
+    WorkflowCompiler c = new WorkflowCompiler(lookup);
+    c.actionMode = true;
+    c.at = step;
+    c.trigger = Program.ACTION_TRIGGER;
+    if (definition != null && definition.isObject()) {
+      c.variables("inputs", definition.path("inputs"));
+      c.steps("steps", definition.path("steps"));
     }
     c.snapshot();
     return c.available.values(lookup);

@@ -268,6 +268,25 @@ class WorkflowCustomActionTests extends AbstractIntegrationTest {
         .contains("stages[0].steps[2].inputs.message");
   }
 
+  @Test
+  void valuePickerShowsInputsAndEarlierOutputs() {
+    String action = action(actionName());
+    Map<String, Object> req = new LinkedHashMap<>();
+    req.put("definition", JSON.readTree(ACTION_DEF.formatted("T-")));
+    MvcTestResult end = send("POST", "/api/v1/workflow/action/" + action + "/values", req, admin);
+    assertThat(status(end)).as(body(end)).isEqualTo(200);
+    assertThat((List<Object>) JsonPath.read(body(end), "$.result.values[*].path"))
+        .contains("inputs.title", "inputs.prefix", "steps.make.ticket", "run.sys_id")
+        .noneMatch(v ->
+            String.valueOf(v).startsWith("variables.") || String.valueOf(v).startsWith("record."));
+    req.put("step", "make");
+    MvcTestResult before =
+        send("POST", "/api/v1/workflow/action/" + action + "/values", req, admin);
+    assertThat((List<Object>) JsonPath.read(body(before), "$.result.values[*].path"))
+        .contains("inputs.title")
+        .doesNotContain("steps.make.ticket");
+  }
+
   // ------------------------------------------------------------------ 시험
 
   @Test

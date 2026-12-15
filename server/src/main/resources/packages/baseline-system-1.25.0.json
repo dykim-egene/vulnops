@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.24.0",
+    "version" : "1.25.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:5a928877c423390a18319a14e43d3c746f8f32778bea68b4800bdc3c6d7849b0"
+    "checksum" : "sha256:8761643e8dad514947d0390bf33ad9f8395c6ce81310fbd6441813cebaf56722"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1578,6 +1578,26 @@
       "filter" : null,
       "view_name" : null,
       "query" : "/app/tasks",
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a2737e-eef0-74ff-98fa-09f72fb6b9d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Workflow Actions",
+      "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
+      "order" : 15,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/workflow-actions",
       "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,

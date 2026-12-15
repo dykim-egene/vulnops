@@ -1,4 +1,4 @@
-import type { ActionInputs, ActionName, Stage, Step, WorkflowDefinition } from '../../api/workflow';
+import type { ActionDefinition, ActionInputs, ActionName, Stage, Step, WorkflowDefinition } from '../../api/workflow';
 
 /**
  * 설계 화면의 정의 편집 (P-13 §12). 모두 새 정의를 돌려주는 순수 함수다.
@@ -125,7 +125,7 @@ export function uniqueId(taken: Iterable<string>, base: string): string {
   }
 }
 
-export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait' | 'parallel' | 'subflow' | 'sub_tasks';
+export type NewStepKind = ActionName | 'if' | 'end' | 'user_task' | 'approval' | 'go_to_stage' | 'try' | 'switch' | 'for_each' | 'until' | 'wait' | 'parallel' | 'subflow' | 'sub_tasks' | 'custom_action';
 
 /** 새 액션 스텝의 기본 입력 */
 const ACTION_DEFAULTS: Partial<Record<ActionName, () => ActionInputs>> = {
@@ -149,6 +149,7 @@ const ACTION_IDS: Partial<Record<ActionName, string>> = {
 
 export function newStep(def: WorkflowDefinition, kind: NewStepKind): Step {
   const ids = stepIds(def);
+  if (kind === 'custom_action') return { id: uniqueId(ids, 'call'), type: 'custom_action', action: '', inputs: {} };
   if (kind === 'if')
     return {
       id: uniqueId(ids, 'check'),
@@ -322,6 +323,36 @@ export function problemTarget(def: WorkflowDefinition, path: string): ProblemTar
   }
   return current ? { kind: 'step', id: current.id } : { kind: 'stage', index: stageIndex };
 }
+
+// ---------------------------------------------------------------- 사용자 정의 액션 (M8.4d-4)
+
+/** 액션 안에서 쓸 수 있는 스텝 (서버 ACTION_FORBIDDEN_STEPS의 나머지) */
+export const ACTION_STEP_KINDS: ReadonlySet<string> = new Set(['if', 'switch', 'for_each', 'until', 'try']);
+
+/** 액션 단계 id (편집 화면 안에서만 쓴다) */
+const ACTION_STAGE = 'action';
+
+/** 액션 정의 → 설계 화면이 편집하는 정의 (단계 하나, 입력·출력은 action에) */
+export function actionToWorkflow(def: ActionDefinition): WorkflowDefinition {
+  return {
+    trigger: { type: 'api' },
+    stages: [{ id: ACTION_STAGE, steps: def.steps ?? [] }],
+    action: { inputs: def.inputs ?? [], outputs: def.outputs ?? [] },
+  };
+}
+
+/** 설계 화면의 정의 → 서버에 보낼 액션 정의 */
+export function workflowToAction(def: WorkflowDefinition): ActionDefinition {
+  return {
+    inputs: def.action?.inputs ?? [],
+    steps: def.stages[0]?.steps ?? [],
+    outputs: def.action?.outputs ?? [],
+  };
+}
+
+/** 액션 검사 결과의 경로를 설계 화면 정의의 경로로 (입력·출력은 위 카드, 스텝은 단계 0) */
+export const actionProblemPath = (path: string): string =>
+  path.startsWith('inputs') || path.startsWith('outputs') ? `trigger.${path}` : path.startsWith('steps[') ? `stages[0].${path}` : path;
 
 /** 게시 전 차이 표시용: 정의를 경로 → 값으로 편다 */
 export function flatten(value: unknown, prefix = '', out: Record<string, unknown> = {}): Record<string, unknown> {
