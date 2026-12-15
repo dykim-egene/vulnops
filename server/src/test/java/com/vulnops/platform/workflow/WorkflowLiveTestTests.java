@@ -196,6 +196,261 @@ class WorkflowLiveTestTests extends AbstractIntegrationTest {
     assertThat(count("sys_workflow_run WHERE workflow = '" + wf + "'")).isZero();
   }
 
+  @Test
+  void approvalMailsOfALiveTestGoOnlyToTheTester() {
+    UUID tester = user("tester");
+    grant(tester, "admin");
+    UUID a1 = user("ap1");
+    UUID a2 = user("ap2");
+    allowRead(a1);
+    allowRead(a2);
+    String tpl = unique("tpl");
+    String template =
+        create(
+            "sys_approval_template",
+            Map.of("name", tpl, "table_name", table, "subject", "Approve ${kind}"));
+    approvalLine(template, 1, a1);
+    approvalLine(template, 2, a2);
+    String doc = create(table, Map.of("kind", "a"));
+    String wf =
+        draftOnly(
+            """
+            {"trigger": {"type": "record_created", "table": "%s"},
+             "stages": [{"id": "s", "label": "S", "steps": [
+               {"id": "ok", "type": "approval", "template": "%s"},
+               {"id": "set", "type": "action", "action": "update_record",
+                "inputs": {"values": {"note": "{{steps.ok.result}}"}}}]}]}
+            """
+                .formatted(table, tpl));
+    setProperty("true");
+    String run = startLiveTest(wf, doc, login(tester));
+    runJobs(APPROVAL_JOBS);
+    String request =
+        text("SELECT sys_id::text FROM sys_approval_request WHERE document = '" + doc + "'");
+    assertOnlyTesterMailed(tester, a1, 1);
+
+    // 1차 승인은 결재자의 요청에서 처리되고 2차 결재자에게 알린다
+    approve(request, a1);
+    runJobs(APPROVAL_JOBS);
+    assertOnlyTesterMailed(tester, a2, 1);
+
+    // 기한 지남 알림은 여러 결재 문서를 함께 처리하는 작업이 보낸다
+    tenantJdbc.inTenant(
+        TENANT,
+        j ->
+            j.sql(
+                    "UPDATE sys_approval_line SET due_on = now() - interval '1 hour'"
+                        + " WHERE request = ? AND state = 'pending'")
+                .param(UUID.fromString(request))
+                .update());
+    JobHandler due = handler("approval_due");
+    due.run(
+        SYSTEM,
+        new Job(
+            UUID.randomUUID(),
+            due.type(),
+            due.type(),
+            "{}",
+            UUID.randomUUID(),
+            1,
+            1,
+            null,
+            "system",
+            null,
+            0,
+            null));
+    runJobs(APPROVAL_JOBS);
+    assertOnlyTesterMailed(tester, a2, 2);
+
+    approve(request, a2);
+    runJobs(APPROVAL_JOBS);
+    assertThat(text("SELECT status FROM sys_workflow_run WHERE sys_id = '" + run + "'"))
+        .isEqualTo("completed");
+    assertThat(value(doc, "note")).isEqualTo("approved");
+    assertThat(count("sys_email WHERE address IN ('" + address(a1) + "', '" + address(a2) + "')"))
+        .isZero();
+  }
+
+  @Test
+  void branchesSubflowsAndCustomActionsStayInTheLiveTest() {
+    UUID tester = user("tester");
+    grant(tester, "admin");
+    UUID u1 = user("rcpt");
+    String notification = unique("wf.live");
+    create(
+        "sysevent_email_action",
+        Map.of(
+            "name", notification, "send_when", "called", "subject", "Hello", "body", "<p>Hi</p>"));
+    String tell =
+        """
+        {"id": "%s", "type": "action", "action": "send_notification",
+         "inputs": {"notification": "%s", "users": ["%s"]}}
+        """;
+    String sub = unique("sub");
+    workflowWith(
+        sub,
+        """
+        {"trigger": {"type": "subflow", "table": "%s"},
+         "stages": [{"id": "s", "label": "S", "steps": [
+           {"id": "mark", "type": "action", "action": "update_record",
+            "inputs": {"values": {"kind": "sub"}}}, %s]}]}
+        """
+            .formatted(table, tell.formatted("subtell", notification, userName(u1))));
+    String action = "act_" + UUID.randomUUID().toString().substring(0, 8);
+    publishAction(
+        create("sys_workflow_action", Map.of("name", action, "label", action)),
+        """
+        {"inputs": [{"name": "t", "type": "string"}],
+         "steps": [%s, {"id": "make", "type": "action", "action": "script",
+                    "inputs": {"inputs": {"t": "{{inputs.t}}"}, "outputs": ["r"],
+                               "script": "outputs.r = 'act-' + inputs.t;"}}],
+         "outputs": [{"name": "r", "type": "string", "value": "{{steps.make.r}}"}]}
+        """
+            .formatted(tell.formatted("acttell", notification, userName(u1))));
+    String doc = create(table, Map.of("kind", "a"));
+    String wf =
+        draftOnly(
+            """
+            {"trigger": {"type": "record_created", "table": "%s"},
+             "variables": [{"name": "left", "type": "string"}],
+             "stages": [{"id": "s", "label": "S", "steps": [
+               {"id": "both", "type": "parallel", "mode": "all", "branches": [
+                 {"steps": [{"id": "l", "type": "action", "action": "set_variable",
+                             "inputs": {"values": {"left": "L"}}}]},
+                 {"steps": [%s]}]},
+               {"id": "call", "type": "subflow", "workflow": "%s"},
+               {"id": "act", "type": "custom_action", "action": "%s", "inputs": {"t": "x"}},
+               {"id": "after", "type": "action", "action": "update_record",
+                "inputs": {"values": {"note": "{{variables.left}}/{{steps.act.r}}"}}}]}]}
+            """
+                .formatted(
+                    table, tell.formatted("partell", notification, userName(u1)), sub, action));
+    setProperty("true");
+    String run = startLiveTest(wf, doc, login(tester));
+    runJobs();
+
+    assertThat(text("SELECT status FROM sys_workflow_run WHERE sys_id = '" + run + "'"))
+        .isEqualTo("completed");
+    assertThat(value(doc, "note")).isEqualTo("L/act-x");
+    assertThat(value(doc, "kind")).isEqualTo("sub");
+    String children = "sys_workflow_run WHERE parent_run = '" + run + "'";
+    assertThat(count(children)).isEqualTo(4);
+    assertThat(count(children + " AND live_test_by = '" + tester + "' AND status = 'completed'"))
+        .isEqualTo(4);
+    // 갈래는 시험한 정의, subflow는 자기 게시 버전
+    assertThat(count(children + " AND definition IS NOT NULL")).isEqualTo(2);
+    assertThat(count(children + " AND version IS NOT NULL")).isEqualTo(1);
+    assertThat(count(children + " AND action_version IS NOT NULL")).isEqualTo(1);
+    assertOnlyTesterMailed(tester, u1, 3);
+  }
+
+  private static final List<String> APPROVAL_JOBS = List.of(WorkflowEngine.TYPE, "approval_notify");
+
+  private void approvalLine(String template, int order, UUID approver) {
+    Map<String, Object> v = new LinkedHashMap<>();
+    v.put("template", template);
+    v.put("order", order);
+    v.put("kind", "approve");
+    v.put("approver_type", "user");
+    v.put("approvers", userName(approver));
+    v.put("rule", "one");
+    create("sys_approval_template_line", v);
+  }
+
+  private void approve(String request, UUID approver) {
+    MvcTestResult r =
+        send(
+            "POST",
+            "/api/v1/approval/" + approval(request, approver) + "/approve",
+            Map.of(),
+            login(approver));
+    assertThat(status(r)).as(body(r)).isEqualTo(204);
+  }
+
+  private String address(UUID user) {
+    return userName(user) + "@example.com";
+  }
+
+  /** 원래 받을 사람에게는 한 통도 가지 않고, 그 사람 몫의 메일이 시험하는 사람에게 갔다 */
+  private void assertOnlyTesterMailed(UUID tester, UUID original, int mails) {
+    assertThat(count("sys_email WHERE address = '" + address(original) + "'"))
+        .as("mails to the original recipient")
+        .isZero();
+    assertThat(
+            count(
+                "sys_email WHERE recipient = '"
+                    + tester
+                    + "' AND subject LIKE '[Live test to "
+                    + address(original)
+                    + "]%'"))
+        .isEqualTo(mails);
+  }
+
+  /** 한 번도 게시하지 않은 워크플로우 */
+  private String draftOnly(String definition) {
+    String wf = create("sys_workflow", Map.of("name", unique("wf"), "table_name", table));
+    MvcTestResult s = saveDraft(wf, admin, definition, draftMod(wf));
+    assertThat(status(s)).as(body(s)).isEqualTo(200);
+    return wf;
+  }
+
+  private String startLiveTest(String wf, String doc, String token) {
+    MvcTestResult r =
+        send("POST", "/api/v1/workflow/" + wf + "/live-test", Map.of("sys_id", doc), token);
+    assertThat(status(r)).as(body(r)).isEqualTo(200);
+    return JsonPath.read(body(r), "$.result.run");
+  }
+
+  private void allowRead(UUID user) {
+    String roleName = "wfr_" + UUID.randomUUID().toString().substring(0, 6);
+    UUID role = records.insert(SYSTEM, "sys_user_role", Map.of("name", roleName)).sysId();
+    records.insert(SYSTEM, "sys_user_has_role", Map.of("user", user, "role", role));
+    for (String name : List.of(table, table + ".*")) {
+      UUID acl =
+          records
+              .insert(
+                  SYSTEM,
+                  "sys_security_acl",
+                  Map.of(
+                      "name",
+                      name,
+                      "type",
+                      name.endsWith("*") ? "field" : "record",
+                      "operation",
+                      "read"))
+              .sysId();
+      records.insert(SYSTEM, "sys_security_acl_role", Map.of("acl", acl, "role", role));
+    }
+  }
+
+  private String approval(String request, UUID approver) {
+    return text(
+        "SELECT sys_id::text FROM sys_approval WHERE request = '"
+            + request
+            + "' AND approver = '"
+            + approver
+            + "' AND state = 'requested'");
+  }
+
+  private MvcTestResult saveActionDraft(String action, String definition, int mod, String token) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("definition", JSON.readTree(definition));
+    body.put("mod_count", mod);
+    return send("PUT", "/api/v1/workflow/action/" + action + "/draft", body, token);
+  }
+
+  private void publishAction(String action, String definition) {
+    int mod =
+        JsonPath.read(
+            body(send("GET", "/api/v1/workflow/action/" + action + "/draft", null, admin)),
+            "$.result.mod_count");
+    MvcTestResult s = saveActionDraft(action, definition, mod, admin);
+    assertThat(status(s)).as(body(s)).isEqualTo(200);
+    MvcTestResult p =
+        send("POST", "/api/v1/workflow/action/" + action + "/publish", Map.of("notes", "v"), admin);
+    assertThat(status(p)).as(body(p)).isEqualTo(201);
+  }
+
   private void setProperty(String value) {
     String id = text("SELECT sys_id::text FROM sys_properties WHERE name = '" + PROPERTY + "'");
     patchRecord("sys_properties/" + id, Map.of("value", value));
