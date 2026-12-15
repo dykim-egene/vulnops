@@ -91,6 +91,8 @@ class WorkflowRunService {
       @JsonProperty("trigger_type") String triggerType,
       @JsonProperty("started_by") String startedBy,
       @JsonProperty("run_as") String runAs,
+      /** 실제 실행 시험이면 시험한 사람 (M8.4e-2b). 버전은 없고 정의는 시험한 초안 */
+      @JsonProperty("live_test_by") String liveTestBy,
       @JsonProperty("parent_run") UUID parentRun,
       @JsonProperty("started_on") OffsetDateTime startedOn,
       @JsonProperty("ended_on") OffsetDateTime endedOn,
@@ -162,15 +164,11 @@ class WorkflowRunService {
                       .map(r -> (String) r.get("name"))
                       .orElse(null);
             }
-          } else {
+          } else if (run.get("definition") instanceof String tested) {
+            definition = WorkflowService.parse(tested);
+          } else if (run.get("version") instanceof UUID ver) {
             RecordData v =
-                records
-                    .get(
-                        system,
-                        WorkflowService.VERSION,
-                        (UUID) run.get("version"),
-                        DisplayMode.FALSE)
-                    .orElse(null);
+                records.get(system, WorkflowService.VERSION, ver, DisplayMode.FALSE).orElse(null);
             if (v != null) {
               version = ((Number) v.get("version")).intValue();
               definition = WorkflowService.parse((String) v.get("definition"));
@@ -236,6 +234,7 @@ class WorkflowRunService {
               (String) run.get("trigger_type"),
               WorkflowTasks.name(jdbc, "sys_user", "user_name", (UUID) run.get("started_by")),
               WorkflowTasks.name(jdbc, "sys_user", "user_name", (UUID) run.get("run_as")),
+              WorkflowTasks.name(jdbc, "sys_user", "user_name", (UUID) run.get("live_test_by")),
               (UUID) run.get("parent_run"),
               (OffsetDateTime) run.get("started_on"),
               (OffsetDateTime) run.get("ended_on"),

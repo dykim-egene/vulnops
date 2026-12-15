@@ -693,6 +693,8 @@ export interface RunDetail {
   trigger_type?: string;
   started_by?: string;
   run_as?: string;
+  /** 실제 실행 시험이면 시험한 사람 (버전 없이 시험한 초안을 실행했다, M8.4e-2b) */
+  live_test_by?: string;
   parent_run?: string;
   started_on?: string;
   ended_on?: string;
@@ -716,6 +718,17 @@ export const fetchRun = (id: string): Promise<RunDetail> => apiFetch<RunDetail>(
 
 export const operateRun = (id: string, operation: RunOperation, reason: string): Promise<RunDetail> =>
   apiFetch<RunDetail>(`${runBase(id)}/${operation}`, post({ reason }));
+
+// ---------------------------------------------------------------- 실제 실행 시험 (M8.4e-2b)
+
+export const liveTestKeys = { status: ['workflow-live-test'] as const };
+
+/** 실제 실행 시험을 쓸 수 있는지 (속성이 켜 있고 admin) */
+export const liveTestStatus = (): Promise<{ enabled: boolean }> => apiFetch<{ enabled: boolean }>('/api/v1/workflow/live-test');
+
+/** 저장한 초안을 실제로 실행한다. 메일은 시험하는 사람에게만 간다 */
+export const startLiveTest = (id: string, body: { sys_id?: string; inputs?: Record<string, unknown> }): Promise<{ run: string }> =>
+  apiFetch<{ run: string }>(`${base(id)}/live-test`, post(body));
 
 // ---------------------------------------------------------------- 업무 화면 (M8.4c-2)
 

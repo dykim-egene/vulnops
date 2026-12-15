@@ -162,6 +162,20 @@ class WorkflowRuns {
     return new Outcome(id, null);
   }
 
+  /**
+   * 실제 실행 시험 (M8.4e-2b): 저장한 초안을 게시하지 않고 실제로 실행한다. 트리거 조건과 이미 실행 중인지는 보지 않는다(수동 시작과 같다). 호출자의
+   * 트랜잭션에서 실행 기록과 첫 작업을 등록한다.
+   *
+   * @param definition 시험할 정의 (실행 기록에 남겨 엔진이 이 정의로 진행한다)
+   */
+  UUID startLiveTest(RecordContext system, Start s, UUID runAs, UUID tester, String definition) {
+    UUID id = insert(system, s, runAs, 0, null, 0, null, null, tester, definition);
+    if (!queue.enqueue(system, WorkflowEngine.request(s.workflow().name(), id, 0))) {
+      throw new IllegalStateException("The live test run could not be queued");
+    }
+    return id;
+  }
+
   /** 모의 실행의 실행 기록. 작업을 등록하지 않는다 (엔진이 이어서 진행한다) */
   UUID insertSimulated(RecordContext system, Start s, UUID runAs) {
     return insert(system, s, runAs, 0, null);
@@ -185,8 +199,19 @@ class WorkflowRuns {
       throw new com.vulnops.platform.job.JobFailedException(
           "Workflows started each other more than " + MAX_DEPTH + " times");
     }
+    // 실제 실행 시험의 자식도 시험이다. 갈래는 부모와 같은 (시험한) 정의를 실행하고 subflow는 자기 게시 버전을 실행한다
     UUID id =
-        insert(system, s, (UUID) parent.get("run_as"), depth, parent.sysId(), position, context);
+        insert(
+            system,
+            s,
+            (UUID) parent.get("run_as"),
+            depth,
+            parent.sysId(),
+            position,
+            context,
+            null,
+            (UUID) parent.get("live_test_by"),
+            "parallel".equals(s.triggerType()) ? (String) parent.get("definition") : null);
     if (!simulation) {
       queue.enqueueDerived(system, WorkflowEngine.request(s.workflow().name(), id, position));
     }
@@ -205,7 +230,16 @@ class WorkflowRuns {
     }
     UUID id =
         insert(
-            system, s, (UUID) parent.get("run_as"), depth, parent.sysId(), 0, null, actionVersion);
+            system,
+            s,
+            (UUID) parent.get("run_as"),
+            depth,
+            parent.sysId(),
+            0,
+            null,
+            actionVersion,
+            (UUID) parent.get("live_test_by"),
+            null);
     if (!simulation) {
       queue.enqueueDerived(system, WorkflowEngine.request(s.workflow().name(), id, 0));
     }
@@ -226,7 +260,7 @@ class WorkflowRuns {
   }
 
   private UUID insert(RecordContext system, Start s, UUID runAs, int depth, UUID parentRun) {
-    return insert(system, s, runAs, depth, parentRun, 0, null, null);
+    return insert(system, s, runAs, depth, parentRun, 0, null, null, null, null);
   }
 
   private UUID insert(
@@ -237,7 +271,7 @@ class WorkflowRuns {
       UUID parentRun,
       int position,
       ObjectNode branchContext) {
-    return insert(system, s, runAs, depth, parentRun, position, branchContext, null);
+    return insert(system, s, runAs, depth, parentRun, position, branchContext, null, null, null);
   }
 
   /** 실행 기록 (실행 시작 시점의 값을 context에 담는다) */
@@ -249,7 +283,9 @@ class WorkflowRuns {
       UUID parentRun,
       int position,
       ObjectNode branchContext,
-      UUID actionVersion) {
+      UUID actionVersion,
+      UUID liveTestBy,
+      String definition) {
     Published wf = s.workflow();
     UUID document = s.record() == null ? null : s.record().sysId();
     UUID id = SysIds.newId();
@@ -296,6 +332,8 @@ class WorkflowRuns {
     v.put("depth", depth);
     v.put("parent_run", parentRun);
     v.put("action_version", actionVersion);
+    v.put("live_test_by", liveTestBy);
+    v.put("definition", definition);
     v.put("context", WorkflowValues.JSON.writeValueAsString(context));
     v.put("started_on", now);
     // 실행 기록과 첫 작업은 한 트랜잭션: 작업이 먼저 커밋되면 실행기가 아직 없는 실행을 보고 지나간다

@@ -12,7 +12,7 @@ import styles from './workflow.module.css';
 
 const PAGE = 50;
 const STATES = ['running', 'waiting', 'completed', 'cancelled', 'error', 'needs_check'];
-const FIELDS = ['workflow', 'status', 'stage', 'table_name', 'document', 'trigger_type', 'started_on', 'ended_on', 'error', 'parent_run'];
+const FIELDS = ['workflow', 'status', 'stage', 'table_name', 'document', 'trigger_type', 'started_on', 'ended_on', 'error', 'parent_run', 'live_test_by'];
 
 /** 하루의 처음·끝 (사용자 시간대) → UTC. 날짜 형식이 틀리면 null */
 function dayBoundary(text: string, end: boolean, dates: DateSettings): string | null {
@@ -139,7 +139,10 @@ export function RunListPage() {
                     <td>
                       <Link to={`/app/workflow-run/${id}`}>{formatDateTime(String(rawValue(r.started_on) ?? ''), dates)}</Link>
                     </td>
-                    <td>{displayText(r.workflow)}</td>
+                    <td>
+                      {displayText(r.workflow)}
+                      {rawValue(r.live_test_by) ? <div className={styles.muted}>{t('workflow.liveTest.badge')}</div> : null}
+                    </td>
                     <td className={status === 'error' || status === 'needs_check' ? styles.error : undefined}>
                       {runStateLabel(status)}
                       {rawValue(r.error) ? <div className={styles.muted}>{displayText(r.error)}</div> : null}

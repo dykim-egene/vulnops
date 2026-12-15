@@ -6,6 +6,8 @@ import { displayText, getRecord, rawValue } from '../../api/table';
 import {
   fetchDraft,
   fetchVersions,
+  liveTestKeys,
+  liveTestStatus,
   saveDraft,
   validateWorkflow,
   workflowKeys,
@@ -18,6 +20,7 @@ import { useCurrentUser } from '../../app/shell/queries';
 import { usePage } from '../../app/shell/usePage';
 import { t } from '../../shared/i18n';
 import { FlowDiagram } from './FlowDiagram';
+import { LiveTestDialog } from './LiveTestDialog';
 import { problemTarget } from './model';
 import { PublishDialog } from './PublishDialog';
 import { SettingsPanel, type Selection } from './SettingsPanel';
@@ -119,7 +122,8 @@ function Designer({
   const [selection, setSelection] = useState<Selection>({ kind: 'trigger' });
   const [problems, setProblems] = useState<Problem[] | null>(null);
   const [passed, setPassed] = useState<Set<string>>(new Set());
-  const [dialog, setDialog] = useState<'simulate' | 'tests' | 'publish' | null>(null);
+  const [dialog, setDialog] = useState<'simulate' | 'tests' | 'live' | 'publish' | null>(null);
+  const liveTest = useQuery({ queryKey: liveTestKeys.status, queryFn: liveTestStatus, staleTime: 60_000 });
   const [notice, setNotice] = useState<string | null>(initialNotice);
   const dirty = JSON.stringify(definition) !== saved;
 
@@ -195,6 +199,11 @@ function Designer({
         <button type="button" onClick={() => setDialog('tests')}>
           {t('workflow.tests.open')}
         </button>
+        {liveTest.data?.enabled && (
+          <button type="button" onClick={() => setDialog('live')}>
+            {t('workflow.liveTest.open')}
+          </button>
+        )}
         {isAdmin && (
           <button type="button" onClick={() => setDialog('publish')}>
             {t('workflow.designer.publish')}
@@ -241,6 +250,7 @@ function Designer({
         />
       )}
       {dialog === 'tests' && <TestPanel workflowId={id} definition={definition} onClose={() => setDialog(null)} />}
+      {dialog === 'live' && <LiveTestDialog workflowId={id} definition={definition} beforeStart={saveFirst} onClose={() => setDialog(null)} />}
       {dialog === 'publish' && (
         <PublishDialog
           workflowId={id}

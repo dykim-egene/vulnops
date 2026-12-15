@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.28.0",
+    "version" : "1.29.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:0d7acd35aae07cf5af219b34d3e979a6391e7ae5bdb61f683759b5a1a1c298e9"
+    "checksum" : "sha256:85bc09729ff5138578ba4b5f415eee5274477fa229d7a196c53aa97fa2b1e842"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -13527,6 +13527,39 @@
       "element" : "last_run_on",
       "language" : "ko",
       "label" : "마지막 실행"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-24b9-7f68-8c70-b6d5301dff73",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_run",
+      "element" : "live_test_by",
+      "language" : "ko",
+      "label" : "실제 실행 시험자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-24bb-7cb9-a013-8972cad4388e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_run",
+      "element" : "definition",
+      "language" : "ko",
+      "label" : "시험한 정의"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a277a2-24bc-7878-a48b-b6c73505229f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "mail_to",
+      "language" : "ko",
+      "label" : "메일 수신자"
     }
   }, {
     "table" : "sys_language",
@@ -31488,6 +31521,96 @@
       "key" : "workflow.tests.saved",
       "language" : "ko",
       "message" : "시험으로 저장했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24bd-747c-926c-052dc4814082",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.liveTest.disabled",
+      "language" : "ko",
+      "message" : "실제 실행 시험이 꺼져 있습니다. 시스템 속성 {0}을(를) true로 바꾸세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24bf-73e4-83e4-72c827dc778c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.open",
+      "language" : "ko",
+      "message" : "실제 실행 시험"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c0-77f5-b77d-23db8bd6663e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.title",
+      "language" : "ko",
+      "message" : "실제 실행 시험"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c2-7c0e-93f1-d8bbb8df0127",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.warning",
+      "language" : "ko",
+      "message" : "초안을 저장하고 게시하지 않은 채 실제로 실행합니다. 레코드가 실제로 바뀌고 외부 호출도 실제로 일어납니다. 메일은 나에게만 가고, 원래 받을 사람은 제목에 표시됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c3-7322-bdec-d830b09cd00a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.record",
+      "language" : "ko",
+      "message" : "실행할 레코드 ({table} sys_id)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c4-70d0-a35a-81b7e116b393",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.start",
+      "language" : "ko",
+      "message" : "실제 실행 시험 시작"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c5-7085-95f2-2090080e707b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.badge",
+      "language" : "ko",
+      "message" : "실제 실행 시험"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c7-79c4-9938-3828939acfb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.draft",
+      "language" : "ko",
+      "message" : "(초안)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a277a2-24c8-7d9a-9c5b-975d99b991eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.liveTest.by",
+      "language" : "ko",
+      "message" : "{name}이(가) 실행했습니다. 메일은 이 사람에게만 보냈습니다."
     }
   } ]
 }

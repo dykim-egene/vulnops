@@ -186,7 +186,14 @@ function Summary({ run: r, dates }: { run: RunDetail; dates: DateSettings }) {
       <dd>
         {r.action ? r.action : <Link to={`/app/workflow-designer/${r.workflow}`}>{r.workflow_name ?? r.workflow}</Link>}
         {r.version ? ` v${r.version}` : ''}
+        {r.live_test_by && ` ${t('workflow.liveTest.draft')}`}
       </dd>
+      {r.live_test_by && (
+        <>
+          <dt>{t('workflow.liveTest.badge')}</dt>
+          <dd>{t('workflow.liveTest.by', { name: r.live_test_by })}</dd>
+        </>
+      )}
       <dt>{t('workflow.field.status')}</dt>
       <dd className={r.status === 'error' || r.status === 'needs_check' ? styles.error : undefined}>
         {runStateLabel(r.status)}
