@@ -176,6 +176,14 @@ class WorkflowRuns {
     return id;
   }
 
+  /** 실제 실행 시험이면 시험하는 사람, 아니면 null */
+  UUID liveTester(TenantKey tenant, UUID run) {
+    return records
+        .get(RecordContext.system(tenant), WorkflowService.RUN, run, DisplayMode.FALSE)
+        .map(r -> (UUID) r.get("live_test_by"))
+        .orElse(null);
+  }
+
   /** 모의 실행의 실행 기록. 작업을 등록하지 않는다 (엔진이 이어서 진행한다) */
   UUID insertSimulated(RecordContext system, Start s, UUID runAs) {
     return insert(system, s, runAs, 0, null);

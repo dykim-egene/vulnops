@@ -36,6 +36,11 @@ class WorkflowApprovals implements ApprovalListener {
   }
 
   @Override
+  public UUID mailTo(RecordContext ctx, UUID sourceRef) {
+    return runs.liveTester(ctx.tenant(), sourceRef);
+  }
+
+  @Override
   public void onResult(RecordContext ctx, ApprovalResult result) {
     if (result.sourceRef() == null) {
       return;

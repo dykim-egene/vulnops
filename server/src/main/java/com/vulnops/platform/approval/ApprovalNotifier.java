@@ -1,5 +1,6 @@
 package com.vulnops.platform.approval;
 
+import com.vulnops.common.MailRedirect;
 import com.vulnops.platform.job.JobQueue;
 import com.vulnops.platform.job.JobRequest;
 import com.vulnops.platform.record.RecordContext;
@@ -10,7 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,8 +40,10 @@ class ApprovalNotifier {
 
   private final JobQueue jobs;
   private final TenantSite site;
+  private final ObjectProvider<ApprovalListener> listeners;
 
-  ApprovalNotifier(JobQueue jobs, TenantSite site) {
+  ApprovalNotifier(JobQueue jobs, TenantSite site, ObjectProvider<ApprovalListener> listeners) {
+    this.listeners = listeners;
     this.jobs = jobs;
     this.site = site;
   }
@@ -77,11 +82,27 @@ class ApprovalNotifier {
     payload.put(
         "users", List.copyOf(new LinkedHashSet<>(users)).stream().map(UUID::toString).toList());
     payload.put("variables", vars);
-    jobs.enqueue(
-        ctx,
-        JobRequest.now(
-            ApprovalNotifyJob.TYPE,
-            notification + " " + request.get("number"),
-            JSON.writeValueAsString(payload)));
+    // 결재자의 결정·기한 지남 작업처럼 워크플로우 엔진 밖에서 보내는 알림도 시험하는 사람에게만 가게 결재마다 정한다
+    MailRedirect.run(
+        mailTo(ctx, request),
+        () ->
+            jobs.enqueue(
+                ctx,
+                JobRequest.now(
+                    ApprovalNotifyJob.TYPE,
+                    notification + " " + request.get("number"),
+                    JSON.writeValueAsString(payload))));
+  }
+
+  private UUID mailTo(RecordContext ctx, RecordData request) {
+    if (!(request.get("source_ref") instanceof UUID ref)) {
+      return null;
+    }
+    return listeners.stream()
+        .filter(l -> l.source().equals(request.get("source")))
+        .map(l -> l.mailTo(ctx, ref))
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
   }
 }
