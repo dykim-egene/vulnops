@@ -1,6 +1,7 @@
 package com.vulnops.platform.job;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.MailRedirect;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.ScriptException;
 import com.vulnops.tenant.PlatformTenantRepository;
@@ -304,7 +305,10 @@ public class JobWorker {
         return;
       }
       RecordContext ctx = users.resolve(tenant, job);
-      JobQueue.runAtDepth(job.depth(), () -> run(tenant, handler, ctx, job));
+      // 워크플로우 실제 실행 시험에서 이어진 작업: 커밋 후 처리까지 메일을 시험하는 사람에게 (P-13 M8.4e-2b)
+      MailRedirect.run(
+          job.mailTo(),
+          () -> JobQueue.runAtDepth(job.depth(), () -> run(tenant, handler, ctx, job)));
     } catch (Throwable e) {
       fail(tenant, handler, job, e);
     }

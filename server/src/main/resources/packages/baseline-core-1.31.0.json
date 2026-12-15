@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.30.0",
+    "version" : "1.31.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:062fbd8b139e646cc7c89b10206f5c5ba97b85d459c763d6ee080ab0d55f5a73"
+    "checksum" : "sha256:4524074e5fc8d7bb8fafbaa65b2be694e4d9bf883a870e7fc78077b3407ce538"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -32248,7 +32248,7 @@
       "internal_type" : "reference",
       "max_length" : null,
       "reference" : "sys_workflow_version",
-      "mandatory" : true,
+      "mandatory" : false,
       "read_only" : true,
       "unique" : false,
       "display" : false,
@@ -34758,6 +34758,63 @@
       "internal_type" : "glide_date_time",
       "max_length" : null,
       "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a277a2-24b4-7ec9-b43c-e42a655ccb99",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_run",
+      "element" : "live_test_by",
+      "column_label" : "Live test by",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a277a2-24b6-7baf-ab83-54352212c564",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_workflow_run",
+      "element" : "definition",
+      "column_label" : "Tested definition",
+      "internal_type" : "json",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a277a2-24b7-7cff-a7f6-4a222188cbc9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_job",
+      "element" : "mail_to",
+      "column_label" : "Mail to",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_user",
       "mandatory" : false,
       "read_only" : true,
       "unique" : false,

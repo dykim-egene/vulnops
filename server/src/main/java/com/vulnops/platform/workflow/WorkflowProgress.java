@@ -141,7 +141,7 @@ public class WorkflowProgress {
             .rows();
     RecordData chosen = null;
     for (RecordData r : runs) {
-      if (stages(cache.program(ctx.tenant(), (UUID) r.get("version"))).isEmpty()) {
+      if (stages(cache.program(ctx.tenant(), r)).isEmpty()) {
         continue;
       }
       if (WorkflowRuns.isActive((String) r.get("status"))) {
@@ -161,7 +161,7 @@ public class WorkflowProgress {
 
   private Progress progress(
       RecordContext ctx, RecordContext system, JdbcClient jdbc, RecordData run) {
-    Program program = cache.program(ctx.tenant(), (UUID) run.get("version"));
+    Program program = cache.program(ctx.tenant(), run);
     List<Stage> stages = stages(program);
     Map<String, String> stageOfStep = stageOfStep(program);
     String status = (String) run.get("status");
@@ -299,7 +299,7 @@ public class WorkflowProgress {
                       0,
                       DisplayMode.FALSE)
                   .rows()) {
-            Program program = cache.program(ctx.tenant(), (UUID) run.get("version"));
+            Program program = cache.program(ctx.tenant(), run);
             Map<String, String> stageLabels = new HashMap<>();
             Map<String, Map<String, String>> outcomeLabels = new HashMap<>();
             for (Instruction i : program.code()) {
@@ -444,7 +444,7 @@ public class WorkflowProgress {
         continue;
       }
       String stage = (String) run.get("stage");
-      Program program = cache.program(ctx.tenant(), (UUID) run.get("version"));
+      Program program = cache.program(ctx.tenant(), run);
       stages(program).stream()
           .filter(s -> s.id().equals(stage))
           .findFirst()

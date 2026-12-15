@@ -2,6 +2,7 @@ package com.vulnops.platform.mail;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.DryRun;
+import com.vulnops.common.MailRedirect;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.job.JobQueue;
@@ -24,6 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class EmailService {
 
   static final int MAX_SUBJECT = 500;
+
   static final int MAX_ADDRESS = 100;
 
   /** 밀린 메일이 다른 작업을 늦추지 않게 한다 */
@@ -64,10 +66,20 @@ public class EmailService {
   }
 
   /** 메일과 발송 작업을 호출자의 트랜잭션에서 등록한다. 저장이 롤백되면 메일도 없다. */
-  public UUID queue(RecordContext ctx, EmailRequest request) {
+  public UUID queue(RecordContext ctx, EmailRequest original) {
     return tenantJdbc.inTenant(
         ctx.tenant(),
         jdbc -> {
+          EmailRequest request = redirected(jdbc, original);
+          if (request == null) {
+            return store.insertSkipped(
+                jdbc,
+                ctx.actor(),
+                original,
+                MailAddresses.line(original.subject(), MAX_SUBJECT),
+                MailAddresses.line(original.address(), MAX_ADDRESS),
+                "Live test: the tester has no email address");
+          }
           String subject = MailAddresses.line(request.subject(), MAX_SUBJECT);
           String address = MailAddresses.line(request.address(), MAX_ADDRESS);
           DryRun.note("email", address, subject);
@@ -75,6 +87,41 @@ public class EmailService {
           enqueue(ctx, id);
           return id;
         });
+  }
+
+  /**
+   * 워크플로우 실제 실행 시험(P-13 M8.4e-2b)이 보내는 메일은 시험하는 사람에게만 보낸다. 제목 앞에 표시와 원래 받을 사람을 붙인다.
+   *
+   * @return 바꾼 요청 (바꾸지 않으면 그대로), 시험하는 사람의 주소가 없으면 null
+   */
+  private static EmailRequest redirected(JdbcClient jdbc, EmailRequest request) {
+    UUID tester = MailRedirect.current();
+    if (tester == null) {
+      return request;
+    }
+    String address =
+        jdbc.sql("SELECT coalesce(\"email\", '') FROM \"sys_user\" WHERE \"sys_id\" = ?")
+            .param(tester)
+            .query(String.class)
+            .optional()
+            .orElse("");
+    if (!MailAddresses.valid(address)) {
+      return null;
+    }
+    return new EmailRequest(
+        request.source(),
+        request.notification(),
+        request.tableName(),
+        request.document(),
+        tester,
+        address,
+        // 원래 받을 사람을 제목에 남겨 시험하는 사람이 수신자 설정을 확인할 수 있게 한다
+        (request.address() == null || request.address().isBlank()
+                ? "[Live test] "
+                : "[Live test to " + request.address() + "] ")
+            + request.subject(),
+        request.html(),
+        request.text());
   }
 
   /** 보내지 않기로 정한 메일을 기록한다. 발송 로그에 남지만 발송 작업은 만들지 않는다. */

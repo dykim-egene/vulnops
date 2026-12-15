@@ -1,6 +1,7 @@
 package com.vulnops.platform.workflow;
 
 import com.vulnops.common.ApiException;
+import com.vulnops.common.MailRedirect;
 import com.vulnops.common.Msg;
 import com.vulnops.platform.approval.ApprovalService;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -200,7 +201,7 @@ class WorkflowEngine implements JobHandler {
     if (run.get("action_version") instanceof UUID action) {
       return cache.action(system.tenant(), action).program();
     }
-    return cache.program(system.tenant(), (UUID) run.get("version"));
+    return cache.program(system.tenant(), run);
   }
 
   /**
@@ -304,7 +305,7 @@ class WorkflowEngine implements JobHandler {
     if (!waitingAt(run, stepId) || !"rest".equals(waiting(run).path("external").asString(null))) {
       return;
     }
-    Program program = cache.program(system.tenant(), (UUID) run.get("version"));
+    Program program = cache.program(system.tenant(), run);
     int position = ((Number) run.get("position")).intValue();
     if (position >= program.code().size()
         || !(program.code().get(position) instanceof Action a)
@@ -711,6 +712,10 @@ class WorkflowEngine implements JobHandler {
     }
 
     Void advance() {
+      // 실제 실행 시험: 이 트랜잭션이 보내는 메일과 등록하는 작업의 메일은 시험하는 사람에게만 (M8.4e-2b)
+      if (run.get("live_test_by") instanceof UUID tester) {
+        MailRedirect.bindToTransaction(tester);
+      }
       Simulation sim = SIMULATION.get();
       Program program = program();
       List<Instruction> code = program.code();
@@ -1073,7 +1078,7 @@ class WorkflowEngine implements JobHandler {
       Simulation sim = SIMULATION.get();
       return sim != null && sim.version != null && sim.version.equals(run.get("version"))
           ? sim.program
-          : cache.program(tenant, (UUID) run.get("version"));
+          : cache.program(tenant, run);
     }
 
     private TableMeta tableMeta() {

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.26.0",
+    "version" : "1.27.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:df4063d5359d7533d95d5e5746028c01ca27d7f0871309ee9619a8b25049c0c8"
+    "checksum" : "sha256:bc6c1eb4adf290272f77c641bdf14779ec2ee4138e0e33771f50a92e4144624d"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1907,6 +1907,18 @@
       "value" : "180",
       "type" : "integer",
       "description" : "Days to keep finished workflow runs and their step records (0 = keep forever). Runs that need a check are kept",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a277a2-24b8-7e64-a10e-23048fc7b59a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.workflow.live_test_enabled",
+      "value" : "false",
+      "type" : "boolean",
+      "description" : "Allow admins to run a workflow draft for real as a live test. Mail goes only to the tester (P-13)",
       "private" : false
     }
   }, {

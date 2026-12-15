@@ -119,6 +119,14 @@ class WorkflowCache implements RecordCommitListener {
     return active(tenant).stream().filter(p -> p.name().equals(name)).findFirst();
   }
 
+  /** 실행이 따르는 프로그램: 실제 실행 시험(M8.4e-2b)은 실행 기록의 정의, 아니면 실행이 시작한 버전 */
+  Program program(TenantKey tenant, RecordData run) {
+    if (run.get("definition") instanceof String definition) {
+      return WorkflowCompiler.load(WorkflowService.parse(definition));
+    }
+    return program(tenant, (UUID) run.get("version"));
+  }
+
   /** 실행이 시작할 때의 버전 (지금 게시한 버전이 아닐 수 있다) */
   Program program(TenantKey tenant, UUID version) {
     return programs

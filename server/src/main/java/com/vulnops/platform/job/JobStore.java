@@ -1,5 +1,6 @@
 package com.vulnops.platform.job;
 
+import com.vulnops.common.MailRedirect;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.record.RecordContext;
 import java.time.Duration;
@@ -34,9 +35,9 @@ public class JobStore {
             """
             INSERT INTO "sys_job" ("sys_id", "sys_created_by", "sys_updated_by", "type", "name",
                    "payload", "run_at", "priority", "group_key", "max_attempts", "run_user",
-                   "impersonator", "depth")
+                   "impersonator", "depth", "mail_to")
             VALUES (:id, :actor, :actor, :type, :name, :payload::jsonb, :runAt, :priority,
-                    :groupKey, :maxAttempts, :runUser, :impersonator, :depth)
+                    :groupKey, :maxAttempts, :runUser, :impersonator, :depth, :mailTo)
             """)
         .param("id", SysIds.newId())
         .param("actor", ctx.actor())
@@ -50,6 +51,7 @@ public class JobStore {
         .param("runUser", ctx.userSysId(), java.sql.Types.OTHER)
         .param("impersonator", ctx.impersonatorName(), java.sql.Types.VARCHAR)
         .param("depth", depth)
+        .param("mailTo", MailRedirect.current(), java.sql.Types.OTHER)
         .update();
   }
 
@@ -80,7 +82,7 @@ public class JobStore {
                       FOR UPDATE SKIP LOCKED)
             RETURNING "sys_id", "type", "name", "payload"::text AS "payload", "lease_token",
                       "attempts", "max_attempts", "run_user", "sys_created_by", "impersonator",
-                      "depth", "group_key"
+                      "depth", "group_key", "mail_to"
             """)
         .param("token", UUID.randomUUID())
         .param("lease", (double) initialLease.toSeconds())
@@ -98,7 +100,8 @@ public class JobStore {
                 rs.getString("sys_created_by"),
                 rs.getString("impersonator"),
                 rs.getInt("depth"),
-                rs.getString("group_key")))
+                rs.getString("group_key"),
+                rs.getObject("mail_to", UUID.class)))
         .optional();
   }
 
