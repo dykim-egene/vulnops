@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
-import { fetchValues, workflowKeys, type WorkflowDefinition } from '../../api/workflow';
+import { actionKeys, fetchActionValues, fetchValues, workflowKeys, type WorkflowDefinition } from '../../api/workflow';
 import { t } from '../../shared/i18n';
+import { useDesignerTarget } from './designerTarget';
+import { workflowToAction } from './model';
 import styles from './workflow.module.css';
 
 /**
@@ -23,9 +25,10 @@ export function ValuePicker({
   const listId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const json = JSON.stringify(definition);
+  const target = useDesignerTarget();
   const values = useQuery({
-    queryKey: workflowKeys.values(workflowId, step, json),
-    queryFn: () => fetchValues(workflowId, definition, step),
+    queryKey: target === 'action' ? actionKeys.values(workflowId, step, json) : workflowKeys.values(workflowId, step, json),
+    queryFn: () => (target === 'action' ? fetchActionValues(workflowId, workflowToAction(definition), step) : fetchValues(workflowId, definition, step)),
     enabled: open,
     staleTime: 30_000,
   });

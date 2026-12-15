@@ -96,6 +96,15 @@ class WorkflowActionController {
     return ApiResult.of(new UsageList(service.usedBy(RecordContext.currentUser(), id)));
   }
 
+  /** 스텝 앞(없으면 끝)에서 쓸 수 있는 값 (값 선택기) */
+  @PostMapping("/api/v1/workflow/action/{id}/values")
+  ApiResult<WorkflowController.ValueList> values(
+      @PathVariable UUID id, @RequestBody WorkflowController.ValuesInput in) {
+    return ApiResult.of(
+        new WorkflowController.ValueList(
+            service.values(RecordContext.currentUser(), id, in.definition(), in.step())));
+  }
+
   /** 액션만 시험: 항상 롤백한다 */
   @PostMapping("/api/v1/workflow/action/{id}/simulate")
   ApiResult<WorkflowSimulator.Result> simulate(

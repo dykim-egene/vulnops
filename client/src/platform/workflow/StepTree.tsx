@@ -3,6 +3,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from '@dnd-kit/utilities';
 import { ACTIONS, type Step, type WorkflowDefinition } from '../../api/workflow';
 import { t } from '../../shared/i18n';
+import { useDesignerTarget } from './designerTarget';
 import { actionLabel, stepLabel, triggerLabel } from './labels';
 import {
   addStage,
@@ -45,6 +46,7 @@ interface TreeProps {
 /** 왼쪽: 트리거와 단계별 스텝 카드. 끌어서 옮기고 키보드(손잡이에서 Space·화살표, 또는 ↑↓ 버튼)로도 옮긴다 (P-13 §12) */
 export function StepTree(p: TreeProps) {
   const { definition, onChange } = p;
+  const target = useDesignerTarget();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -69,16 +71,25 @@ export function StepTree(p: TreeProps) {
   }
 
   const triggerSelected = p.selection.kind === 'trigger';
+  const action = target === 'action';
   return (
     <div className={styles.tree}>
       <div className={p.flagged.trigger ? styles.cardError : triggerSelected ? styles.cardSelected : styles.card}>
         <button type="button" className={styles.select} aria-pressed={triggerSelected} onClick={() => p.onSelect({ kind: 'trigger' })}>
-          <strong>{t('workflow.designer.trigger')}</strong> {triggerLabel(definition.trigger.type)}
-          {definition.trigger.table && <span className={styles.muted}> · {definition.trigger.table}</span>}
+          {action ? (
+            <strong>{t('workflow.actionDesigner.io')}</strong>
+          ) : (
+            <>
+              <strong>{t('workflow.designer.trigger')}</strong> {triggerLabel(definition.trigger.type)}
+              {definition.trigger.table && <span className={styles.muted}> · {definition.trigger.table}</span>}
+            </>
+          )}
         </button>
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        {definition.stages.map((stage, i) => {
+        {action && definition.stages[0] && <StepList {...p} containerKey={stageKey(0)} steps={definition.stages[0].steps} />}
+        {!action &&
+          definition.stages.map((stage, i) => {
           const selected = p.selection.kind === 'stage' && p.selection.index === i;
           return (
             <section
@@ -125,9 +136,11 @@ export function StepTree(p: TreeProps) {
           );
         })}
       </DndContext>
-      <button type="button" onClick={() => onChange(addStage(definition))}>
-        {t('workflow.designer.addStage')}
-      </button>
+      {!action && (
+        <button type="button" onClick={() => onChange(addStage(definition))}>
+          {t('workflow.designer.addStage')}
+        </button>
+      )}
     </div>
   );
 }
@@ -153,6 +166,30 @@ function StepList(p: TreeProps & { containerKey: ContainerKey; steps: Step[] }) 
 }
 
 function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
+  // 액션 안에서는 기본 액션과 흐름 제어만 (P-13 §14.10)
+  if (useDesignerTarget() === 'action') {
+    return (
+      <select
+        aria-label={t('workflow.designer.addStep')}
+        value=""
+        onChange={(e) => {
+          if (e.target.value) onAdd(e.target.value as NewStepKind);
+        }}
+      >
+        <option value="">{t('workflow.designer.addStep')}</option>
+        {ACTIONS.map((a) => (
+          <option key={a} value={a}>
+            {actionLabel(a)}
+          </option>
+        ))}
+        <option value="if">{t('workflow.step.if')}</option>
+        <option value="switch">{t('workflow.step.switch')}</option>
+        <option value="for_each">{t('workflow.step.for_each')}</option>
+        <option value="until">{t('workflow.step.until')}</option>
+        <option value="try">{t('workflow.step.try')}</option>
+      </select>
+    );
+  }
   return (
     <select
       aria-label={t('workflow.designer.addStep')}
@@ -176,6 +213,7 @@ function AddStep({ onAdd }: { onAdd: (kind: NewStepKind) => void }) {
       <option value="wait">{t('workflow.step.wait')}</option>
       <option value="parallel">{t('workflow.step.parallel')}</option>
       <option value="subflow">{t('workflow.step.subflow')}</option>
+      <option value="custom_action">{t('workflow.step.custom_action')}</option>
       <option value="sub_tasks">{t('workflow.step.sub_tasks')}</option>
       <option value="try">{t('workflow.step.try')}</option>
       <option value="go_to_stage">{t('workflow.step.go_to_stage')}</option>

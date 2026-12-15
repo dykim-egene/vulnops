@@ -51,11 +51,17 @@ import {
   type WorkflowDefinition,
   type WorkflowTrigger,
   type WorkflowVariable,
+  actionKeys,
+  fetchActions,
+  type ActionInput,
+  type ActionOutput,
+  type CustomActionStep,
 } from '../../api/workflow';
 import { t, type MessageKey } from '../../shared/i18n';
 import { actionLabel, triggerLabel } from './labels';
 import { appendPlaceholder, findStep, stepIds, uniqueId, updateStage, updateStep } from './model';
 import { ValuePicker } from './ValuePicker';
+import { useDesignerTarget } from './designerTarget';
 import styles from './workflow.module.css';
 
 export type Selection = { kind: 'trigger' } | { kind: 'stage'; index: number } | { kind: 'step'; id: string };
@@ -83,9 +89,10 @@ const NOT_BY_USER: TriggerType[] = ['scheduled', 'event', 'subflow'];
 /** 오른쪽 설정 패널: 고른 트리거·단계·스텝의 설정 (P-13 §12) */
 export function SettingsPanel(p: PanelProps) {
   const { selection } = p;
+  const target = useDesignerTarget();
   return (
     <aside className={styles.panel} aria-label={t('workflow.designer.settings')}>
-      {selection.kind === 'trigger' && <TriggerSettings {...p} />}
+      {selection.kind === 'trigger' && (target === 'action' ? <ActionIoSettings {...p} /> : <TriggerSettings {...p} />)}
       {selection.kind === 'stage' && <StageSettings {...p} index={selection.index} />}
       {selection.kind === 'step' && <StepSettings {...p} id={selection.id} />}
       {p.problems.length > 0 && (
@@ -357,6 +364,7 @@ function StepSettings(p: PanelProps & { id: string }) {
       {step.type === 'parallel' && <ParallelSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'subflow' && <SubflowSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'sub_tasks' && <SubTasksSettings key={step.id} {...p} step={step} change={change} />}
+      {step.type === 'custom_action' && <CustomActionSettings key={step.id} {...p} step={step} change={change} />}
       {step.type === 'go_to_stage' && (
         <StageSelect
           label={t('workflow.goToStage.stage')}
@@ -1041,6 +1049,198 @@ function SubflowSettings({ step, change, workflowId, definition }: StepProps<Sub
         picker={{ workflowId, definition, step: step.id }}
       />
       <span className={styles.muted}>{t('workflow.subflow.hint', { id: step.id })}</span>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- 사용자 정의 액션 (M8.4d-4)
+
+/** 워크플로우의 custom_action 스텝: 게시한 액션을 고르면 그 입력 칸이 생긴다. 출력은 값 선택기에 나온다 */
+function CustomActionSettings({ step, change, workflowId, definition }: StepProps<CustomActionStep>) {
+  const set = (patch: Partial<CustomActionStep>) => change((s) => ({ ...(s as CustomActionStep), ...patch }));
+  const actions = useQuery({ queryKey: actionKeys.list, queryFn: fetchActions, staleTime: 30_000 });
+  const published = (actions.data ?? []).filter((a) => a.active && a.version);
+  const chosen = published.find((a) => a.name === step.action);
+  const inputs = step.inputs ?? {};
+  const setInput = (name: string, v: string) => set({ inputs: Object.fromEntries(Object.entries({ ...inputs, [name]: v }).filter(([, x]) => x)) });
+  return (
+    <>
+      <label>
+        {t('workflow.customAction.action')}
+        <select value={step.action} onChange={(e) => set({ action: e.target.value, inputs: {} })}>
+          <option value="">{t('workflow.customAction.choose')}</option>
+          {step.action && !chosen && <option value={step.action}>{step.action}</option>}
+          {published.map((a) => (
+            <option key={a.sys_id} value={a.name}>
+              {a.label ? `${a.label} (${a.name})` : a.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {actions.isError && <p role="alert">{t('admin.loadFailed')}</p>}
+      {chosen && (
+        <fieldset>
+          <legend>{t('workflow.customAction.inputs')}</legend>
+          {chosen.inputs.length === 0 && <p className={styles.muted}>{t('workflow.customAction.noInputs')}</p>}
+          {chosen.inputs.map((i) => (
+            <ValueInput
+              key={i.name}
+              label={i.mandatory ? `${i.name} *` : i.name}
+              value={inputs[i.name]}
+              onChange={(v) => setInput(i.name, v)}
+              workflowId={workflowId}
+              definition={definition}
+              step={step.id}
+            />
+          ))}
+          <span className={styles.muted}>
+            {t('workflow.customAction.hint', { id: step.id, version: chosen.version ?? 0, outputs: chosen.outputs.map((o) => o.path).join(', ') || '-' })}
+          </span>
+        </fieldset>
+      )}
+    </>
+  );
+}
+
+/** 액션 편집 화면의 위 카드: 입력(이름·라벨·타입·필수·기본값·선택값)과 출력(이름·라벨·타입·값) */
+function ActionIoSettings({ definition, onChange, workflowId }: PanelProps) {
+  const io = definition.action ?? { inputs: [], outputs: [] };
+  const setIo = (patch: Partial<typeof io>) => onChange({ ...definition, action: { ...io, ...patch } });
+  const setInput = (i: number, patch: Partial<ActionInput>) => setIo({ inputs: io.inputs.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+  const setOutput = (i: number, patch: Partial<ActionOutput>) => setIo({ outputs: io.outputs.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+  return (
+    <>
+      <h2>{t('workflow.actionDesigner.io')}</h2>
+      {io.inputs.map((input, i) => (
+        <fieldset key={i} aria-label={t('workflow.actionDesigner.input', { n: i + 1 })}>
+          <legend>{t('workflow.actionDesigner.input', { n: i + 1 })}</legend>
+          <div className={styles.row}>
+            <label>
+              {t('workflow.variable.name')}
+              <input value={input.name} onChange={(e) => setInput(i, { name: e.target.value })} />
+            </label>
+            <label>
+              {t('workflow.actionDesigner.label')}
+              <input value={input.label ?? ''} onChange={(e) => setInput(i, { label: e.target.value || undefined })} />
+            </label>
+          </div>
+          <div className={styles.row}>
+            <label>
+              {t('workflow.variable.type')}
+              <select value={input.type ?? 'string'} onChange={(e) => setInput(i, { type: e.target.value as ActionInput['type'] })}>
+                {VARIABLE_TYPES.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input type="checkbox" checked={!!input.mandatory} onChange={(e) => setInput(i, { mandatory: e.target.checked || undefined })} />
+              {t('workflow.variable.mandatory')}
+            </label>
+          </div>
+          <label>
+            {t('workflow.actionDesigner.default')}
+            <input value={input.default ?? ''} onChange={(e) => setInput(i, { default: e.target.value || undefined })} />
+          </label>
+          <label>
+            {t('workflow.actionDesigner.choices')}
+            <input
+              placeholder="a, b, c"
+              value={(input.choices ?? []).join(', ')}
+              onChange={(e) => setInput(i, { choices: list(e.target.value).length ? list(e.target.value) : undefined })}
+            />
+          </label>
+          <button
+            type="button"
+            aria-label={t('workflow.actionDesigner.removeInput', { n: i + 1 })}
+            onClick={() => setIo({ inputs: io.inputs.filter((_, j) => j !== i) })}
+          >
+            ×
+          </button>
+        </fieldset>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          setIo({
+            inputs: [
+              ...io.inputs,
+              {
+                name: uniqueId(
+                  io.inputs.map((x) => x.name),
+                  'input',
+                ),
+                type: 'string',
+              },
+            ],
+          })
+        }
+      >
+        {t('workflow.actionDesigner.addInput')}
+      </button>
+      {io.outputs.map((output, i) => (
+        <fieldset key={i} aria-label={t('workflow.actionDesigner.output', { n: i + 1 })}>
+          <legend>{t('workflow.actionDesigner.output', { n: i + 1 })}</legend>
+          <div className={styles.row}>
+            <label>
+              {t('workflow.actionDesigner.outputName')}
+              <input value={output.name} onChange={(e) => setOutput(i, { name: e.target.value })} />
+            </label>
+            <label>
+              {t('workflow.actionDesigner.label')}
+              <input value={output.label ?? ''} onChange={(e) => setOutput(i, { label: e.target.value || undefined })} />
+            </label>
+            <label>
+              {t('workflow.actionDesigner.outputType')}
+              <select value={output.type ?? 'string'} onChange={(e) => setOutput(i, { type: e.target.value as ActionOutput['type'] })}>
+                {VARIABLE_TYPES.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <ValueInput
+            label={t('workflow.action.value')}
+            value={output.value}
+            onChange={(value) => setOutput(i, { value })}
+            workflowId={workflowId}
+            definition={definition}
+            step={null}
+          />
+          <button
+            type="button"
+            aria-label={t('workflow.actionDesigner.removeOutput', { n: i + 1 })}
+            onClick={() => setIo({ outputs: io.outputs.filter((_, j) => j !== i) })}
+          >
+            ×
+          </button>
+        </fieldset>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          setIo({
+            outputs: [
+              ...io.outputs,
+              {
+                name: uniqueId(
+                  io.outputs.map((x) => x.name),
+                  'output',
+                ),
+                type: 'string',
+                value: '',
+              },
+            ],
+          })
+        }
+      >
+        {t('workflow.actionDesigner.addOutput')}
+      </button>
+      <span className={styles.muted}>{t('workflow.actionDesigner.ioHint')}</span>
     </>
   );
 }
