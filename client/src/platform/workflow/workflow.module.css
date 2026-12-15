@@ -296,3 +296,24 @@
 .editor {
   min-height: 14rem;
 }
+
+/* 실행 상세 요약 (M8.4e-1) */
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+}
+
+.summary pre {
+  margin: 0;
+  white-space: pre-wrap;
+}

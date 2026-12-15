@@ -555,6 +555,37 @@ class WorkflowEngine implements JobHandler {
     }
   }
 
+  // ---------------------------------------------------------------- 실행 관리 (M8.4e-1)
+
+  /**
+   * 실패한 실행을 실패한 위치부터 다시 진행한다 (호출자의 트랜잭션, {@link #lock}으로 잠근 실행). 앞 스텝은 다시 실행하지 않는다. skip이면 실패한 스텝을
+   * 건너뛴 것으로 기록하고(출력 없음) 다음 명령부터 진행한다 ({@link #skippable}로 확인한 뒤).
+   */
+  void reopen(RecordContext system, RecordData run, boolean skip) {
+    Execution e = new Execution(system, run);
+    e.reopen(skip);
+    queue.enqueue(system, request(e.workflowName(), run.sysId(), e.position));
+  }
+
+  /**
+   * 건너뛸 수 있으면 실패한 위치의 스텝 id. 흐름이 다음 명령으로 그대로 이어지는 스텝(액션·subflow·사용자 정의 액션·wait)만 건너뛸 수 있다. 결과에 따라
+   * 갈라지는 작업·결재·if 등은 null
+   */
+  String skippable(RecordContext system, RecordData run) {
+    List<Instruction> code = program(system, run).code();
+    int p = ((Number) run.get("position")).intValue();
+    if (p < 0 || p >= code.size()) {
+      return null;
+    }
+    return switch (code.get(p)) {
+      case Action a -> a.id();
+      case Subflow f -> f.id();
+      case CallAction c -> c.id();
+      case Wait w -> w.id();
+      default -> null;
+    };
+  }
+
   // ---------------------------------------------------------------- 모의 실행
 
   /** 모의 실행 하나 (P-13 §10): 초안 프로그램, 모은 스텝 기록, 끝낼 시각 */
@@ -2003,6 +2034,28 @@ class WorkflowEngine implements JobHandler {
             tenant,
             e.getClass().getSimpleName());
       }
+    }
+
+    /** {@link WorkflowEngine#reopen}: 기다리던 값을 지우고 running으로. skip이면 실패한 스텝을 건너뛴 것으로 기록한다 */
+    void reopen(boolean skip) {
+      context.remove("waiting");
+      if (skip) {
+        switch (program().code().get(position)) {
+          case Action a -> stepRun(a.id(), "action", a.action(), "skipped", null, null, null, null);
+          case Subflow f -> stepRun(f.id(), "subflow", null, "skipped", null, null, null, null);
+          case CallAction c ->
+              stepRun(c.id(), "custom_action", c.action(), "skipped", null, null, null, null);
+          case Wait w -> stepRun(w.id(), "wait", null, "skipped", null, null, null, null);
+          default -> throw new IllegalStateException("The step cannot be skipped");
+        }
+        stepsRun++;
+        position++;
+      }
+      Map<String, Object> v = new HashMap<>();
+      v.put("status", WorkflowRuns.RUNNING);
+      v.put("error", null);
+      v.put("ended_on", null);
+      save(v);
     }
 
     void save(Map<String, Object> extra) {

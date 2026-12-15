@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.25.0",
+    "version" : "1.26.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:8761643e8dad514947d0390bf33ad9f8395c6ce81310fbd6441813cebaf56722"
+    "checksum" : "sha256:df4063d5359d7533d95d5e5746028c01ca27d7f0871309ee9619a8b25049c0c8"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1493,11 +1493,11 @@
       "title" : "Workflow Runs",
       "application" : "01a25da0-4723-7738-8aad-dce088ebbcd9",
       "order" : 30,
-      "link_type" : "LIST",
-      "name" : "sys_workflow_run",
+      "link_type" : "URL",
+      "name" : null,
       "filter" : null,
       "view_name" : null,
-      "query" : null,
+      "query" : "/app/workflow-runs",
       "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
@@ -1895,6 +1895,18 @@
       "value" : "200",
       "type" : "integer",
       "description" : "Most recipients of one notification; a notification over the limit is not sent",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a27743-a915-727b-88a9-73c51593db5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.workflow.run.retention_days",
+      "value" : "180",
+      "type" : "integer",
+      "description" : "Days to keep finished workflow runs and their step records (0 = keep forever). Runs that need a check are kept",
       "private" : false
     }
   }, {

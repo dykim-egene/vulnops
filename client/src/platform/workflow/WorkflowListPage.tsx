@@ -134,7 +134,7 @@ export function WorkflowListPage() {
                 <td>{w.version ? `v${w.version}` : ''}</td>
                 <td>
                   {w.running > 0 ? (
-                    <Link to={`/app/sys_workflow_run/list?query=${encodeURIComponent(`workflow=${w.sys_id}^statusINrunning,waiting`)}`}>
+                    <Link to={`/app/workflow-runs?workflow=${w.sys_id}&status=running,waiting`}>
                       {w.running}
                     </Link>
                   ) : (
@@ -143,7 +143,7 @@ export function WorkflowListPage() {
                 </td>
                 <td className={w.errors > 0 ? styles.error : undefined}>
                   {w.errors > 0 ? (
-                    <Link to={`/app/sys_workflow_run/list?query=${encodeURIComponent(`workflow=${w.sys_id}^status=error`)}`}>{w.errors}</Link>
+                    <Link to={`/app/workflow-runs?workflow=${w.sys_id}&status=error`}>{w.errors}</Link>
                   ) : (
                     0
                   )}

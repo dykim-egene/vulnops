@@ -590,6 +590,69 @@ export const fetchActionValues = (id: string, definition: ActionDefinition, step
 export const testAction = (id: string, definition: ActionDefinition, inputs: Record<string, unknown>): Promise<ActionTestResult> =>
   apiFetch<ActionTestResult>(`${actionBase(id)}/simulate`, post({ definition, inputs }));
 
+// ---------------------------------------------------------------- 실행 관리 (M8.4e-1)
+
+export interface RunStep {
+  sys_id: string;
+  step_id: string;
+  step_type: string;
+  action?: string;
+  status: string;
+  run_user?: string;
+  inputs?: unknown;
+  outputs?: unknown;
+  error?: string;
+  started_on?: string;
+  ended_on?: string;
+}
+
+export interface RunChild {
+  sys_id: string;
+  status: string;
+  error?: string;
+  started_on?: string;
+  ended_on?: string;
+}
+
+export interface RunDetail {
+  sys_id: string;
+  workflow: string;
+  workflow_name?: string;
+  version?: number;
+  /** 사용자 정의 액션의 실행이면 액션 이름 (정의는 액션 정의) */
+  action?: string;
+  table_name?: string;
+  document?: string;
+  status: string;
+  stage?: string;
+  error?: string;
+  trigger_type?: string;
+  started_by?: string;
+  run_as?: string;
+  parent_run?: string;
+  started_on?: string;
+  ended_on?: string;
+  definition?: WorkflowDefinition | ActionDefinition;
+  steps: RunStep[];
+  truncated: boolean;
+  children: RunChild[];
+  operations: { retry: boolean; skip: boolean; skip_step?: string; cancel: boolean };
+}
+
+export type RunOperation = 'retry' | 'skip' | 'cancel';
+
+export const runKeys = {
+  all: ['workflow-run'] as const,
+  detail: (id: string) => ['workflow-run', id] as const,
+};
+
+const runBase = (id: string) => `/api/v1/workflow/run/${encodeURIComponent(id)}`;
+
+export const fetchRun = (id: string): Promise<RunDetail> => apiFetch<RunDetail>(runBase(id));
+
+export const operateRun = (id: string, operation: RunOperation, reason: string): Promise<RunDetail> =>
+  apiFetch<RunDetail>(`${runBase(id)}/${operation}`, post({ reason }));
+
 // ---------------------------------------------------------------- 업무 화면 (M8.4c-2)
 
 export interface StageProgress {
