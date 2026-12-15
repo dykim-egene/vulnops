@@ -25,6 +25,8 @@ import org.springframework.stereotype.Component;
 @Component
 class WorkflowProtectHook implements SchemaWriteHook {
 
+  private record Running(UUID version, String definition) {}
+
   private final WorkflowCache cache;
   private final ObjectProvider<WorkflowTasks> tasks;
   private final ObjectProvider<WorkflowRuns> runs;
@@ -58,19 +60,27 @@ class WorkflowProtectHook implements SchemaWriteHook {
         || DryRun.active()) {
       return;
     }
-    List<UUID> versions =
+    // 실제 실행 시험은 버전 없이 시험한 정의를 실행 기록에 둔다 (§14.14). 둘 다 없는 실행(시험의 사용자 정의 액션 자식)은 부모 실행이 지킨다
+    List<Running> runs =
         e.jdbc()
             .sql(
                 """
-                SELECT DISTINCT "version" FROM "sys_workflow_run"
+                SELECT DISTINCT "version", "definition"::text AS "definition"
+                  FROM "sys_workflow_run"
                  WHERE "document" = ? AND "status" IN ('running', 'waiting')
+                   AND ("version" IS NOT NULL OR "definition" IS NOT NULL)
                 """)
             .param(e.previous().sysId())
-            .query(UUID.class)
+            .query((rs, i) ->
+                new Running(rs.getObject("version", UUID.class), rs.getString("definition")))
             .list();
     List<String> locked = new ArrayList<>();
-    for (UUID version : versions) {
-      for (String f : cache.program(e.ctx().tenant(), version).protectedFields()) {
+    for (Running run : runs) {
+      Program program =
+          run.definition() != null
+              ? WorkflowCompiler.load(WorkflowService.parse(run.definition()))
+              : cache.program(e.ctx().tenant(), run.version());
+      for (String f : program.protectedFields()) {
         if (!locked.contains(f) && changed(e.previous(), e.current(), f)) {
           locked.add(f);
         }

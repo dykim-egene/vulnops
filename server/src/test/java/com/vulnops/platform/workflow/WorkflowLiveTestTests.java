@@ -344,6 +344,37 @@ class WorkflowLiveTestTests extends AbstractIntegrationTest {
     assertOnlyTesterMailed(tester, u1, 3);
   }
 
+  /** 시험 실행은 버전이 없다: 진행 중에 대상 레코드를 저장할 수 있고, 시험한 정의의 보호 필드를 지킨다 */
+  @Test
+  void recordCanBeSavedWhileALiveTestWaitsAndProtectedFieldsApply() {
+    UUID tester = user("tester");
+    grant(tester, "admin");
+    String doc = create(table, Map.of("kind", "a", "note", "n"));
+    String wf =
+        draftOnly(
+            """
+            {"trigger": {"type": "record_created", "table": "%s"},
+             "stages": [{"id": "s", "label": "S", "steps": [
+               {"id": "review", "type": "user_task", "label": "Review",
+                "assignee": {"type": "user", "value": "admin", "fallback_group": "%s"},
+                "outcomes": [{"id": "ok", "label": "OK"}]}]}],
+             "protected_fields": ["kind"]}
+            """
+                .formatted(table, groupName(group())));
+    setProperty("true");
+    String run = startLiveTest(wf, doc, login(tester));
+    runJobs();
+    assertThat(text("SELECT status FROM sys_workflow_run WHERE sys_id = '" + run + "'"))
+        .isEqualTo("waiting");
+    MvcTestResult save =
+        send("PATCH", "/api/v1/table/" + table + "/" + doc, Map.of("note", "edited"), admin);
+    assertThat(status(save)).as(body(save)).isEqualTo(200);
+    MvcTestResult locked =
+        send("PATCH", "/api/v1/table/" + table + "/" + doc, Map.of("kind", "b"), admin);
+    assertThat(status(locked)).as(body(locked)).isEqualTo(409);
+    assertThat((String) JsonPath.read(body(locked), "$.code")).isEqualTo("WORKFLOW_PROTECTED");
+  }
+
   private static final List<String> APPROVAL_JOBS = List.of(WorkflowEngine.TYPE, "approval_notify");
 
   private void approvalLine(String template, int order, UUID approver) {
