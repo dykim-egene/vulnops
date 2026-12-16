@@ -45,6 +45,10 @@ public class AclConditionValidator implements SchemaWriteHook {
       return;
     }
     RecordData acl = event.current();
+    if (AclRule.UI_PAGE.equals(acl.get("type"))) {
+      uiPage(acl);
+      return;
+    }
     if (!(acl.get("condition") instanceof String condition) || condition.isBlank()) {
       return;
     }
@@ -67,6 +71,17 @@ public class AclConditionValidator implements SchemaWriteHook {
       }
     } catch (ApiException e) {
       throw invalid(e.msg());
+    }
+  }
+
+  /** UI 페이지는 레코드가 아니라 condition을 평가할 대상이 없다 (P-20 §4.1) */
+  private static void uiPage(RecordData acl) {
+    if (!"read".equals(acl.get("operation"))) {
+      throw RecordErrors.validation(
+          List.of(new FieldError("operation", Msg.of("server.acl.uiPage.operation"))));
+    }
+    if (acl.get("condition") instanceof String condition && !condition.isBlank()) {
+      throw invalid(Msg.of("server.acl.uiPage.condition"));
     }
   }
 

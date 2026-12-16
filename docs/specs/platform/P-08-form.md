@@ -44,6 +44,7 @@
 | `dependent` | 같은 테이블의 필드 이름 | conditions·field_name 위젯이 대상 테이블을 이 필드 값에서 얻는다. 값이 `table.field` 형식이면 `.` 앞부분 (ACL `name`) |
 | `widget` | `table_name` / `field_name` | string 필드를 테이블 선택·필드 선택 위젯으로 렌더링 |
 | `script_api` | `server` / `client` | script 필드의 Monaco 자동완성 정의(`.d.ts`) 선택. 기본 `server` |
+| `language` | `html` / `css` / `javascript` | script 필드의 내용 종류와 편집기 언어. 기본 `javascript`, `html`·`css`는 구문 검사를 하지 않는다 (P-20 §2) |
 
 - baseline 패키지에서 코어 메타데이터 필드에 attributes를 지정한다 (예: `sys_script.collection` → `widget=table_name`, `sys_script.condition` → `dependent=collection`, `sys_client_script.script` → `script_api=client`). **테이블 이름으로 분기하는 클라이언트 코드 금지** (client/CLAUDE.md) — 화면 동작은 이 속성으로만 결정한다.
 

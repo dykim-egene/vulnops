@@ -18,12 +18,17 @@ public class UiController {
   private final FormBundleService forms;
   private final ListBundleService lists;
   private final NavigatorService navigator;
+  private final UiPageService pages;
 
   public UiController(
-      FormBundleService forms, ListBundleService lists, NavigatorService navigator) {
+      FormBundleService forms,
+      ListBundleService lists,
+      NavigatorService navigator,
+      UiPageService pages) {
     this.forms = forms;
     this.lists = lists;
     this.navigator = navigator;
+    this.pages = pages;
   }
 
   @GetMapping("/form/{table}")
@@ -45,6 +50,12 @@ public class UiController {
   @GetMapping("/navigator")
   ApiResult<NavigatorService.Tree> navigator() {
     return ApiResult.of(navigator.tree(RecordContext.currentUser()));
+  }
+
+  /** UI 페이지 내용 (P-20 §7). 없음·비활성·권한 없음은 모두 404 */
+  @GetMapping("/page/{pageId}")
+  ApiResult<UiPageService.Page> page(@PathVariable String pageId) {
+    return ApiResult.of(pages.page(RecordContext.currentUser(), pageId));
   }
 
   private static UUID id(String sysId) {

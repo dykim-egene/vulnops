@@ -310,7 +310,7 @@ public class FormBundleService {
   }
 
   /** 한 줄에 키 하나. 빈 줄과 앞뒤 공백은 무시한다 */
-  private static Set<String> messageKeys(String value) {
+  static Set<String> messageKeys(String value) {
     return value == null
         ? Set.of()
         : value

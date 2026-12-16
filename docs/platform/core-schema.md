@@ -40,7 +40,7 @@
 | sys_user_group | name(unique), description, manager, email, parent, active |
 | sys_user_grmember | user, group |
 | sys_group_has_role | group, role, inherits |
-| sys_security_acl | type(record/field/rest_endpoint/script_include), operation(create/read/write/delete/execute), name(`table` 또는 `table.field`), condition(encoded query), script, admin_overrides, active |
+| sys_security_acl | type(record/field/rest_endpoint/script_include/ui_page), operation(create/read/write/delete/execute), name(`table` 또는 `table.field`), condition(encoded query), script, admin_overrides, active |
 | sys_security_acl_role | acl, role |
 
 ### 스크립트·로직 (M3)
@@ -67,7 +67,8 @@
 | sys_ui_policy / sys_ui_policy_action | M5.2 | table, short_description, conditions, view, on_load, reverse_if_false, inherit, order, active / ui_policy, field, visible, mandatory, read_only |
 | sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, messages(`getMessage` 키, 한 줄에 하나), inherit, active |
 | sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
-- M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키) 추가 — P-08 §4.
+| sys_ui_page | M9 | page_id(unique, 변경 불가), title(번역), access(authenticated/public), show_shell, html, css, script, messages, active, description — P-20. 만들면 `ui_page` ACL 자동 생성 |
+- M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키, M9에서 `language`) 추가 — P-08 §4.
 
 ### 다국어 (M7.5, P-19)
 | 테이블 | 주요 컬럼 | 비고 |
@@ -106,7 +107,7 @@ sys_sla(정의: table_name, start/pause/stop_condition, start_field, target_type
 
 ## M1 구현 메모
 - 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.11.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`·`V202612041000__ui_policy_client_script.sql`, P-10 Scripted REST `V202612051000__scripted_rest.sql`, P-10 OAuth·호출 로그 `V202612061000__oauth_api_log.sql`, P-10 자격증명·Outbound·원격 인스턴스 `V202612071000__outbound_credential.sql`).
-- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2).
+- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2). M9에서 추가: sys_ui_page.
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
 ## 공통 기반 테이블

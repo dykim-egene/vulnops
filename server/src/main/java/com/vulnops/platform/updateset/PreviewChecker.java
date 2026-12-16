@@ -10,6 +10,7 @@ import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.script.ScriptKind;
 import com.vulnops.platform.script.ScriptRunner;
+import com.vulnops.platform.script.ScriptSyntaxValidator;
 import com.vulnops.platform.updateset.pkg.PackageChecksum;
 import com.vulnops.platform.updateset.pkg.PackageEntry;
 import java.util.ArrayList;
@@ -219,7 +220,7 @@ class PreviewChecker {
 
   private void checkScripts(RemoteEntry re, TableMeta table, List<Problem> out) {
     for (FieldMeta f : table.allFields()) {
-      if (!f.active() || !"script".equals(f.internalType())) {
+      if (!f.active() || !ScriptSyntaxValidator.isJavaScript(f)) {
         continue;
       }
       JsonNode v = re.entry().payload().get(f.element());

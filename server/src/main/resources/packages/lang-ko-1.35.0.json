@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.34.0",
+    "version" : "1.35.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:6da7f441d892cd2665aece6c2ccc963e2935b44da0f94df54ca39029fee5745d"
+    "checksum" : "sha256:652dc19fba1a21186f842740c6144e21e596b31af8ae18590bfd9fe79a8b5101"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -5129,6 +5129,76 @@
       "value" : "cancelled",
       "label" : "취소됨",
       "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27e89-1b4e-7b9d-9228-2621866619f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27e89-1b4f-7c13-b1e9-3c767880c57a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27e89-1b50-7662-aac1-ef8e669c45bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "access",
+      "value" : "authenticated",
+      "label" : "로그인한 사용자",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27e89-1b51-7ad2-9eef-c08f21151727",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "access",
+      "value" : "public",
+      "label" : "공개",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27e89-1b52-7464-870d-3ebbc6fd5bd9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_security_acl",
+      "element" : "type",
+      "value" : "ui_page",
+      "label" : "UI 페이지",
+      "sequence" : 50,
       "language" : "ko",
       "inactive" : false
     }
@@ -14492,6 +14562,127 @@
       "element" : "calendar",
       "language" : "ko",
       "label" : "업무 시간표"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b43-748f-9ab5-4c9099be618c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "",
+      "language" : "ko",
+      "label" : "UI 페이지"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b44-7e19-ab02-95d75cea5a78",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "page_id",
+      "language" : "ko",
+      "label" : "페이지 ID"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b45-7b76-8e94-175ea368ae71",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b46-7568-8961-0934d8122680",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "access",
+      "language" : "ko",
+      "label" : "접근"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b47-70aa-80a7-832f6e5fff10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "show_shell",
+      "language" : "ko",
+      "label" : "플랫폼 화면 안에 표시"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b48-780d-a31f-ae56edc79af0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "html",
+      "language" : "ko",
+      "label" : "HTML"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b49-730b-a37c-3a4bee8fe8eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "css",
+      "language" : "ko",
+      "label" : "CSS"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b4a-7727-b1ac-9a7885877e79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "script",
+      "language" : "ko",
+      "label" : "스크립트"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b4b-7abd-91cf-b8be4a1ab00d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "messages",
+      "language" : "ko",
+      "label" : "메시지"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b4c-7a43-825d-c8353712f070",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27e89-1b4d-79bf-a84c-5339f4cb8655",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_ui_page",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
     }
   }, {
     "table" : "sys_language",
@@ -34165,6 +34356,86 @@
       "key" : "server.sla.calendarInWorkflow",
       "language" : "ko",
       "message" : "게시한 워크플로우에서 쓰고 있는 업무 시간표입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b53-7203-b51d-cbadf62dd3a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.acl.uiPage.condition",
+      "language" : "ko",
+      "message" : "UI 페이지 ACL에는 조건을 쓸 수 없습니다. Role이나 스크립트를 쓰세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b54-7a80-ab42-3f550e262abb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.acl.uiPage.operation",
+      "language" : "ko",
+      "message" : "UI 페이지 ACL은 read 작업만 쓸 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b55-72d3-a1dc-5441cbe9087d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.idChanged",
+      "language" : "ko",
+      "message" : "페이지를 만든 뒤에는 페이지 ID를 바꿀 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b56-79e8-afce-fa40cb95c823",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.idFormat",
+      "language" : "ko",
+      "message" : "^[a-z][a-z0-9_-]{1,79}$ 형식이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b57-7cc2-be43-fdcc3a360d68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.idGlobal",
+      "language" : "ko",
+      "message" : "global 스코프의 페이지 ID는 x_로 시작할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b58-79d2-b22c-d903ad749dc3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.idScope",
+      "language" : "ko",
+      "message" : "이 앱의 페이지 ID는 {0}로 시작해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b59-7045-88c3-7717af19dd48",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.notFound",
+      "language" : "ko",
+      "message" : "페이지를 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27e89-1b5a-7623-ad3f-bf924cdd3747",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.tooLong",
+      "language" : "ko",
+      "message" : "{0}KB 이하여야 합니다"
     }
   } ]
 }
