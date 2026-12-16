@@ -5,6 +5,7 @@ import com.vulnops.common.MessageResolver;
 import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
@@ -294,23 +295,36 @@ public class RemoteUpdateSetService {
           int unchanged = 0;
           int deleted = 0;
           UUID scope = null;
+          // 서로 가리키는 레코드(워크플로우 ↔ 게시 버전)는 순서로 풀 수 없다: 아직 없는 쪽을 비워 넣고 모두 적용한 뒤 채운다
+          Set<UUID> pending = new HashSet<>();
+          ordered.stream()
+              .filter(e -> !PackageEntry.DELETE.equals(e.action()))
+              .forEach(e -> pending.add(e.sysId()));
+          List<PackageEntry> incomplete = new ArrayList<>();
           for (PackageEntry e : ordered) {
             try {
               if (scope == null) {
                 scope = scopeId(jdbc, set.scope()).orElse(null);
               }
-              switch (apply(jdbc, system, e, scope, id)) {
+              PackageEntry first = withoutPendingReferences(system, e, pending);
+              if (first != e) {
+                incomplete.add(e);
+              }
+              switch (apply(jdbc, system, first, scope, id, first == e)) {
                 case APPLIED -> applied++;
                 case UNCHANGED -> unchanged++;
                 case DELETED -> deleted++;
               }
+              pending.remove(e.sysId());
             } catch (ApiException | PackageIntegrityException | DataAccessException ex) {
-              // 트랜잭션 전체 롤백 (예외가 테넌트 트랜잭션 밖으로 나간다)
-              throw new ApiException(
-                  HttpStatus.CONFLICT,
-                  "COMMIT_FAILED",
-                  Msg.of("server.commit.failed", e.table(), e.sysId(), cause(ex)),
-                  ex instanceof ApiException api ? api.errors() : List.of());
+              throw commitFailed(e, ex);
+            }
+          }
+          for (PackageEntry e : incomplete) {
+            try {
+              apply(jdbc, system, e, scope, id, true);
+            } catch (ApiException | PackageIntegrityException | DataAccessException ex) {
+              throw commitFailed(e, ex);
             }
           }
 
@@ -355,8 +369,56 @@ public class RemoteUpdateSetService {
     DELETED
   }
 
+  /** 트랜잭션 전체 롤백 (예외가 테넌트 트랜잭션 밖으로 나간다) */
+  private static ApiException commitFailed(PackageEntry e, RuntimeException ex) {
+    return new ApiException(
+        HttpStatus.CONFLICT,
+        "COMMIT_FAILED",
+        Msg.of("server.commit.failed", e.table(), e.sysId(), cause(ex)),
+        ex instanceof ApiException api ? api.errors() : List.of());
+  }
+
+  /**
+   * 아직 적용하지 않아 이 환경에 없는 레코드를 가리키는 선택 참조 필드를 비운 엔트리. 그런 필드가 없으면 그대로 돌려준다.
+   *
+   * @param pending 아직 적용하지 않은 엔트리의 sys_id
+   */
+  private PackageEntry withoutPendingReferences(
+      RecordContext system, PackageEntry e, Set<UUID> pending) {
+    if (PackageEntry.DELETE.equals(e.action())) {
+      return e;
+    }
+    ObjectNode payload = null;
+    for (FieldMeta f : table(system, e.table()).allFields()) {
+      String ref = e.payload().path(f.element()).asString("");
+      if (!f.isReference() || f.reference() == null || f.mandatory() || ref.isEmpty()) {
+        continue;
+      }
+      // 형식이 틀린 값은 여기서 거르지 않고 저장할 때의 검증에 맡긴다
+      Optional<UUID> target =
+          pending.stream()
+              .filter(id -> id.toString().equalsIgnoreCase(ref) && !id.equals(e.sysId()))
+              .findFirst();
+      if (target.isPresent() && read(system, f.reference(), target.get()).isEmpty()) {
+        payload = payload == null ? e.payload().deepCopy() : payload;
+        payload.putNull(f.element());
+      }
+    }
+    return payload == null
+        ? e
+        : new PackageEntry(e.table(), e.sysId(), e.action(), e.baseModCount(), payload);
+  }
+
+  /**
+   * @param record 적용한 값을 버전 이력에 남길지 (참조를 비워 먼저 넣을 때는 남기지 않는다)
+   */
   private Outcome apply(
-      JdbcClient jdbc, RecordContext system, PackageEntry e, UUID scope, UUID remoteSet) {
+      JdbcClient jdbc,
+      RecordContext system,
+      PackageEntry e,
+      UUID scope,
+      UUID remoteSet,
+      boolean record) {
     // 앞선 엔트리가 딕셔너리를 바꿨을 수 있으므로 매번 조회한다 (이 트랜잭션의 미커밋 상태)
     TableMeta table = table(system, e.table());
     Optional<RecordData> current = read(system, table.name(), e.sysId());
@@ -387,7 +449,9 @@ public class RemoteUpdateSetService {
       }
     }
     RecordData full = read(system, table.name(), saved.sysId()).orElse(saved);
-    capture.recordCommittedVersion(jdbc, system, table, full, false, remoteSet);
+    if (record) {
+      capture.recordCommittedVersion(jdbc, system, table, full, false, remoteSet);
+    }
     return Outcome.APPLIED;
   }
 

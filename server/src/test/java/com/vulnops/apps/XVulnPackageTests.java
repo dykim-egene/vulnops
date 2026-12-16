@@ -4,7 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.vulnops.AbstractIntegrationTest;
+import com.vulnops.platform.job.Job;
+import com.vulnops.platform.job.JobHandler;
+import com.vulnops.platform.record.RecordContext;
 import com.vulnops.support.TestLogin;
+import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
 import com.vulnops.tenant.TenantProvisioner;
 import java.nio.charset.StandardCharsets;
@@ -21,26 +25,41 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.2.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.3.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.2.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.3.0.json");
+
+  /** 업그레이드 시험용 이전 버전 */
+  private static final Path PREVIOUS = Path.of("src/test/resources/apps/x_vuln-1.2.0.json");
+
   private static final String TENANT = "xvulnapp";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
   private static final String USER_PW = "xvuln-user-pw-1";
   private static final String F = "x_vuln_finding";
+  private static final String WORKFLOW_JOB = "workflow.step";
   private static final JsonMapper JSON = JsonMapper.builder().build();
   private static boolean installed;
 
   @Autowired MockMvcTester mvc;
   @Autowired TenantProvisioner provisioner;
+  @Autowired TenantJdbc tenantJdbc;
+  @Autowired List<JobHandler> handlers;
+
+  /** 워크플로우 작업을 테스트가 직접 차례로 실행한다 */
+  @DynamicPropertySource
+  static void jobs(DynamicPropertyRegistry r) {
+    r.add("vulnops.jobs.enabled", () -> "false");
+  }
 
   private String admin;
 
@@ -49,26 +68,38 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     if (!installed) {
       provisioner.provision(TenantKey.of(TENANT), "x_vuln app", ADMIN_PW);
       String token = TestLogin.bearer(mvc, TENANT, "admin", ADMIN_PW);
-      MvcTestResult imported =
-          mvc.post()
-              .uri("/api/v1/updateset/import")
-              .header("Authorization", token)
-              .contentType(MediaType.APPLICATION_JSON)
-              .content(Files.readString(PACKAGE))
-              .exchange();
-      assertThat(imported).as(body(imported)).hasStatus(HttpStatus.CREATED);
-      String remote = JsonPath.read(body(imported), "$.result.sysId");
-      MvcTestResult preview =
-          call(token, "POST", "/api/v1/updateset/remote/" + remote + "/preview", null);
-      assertThat((List<?>) JsonPath.read(body(preview), "$.result.problems"))
-          .as(body(preview))
-          .isEmpty();
-      MvcTestResult commit =
-          call(token, "POST", "/api/v1/updateset/remote/" + remote + "/commit", null);
-      assertThat(commit).as(body(commit)).hasStatusOk();
+      assertThat(installPackage(token, PACKAGE)).isEmpty();
       installed = true;
     }
     admin = TestLogin.bearer(mvc, TENANT, "admin", ADMIN_PW);
+  }
+
+  /** Import → Preview(문제는 모두 accept) → Commit. 문제 목록을 돌려준다 */
+  private List<Map<String, Object>> installPackage(String token, Path file) throws Exception {
+    MvcTestResult imported =
+        mvc.post()
+            .uri("/api/v1/updateset/import")
+            .header("Authorization", token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(Files.readString(file))
+            .exchange();
+    assertThat(imported).as(body(imported)).hasStatus(HttpStatus.CREATED);
+    String remote = "/api/v1/updateset/remote/" + JsonPath.read(body(imported), "$.result.sysId");
+    MvcTestResult preview = call(token, "POST", remote + "/preview", null);
+    assertThat(preview).as(body(preview)).hasStatusOk();
+    List<Map<String, Object>> problems = JsonPath.read(body(preview), "$.result.problems");
+    for (Map<String, Object> problem : problems) {
+      MvcTestResult resolved =
+          call(
+              token,
+              "PATCH",
+              remote + "/problems/" + problem.get("sysId"),
+              Map.of("resolution", "accept"));
+      assertThat(resolved).as(body(resolved)).hasStatusOk();
+    }
+    MvcTestResult commit = call(token, "POST", remote + "/commit", null);
+    assertThat(commit).as(body(commit)).hasStatusOk();
+    return problems;
   }
 
   // ---------------------------------------------------------------- 설치 결과 (메뉴·리스트·폼)
@@ -159,24 +190,120 @@ class XVulnPackageTests extends AbstractIntegrationTest {
   }
 
   @Test
-  void onlyVulnAdminCanAcceptAndReasonIsRequired() {
+  void riskIsAcceptedOnlyThroughTheApproval() {
     String analystId = newUser("x_vuln.analyst");
     String analyst = login(analystId);
+    String approverId = newUser("x_vuln.admin");
+    String approver = login(approverId);
     String id = finding(admin, asset(), Map.of("severity", "LOW", "assigned_to", analystId));
 
+    // 화면·Table API로는 admin도 수용할 수 없고 결재 결과 필드도 쓸 수 없다
+    for (String token : List.of(analyst, approver, admin)) {
+      assertAborted(
+          patch(token, id, Map.of("state", 6, "accept_reason", "risk ok")), ONLY_APPROVAL);
+    }
+    assertThat(patch(admin, id, Map.of("approval", "approved"))).hasStatus(HttpStatus.BAD_REQUEST);
     assertAborted(
-        patch(analyst, id, Map.of("state", 6, "accept_reason", "risk ok")),
-        "Only the x_vuln.admin role can accept a risk");
+        post(admin, F, base(asset(), Map.of("severity", "LOW", "state", 6, "accept_reason", "x"))),
+        ONLY_APPROVAL);
 
-    String vulnAdmin = userWithRoles("x_vuln.admin");
-    assertAborted(
-        patch(vulnAdmin, id, Map.of("state", 6)),
-        "A risk acceptance reason is required for the Accepted state");
-    assertThat(patch(vulnAdmin, id, Map.of("state", 6, "accept_reason", "보상 통제 적용"))).hasStatusOk();
+    // 사유가 없으면 요청할 수 없다
+    MvcTestResult noReason = requestAcceptance(analyst, id);
+    assertThat(noReason).as(body(noReason)).hasStatus(HttpStatus.CONFLICT);
+    assertThat((String) JsonPath.read(body(noReason), "$.code")).isEqualTo("WORKFLOW_CONDITION");
+
+    assertThat(patch(analyst, id, Map.of("accept_reason", "보상 통제 적용"))).hasStatusOk();
+    assertThat(requestAcceptance(userWithRoles("x_vuln.viewer"), id))
+        .hasStatus(HttpStatus.FORBIDDEN);
+    assertThat(requestAcceptance(analyst, id)).hasStatus(HttpStatus.CREATED);
+    runWorkflows(TENANT);
+    assertThat(value(admin, F, id, "approval")).isEqualTo("requested");
+    for (Map<String, Object> change :
+        List.<Map<String, Object>>of(
+            Map.of("state", 2),
+            Map.of("accept_reason", "changed"),
+            Map.of("severity", "HIGH"),
+            Map.of("cvss_score", 9.1))) {
+      assertThat(patch(admin, id, change)).as(change.toString()).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    // 반려하면 상태는 그대로이고 다시 요청할 수 있다
+    decide(approver, approverId, id, "reject");
+    runWorkflows(TENANT);
+    assertThat(value(admin, F, id, "state")).isEqualTo("1");
+    assertThat(value(admin, F, id, "approval")).isEqualTo("rejected");
+    assertAborted(patch(admin, id, Map.of("state", 6)), ONLY_APPROVAL);
+    assertThat(patch(analyst, id, Map.of("accept_reason", "더 자세한 사유"))).hasStatusOk();
+    assertThat(requestAcceptance(analyst, id)).hasStatus(HttpStatus.CREATED);
+    runWorkflows(TENANT);
+
+    decide(approver, approverId, id, "approve");
+    runWorkflows(TENANT);
+    assertThat(value(admin, F, id, "state")).isEqualTo("6");
+    assertThat(value(admin, F, id, "approval")).isEqualTo("approved");
     assertThat(value(admin, F, id, "active")).isEqualTo("false");
+    assertThat(value(admin, F, id, "closed_at")).isNotNull();
+    // 수용한 건은 다시 요청할 수 없고, 상태가 아닌 필드는 고칠 수 있다
+    assertThat(requestAcceptance(analyst, id)).hasStatus(HttpStatus.CONFLICT);
+    assertThat(patch(admin, id, Map.of("description", "note"))).hasStatusOk();
   }
 
-  // ---------------------------------------------------------------- 역할·ACL
+  @Test
+  void requesterCannotApproveOwnRiskAcceptanceAndMayWithdraw() {
+    String requesterId = newUser("x_vuln.admin");
+    String requester = login(requesterId);
+    String otherId = newUser("x_vuln.admin");
+    String id = finding(admin, asset(), Map.of("severity", "LOW", "accept_reason", "ok"));
+    assertThat(requestAcceptance(requester, id)).hasStatus(HttpStatus.CREATED);
+    runWorkflows(TENANT);
+    assertThat(approvals(TENANT, id, requesterId)).isEmpty();
+    assertThat(approvals(TENANT, id, otherId)).hasSize(1);
+
+    String request =
+        sql(TENANT, "SELECT sys_id::text FROM sys_approval_request WHERE document = '" + id + "'")
+            .getFirst();
+    assertThat(call(requester, "POST", "/api/v1/approval/" + request + "/withdraw", Map.of()))
+        .hasStatus(HttpStatus.NO_CONTENT);
+    runWorkflows(TENANT);
+    assertThat(value(admin, F, id, "state")).isEqualTo("1");
+    assertThat(value(admin, F, id, "approval")).isEqualTo("not_requested");
+    assertThat(requestAcceptance(requester, id)).hasStatus(HttpStatus.CREATED);
+  }
+
+  /** 1.2.0이 설치된 테넌트를 1.3.0으로 올린다: 이미 수용한 건은 그대로이고 새 규칙이 적용된다 */
+  @Test
+  void upgradesFromThePreviousVersion() throws Exception {
+    String tenant = "xvulnup";
+    provisioner.provision(TenantKey.of(tenant), "x_vuln upgrade", ADMIN_PW);
+    String token = TestLogin.bearer(mvc, tenant, "admin", ADMIN_PW);
+    assertThat(installPackage(token, PREVIOUS)).isEmpty();
+    String asset = create(token, "x_vuln_asset", Map.of("name", "old", "asset_type", "host"));
+    String accepted = finding(token, asset, Map.of("severity", "LOW"));
+    String open = finding(token, asset, Map.of("severity", "LOW"));
+    // 1.2.0의 수용은 x_vuln.admin Role을 직접 가진 사용자만 (플랫폼 admin도 거부)
+    String user =
+        create(
+            token,
+            "sys_user",
+            Map.of("user_name", "old_admin", "name", "old_admin", "password_hash", USER_PW));
+    String role =
+        JsonPath.read(
+            body(get("/api/v1/table/sys_user_role?query=name=x_vuln.admin", token)),
+            "$.result[0].sys_id");
+    create(token, "sys_user_has_role", Map.of("user", user, "role", role));
+    String oldAdmin = TestLogin.bearer(mvc, tenant, "old_admin", USER_PW);
+    assertThat(patch(oldAdmin, accepted, Map.of("state", 6, "accept_reason", "old"))).hasStatusOk();
+
+    assertThat(installPackage(token, PACKAGE)).isNotEmpty();
+    assertThat(value(token, F, accepted, "state")).isEqualTo("6");
+    assertThat(patch(token, accepted, Map.of("description", "still editable"))).hasStatusOk();
+    assertAborted(patch(token, open, Map.of("state", 6, "accept_reason", "x")), ONLY_APPROVAL);
+    String wf =
+        JsonPath.read(
+            body(get("/api/v1/table/sys_workflow?query=name=" + WORKFLOW, token)),
+            "$.result[0].sys_id");
+    assertThat(wf).isNotNull();
+  }
 
   @Test
   void analystChangesStateOnlyOnOwnAssignments() {
@@ -291,10 +418,9 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     assertAborted(
         call(analyst, "POST", url, Map.of("state", 5)),
         "State transition is not allowed: In Progress → Closed");
-    // accepted는 x_vuln.admin만
+    // accepted는 결재로만
     assertAborted(
-        call(analyst, "POST", url, Map.of("state", 6, "accept_reason", "x")),
-        "Only the x_vuln.admin role can accept a risk");
+        call(analyst, "POST", url, Map.of("state", 6, "accept_reason", "x")), ONLY_APPROVAL);
     // 본문 검사
     MvcTestResult missing = call(analyst, "POST", url, Map.of());
     assertThat(missing).hasStatus(HttpStatus.BAD_REQUEST);
@@ -351,6 +477,90 @@ class XVulnPackageTests extends AbstractIntegrationTest {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  private static final String ONLY_APPROVAL =
+      "A risk can be accepted only through the risk acceptance approval";
+  private static final String WORKFLOW = "Request risk acceptance";
+
+  private MvcTestResult requestAcceptance(String token, String id) {
+    return call(
+        token,
+        "POST",
+        "/api/v1/workflow/" + sysIdOf("sys_workflow", WORKFLOW) + "/start",
+        Map.of("table", F, "sys_id", id));
+  }
+
+  private void decide(String token, String approverId, String id, String decision) {
+    MvcTestResult r =
+        call(
+            token,
+            "POST",
+            "/api/v1/approval/" + approvals(TENANT, id, approverId).getFirst() + "/" + decision,
+            Map.of("comments", "reviewed"));
+    assertThat(r).as(body(r)).hasStatus(HttpStatus.NO_CONTENT);
+  }
+
+  private List<String> approvals(String tenant, String id, String approverId) {
+    return sql(
+        tenant,
+        "SELECT a.sys_id::text FROM sys_approval a JOIN sys_approval_request r ON r.sys_id ="
+            + " a.request WHERE a.state = 'requested' AND r.document = '"
+            + id
+            + "' AND a.approver = '"
+            + approverId
+            + "'");
+  }
+
+  private List<String> sql(String tenant, String query) {
+    return tenantJdbc.inTenant(TenantKey.of(tenant), j -> j.sql(query).query(String.class).list());
+  }
+
+  /** 등록된 워크플로우 작업을 차례로 실행한다 */
+  private void runWorkflows(String tenant) {
+    TenantKey key = TenantKey.of(tenant);
+    JobHandler handler =
+        handlers.stream().filter(h -> h.type().equals(WORKFLOW_JOB)).findFirst().orElseThrow();
+    for (int guard = 0; guard < 100; guard++) {
+      List<Map<String, Object>> ready =
+          tenantJdbc.inTenant(
+              key,
+              j ->
+                  j.sql(
+                          "SELECT sys_id, payload::text AS payload, sys_created_by AS actor FROM"
+                              + " sys_job WHERE state = 'ready' AND type = ? ORDER BY sequence LIMIT 1")
+                      .param(WORKFLOW_JOB)
+                      .query()
+                      .listOfRows());
+      if (ready.isEmpty()) {
+        return;
+      }
+      Map<String, Object> row = ready.getFirst();
+      String actor = (String) row.get("actor");
+      Job job =
+          new Job(
+              (UUID) row.get("sys_id"),
+              WORKFLOW_JOB,
+              WORKFLOW_JOB,
+              (String) row.get("payload"),
+              UUID.randomUUID(),
+              1,
+              1,
+              null,
+              actor,
+              null,
+              0,
+              null);
+      tenantJdbc.inTenant(
+          key,
+          j -> {
+            handler.run(RecordContext.system(key, actor), job);
+            return j.sql("UPDATE sys_job SET state = 'done' WHERE sys_id = ?")
+                .param(row.get("sys_id"))
+                .update();
+          });
+    }
+    throw new AssertionError("workflow jobs did not finish");
+  }
 
   private void assertAborted(MvcTestResult r, String message) {
     assertThat(r).as(body(r)).hasStatus(HttpStatus.CONFLICT);

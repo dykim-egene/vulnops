@@ -216,6 +216,10 @@ public class PackageLoader {
         "unknown table in package " + m.name() + ": " + entry.table());
   }
 
+  /** 참조 필드가 아니라 이름으로 가리키고 저장할 때 검사하는 테이블 (결재선의 Role·그룹) */
+  private static final Map<String, Set<String>> NAMED_REFERENCES =
+      Map.of("sys_approval_template_line", Set.of("sys_user_role", "sys_user_group"));
+
   /**
    * 레코드 엔진 경로의 적용 순서: 패키지 안에서 참조되는 테이블을 먼저 쓴다 (참조 검증, P-03 §5). 같은 단계에서는 {@link #APPLY_ORDER}. 순환
    * 참조가 있으면 남은 테이블은 {@link #APPLY_ORDER}대로 둔다.
@@ -240,6 +244,9 @@ public class PackageLoader {
           }
         }
       }
+      NAMED_REFERENCES.getOrDefault(t, Set.of()).stream()
+          .filter(byTable::containsKey)
+          .forEach(d::add);
       deps.put(t, d);
     }
 

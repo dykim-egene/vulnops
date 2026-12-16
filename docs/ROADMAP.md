@@ -159,7 +159,7 @@
   - [x] M8.4e-2 저장한 시험, 실제 실행 시험
     - [x] M8.4e-2a 저장한 시험: 저장·실행·게시 전 실행 (baseline-core 1.30.0 / baseline-security 1.22.0 / lang-ko 1.28.0, `V202612241000__workflow_test.sql`) (2026-12-15)
     - [x] M8.4e-2b 실제 실행 시험: 초안 실제 실행, 메일은 시험하는 사람에게만 (baseline-core 1.31.0 / baseline-system 1.27.0 / lang-ko 1.29.0, `V202612251000__workflow_live_test.sql`) (2026-12-15)
-- [ ] M8.4f x_vuln 1.3.0 위험 수용 결재
+- [x] M8.4f x_vuln 1.3.0 위험 수용 결재 (baseline-core 1.32.0) (2026-12-15)
 - [ ] M8.5 SLA (P-16), 기한 초과 알림, 워크플로우 SLA 트리거
 
 ### M8.1 Journal·첨부 — M14 뒤에 진행

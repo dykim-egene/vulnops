@@ -110,6 +110,85 @@ class UpdateSetTransferTests extends AbstractIntegrationTest {
         .isEqualTo(1);
   }
 
+  /** 워크플로우와 게시 버전은 서로를 가리킨다. 새로 만드는 이관, 새 버전 이관, Back out이 모두 되어야 한다 */
+  @Test
+  void publishedWorkflowMovesWithItsVersionAndCanBeBackedOut() {
+    String sfx = suffix();
+    String table = "c_wf_" + sfx;
+    String set1 = newCurrentSet(src, "Workflow " + sfx);
+    create(src, "sys_db_object", Map.of("name", table, "label", "Flow"));
+    create(src, "sys_dictionary", field(table, "c_note"));
+    String wf = create(src, "sys_workflow", Map.of("name", "wf " + sfx, "table_name", table));
+    publish(wf, table, "one");
+    String v1 = field(src, "sys_workflow", wf, "current_version");
+    String remote1 = transfer(set1);
+    commitAll(remote1);
+    assertThat(field(tgt, "sys_workflow", wf, "current_version")).isEqualTo(v1);
+    assertThat(versions(wf, remote1)).isEqualTo(1);
+
+    String set2 = newCurrentSet(src, "Workflow change " + sfx);
+    publish(wf, table, "two");
+    String v2 = field(src, "sys_workflow", wf, "current_version");
+    assertThat(v2).isNotEqualTo(v1);
+    String remote2 = transfer(set2);
+    commitAll(remote2);
+    assertThat(field(tgt, "sys_workflow", wf, "current_version")).isEqualTo(v2);
+    assertThat(versions(wf, remote2)).isEqualTo(1);
+
+    // 새 버전을 되돌리면 이전 버전으로, 새로 만든 이관을 되돌리면 워크플로우와 버전이 함께 없어진다
+    backout(remote2);
+    assertThat(field(tgt, "sys_workflow", wf, "current_version")).isEqualTo(v1);
+
+    String set3 = newCurrentSet(src, "Workflow new " + sfx);
+    String other = create(src, "sys_workflow", Map.of("name", "wf2 " + sfx, "table_name", table));
+    publish(other, table, "x");
+    String remote3 = transfer(set3);
+    commitAll(remote3);
+    assertThat(field(tgt, "sys_workflow", other, "current_version")).isNotBlank();
+    backout(remote3);
+    assertThat(count(TARGET, "SELECT count(*) FROM sys_workflow WHERE sys_id = ?", other)).isZero();
+    assertThat(count(TARGET, "SELECT count(*) FROM sys_workflow_version WHERE workflow = ?", other))
+        .isZero();
+  }
+
+  private void backout(String remote) {
+    MvcTestResult r = call(tgt, "POST", "/api/v1/updateset/remote/" + remote + "/backout");
+    assertThat(r).as(body(r)).hasStatusOk();
+  }
+
+  private long versions(String target, String remote) {
+    return count(
+        TARGET,
+        "SELECT count(*) FROM sys_update_version WHERE target_sys_id = ? AND remote_update_set = ?",
+        target,
+        remote);
+  }
+
+  private void publish(String wf, String table, String value) {
+    Map<String, Object> step =
+        Map.of(
+            "id", "note",
+            "type", "action",
+            "action", "update_record",
+            "inputs", Map.of("values", Map.of("c_note", value)));
+    Map<String, Object> definition =
+        Map.of(
+            "trigger",
+            Map.of("type", "manual", "table", table),
+            "stages",
+            List.of(Map.of("id", "s1", "label", "S1", "steps", List.of(step))));
+    MvcTestResult draft =
+        call(
+            src,
+            "PUT",
+            "/api/v1/workflow/" + wf + "/draft",
+            Map.of("definition", definition, "mod_count", 0));
+    assertThat(draft).as(body(draft)).hasStatusOk();
+    MvcTestResult published =
+        call(src, "POST", "/api/v1/workflow/" + wf + "/publish", Map.of("notes", value));
+    assertThat(published).as(body(published)).hasStatus(HttpStatus.CREATED);
+  }
+
   @Test
   void targetChangedFirstIsReportedAsConflictWarningAndNeedsResolution() {
     String sfx = suffix();
