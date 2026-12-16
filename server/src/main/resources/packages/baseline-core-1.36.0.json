@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.35.0",
+    "version" : "1.36.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:a2c4e83024cd66fdb64b23972c72fe1ba269aa5a0c24c86facd03617a9076cf7"
+    "checksum" : "sha256:a9866fb3e62fd14a13fe5942c6db48d2670b785cffbef1f09237d673a23b0cb7"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -37322,6 +37322,44 @@
       "unique" : false,
       "display" : false,
       "default_value" : "false",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d97-dba1-7652-a51d-cb3f08810a8a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_template_line",
+      "element" : "calendar",
+      "column_label" : "Work calendar",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_work_calendar",
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d97-dba3-7f8f-83b6-5c82129a1d16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_line",
+      "element" : "calendar",
+      "column_label" : "Work calendar",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_work_calendar",
+      "mandatory" : false,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
       "active" : true
     }
   }, {

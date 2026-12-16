@@ -886,6 +886,128 @@ class SlaTests extends AbstractIntegrationTest {
     assertThat(body(sim)).contains("reached " + name + " 100 true");
   }
 
+  // ---------------------------------------------------------------- 다른 기능의 기한 (M8.5c-2)
+
+  @Test
+  void workflowTaskAndWaitCountWorkingHoursAndUsedCalendarsCannotBeDeleted() {
+    String name = unique("cal");
+    String calendar = closedTomorrow(name);
+    String runAs = person(false);
+    String timed =
+        """
+        {"trigger": {"type": "record_created", "table": "%s", "condition": "st=%s"},
+         "stages": [{"id": "s", "label": "S", "steps": [%s]}]}
+        """;
+    String wait =
+        "{\"id\": \"pause\", \"type\": \"wait\", \"mode\": \"duration\", \"seconds\": 7200,"
+            + " \"calendar\": \"%s\"}";
+    String task =
+        """
+        {"id": "fix", "type": "user_task", "label": "Fix",
+         "assignee": {"type": "user", "value": "%s", "fallback_group": "%s"},
+         "outcomes": [{"id": "ok", "label": "OK"}],
+         "due": {"after_hours": 4, "calendar": "%s", "action": "go_to_stage", "stage": "s"}}
+        """;
+    String group = unique("grp");
+    create("sys_user_group", Map.of("name", group));
+    String user = one("SELECT user_name FROM sys_user WHERE sys_id='" + runAs + "'");
+
+    // 없는 시간표로는 게시할 수 없다
+    String waiting = create("sys_workflow", Map.of("name", unique("wf"), "run_as", runAs));
+    assertThat(body(publish(waiting, timed.formatted(table, "w", wait.formatted("missing")))))
+        .contains("stages[0].steps[0].calendar")
+        .contains("The work calendar missing does not exist");
+    assertStatus(
+        send(
+            "DELETE",
+            "/api/v1/table/sys_work_calendar/" + closedTomorrow(unique("cal")),
+            null,
+            admin),
+        204);
+    assertStatus(publish(waiting, timed.formatted(table, "w", wait.formatted(name))), 201);
+    String tasks = create("sys_workflow", Map.of("name", unique("wf"), "run_as", runAs));
+    assertStatus(
+        publish(tasks, timed.formatted(table, "t", task.formatted(user, group, name))), 201);
+
+    String first = create(table, Map.of("st", "w"));
+    String second = create(table, Map.of("st", "t"));
+    runJobs("workflow.step");
+    String run = one("SELECT sys_id::text FROM sys_workflow_run WHERE document='" + first + "'");
+    assertThat(
+            text(
+                "SELECT (run_at = "
+                    + afterTomorrow(2)
+                    + ")::text FROM sys_job WHERE type='workflow.wake' AND payload::text LIKE '%"
+                    + run
+                    + "%'"))
+        .isEqualTo("true");
+    assertThat(
+            text(
+                "SELECT (due_on = "
+                    + afterTomorrow(4)
+                    + ")::text FROM sys_workflow_task WHERE document='"
+                    + second
+                    + "'"))
+        .isEqualTo("true");
+
+    MvcTestResult used = send("DELETE", "/api/v1/table/sys_work_calendar/" + calendar, null, admin);
+    assertStatus(used, 409);
+    assertThat(body(used)).contains("published workflow");
+
+    // 이름을 바꿔 찾을 수 없게 되면 멈추지 않고 24시간 기준으로 계산하고 로그를 남긴다
+    assertStatus(
+        send(
+            "PATCH",
+            "/api/v1/table/sys_work_calendar/" + calendar,
+            Map.of("name", unique("renamed")),
+            admin),
+        200);
+    String third = create(table, Map.of("st", "t"));
+    runJobs("workflow.step");
+    assertThat(
+            text(
+                "SELECT (due_on < now() + interval '5 hours')::text FROM sys_workflow_task WHERE document='"
+                    + third
+                    + "'"))
+        .isEqualTo("true");
+    assertThat(count("syslog WHERE message LIKE '%work calendar " + name + " was not found%'"))
+        .isEqualTo(1);
+  }
+
+  /** 하루 종일 일하지만 오늘과 내일(UTC)은 쉬는 시간표 */
+  private String closedTomorrow(String name) {
+    String calendar = calendar(null);
+    assertStatus(
+        send("PATCH", "/api/v1/table/sys_work_calendar/" + calendar, Map.of("name", name), admin),
+        200);
+    String holidays = create("sys_holiday_calendar", Map.of("name", unique("hol")));
+    create(
+        "sys_work_calendar_holidays",
+        Map.of("work_calendar", calendar, "holiday_calendar", holidays));
+    var today = OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+    create(
+        "sys_holiday",
+        Map.of(
+            "calendar",
+            holidays,
+            "name",
+            "Closed",
+            "start_date",
+            today.toString(),
+            "end_date",
+            today.plusDays(1).toString()));
+    return calendar;
+  }
+
+  /** 모레 00시(UTC)부터 {@code hours}시간 */
+  private static String afterTomorrow(int hours) {
+    return "TIMESTAMPTZ '"
+        + OffsetDateTime.now(ZoneOffset.UTC).toLocalDate().plusDays(2)
+        + " 00:00:00+00' + interval '"
+        + hours
+        + " hours'";
+  }
+
   private void ownerFields() {
     for (Map.Entry<String, String> e :
         Map.of("owner", "sys_user", "team", "sys_user_group").entrySet()) {

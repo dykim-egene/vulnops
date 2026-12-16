@@ -219,6 +219,8 @@ export const DUE_ACTIONS = ['notify', 'reassign', 'go_to_stage'] as const;
 /** 작업 기한: 만든 뒤 N시간 또는 날짜 필드. 지나면 알림·담당자 다시 지정·단계 이동 */
 export interface TaskDue {
   after_hours?: number;
+  /** after_hours를 셀 업무 시간표 이름. 없으면 24시간 기준 */
+  calendar?: string;
   field?: string;
   action: (typeof DUE_ACTIONS)[number];
   notification?: string;
@@ -304,6 +306,8 @@ export interface WaitStep {
   type: 'wait';
   mode: WaitMode;
   seconds?: number;
+  /** seconds를 셀 업무 시간표 이름. 없으면 24시간 기준 */
+  calendar?: string;
   field?: string;
   condition?: string;
   event?: string;

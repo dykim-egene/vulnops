@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.33.0",
+    "version" : "1.34.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:817275539cc120388afad2a4c179a0361473b0101a2a117d7a036ac3895db64e"
+    "checksum" : "sha256:6da7f441d892cd2665aece6c2ccc963e2935b44da0f94df54ca39029fee5745d"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -14470,6 +14470,28 @@
       "element" : "notify_manager",
       "language" : "ko",
       "label" : "그룹 관리자에게 알림"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d97-dba4-7033-9cd0-43716f7c2d25",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_template_line",
+      "element" : "calendar",
+      "language" : "ko",
+      "label" : "업무 시간표"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d97-dba5-714a-8d39-267a25a00fb7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_approval_line",
+      "element" : "calendar",
+      "language" : "ko",
+      "label" : "업무 시간표"
     }
   }, {
     "table" : "sys_language",
@@ -34053,6 +34075,96 @@
       "key" : "server.sla.assignmentField",
       "language" : "ko",
       "message" : "{0}은(는) {1}을(를) 가리키는 참조 필드가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dba6-7578-8cc4-559a0559f5f8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Approval steps using this calendar",
+      "language" : "ko",
+      "message" : "이 시간표를 쓰는 결재 차수"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dba8-72b9-9f15-70b0ff2c8c54",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.lines.calendar",
+      "language" : "ko",
+      "message" : "시간 계산 기준"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dba9-77c9-93f8-ecbaf4a1c419",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "approval.lines.calendarNone",
+      "language" : "ko",
+      "message" : "하루 24시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbab-79c6-99bf-abff68ed0a06",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.calendar",
+      "language" : "ko",
+      "message" : "시간 계산 기준"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbac-7c53-abd7-5c32cf0ee2cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.calendar.none",
+      "language" : "ko",
+      "message" : "하루 24시간"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbad-733a-aa52-ab0c2d82a532",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.calendar.hint",
+      "language" : "ko",
+      "message" : "업무 시간표를 고르면 업무 시간만 셉니다. 기한은 스텝을 시작할 때 정해집니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbaf-7489-8374-fb2c722b68c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.calendar",
+      "language" : "ko",
+      "message" : "업무 시간표 {0}이(가) 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbb0-7a3a-a053-19e002cc7b0a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarInApproval",
+      "language" : "ko",
+      "message" : "결재 양식에서 쓰고 있는 업무 시간표입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d97-dbb1-7aef-a9e2-376c23b3e191",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarInWorkflow",
+      "language" : "ko",
+      "message" : "게시한 워크플로우에서 쓰고 있는 업무 시간표입니다"
     }
   } ]
 }

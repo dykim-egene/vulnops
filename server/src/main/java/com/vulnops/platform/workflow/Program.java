@@ -187,6 +187,7 @@ record Program(
    * reassign}(담당자 다시 지정), {@code go_to_stage}(결과 {@code overdue}로 끝내고 단계 이동)
    *
    * @param afterHours 작업을 만든 뒤 시간 (field와 하나만)
+   * @param calendar afterHours를 셀 업무 시간표 이름 (null이면 24시간 기준)
    * @param field 대상 레코드의 날짜·날짜시간 필드
    * @param notification {@code notify}: 알림 이름
    * @param assignee {@code reassign}: 담당자 지정
@@ -194,6 +195,7 @@ record Program(
    */
   record Due(
       Integer afterHours,
+      String calendar,
       String field,
       String action,
       String notification,
@@ -395,6 +397,7 @@ record Program(
    *
    * @param mode {@code duration} / {@code field} / {@code condition} / {@code event}
    * @param seconds 기다릴 시간 (duration)
+   * @param calendar seconds를 셀 업무 시간표 이름 (null이면 24시간 기준)
    * @param field 대상 레코드의 날짜·시간 필드 (field)
    * @param condition 대상 레코드의 Encoded Query (condition)
    * @param event 같은 레코드에 일어날 이벤트 이름 (event)
@@ -404,6 +407,7 @@ record Program(
       String id,
       String mode,
       int seconds,
+      String calendar,
       String field,
       String condition,
       String event,

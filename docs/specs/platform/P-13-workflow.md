@@ -424,7 +424,7 @@ d-2는 둘로 나눈다. **d-2a**: switch, for_each, until, wait (실행 하나 
 - **until**: `{type: until, match, conditions | record_condition, steps}`. 본문을 실행한 뒤 조건을 본다. 조건에서 `steps.{id}.count`는 이번 회차까지의 수. 100회 안에 맞지 않으면 스텝 오류
 - **반복 상태**는 실행 기록의 `context.loops`(스텝 id → 목록·위치 또는 회차). 반복 안에서는 단계를 옮길 수 없다(`LOOP_STAGE`, 작업 결과·결재 결과 포함). try가 오류를 받으면 try 안에서 시작한 반복을 지운다
 - **wait**: `{type: wait, mode, …}`, 출력 `timed_out`
-  - `duration` + `seconds`(1초~30일): 깨우기 작업(`workflow.wake`)을 그 시각에 등록
+  - `duration` + `seconds`(1초~30일) + `calendar?`(업무 시간표 이름, 비우면 24시간 기준. M8.5c-2): 깨우기 작업(`workflow.wake`)을 그 시각에 등록
   - `field` + 날짜·날짜시간 필드: 그 시각에 깨운다. 비었거나 지났으면 바로 진행
   - `condition` + `condition`(Encoded Query) + `timeout`: 지금 맞으면 바로 진행. 아니면 그 레코드가 저장될 때마다(작업의 `complete_when`과 같은 곳, system 권한) 조건을 보고, `timeout`이 지나면 `timed_out=true`
   - `event` + `event`(등록된 이벤트) + `timeout`: 같은 레코드의 그 이벤트를 나눌 때(`EventReceiver`) 깨운다
@@ -466,7 +466,7 @@ d-3은 둘로 나눈다. **d-3a**: 예약·이벤트 트리거 (마이그레이�
 - **설계 화면**: 트리거 설정에 일정 입력(반복·요일·날짜·시각·간격·한 번·시간대), 이벤트 이름 선택. 모의 실행에 parm 입력
 
 ### 14.9 M8.4d-3b 상세 (2026-12-14, 기본안)
-- **작업 기한**: `user_task.due` = `{after_hours (1~8760) | field (date·date_time 필드), action: notify | reassign | go_to_stage, notification?, assignee?, stage?}`
+- **작업 기한**: `user_task.due` = `{after_hours (1~8760) + calendar?(업무 시간표 이름, M8.5c-2) | field (date·date_time 필드), action: notify | reassign | go_to_stage, notification?, assignee?, stage?}`
   - 둘 중 하나만. 날짜 필드가 비었으면 기한 없음. 작업을 만들 때 `sys_workflow_task.due_on`에 넣고 그 시각에 `workflow.task_due` 작업을 등록한다(실행과 같은 group key)
   - 그 시각에 작업이 열려 있고 기한이 그대로면 `overdue=true` 후: `notify`는 called 알림을 담당자(없으면 그룹)에게(변수 `task`, `due_on`), `reassign`은 `assignee`를 할당 규칙으로 다시 지정(작업을 만들 때 값을 풀어 둔다), `go_to_stage`는 결과 `overdue`로 작업을 끝내고 그 단계로 이동. 한 번만 처리한다
   - 결과 id `overdue`는 예약어(`condition`과 같이). 모의 실행에는 기한을 두지 않는다

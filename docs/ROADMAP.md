@@ -165,7 +165,7 @@
   - [x] M8.5b-1 업무 폼 표시, 목록 컬럼, SLA 정의·업무 시간표 화면 (baseline-core 1.34.0 / baseline-system 1.28.0 / lang-ko 1.31.0) (2026-12-16)
   - [x] M8.5b-2 휴일 달력 관리 화면, CSV·iCalendar 가져오기, 전년도 복사, 일괄 다시 계산 (baseline-system 1.29.0 / lang-ko 1.32.0) (2026-12-16)
   - [x] M8.5c-1 기준점 알림, 워크플로우 SLA 트리거 (baseline-core 1.35.0 / baseline-system 1.30.0 / lang-ko 1.33.0, `V202612271000__sla_notify.sql`) (2026-12-16)
-  - [ ] M8.5c-2 결재·작업·대기에 업무 시간표
+  - [x] M8.5c-2 결재·작업·대기에 업무 시간표 (baseline-core 1.36.0 / baseline-system 1.31.0 / lang-ko 1.34.0, `V202612281000__approval_calendar.sql`) (2026-12-16)
   - [ ] M8.5d x_vuln 1.4.0 기한 초과 알림
 
 ### M8.1 Journal·첨부 — M14 뒤에 진행

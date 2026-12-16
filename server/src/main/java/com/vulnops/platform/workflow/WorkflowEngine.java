@@ -21,6 +21,7 @@ import com.vulnops.platform.record.RecordSnapshots;
 import com.vulnops.platform.script.ScriptConditions;
 import com.vulnops.platform.script.ScriptException;
 import com.vulnops.platform.script.SyslogWriter;
+import com.vulnops.platform.sla.WorkCalendars;
 import com.vulnops.platform.workflow.Program.Action;
 import com.vulnops.platform.workflow.Program.ActionEnd;
 import com.vulnops.platform.workflow.Program.Approval;
@@ -110,6 +111,7 @@ class WorkflowEngine implements JobHandler {
   private final WorkflowOutbound outbound;
   private final ObjectProvider<NotificationService> notifications;
   private final ObjectProvider<WorkflowRuns> runs;
+  private final WorkCalendars calendars;
 
   /** 처리하지 못한 오류 알림 (baseline 호출형 알림) */
   static final String ERROR_NOTIFICATION = "workflow.run.error";
@@ -127,7 +129,9 @@ class WorkflowEngine implements JobHandler {
       ObjectProvider<ApprovalService> approvals,
       WorkflowOutbound outbound,
       ObjectProvider<NotificationService> notifications,
-      ObjectProvider<WorkflowRuns> runs) {
+      ObjectProvider<WorkflowRuns> runs,
+      WorkCalendars calendars) {
+    this.calendars = calendars;
     this.runs = runs;
     this.outbound = outbound;
     this.notifications = notifications;
@@ -1036,7 +1040,13 @@ class WorkflowEngine implements JobHandler {
                 tenant,
                 j ->
                     switch (w.mode()) {
-                      case "duration" -> now.plusSeconds(w.seconds());
+                      case "duration" ->
+                          calendars.after(
+                              tenant,
+                              w.calendar(),
+                              now,
+                              Duration.ofSeconds(w.seconds()),
+                              "Workflow " + workflowName());
                       case "field" -> {
                         RecordData r = record();
                         OffsetDateTime at = r == null ? null : time(r.get(w.field()));
@@ -1637,8 +1647,13 @@ class WorkflowEngine implements JobHandler {
     private OffsetDateTime dueOn(Program.Due d) {
       if (d.afterHours() != null) {
         // DB는 마이크로초까지 저장한다: 작업에 담은 기한과 기한 작업의 값이 같게 초 단위로
-        return OffsetDateTime.now(ZoneOffset.UTC)
-            .plusHours(d.afterHours())
+        return calendars
+            .after(
+                tenant,
+                d.calendar(),
+                OffsetDateTime.now(ZoneOffset.UTC),
+                Duration.ofHours(d.afterHours()),
+                "Workflow " + workflowName())
             .truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
       }
       RecordData r = record();

@@ -65,6 +65,7 @@ final class WorkflowCompiler {
   /**
    * @param notifications 호출형 알림 이름 (null이면 검사하지 않는다)
    * @param events 등록된 이벤트 이름 (null이면 검사하지 않는다)
+   * @param calendars 업무 시간표 이름 (null이면 검사하지 않는다)
    * @param slas 활성 SLA 정의 (null이면 검사하지 않는다)
    * @param restMethods {@code 메시지#함수} → HTTP 메서드 (null이면 검사하지 않는다)
    */
@@ -79,7 +80,8 @@ final class WorkflowCompiler {
       Map<String, String> restMethods,
       Map<String, SubflowInfo> subflows,
       Map<String, ActionInfo> actions,
-      Map<String, SlaInfo> slas) {
+      Map<String, SlaInfo> slas,
+      Set<String> calendars) {
 
     Lookup(
         Function<String, TableMeta> tables,
@@ -103,6 +105,7 @@ final class WorkflowCompiler {
           restMethods,
           subflows,
           actions,
+          null,
           null);
     }
 
@@ -1072,6 +1075,15 @@ final class WorkflowCompiler {
     code.add(new UserTask(id, label == null ? id : label, assignee, outcomes, completeWhen, due));
   }
 
+  /** 업무 시간표 이름 (비우면 24시간 기준, P-16 §8) */
+  private String calendar(String path, JsonNode n) {
+    String name = text(n);
+    if (name != null && lookup.calendars() != null && !lookup.calendars().contains(name)) {
+      problem(path, "UNKNOWN_WORK_CALENDAR", Msg.of("server.workflow.invalid.calendar", name));
+    }
+    return name;
+  }
+
   /** 작업 기한 (M8.4d-3b) */
   private Program.Due due(String path, JsonNode d) {
     if (!d.isObject()) {
@@ -1135,7 +1147,11 @@ final class WorkflowCompiler {
       }
       default -> invalid(path + ".action", action);
     }
-    return new Program.Due(hours, field, action, notification, assignee, target);
+    String calendar = null;
+    if (hours != null) {
+      calendar = calendar(path + ".calendar", d.path("calendar"));
+    }
+    return new Program.Due(hours, calendar, field, action, notification, assignee, target);
   }
 
   /** {@code sub_tasks}: 다른 테이블에 레코드를 만들고 완료 조건을 기다린다 (M8.4d-3b) */
@@ -2052,6 +2068,7 @@ final class WorkflowCompiler {
     String mode = text(s.path("mode"));
     int seconds = 0;
     int timeout = 0;
+    String calendar = null;
     String field = null;
     String condition = null;
     String event = null;
@@ -2061,7 +2078,10 @@ final class WorkflowCompiler {
       invalid(path + ".mode", mode);
     } else {
       switch (mode) {
-        case "duration" -> seconds = seconds(path + ".seconds", s.path("seconds"), true);
+        case "duration" -> {
+          seconds = seconds(path + ".seconds", s.path("seconds"), true);
+          calendar = calendar(path + ".calendar", s.path("calendar"));
+        }
         case "field" -> {
           field = text(s.path("field"));
           needsTable(path + ".field");
@@ -2107,7 +2127,7 @@ final class WorkflowCompiler {
       kinds.put(id, "wait");
       typedOutputs.put(id, List.of(new Value("timed_out", "boolean", null, null)));
     }
-    code.add(new Wait(id, mode, seconds, field, condition, event, timeout));
+    code.add(new Wait(id, mode, seconds, calendar, field, condition, event, timeout));
   }
 
   /** {@code parallel}: 갈래마다 자식 실행 (2~10갈래). 갈래끼리는 서로의 출력을 쓸 수 없고, 뒤에서는 모든 갈래의 출력을 쓸 수 있다 */

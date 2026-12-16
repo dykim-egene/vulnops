@@ -944,7 +944,7 @@ function DueFields({
             <select
               value={byField ? 'field' : 'hours'}
               onChange={(e) =>
-                onChange({ ...value, after_hours: e.target.value === 'hours' ? 24 : undefined, field: e.target.value === 'field' ? '' : undefined })
+                onChange({ ...value, after_hours: e.target.value === 'hours' ? 24 : undefined, calendar: undefined, field: e.target.value === 'field' ? '' : undefined })
               }
             >
               <option value="hours">{t('workflow.due.afterHours')}</option>
@@ -967,12 +967,13 @@ function DueFields({
               />
             </label>
           )}
+          {!byField && <CalendarSelect value={value.calendar} onChange={(calendar) => set({ calendar })} />}
           <label>
             {t('workflow.due.action')}
             <select
               value={value.action}
               onChange={(e) =>
-                onChange({ after_hours: value.after_hours, field: value.field, action: e.target.value as TaskDue['action'] })
+                onChange({ after_hours: value.after_hours, calendar: value.calendar, field: value.field, action: e.target.value as TaskDue['action'] })
               }
             >
               {DUE_ACTIONS.map((a) => (
@@ -1316,6 +1317,31 @@ const WAIT_LABELS: Record<WaitMode, MessageKey> = {
   event: 'workflow.wait.event',
 };
 
+/** 시간을 셀 업무 시간표 (이름으로 저장). 비우면 24시간 기준 (P-16 §8) */
+function CalendarSelect({ value, onChange }: { value: string | undefined; onChange: (v: string | undefined) => void }) {
+  const query = useQuery({
+    queryKey: ['table', 'sys_work_calendar', '', ['name']],
+    queryFn: () => queryValues('sys_work_calendar', { query: 'ORDERBYname', fields: ['name'], limit: 200 }),
+    staleTime: 60_000,
+  });
+  const names = (query.data?.rows ?? []).map((r) => String(r.name));
+  return (
+    <label>
+      {t('workflow.calendar')}
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+        <option value="">{t('workflow.calendar.none')}</option>
+        {names.map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
+        {value && !names.includes(value) && <option value={value}>{value}</option>}
+      </select>
+      <span className={styles.muted}>{t('workflow.calendar.hint')}</span>
+    </label>
+  );
+}
+
 function WaitSettings({ step, change }: StepProps<WaitStep>) {
   const set = (patch: Partial<WaitStep>) => change((s) => ({ ...(s as WaitStep), ...patch }));
   const number = (v: string) => (v ? Number(v) : undefined);
@@ -1345,6 +1371,7 @@ function WaitSettings({ step, change }: StepProps<WaitStep>) {
           <input type="number" min={1} value={step.seconds ?? ''} onChange={(e) => set({ seconds: number(e.target.value) })} />
         </label>
       )}
+      {step.mode === 'duration' && <CalendarSelect value={step.calendar} onChange={(calendar) => set({ calendar })} />}
       {step.mode === 'field' && (
         <label>
           {t('workflow.wait.dateField')}

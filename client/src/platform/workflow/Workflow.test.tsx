@@ -297,6 +297,7 @@ describe('워크플로우 설계', () => {
   it('하위 작업 스텝과 작업 기한을 설정해 저장한다', async () => {
     let saved: { definition: WorkflowDefinition } | null = null;
     serve({ onSave: (b) => (saved = b as typeof saved) });
+    server.use(http.get('/api/v1/table/sys_work_calendar', () => HttpResponse.json({ result: [{ sys_id: 'cal1', name: 'Weekdays' }] })));
     open();
     await screen.findByRole('button', { name: findCard() });
     fireEvent.change(screen.getByRole('combobox', { name: t('workflow.designer.addStep') }), { target: { value: 'sub_tasks' } });
@@ -310,6 +311,8 @@ describe('워크플로우 설계', () => {
     fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'user_task' } });
     fireEvent.click(screen.getByRole('checkbox', { name: t('workflow.due.enabled') }));
     fireEvent.change(screen.getByLabelText(t('workflow.due.hours')), { target: { value: '8' } });
+    await screen.findByRole('option', { name: 'Weekdays' });
+    fireEvent.change(screen.getByRole('combobox', { name: new RegExp(`^${t('workflow.calendar')}`) }), { target: { value: 'Weekdays' } });
     fireEvent.change(screen.getByRole('combobox', { name: t('workflow.due.action') }), { target: { value: 'go_to_stage' } });
 
     fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
@@ -324,7 +327,26 @@ describe('워크플로우 설계', () => {
       mode: 'any',
       records: [{ values: {} }, { values: {} }],
     });
-    expect(steps.find((x) => x.type === 'user_task')).toMatchObject({ due: { after_hours: 8, action: 'go_to_stage' } });
+    expect(steps.find((x) => x.type === 'user_task')).toMatchObject({ due: { after_hours: 8, calendar: 'Weekdays', action: 'go_to_stage' } });
+  });
+
+  it('시간 대기에 업무 시간표를 고르고, 다른 방식으로 바꾸면 지운다', async () => {
+    const saved: { definition: WorkflowDefinition }[] = [];
+    serve({ onSave: (b) => saved.push(b as { definition: WorkflowDefinition }) });
+    server.use(http.get('/api/v1/table/sys_work_calendar', () => HttpResponse.json({ result: [{ sys_id: 'cal1', name: 'Weekdays' }] })));
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    fireEvent.change(screen.getAllByRole('combobox', { name: t('workflow.designer.addStep') })[0] as HTMLElement, { target: { value: 'wait' } });
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.wait.mode') }), { target: { value: 'duration' } });
+    await screen.findByRole('option', { name: 'Weekdays' });
+    fireEvent.change(screen.getByRole('combobox', { name: new RegExp(`^${t('workflow.calendar')}`) }), { target: { value: 'Weekdays' } });
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    const steps = saved[0]?.definition.stages.flatMap((x) => x.steps) ?? [];
+    expect(steps.find((x) => x.type === 'wait')).toEqual({ id: 'wait', type: 'wait', mode: 'duration', seconds: 3600, calendar: 'Weekdays' });
+
+    fireEvent.change(screen.getByRole('combobox', { name: t('workflow.wait.mode') }), { target: { value: 'field' } });
+    expect(screen.queryByRole('combobox', { name: new RegExp(`^${t('workflow.calendar')}`) })).not.toBeInTheDocument();
   });
 
   it('다른 스텝과 같은 id로는 바꾸지 않고, 입력을 마치면 바꾼다', async () => {

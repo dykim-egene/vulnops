@@ -407,6 +407,22 @@ describe('결재선 편집 패널', () => {
     });
   });
 
+  it('기한을 넣으면 업무 시간표를 고를 수 있다', async () => {
+    const writes = serveLines([line('l1', 1)]);
+    server.use(http.get('/api/v1/table/sys_work_calendar', () => HttpResponse.json({ result: [{ sys_id: 'cal1', name: 'Weekdays' }] })));
+    renderWithShell('/x', [{ path: '/x', element: <ApprovalLinesPanel template={TPL} canWrite /> }]);
+    const group = await screen.findByRole('group', { name: t('approval.order', { n: 1 }) });
+    expect(within(group).queryByLabelText(t('approval.lines.calendar'))).not.toBeInTheDocument();
+    const due = within(group).getByLabelText(t('approval.lines.dueHours'));
+    const save = () => fireEvent.click(within(group.parentElement as HTMLElement).getByRole('button', { name: t('approval.lines.save') }));
+    fireEvent.change(due, { target: { value: '4' } });
+    await within(group).findByRole('option', { name: 'Weekdays' });
+    fireEvent.change(within(group).getByLabelText(t('approval.lines.calendar')), { target: { value: 'cal1' } });
+    save();
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]?.body).toMatchObject({ due_hours: 4, calendar: 'cal1' });
+  });
+
   it('순서를 바꿀 때는 빈 차수를 거쳐 맞바꾼다', async () => {
     const writes = serveLines([line('l1', 1), line('l2', 2)]);
     renderWithShell('/x', [{ path: '/x', element: <ApprovalLinesPanel template={TPL} canWrite /> }]);
