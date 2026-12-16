@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.31.0",
+    "version" : "1.32.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:4524074e5fc8d7bb8fafbaa65b2be694e4d9bf883a870e7fc78077b3407ce538"
+    "checksum" : "sha256:fe442be252000011dbef67994c92c9aa7951bf8ba7ae61d76be5a8c6fce2eec5"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -12759,7 +12759,7 @@
       "max_length" : 40,
       "reference" : null,
       "mandatory" : true,
-      "read_only" : false,
+      "read_only" : true,
       "unique" : false,
       "display" : false,
       "default_value" : "not_requested",
