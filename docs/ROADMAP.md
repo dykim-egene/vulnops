@@ -160,13 +160,13 @@
     - [x] M8.4e-2a 저장한 시험: 저장·실행·게시 전 실행 (baseline-core 1.30.0 / baseline-security 1.22.0 / lang-ko 1.28.0, `V202612241000__workflow_test.sql`) (2026-12-15)
     - [x] M8.4e-2b 실제 실행 시험: 초안 실제 실행, 메일은 시험하는 사람에게만 (baseline-core 1.31.0 / baseline-system 1.27.0 / lang-ko 1.29.0, `V202612251000__workflow_live_test.sql`) (2026-12-15)
 - [x] M8.4f x_vuln 1.3.0 위험 수용 결재 (baseline-core 1.32.0) (2026-12-15)
-- [ ] M8.5 SLA (P-16), 기한 초과 알림, 워크플로우 SLA 트리거
+- [x] M8.5 SLA (P-16), 기한 초과 알림, 워크플로우 SLA 트리거
   - [x] M8.5a 업무 시간표·휴일 달력 테이블과 계산, SLA 정의, 측정 엔진, API (baseline-core 1.33.0 / baseline-security 1.23.0 / lang-ko 1.30.0, `V202612261000__sla.sql`) (2026-12-16)
   - [x] M8.5b-1 업무 폼 표시, 목록 컬럼, SLA 정의·업무 시간표 화면 (baseline-core 1.34.0 / baseline-system 1.28.0 / lang-ko 1.31.0) (2026-12-16)
   - [x] M8.5b-2 휴일 달력 관리 화면, CSV·iCalendar 가져오기, 전년도 복사, 일괄 다시 계산 (baseline-system 1.29.0 / lang-ko 1.32.0) (2026-12-16)
   - [x] M8.5c-1 기준점 알림, 워크플로우 SLA 트리거 (baseline-core 1.35.0 / baseline-system 1.30.0 / lang-ko 1.33.0, `V202612271000__sla_notify.sql`) (2026-12-16)
   - [x] M8.5c-2 결재·작업·대기에 업무 시간표 (baseline-core 1.36.0 / baseline-system 1.31.0 / lang-ko 1.34.0, `V202612281000__approval_calendar.sql`) (2026-12-16)
-  - [ ] M8.5d x_vuln 1.4.0 기한 초과 알림
+  - [x] M8.5d x_vuln 1.4.0 기한 초과 알림 (A-01 §4.1) (2026-12-16)
 
 ### M8.1 Journal·첨부 — M14 뒤에 진행
 - [ ] ADR-010 승인 (데이터 암호화와 검색) — 개인정보 필드 암호화가 먼저 쓰므로 늦어도 M9.5 전
