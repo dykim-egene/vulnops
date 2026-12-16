@@ -32,6 +32,7 @@ final class FakeSmtpServer implements AutoCloseable {
   private final ServerSocket listener;
   private final SSLSocketFactory tls;
   private final boolean implicitTls;
+  private final Thread acceptor;
 
   /**
    * @param tls null이면 암호화를 지원하지 않는다
@@ -44,7 +45,7 @@ final class FakeSmtpServer implements AutoCloseable {
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
-    Thread.ofVirtual().start(this::accept);
+    acceptor = Thread.ofVirtual().start(this::accept);
   }
 
   int port() {
@@ -157,12 +158,16 @@ final class FakeSmtpServer implements AutoCloseable {
     out.flush();
   }
 
+  /** 포트가 실제로 닫힐 때까지 기다린다. 가상 스레드가 accept에서 깨어나기 전에는 close() 뒤에도 연결을 하나 더 받을 수 있다 */
   @Override
   public void close() {
     try {
       listener.close();
+      acceptor.join();
     } catch (IOException e) {
       // 테스트가 끝났다
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
     }
   }
 }
