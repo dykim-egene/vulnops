@@ -11,7 +11,9 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.security.acl.AclEngine;
+import com.vulnops.platform.sla.WorkCalendars;
 import com.vulnops.tenant.TenantJdbc;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -107,6 +109,7 @@ public class ApprovalService {
   private final List<ApprovalListener> listeners;
   private final ApprovalNotifier notifier;
   private final ApprovalDelegates delegates;
+  private final WorkCalendars calendars;
 
   ApprovalService(
       TenantJdbc tenantJdbc,
@@ -114,13 +117,15 @@ public class ApprovalService {
       ApprovalApprovers approvers,
       List<ApprovalListener> listeners,
       ApprovalNotifier notifier,
-      ApprovalDelegates delegates) {
+      ApprovalDelegates delegates,
+      WorkCalendars calendars) {
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.approvers = approvers;
     this.listeners = listeners;
     this.notifier = notifier;
     this.delegates = delegates;
+    this.calendars = calendars;
   }
 
   // ---------------------------------------------------------------- 요청
@@ -230,6 +235,7 @@ public class ApprovalService {
                     "rule_value",
                     "reject_rule",
                     "due_hours",
+                    "calendar",
                     "allow_final",
                     "agree_continue")) {
               line.put(k, l.get(k));
@@ -584,7 +590,14 @@ public class ApprovalService {
       start.put("started_on", now());
       Integer hours = (Integer) line.get("due_hours");
       if (hours != null && hours > 0) {
-        start.put("due_on", now().plusHours(hours));
+        start.put(
+            "due_on",
+            calendars.after(
+                ctx.tenant(),
+                (UUID) line.get("calendar"),
+                now(),
+                Duration.ofHours(hours),
+                "Approval " + req.get("number")));
       }
       records.update(system, LINE, line.sysId(), start, null, false);
       records.update(system, REQUEST, request, Map.of("current_order", order), null, false);

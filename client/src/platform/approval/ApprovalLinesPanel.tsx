@@ -46,6 +46,7 @@ export interface LineDraft {
   rule_value: string;
   reject_rule: string;
   due_hours: string;
+  calendar: string;
   allow_final: boolean;
   agree_continue: boolean;
 }
@@ -64,6 +65,7 @@ function toDraft(r: RecordValues): LineDraft {
     rule_value: str(r.rule_value),
     reject_rule: str(r.reject_rule) || 'any',
     due_hours: str(r.due_hours),
+    calendar: str(r.calendar),
     allow_final: bool(r.allow_final),
     agree_continue: bool(r.agree_continue),
   };
@@ -82,6 +84,7 @@ function toValues(d: LineDraft, template: string): RecordValues {
     rule_value: d.rule === 'count' || d.rule === 'percent' ? num(d.rule_value) : null,
     reject_rule: d.reject_rule,
     due_hours: num(d.due_hours),
+    calendar: num(d.due_hours) === null ? null : d.calendar || null,
     allow_final: d.kind === 'approve' && d.allow_final,
     agree_continue: d.kind === 'agree' && d.agree_continue,
   };
@@ -226,6 +229,7 @@ export function ApprovalLinesPanel({ template, canWrite }: { template: string; c
               rule_value: '',
               reject_rule: 'any',
               due_hours: '',
+              calendar: '',
               allow_final: false,
               agree_continue: false,
             })
@@ -244,6 +248,15 @@ function LineEditor({ draft, disabled, onChange }: { draft: LineDraft; disabled:
   const set = <K extends keyof LineDraft>(k: K, v: LineDraft[K]) => onChange({ ...draft, [k]: v });
   const idp = `line-${draft.sys_id ?? 'new'}`;
   const decides = draft.kind !== 'cc';
+  const calendars = useQuery({
+    queryKey: ['table', 'sys_work_calendar', '', ['sys_id', 'name']],
+    queryFn: () =>
+      queryValues('sys_work_calendar', { query: 'ORDERBYname', fields: ['sys_id', 'name'], limit: 200 }).then((p) =>
+        p.rows.map((r) => ({ id: str(r.sys_id), name: str(r.name) })),
+      ),
+    enabled: decides && draft.due_hours !== '',
+    staleTime: 60_000,
+  });
   return (
     <fieldset className={styles.lineEditor} disabled={disabled}>
       <legend>{t('approval.order', { n: draft.order })}</legend>
@@ -313,6 +326,20 @@ function LineEditor({ draft, disabled, onChange }: { draft: LineDraft; disabled:
           </select>
           <label htmlFor={`${idp}-due`}>{t('approval.lines.dueHours')}</label>
           <input id={`${idp}-due`} type="number" min={1} value={draft.due_hours} onChange={(e) => set('due_hours', e.target.value)} />
+          {draft.due_hours !== '' && (
+            <>
+              <label htmlFor={`${idp}-calendar`}>{t('approval.lines.calendar')}</label>
+              <select id={`${idp}-calendar`} value={draft.calendar} onChange={(e) => set('calendar', e.target.value)}>
+                <option value="">{t('approval.lines.calendarNone')}</option>
+                {(calendars.data ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+                {draft.calendar !== '' && !calendars.data?.some((c) => c.id === draft.calendar) && <option value={draft.calendar}>{draft.calendar}</option>}
+              </select>
+            </>
+          )}
         </>
       )}
       {draft.kind === 'approve' && (

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.30.0",
+    "version" : "1.31.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:b0dd0caa35cfcfbd213fcb99051fe47432d4477708fffb6ca13f9d4f94d3a187"
+    "checksum" : "sha256:5b30c763d6e4de807dfb0d1870bda6fd93d31f9c8ec512aa7fafec99c62acca5"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -4040,6 +4040,8 @@
             "field" : "kind"
           }, {
             "field" : "due_hours"
+          }, {
+            "field" : "calendar"
           } ]
         }, {
           "id" : "who",
@@ -4189,6 +4191,8 @@
             "field" : "reject_rule"
           }, {
             "field" : "due_hours"
+          }, {
+            "field" : "calendar"
           }, {
             "field" : "started_on"
           }, {
@@ -4843,6 +4847,11 @@
           "table" : "sys_sla",
           "field" : "calendar",
           "label" : "SLA definitions using this calendar",
+          "view" : ""
+        }, {
+          "table" : "sys_approval_template_line",
+          "field" : "calendar",
+          "label" : "Approval steps using this calendar",
           "view" : ""
         } ]
       }

@@ -549,6 +549,56 @@ class ApprovalTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void dueTimeCountsWorkingHoursAndStaysWhenTheHolidayChanges() {
+    UUID requester = user("req", "admin");
+    UUID a = user("a", "admin");
+    String hours =
+        java.util.stream.Stream.of("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+            .map(d -> "\"" + d + "\": [[\"00:00\", \"24:00\"]]")
+            .collect(java.util.stream.Collectors.joining(",", "{", "}"));
+    String key = UUID.randomUUID().toString();
+    String calendar =
+        create(
+            "sys_work_calendar", Map.of("name", "cal " + key, "time_zone", "UTC", "hours", hours));
+    String holidays = create("sys_holiday_calendar", Map.of("name", "hol " + key));
+    create(
+        "sys_work_calendar_holidays",
+        Map.of("work_calendar", calendar, "holiday_calendar", holidays));
+    var today = OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+    String holiday =
+        create(
+            "sys_holiday",
+            Map.of(
+                "calendar",
+                holidays,
+                "name",
+                "Closed",
+                "start_date",
+                today.toString(),
+                "end_date",
+                today.plusDays(1).toString()));
+    String template = template(null);
+    String l = line(template, 1, "approve", "user", userName(a), "one", null);
+    patch("sys_approval_template_line/" + l, Map.of("due_hours", 3, "calendar", calendar));
+
+    String request = request(template, document("d"), login(requester));
+    String due =
+        "SELECT (due_on = TIMESTAMPTZ '"
+            + today.plusDays(2)
+            + " 03:00:00+00')::text FROM sys_approval_line WHERE request = '"
+            + request
+            + "'";
+    assertThat(text(due)).isEqualTo("true");
+    // 이미 정한 기한은 휴일을 바꿔도 그대로다
+    patch("sys_holiday/" + holiday, Map.of("end_date", today.toString()));
+    assertThat(text(due)).isEqualTo("true");
+
+    MvcTestResult used = send("DELETE", "/api/v1/table/sys_work_calendar/" + calendar, null, admin);
+    assertThat(used).hasStatus(HttpStatus.CONFLICT);
+    assertThat(body(used)).contains("approval template");
+  }
+
+  @Test
   void recordTabShowsTemplatesAndOnlyDocumentsIAmPartOf() {
     UUID requester = user("req", "admin");
     UUID a = user("a", "admin");

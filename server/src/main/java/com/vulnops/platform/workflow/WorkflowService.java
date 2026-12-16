@@ -16,7 +16,9 @@ import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.script.ScriptConditions;
 import com.vulnops.platform.script.ScriptKind;
 import com.vulnops.platform.script.ScriptRunner;
+import com.vulnops.platform.sla.CalendarUser;
 import com.vulnops.platform.sla.SlaCatalog;
+import com.vulnops.platform.sla.WorkCalendars;
 import com.vulnops.platform.workflow.Program.Trigger;
 import com.vulnops.platform.workflow.Program.Variable;
 import com.vulnops.platform.workflow.WorkflowCache.Published;
@@ -43,7 +45,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /** 워크플로우 정의·게시·시작 (P-13 §9·§14.1) */
 @Service
-public class WorkflowService {
+public class WorkflowService implements CalendarUser {
 
   public static final String WORKFLOW = "sys_workflow";
   public static final String VERSION = "sys_workflow_version";
@@ -103,6 +105,7 @@ public class WorkflowService {
   private final ObjectProvider<ScriptRunner> scriptRunner;
   private final ObjectProvider<WorkflowTestService> tests;
   private final ObjectProvider<SlaCatalog> slas;
+  private final ObjectProvider<WorkCalendars> calendars;
 
   WorkflowService(
       RecordService records,
@@ -113,7 +116,9 @@ public class WorkflowService {
       ScriptConditions conditions,
       ObjectProvider<ScriptRunner> scriptRunner,
       ObjectProvider<WorkflowTestService> tests,
-      ObjectProvider<SlaCatalog> slas) {
+      ObjectProvider<SlaCatalog> slas,
+      ObjectProvider<WorkCalendars> calendars) {
+    this.calendars = calendars;
     this.slas = slas;
     this.scriptRunner = scriptRunner;
     this.tests = tests;
@@ -754,6 +759,31 @@ public class WorkflowService {
         WorkflowCompiler.compile(definition, lookup(ctx, definition)), definition);
   }
 
+  /** 게시한 워크플로우·사용자 정의 액션이 이 업무 시간표를 쓰는지 */
+  @Override
+  public boolean uses(com.vulnops.tenant.TenantKey tenant, String calendar) {
+    return tenantJdbc.inTenant(
+        tenant,
+        jdbc ->
+            jdbc.sql(
+                        """
+                        SELECT count(*) FROM (
+                          SELECT v."definition" FROM "sys_workflow" w
+                            JOIN "sys_workflow_version" v ON v."sys_id" = w."current_version"
+                          UNION ALL
+                          SELECT v."definition" FROM "sys_workflow_action" a
+                            JOIN "sys_workflow_action_version" v ON v."sys_id" = a."current_version"
+                        ) d, jsonb_build_object('n', CAST(:name AS text)) p
+                        WHERE jsonb_path_exists(d."definition", '$.**.due.calendar ? (@ == $n)', p)
+                           OR jsonb_path_exists(
+                                d."definition", '$.** ? (@.type == "wait").calendar ? (@ == $n)', p)
+                        """)
+                    .param("name", calendar)
+                    .query(Long.class)
+                    .single()
+                > 0);
+  }
+
   /** 정의에 쓴 이름을 확인할 재료 */
   Lookup lookup(RecordContext ctx, JsonNode definition) {
     Map<String, TableMeta> tables = dictionary.tables(ctx.tenant());
@@ -833,7 +863,8 @@ public class WorkflowService {
                     Map.Entry::getKey,
                     e ->
                         new WorkflowCompiler.SlaInfo(
-                            e.getValue().table(), e.getValue().checkpoints()))));
+                            e.getValue().table(), e.getValue().checkpoints()))),
+        calendars.getObject().names(ctx.tenant()));
   }
 
   /** 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다) */

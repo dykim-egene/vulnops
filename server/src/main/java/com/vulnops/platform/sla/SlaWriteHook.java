@@ -44,9 +44,14 @@ class SlaWriteHook implements SchemaWriteHook {
   private final DictionaryService dictionary;
   private final ObjectProvider<RecordService> records;
   private final SlaCalendars calendars;
+  private final ObjectProvider<CalendarUser> users;
 
   SlaWriteHook(
-      DictionaryService dictionary, ObjectProvider<RecordService> records, SlaCalendars calendars) {
+      DictionaryService dictionary,
+      ObjectProvider<RecordService> records,
+      SlaCalendars calendars,
+      ObjectProvider<CalendarUser> users) {
+    this.users = users;
     this.dictionary = dictionary;
     this.records = records;
     this.calendars = calendars;
@@ -89,6 +94,17 @@ class SlaWriteHook implements SchemaWriteHook {
             "calendar=" + id,
             "WORK_CALENDAR_IN_USE",
             "server.sla.calendarInUse");
+        unused(
+            e,
+            "sys_approval_template_line",
+            "calendar=" + id,
+            "WORK_CALENDAR_IN_USE",
+            "server.sla.calendarInApproval");
+        String name = (String) e.previous().get("name");
+        if (users.stream().anyMatch(u -> u.uses(e.ctx().tenant(), name))) {
+          throw new ApiException(
+              HttpStatus.CONFLICT, "WORK_CALENDAR_IN_USE", Msg.of("server.sla.calendarInWorkflow"));
+        }
         cascade(e, SlaCalendars.LINK, "work_calendar=" + id);
       }
       case SlaCalendars.HOLIDAY_CALENDAR -> {
