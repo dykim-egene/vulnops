@@ -71,7 +71,10 @@
 ## 5. 실행과 격리 (ADR-009)
 - 페이지는 **권한 없는 프레임**(`<iframe sandbox="allow-scripts">`, `allow-same-origin` 없음)에서 실행한다. 프레임은 출처가 달라 토큰·쿠키·부모 화면·다른 페이지에 접근할 수 없다
 - 프레임에는 고정 파일(`pageFrame.html`)을 열고, 부모 화면이 API로 받은 내용을 전용 `MessagePort`로 넘긴다. 프레임은 토큰을 받지 않는다
-- 프레임 응답의 CSP: `sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`
+- 프레임 응답의 CSP: `sandbox allow-scripts; default-src 'none'; script-src 'sha256-(시작 스크립트)' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`
+  - `pageFrame.html` 안의 시작 스크립트만 해시로 허용하고, 페이지 스크립트는 그 스크립트가 전역 범위에서 eval로 실행한다. `'unsafe-inline'`은 쓰지 않는다: 중첩 `srcdoc` 프레임이 CSP를 물려받아 지운 WebRTC를 되살린다(1단계 PoC)
+  - 그래서 `html`에 넣은 `<script>`, `onclick` 같은 이벤트 속성, `javascript:` 링크는 실행되지 않는다. 동작은 `script`에서 `addEventListener`로 붙인다
+  - 남는 위험: `<link rel="preconnect">`·`dns-prefetch`의 DNS 조회는 막을 수 없다(ADR-009 결과)
   - 이 파일만 `X-Frame-Options: DENY`에서 제외한다. 플랫폼 화면의 CSP는 바꾸지 않는다(`script-src 'self'` 유지)
   - 부모의 `frame-src 'self'`로 프레임이 외부 주소로 이동하며 데이터를 내보내는 것을 막는다
 - 스크립트에서 쓰는 것: 프레임 안의 DOM 전체와 아래 `page` API. 외부 스크립트·CDN·이미지 주소는 쓸 수 없다(이미지는 `data:`, 첨부파일 연결은 §11)
@@ -119,7 +122,7 @@
 - 폼 확장 패널: 페이지 주소 복사, [열기], [미리보기](저장 전 내용을 같은 격리 프레임에서 실행). 미리보기는 눌렀을 때만 실행한다. 멈추는 스크립트를 저장했어도 편집 화면은 열려야 한다
 
 ## 9. 구현 순서
-1. 격리 PoC: 프레임·CSP와 ADR-009 확인 항목 (Playwright). 실패하면 여기서 멈추고 방식을 다시 정한다
+1. (DONE 2026-12-16) 격리 PoC: 프레임·CSP와 ADR-009 확인 항목 (Playwright). 실패하면 여기서 멈추고 방식을 다시 정한다
 2. 테이블, 저장 검사, `ui_page` ACL과 자동 생성, 로그인용 API
 3. `/p/{page_id}` 화면과 `page` API, 관리 화면
 4. 공개 페이지: 공개용 API, 비로그인 흐름, Preview 경고
@@ -139,11 +142,11 @@
 - [ ] 공개용 API 속도 제한 초과는 429
 
 격리 (Playwright)
-- [ ] 페이지 스크립트가 토큰, 쿠키, `localStorage`, 부모 DOM에 접근할 수 없다
-- [ ] `fetch`, XHR, WebSocket, 외부 이미지·스크립트, 폼 제출, 프레임 이동으로 외부에 데이터를 보낼 수 없다
+- [x] 페이지 스크립트가 토큰, 쿠키, `localStorage`, 부모 DOM에 접근할 수 없다
+- [x] `fetch`, XHR, WebSocket, WebRTC, 외부 이미지·스크립트, 폼 제출, 프레임 이동으로 외부에 데이터를 보낼 수 없다 (예외: DNS 조회, ADR-009)
 - [ ] 허용 목록 밖 메시지와 잘못된 경로의 `navigate`는 무시된다
 - [ ] 공개 페이지의 `callInclude`는 실패하고, 로그인 필요 페이지의 호출은 사용자 권한과 execute ACL을 따른다
-- [ ] 플랫폼 화면의 CSP가 바뀌지 않았고 `pageFrame.html`을 직접 열어도 격리된다
+- [x] 플랫폼 화면의 CSP가 바뀌지 않았고 `pageFrame.html`을 직접 열어도 격리된다
 
 이관
 - [ ] 페이지와 ACL을 Update Set·앱 패키지로 옮기면 대상 테넌트에서 같은 권한으로 열린다. 새로 공개되는 페이지는 Preview에서 경고한다
@@ -165,3 +168,5 @@
 ## 13. 결정 로그
 - 2026-12-08: 초안. 사용자 요구: 자유 구성 페이지, ID로 여는 주소, 기본 ACL, 로그인 필요/공개 구분, 접근 권한 설정
 - 2026-12-08: spec 승인 (사용자). §12 네 항목을 초안대로 확정: 공개 페이지의 서버 호출 제외, 새 페이지는 admin만, 공개 전환은 `security_admin`, 주소 `/p/{page_id}`
+- 2026-12-16: 1단계 격리 PoC 완료 (`client/e2e/pageFrameSandbox.spec.ts`). 처음 정한 CSP(`script-src 'self' 'unsafe-inline'`)는 중첩 `srcdoc`·`javascript:` 프레임의 WebRTC로 외부 연결이 되어, 시작 스크립트 해시 + `'unsafe-eval'`로 바꿨다 (사용자 승인). `html` 안의 인라인 스크립트와 이벤트 속성은 쓸 수 없게 된다
+- 2026-12-16: `preconnect`·`dns-prefetch`의 DNS 조회는 CSP로 막을 수 없어 남는 위험으로 받아들인다 (사용자 승인, ADR-009)
