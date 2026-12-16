@@ -74,7 +74,8 @@ describe('DateInput', () => {
     expect(focused()).toBe('28/02/2026');
     press('Home');
     expect(focused()).toBe('22/02/2026');
-    fireEvent.keyDown(grid, { key: 'Escape' });
+    // 기본 동작을 막아야 바깥 대화상자가 함께 닫히지 않는다 (막으면 false)
+    expect(fireEvent.keyDown(grid, { key: 'Escape' })).toBe(false);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(last).toBe('');
   });

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.31.0",
+    "version" : "1.32.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:512a4c4fec31771a3f8c3683b069c443a1c1e392b97ec7675428a9cfba075a64"
+    "checksum" : "sha256:cd2c7a7ad8c00e7e9ab30054c323b52b56a966cc2ac2c23ae6b47f39c470b535"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -33290,6 +33290,496 @@
       "key" : "server.sla.column",
       "language" : "ko",
       "message" : "SLA"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b39c-71e2-94ea-5a395e24dd93",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.title",
+      "language" : "ko",
+      "message" : "연도별 휴일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b39e-73bd-ba00-f97d181b2516",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.prevYear",
+      "language" : "ko",
+      "message" : "이전 해"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b39f-7d22-a6b7-0381f95b6f98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.nextYear",
+      "language" : "ko",
+      "message" : "다음 해"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a1-7fda-8489-d73136df9c9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.add",
+      "language" : "ko",
+      "message" : "휴일 추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a2-7928-ad79-b9b5906be032",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.edit",
+      "language" : "ko",
+      "message" : "휴일 수정"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a3-7396-8745-3a6e8fff0f69",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.name",
+      "language" : "ko",
+      "message" : "이름"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a4-74c0-ae06-95eebe4de6ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.start",
+      "language" : "ko",
+      "message" : "시작일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a5-7ad8-838c-ec056dc6758d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.end",
+      "language" : "ko",
+      "message" : "종료일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a7-7e65-ab71-d7f5b48a6bf0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.yearly",
+      "language" : "ko",
+      "message" : "매년 같은 날 반복"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a8-70d1-9c8f-3635ba0581f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.yearlyShort",
+      "language" : "ko",
+      "message" : "매년"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3a9-7229-ac3e-54ff5fca576b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.yearlyHint",
+      "language" : "ko",
+      "message" : "매년 반복하는 휴일입니다. 수정하거나 삭제하면 모든 해에 적용됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3aa-7959-bbec-4a489e59a464",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.save",
+      "language" : "ko",
+      "message" : "저장"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ac-7199-9363-8668947852ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.cancel",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ad-78f8-90af-31ea5946e17c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.delete",
+      "language" : "ko",
+      "message" : "삭제"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ae-7579-a92f-b1c2ee2eaf9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.deleteConfirm",
+      "language" : "ko",
+      "message" : "휴일 \"{name}\"을(를) 삭제할까요?"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3af-703a-8ffa-a8566571698c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.list",
+      "language" : "ko",
+      "message" : "{year}년 휴일 ({n})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b1-7fa3-914c-5db3abf0057d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.none",
+      "language" : "ko",
+      "message" : "이 해에 휴일이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b2-74d3-a687-ef783b285363",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.missing",
+      "language" : "ko",
+      "message" : "{year}년 휴일이 아직 없습니다. {year}년의 기한은 휴일 없이 계산됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b3-7d14-adef-7983bf0ecfd9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.holiday.goTo",
+      "language" : "ko",
+      "message" : "{year}년 보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b4-7d48-bf1a-5896201cb6bf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.open",
+      "language" : "ko",
+      "message" : "파일 가져오기…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b5-7b24-a67d-1734a6705649",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.help",
+      "language" : "ko",
+      "message" : "CSV 열 순서: 날짜, 이름, 종료일(선택), 매년 반복(선택, yes). iCalendar(.ics)는 종일 일정만 가져옵니다. 확인하기 전에는 저장하지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b7-7904-93f8-babda30e3b62",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.title",
+      "language" : "ko",
+      "message" : "가져올 휴일 확인: {name}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b8-7123-bcbb-72cdea6dad5c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.type",
+      "language" : "ko",
+      "message" : ".csv 또는 .ics 파일을 고르세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3b9-76ef-90d5-f17d0f4fccd2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.tooLarge",
+      "language" : "ko",
+      "message" : "파일은 1MB 이하여야 합니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ba-7255-9874-d38e7f49e490",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.unread",
+      "language" : "ko",
+      "message" : "읽지 못한 항목 {n}건"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3bc-7c4e-895e-1b8eb8c52f79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.unreadItem",
+      "language" : "ko",
+      "message" : "{n}번째 ({name}):"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3bd-79b0-ab15-ec416649ce3f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.use",
+      "language" : "ko",
+      "message" : "가져오기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3be-7373-986e-0c3dc95d0189",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.result",
+      "language" : "ko",
+      "message" : "검사 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3bf-7eb8-ac0f-259a3786fcdd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.new",
+      "language" : "ko",
+      "message" : "추가"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c1-7ac8-94ac-66e363dd34db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.duplicate",
+      "language" : "ko",
+      "message" : "다른 휴일과 겹침"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c2-7cdd-bb01-17ae501b31f4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.save",
+      "language" : "ko",
+      "message" : "{n}건 저장"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c3-7af9-a670-cb1862c0bd48",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.import.saved",
+      "language" : "ko",
+      "message" : "휴일 {n}건을 저장했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c4-74f8-aafc-32b5e125d4ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.copy.open",
+      "language" : "ko",
+      "message" : "{year}년에서 복사…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c5-76ca-ab69-b15f78c06552",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.copy.title",
+      "language" : "ko",
+      "message" : "{from}년 휴일을 {to}년으로 복사"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c7-7ebc-a79d-f72d2d1ccfdb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.copy.note",
+      "language" : "ko",
+      "message" : "연도만 바꾼 날짜입니다. 음력 휴일, 대체 공휴일, 임시 공휴일은 해마다 날짜가 다르므로 모두 확인하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c8-7b1a-919c-6221b2b90da2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.recalculate.title",
+      "language" : "ko",
+      "message" : "진행 중인 SLA에 적용"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3c9-7992-bef2-26b817420d2d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.recalculate.help",
+      "language" : "ko",
+      "message" : "진행 중인 SLA는 시작할 때의 휴일을 그대로 씁니다. 휴일을 바꾼 뒤 적용하려면 여기서 다시 계산하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ca-7792-8338-d150e5f8d166",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.recalculate.run",
+      "language" : "ko",
+      "message" : "진행 중인 SLA 다시 계산 ({n})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3cc-777a-9c29-de8be1872784",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.recalculate.confirm",
+      "language" : "ko",
+      "message" : "진행 중인 SLA {n}건을 현재 정의, 업무 시간표, 휴일로 다시 계산할까요? 기한이 바뀔 수 있습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3cd-718a-a72d-721cea4155cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "sla.recalculate.done",
+      "language" : "ko",
+      "message" : "SLA {n}건의 다시 계산을 요청했습니다. 실패한 건은 시스템 로그에 남습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3ce-789e-a231-5ae5b05910d9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.date",
+      "language" : "ko",
+      "message" : "날짜를 확인하세요: {0}. yyyy-MM-dd로 입력합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d0-7709-8e97-a7a70ac1f38a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.name",
+      "language" : "ko",
+      "message" : "이름을 {0}자 이내로 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d1-7e8d-a127-549e02cde0c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.timed",
+      "language" : "ko",
+      "message" : "종일 일정만 가져올 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d2-74a8-9329-e9bcd31353f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.recurrence",
+      "language" : "ko",
+      "message" : "해마다 같은 날 반복하는 일정만 가져올 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d3-7f62-a9b3-7f5c85154ba8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.empty",
+      "language" : "ko",
+      "message" : "가져올 휴일이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d5-7b5e-b86e-e155609caee8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.tooLarge",
+      "language" : "ko",
+      "message" : "파일은 1MB 이하여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d6-767e-8e81-ca880a1a32f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.tooMany",
+      "language" : "ko",
+      "message" : "한 번에 {0}건까지 가져올 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d7-7bf2-ad2c-0febacf5f544",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.format",
+      "language" : "ko",
+      "message" : "형식은 csv 또는 ics여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27cf0-b3d8-7ac0-b1c6-1ab00e512fa2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.import.unreadable",
+      "language" : "ko",
+      "message" : "올바른 iCalendar 파일이 아닙니다"
     }
   } ]
 }

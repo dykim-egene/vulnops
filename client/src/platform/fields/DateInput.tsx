@@ -168,6 +168,8 @@ function Calendar({ selected, settings, onPick, onClose }: CalendarProps) {
       className={styles.popup}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return;
+        // 대화상자 안이면 대화상자까지 닫히지 않게 한다
+        e.preventDefault();
         e.stopPropagation();
         onClose();
       }}

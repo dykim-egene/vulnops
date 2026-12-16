@@ -32,7 +32,7 @@ class SlaWriteHook implements SchemaWriteHook {
   /** 5년 */
   static final int MAX_MINUTES = 5 * 366 * 24 * 60;
 
-  private static final int MAX_HOLIDAY_DAYS = 31;
+  static final int MAX_HOLIDAY_DAYS = 31;
 
   private static final Set<String> TABLES =
       Set.of(
@@ -145,10 +145,14 @@ class SlaWriteHook implements SchemaWriteHook {
     }
   }
 
+  static boolean validRange(LocalDate from, LocalDate to) {
+    return !to.isBefore(from) && to.isBefore(from.plusDays(MAX_HOLIDAY_DAYS));
+  }
+
   private static void holiday(RecordData r, List<FieldError> errors) {
     if (r.get("start_date") instanceof LocalDate from
         && r.get("end_date") instanceof LocalDate to
-        && (to.isBefore(from) || !to.isBefore(from.plusDays(MAX_HOLIDAY_DAYS)))) {
+        && !validRange(from, to)) {
       errors.add(new FieldError("end_date", Msg.of("server.sla.holidayRange", MAX_HOLIDAY_DAYS)));
     }
   }
