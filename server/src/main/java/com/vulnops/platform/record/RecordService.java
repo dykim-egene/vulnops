@@ -82,6 +82,8 @@ public class RecordService {
           "sys_approval_request",
           "sys_approval_line",
           "sys_approval",
+          // SLA 측정 (P-16 §5): SLA 엔진만
+          "sys_sla_record",
           // 워크플로우 (P-13 §14.1): 게시한 버전·초안·실행은 워크플로우 엔진만
           "sys_workflow_version",
           "sys_workflow_draft",
