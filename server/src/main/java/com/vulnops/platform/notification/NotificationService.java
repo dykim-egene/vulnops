@@ -11,6 +11,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.record.query.Operator;
+import com.vulnops.tenant.TenantKey;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Collection;
@@ -37,9 +38,14 @@ public class NotificationService {
   private final RecordService records;
   private final DictionaryService dictionary;
   private final NotificationSender sender;
+  private final NotificationRecipients recipients;
 
   NotificationService(
-      RecordService records, DictionaryService dictionary, NotificationSender sender) {
+      RecordService records,
+      DictionaryService dictionary,
+      NotificationSender sender,
+      NotificationRecipients recipients) {
+    this.recipients = recipients;
     this.records = records;
     this.dictionary = dictionary;
     this.sender = sender;
@@ -96,6 +102,30 @@ public class NotificationService {
                 new LinkedHashSet<>(users == null ? List.of() : users),
                 new LinkedHashSet<>(groups == null ? List.of() : groups)));
     return new CallResult(true, emails);
+  }
+
+  /**
+   * 메일을 받을 수 있는 사람 가운데 대상 레코드를 읽을 수 있는 사람과, 그 사람이 읽은 값
+   *
+   * @param groups 구성원 각자를 더한다
+   */
+  public Map<UUID, RecordData> readers(
+      TenantKey tenant,
+      Collection<UUID> users,
+      Collection<UUID> groups,
+      String tableName,
+      UUID document) {
+    LinkedHashSet<UUID> ids = new LinkedHashSet<>(users);
+    if (!groups.isEmpty()) {
+      ids.addAll(recipients.members(tenant, new LinkedHashSet<>(groups)));
+    }
+    Map<UUID, RecordData> out = new LinkedHashMap<>();
+    for (NotificationRecipients.Recipient r : recipients.load(tenant, ids)) {
+      records
+          .get(r.context(), tableName, document, DisplayMode.FALSE)
+          .ifPresent(seen -> out.put(r.sysId(), seen));
+    }
+    return out;
   }
 
   private RecordData find(RecordContext system, String name) {

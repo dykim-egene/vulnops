@@ -8,6 +8,9 @@ import java.util.UUID;
  * {@code sys_sla} 레코드 (P-16 §4)
  *
  * @param startField 시작 시각으로 쓸 날짜 필드 (null이면 조건에 맞은 때)
+ * @param assigneeField 담당자 필드 (기준점 알림, 없으면 null)
+ * @param groupField 담당 그룹 필드 (기준점 알림, 없으면 null)
+ * @param notifyGroup 담당자가 비어 있을 때만 그룹 구성원에게 보낸다
  * @param targetField 기한으로 쓸 날짜 필드 (null이면 목표 시간 방식)
  */
 record SlaDefinition(
@@ -24,7 +27,12 @@ record SlaDefinition(
     String targetField,
     long seconds,
     UUID calendar,
-    List<Integer> thresholds) {
+    List<Integer> thresholds,
+    String assigneeField,
+    String groupField,
+    boolean notifyAssignee,
+    boolean notifyGroup,
+    boolean notifyManager) {
 
   static final String TABLE = "sys_sla";
 
@@ -47,7 +55,17 @@ record SlaDefinition(
             ? 0
             : ((Number) r.get("duration_minutes")).longValue() * 60,
         (UUID) r.get("calendar"),
-        thresholds == null ? List.of() : thresholds);
+        thresholds == null ? List.of() : thresholds,
+        blankToNull((String) r.get("assignee_field")),
+        blankToNull((String) r.get("group_field")),
+        Boolean.TRUE.equals(r.get("notify_assignee")),
+        Boolean.TRUE.equals(r.get("notify_group")),
+        Boolean.TRUE.equals(r.get("notify_manager")));
+  }
+
+  /** 기준점 알림을 받을 사람을 정했는지 */
+  boolean notifies() {
+    return notifyAssignee || notifyGroup || notifyManager;
   }
 
   boolean byField() {

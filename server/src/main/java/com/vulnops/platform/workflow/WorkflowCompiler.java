@@ -65,6 +65,7 @@ final class WorkflowCompiler {
   /**
    * @param notifications 호출형 알림 이름 (null이면 검사하지 않는다)
    * @param events 등록된 이벤트 이름 (null이면 검사하지 않는다)
+   * @param slas 활성 SLA 정의 (null이면 검사하지 않는다)
    * @param restMethods {@code 메시지#함수} → HTTP 메서드 (null이면 검사하지 않는다)
    */
   record Lookup(
@@ -77,7 +78,34 @@ final class WorkflowCompiler {
       Set<String> events,
       Map<String, String> restMethods,
       Map<String, SubflowInfo> subflows,
-      Map<String, ActionInfo> actions) {
+      Map<String, ActionInfo> actions,
+      Map<String, SlaInfo> slas) {
+
+    Lookup(
+        Function<String, TableMeta> tables,
+        Set<String> roles,
+        Set<String> groups,
+        Set<String> users,
+        Set<String> templates,
+        Set<String> notifications,
+        Set<String> events,
+        Map<String, String> restMethods,
+        Map<String, SubflowInfo> subflows,
+        Map<String, ActionInfo> actions) {
+      this(
+          tables,
+          roles,
+          groups,
+          users,
+          templates,
+          notifications,
+          events,
+          restMethods,
+          subflows,
+          actions,
+          null);
+    }
+
     static final Lookup NONE = new Lookup(null, null, null, null, null);
 
     Lookup(
@@ -129,6 +157,9 @@ final class WorkflowCompiler {
     }
   }
 
+  /** SLA 트리거가 고를 수 있는 정의와 기준점 (M8.5c-1) */
+  record SlaInfo(String table, Set<Integer> checkpoints) {}
+
   /**
    * 부를 수 있는 하위 워크플로우 (트리거 {@code subflow}, 게시·활성)
    *
@@ -175,6 +206,10 @@ final class WorkflowCompiler {
 
   /** 이벤트 트리거의 {@code trigger.event.*} */
   static final List<String> EVENT_VALUES = List.of("name", "parm1", "parm2");
+
+  /** SLA 트리거의 {@code trigger.sla.*} → 타입 */
+  static final Map<String, String> SLA_VALUES =
+      Map.of("name", "string", "due", "date_time", "percent", "integer", "breached", "boolean");
 
   static final Set<String> FREQUENCIES = Set.of("on_match", "on_change", "first_only", "every");
   static final Set<String> IF_RUNNING = Set.of("skip", "restart", "parallel");
@@ -306,6 +341,11 @@ final class WorkflowCompiler {
       if (trigger != null && Program.EVENT.equals(trigger.type())) {
         for (String f : EVENT_VALUES) {
           out.add(new Value("trigger.event." + f, "string", null, null));
+        }
+      }
+      if (trigger != null && Program.SLA.equals(trigger.type())) {
+        for (String f : List.of("name", "due", "percent", "breached")) {
+          out.add(new Value("trigger.sla." + f, SLA_VALUES.get(f), null, null));
         }
       }
       // 사용자 정의 액션의 입력은 inputs.x (M8.4d-4)
@@ -655,7 +695,8 @@ final class WorkflowCompiler {
         Program.RECORD_CREATED.equals(type)
             || Program.RECORD_UPDATED.equals(type)
             || Program.RECORD_CREATED_OR_UPDATED.equals(type)
-            || Program.MANUAL.equals(type);
+            || Program.MANUAL.equals(type)
+            || Program.SLA.equals(type);
     if (tableName == null && recordTrigger) {
       required(path + ".table");
     }
@@ -708,6 +749,11 @@ final class WorkflowCompiler {
         problem(path + ".event", "UNKNOWN_EVENT", Msg.of("server.workflow.invalid.event", event));
       }
     }
+    String sla = text(t.path("sla"));
+    int at = t.path("at").isNumber() ? t.path("at").asInt() : 0;
+    if (Program.SLA.equals(type)) {
+      sla(path, sla, at, tableName);
+    }
     List<String> outputs = strings(path + ".outputs", t.path("outputs"));
     if (!outputs.isEmpty() && !Program.SUBFLOW.equals(type)) {
       invalid(path + ".outputs", String.join(",", outputs));
@@ -729,7 +775,38 @@ final class WorkflowCompiler {
                 roles,
                 outputs,
                 schedule,
-                Program.EVENT.equals(type) ? event : null);
+                Program.EVENT.equals(type) ? event : null,
+                Program.SLA.equals(type) ? sla : null,
+                Program.SLA.equals(type) ? at : 0);
+  }
+
+  /** SLA 정의와 기준점. 테이블은 정의의 테이블과 같아야 한다 */
+  private void sla(String path, String sla, int at, String tableName) {
+    if (at < 1) {
+      required(path + ".at");
+    }
+    if (sla == null) {
+      required(path + ".sla");
+      return;
+    }
+    if (lookup.slas() == null) {
+      return;
+    }
+    SlaInfo info = lookup.slas().get(sla);
+    if (info == null) {
+      problem(path + ".sla", "UNKNOWN_SLA", Msg.of("server.workflow.invalid.sla", sla));
+      return;
+    }
+    if (at >= 1 && !info.checkpoints().contains(at)) {
+      problem(
+          path + ".at", "UNKNOWN_SLA_THRESHOLD", Msg.of("server.workflow.invalid.slaAt", sla, at));
+    }
+    if (tableName != null && !tableName.equals(info.table())) {
+      problem(
+          path + ".table",
+          "SLA_TABLE",
+          Msg.of("server.workflow.invalid.slaTable", sla, info.table()));
+    }
   }
 
   /** 예약 일정: P-12 예약 작업과 같은 검사 (시간대가 비면 테넌트 시간대) */
@@ -2220,6 +2297,10 @@ final class WorkflowCompiler {
                       && parts[1].equals("event")
                       && triggerIs(t -> Program.EVENT.equals(t.type()))
                       && EVENT_VALUES.contains(parts[2]))
+                  || (parts.length == 3
+                      && parts[1].equals("sla")
+                      && triggerIs(t -> Program.SLA.equals(t.type()))
+                      && SLA_VALUES.containsKey(parts[2]))
                   || parts.length == 3
                       && (parts[1].equals("record")
                           || (parts[1].equals("previous") && triggerIs(Trigger::onUpdate)))

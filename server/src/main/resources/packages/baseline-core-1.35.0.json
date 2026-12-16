@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.34.0",
+    "version" : "1.35.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:e6b5cf246c5b277f250935e8671dd4d6bca4889d082482000ebe6cbc600bda47"
+    "checksum" : "sha256:a2c4e83024cd66fdb64b23972c72fe1ba269aa5a0c24c86facd03617a9076cf7"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -37225,6 +37225,103 @@
       "unique" : false,
       "display" : false,
       "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d43-2bc4-7609-b023-dacdd70aac4b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "assignee_field",
+      "column_label" : "Assignee field",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "widget=field_name,dependent=table_name,field_types=reference"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d43-2bc5-76b9-8351-dce454adaad1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "group_field",
+      "column_label" : "Assignment group field",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "widget=field_name,dependent=table_name,field_types=reference"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d43-2bc7-7207-92b6-248dcdc32636",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_assignee",
+      "column_label" : "Notify the assignee",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "false",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d43-2bc8-7b7c-80a1-7482d17826af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_group",
+      "column_label" : "Notify group members when there is no assignee",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "false",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a27d43-2bca-726e-bf7d-e641e049689b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_manager",
+      "column_label" : "Notify the group manager",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "false",
       "active" : true
     }
   }, {

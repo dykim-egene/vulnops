@@ -235,6 +235,41 @@ describe('워크플로우 설계', () => {
     expect(saved[1]?.definition.trigger).toEqual({ type: 'event', table: 'incident', event: 'incident.closed' });
   });
 
+  it('SLA 트리거는 정의와 기준점을 고르고 테이블은 정의를 따른다', async () => {
+    const saved: { definition: WorkflowDefinition }[] = [];
+    serve({ onSave: (b) => saved.push(b as { definition: WorkflowDefinition }) });
+    server.use(
+      http.get('/api/v1/table/sys_sla', () =>
+        HttpResponse.json({
+          result: [
+            { name: 'P1 resolve', table_name: 'problem', thresholds: '75, 50' },
+            { name: 'Reply', table_name: 'incident', thresholds: null },
+          ],
+        }),
+      ),
+    );
+    open();
+    await screen.findByRole('button', { name: findCard() });
+    const panel = screen.getByRole('complementary', { name: t('workflow.designer.settings') });
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.type') }), { target: { value: 'sla' } });
+    await within(panel).findByRole('option', { name: 'P1 resolve' });
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.slaName') }), { target: { value: 'P1 resolve' } });
+    const at = within(panel).getByRole('combobox', { name: new RegExp(`^${t('workflow.trigger.slaAt')}`) });
+    // 100%는 정의에 없어도 고를 수 있다
+    expect(within(at).getAllByRole('option').map((o) => o.textContent)).toEqual(['', '50%', '75%', t('workflow.trigger.slaBreached', { percent: 100 })]);
+    expect(at).toHaveValue('100');
+    fireEvent.change(at, { target: { value: '75' } });
+    expect(within(panel).getByRole('textbox', { name: t('workflow.field.table') })).toHaveAttribute('readonly');
+    expect(within(panel).queryByRole('combobox', { name: t('workflow.trigger.source') })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('workflow.designer.save') }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]?.definition.trigger).toEqual({ type: 'sla', table: 'problem', sla: 'P1 resolve', at: 75 });
+
+    // 기준점이 없는 정의로 바꾸면 초과로 돌아간다
+    fireEvent.change(within(panel).getByRole('combobox', { name: t('workflow.trigger.slaName') }), { target: { value: 'Reply' } });
+    expect(at).toHaveValue('100');
+  });
+
   it('parallel 갈래를 늘리고 갈래 안에 하위 워크플로우를 넣어 저장한다', async () => {
     let saved: { definition: WorkflowDefinition } | null = null;
     serve({ onSave: (b) => (saved = b as typeof saved) });

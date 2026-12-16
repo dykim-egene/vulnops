@@ -2,7 +2,7 @@ import { apiFetch } from './http';
 
 /** 워크플로우 API (P-13 §14.1·§14.2) */
 
-export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow' | 'scheduled' | 'event';
+export type TriggerType = 'record_created' | 'record_updated' | 'record_created_or_updated' | 'manual' | 'api' | 'subflow' | 'scheduled' | 'event' | 'sla';
 export const TRIGGER_TYPES: TriggerType[] = [
   'record_created',
   'record_updated',
@@ -11,6 +11,7 @@ export const TRIGGER_TYPES: TriggerType[] = [
   'api',
   'scheduled',
   'event',
+  'sla',
   'subflow',
 ];
 export const SCHEDULE_TYPES = ['daily', 'weekly', 'monthly', 'interval', 'once'] as const;
@@ -79,6 +80,9 @@ export interface WorkflowTrigger {
   schedule?: TriggerSchedule;
   /** event: 이벤트 이름 */
   event?: string;
+  /** sla: SLA 정의 이름과 기준점(%) */
+  sla?: string;
+  at?: number;
 }
 
 export interface WorkflowVariable {

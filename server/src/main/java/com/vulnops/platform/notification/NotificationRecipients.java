@@ -215,7 +215,7 @@ class NotificationRecipients {
   }
 
   /** 활성 그룹의 직접 구성원 */
-  private List<UUID> members(TenantKey tenant, Set<UUID> groups) {
+  List<UUID> members(TenantKey tenant, Set<UUID> groups) {
     List<UUID> list = List.copyOf(groups);
     return tenantJdbc.inTenant(
         tenant,

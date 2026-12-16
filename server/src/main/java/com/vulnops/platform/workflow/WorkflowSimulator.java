@@ -464,11 +464,11 @@ class WorkflowSimulator {
         .orElse(runAs.toString());
   }
 
-  /** 이벤트 트리거의 시험 값 ({@code trigger.event}) */
+  /** 이벤트·SLA 트리거의 시험 값 ({@code trigger.event}, {@code trigger.sla}) */
   private static tools.jackson.databind.node.ObjectNode eventValues(
       Program.Trigger trigger, Map<String, String> event) {
     if (!Program.EVENT.equals(trigger.type())) {
-      return null;
+      return WorkflowSla.sample(trigger);
     }
     Map<String, String> in = event == null ? Map.of() : event;
     tools.jackson.databind.node.ObjectNode out = WorkflowValues.JSON.createObjectNode();

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.32.0",
+    "version" : "1.33.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:cd2c7a7ad8c00e7e9ab30054c323b52b56a966cc2ac2c23ae6b47f39c470b535"
+    "checksum" : "sha256:817275539cc120388afad2a4c179a0361473b0101a2a117d7a036ac3895db64e"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -14417,6 +14417,61 @@
       "label" : "개정"
     }
   }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d43-2bce-7138-ae6f-d900ee882e5c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "assignee_field",
+      "language" : "ko",
+      "label" : "담당자 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d43-2bcf-76b1-926d-4e1eb0c643d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "group_field",
+      "language" : "ko",
+      "label" : "담당 그룹 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d43-2bd0-733d-8d5c-412c66d1b46e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_assignee",
+      "language" : "ko",
+      "label" : "담당자에게 알림"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d43-2bd2-73c1-9a9d-289ea3752117",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_group",
+      "language" : "ko",
+      "label" : "담당자가 없으면 담당 그룹에 알림"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27d43-2bd3-752c-8179-b5c478ddd2cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "notify_manager",
+      "language" : "ko",
+      "label" : "그룹 관리자에게 알림"
+    }
+  }, {
     "table" : "sys_language",
     "sysId" : "01a25060-0600-751d-b9bc-fd4378ecd87f",
     "action" : "INSERT_OR_UPDATE",
@@ -15710,6 +15765,54 @@
       "value" : "All SLA Records",
       "language" : "ko",
       "label" : "모든 SLA 기록"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a27d43-2bd4-7621-97ce-6e0eb78902c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "SLA ${var.percent}% used: ${var.record} ${var.sla}",
+      "language" : "ko",
+      "label" : "SLA ${var.percent}% 경과: ${var.record} ${var.sla}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a27d43-2bd5-7f45-b1d0-7fc92ea59f7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>${var.percent}% of the SLA time has been used.</p><p>${var.record}: ${var.sla}</p><p>Due: ${var.due}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>SLA 시간의 ${var.percent}%가 지났습니다.</p><p>${var.record}: ${var.sla}</p><p>기한: ${var.due}</p><p>${var.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a27d43-2bd7-76cb-9726-d1afea50e599",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "SLA overdue: ${var.record} ${var.sla}",
+      "language" : "ko",
+      "label" : "SLA 기한 초과: ${var.record} ${var.sla}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a27d43-2bd8-7a84-96f5-2400eb087361",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>The SLA due time has passed.</p><p>${var.record}: ${var.sla}</p><p>Due: ${var.due}</p><p>${var.link}</p>",
+      "language" : "ko",
+      "label" : "<p>SLA 기한이 지났습니다.</p><p>${var.record}: ${var.sla}</p><p>기한: ${var.due}</p><p>${var.link}</p>"
     }
   }, {
     "table" : "sys_ui_message",
@@ -33780,6 +33883,176 @@
       "key" : "server.sla.import.unreadable",
       "language" : "ko",
       "message" : "올바른 iCalendar 파일이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bd9-7ff5-b908-c58d69b164e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Threshold notifications",
+      "language" : "ko",
+      "message" : "기준점 알림"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bda-71e5-8378-4a95afa94674",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Mail is sent once when a threshold is reached: sla.warning before the due time and sla.breached from 100%. Change the text in those notifications.",
+      "language" : "ko",
+      "message" : "기준점에 닿으면 메일을 한 번 보냅니다. 기한 전에는 sla.warning, 100%부터는 sla.breached 알림입니다. 문구는 해당 알림에서 바꿉니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bdb-7acf-9857-2b6cd1a830a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Only people who can read the record get the mail. These settings also apply to open measurements.",
+      "language" : "ko",
+      "message" : "대상 레코드를 읽을 수 있는 사람에게만 보냅니다. 이 설정은 진행 중인 측정에도 적용됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bdd-7f7d-b369-b80af65931b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.sla",
+      "language" : "ko",
+      "message" : "SLA가 기준점에 닿으면"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bde-70d4-b5d9-77bfce1d08f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaName",
+      "language" : "ko",
+      "message" : "SLA 정의"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be0-7eca-9918-8ee108e4bac7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaAt",
+      "language" : "ko",
+      "message" : "기준점"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be1-7d3b-9fa1-ebcdf4af7113",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaBreached",
+      "language" : "ko",
+      "message" : "{percent}% (기한 초과)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be2-7fae-85ba-2f527684d804",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaMissing",
+      "language" : "ko",
+      "message" : "{name} (사용 안 함)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be4-7c8c-b014-2794731ae017",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaHint",
+      "language" : "ko",
+      "message" : "측정 중인 레코드로 실행합니다. 여러 기준점을 한꺼번에 지나면 가장 높은 기준점의 워크플로우만 시작합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be5-7231-a21e-2c5e9be39b3f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.trigger.slaRunAsHint",
+      "language" : "ko",
+      "message" : "SLA로 시작하는 워크플로우는 워크플로우 레코드의 실행 사용자로 실행합니다. 게시하기 전에 지정하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be6-795a-be15-6e9c264d1ac0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "workflow.sim.slaHint",
+      "language" : "ko",
+      "message" : "SLA 값은 고른 기준점에 지금 닿은 것으로 채웁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be7-7bcd-940e-de7ea82ed225",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.slaRunAs",
+      "language" : "ko",
+      "message" : "SLA로 시작하는 워크플로우에는 실행 사용자가 필요합니다. 워크플로우 레코드에서 지정하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be8-7d3b-bdf5-f4b5859054ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.sla",
+      "language" : "ko",
+      "message" : "사용 중인 SLA 정의 {0}이(가) 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2be9-7333-98cf-2e46cb52d285",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.slaAt",
+      "language" : "ko",
+      "message" : "SLA {0}에 {1}% 기준점이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2beb-7052-970e-ac9528e5af20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.workflow.invalid.slaTable",
+      "language" : "ko",
+      "message" : "SLA {0}은(는) {1} 테이블을 측정합니다. 같은 테이블을 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bec-73b0-bff8-cc93e03b7001",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.assignmentRequired",
+      "language" : "ko",
+      "message" : "알림을 받을 사람을 가리키는 필드를 고르세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27d43-2bed-711b-8af3-cbd2ea6c421b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.assignmentField",
+      "language" : "ko",
+      "message" : "{0}은(는) {1}을(를) 가리키는 참조 필드가 아닙니다"
     }
   } ]
 }

@@ -30,6 +30,9 @@ record Program(
   /** 이벤트(P-12)가 나뉠 때 시작한다 (M8.4d-3a) */
   static final String EVENT = "event";
 
+  /** SLA 기준점에 닿을 때 시작한다 (M8.5c-1) */
+  static final String SLA = "sla";
+
   /** 사용자 정의 액션의 실행 (워크플로우 정의에는 쓸 수 없다, M8.4d-4a) */
   static final String ACTION = "action";
 
@@ -47,7 +50,9 @@ record Program(
           List.of(),
           List.of(),
           null,
-          null);
+          null,
+          null,
+          0);
 
   /** 예약 트리거가 한 회차에 시작하는 레코드 상한 */
   static final int MAX_SCHEDULED_RECORDS = 1000;
@@ -61,7 +66,8 @@ record Program(
           API,
           SUBFLOW,
           SCHEDULED,
-          EVENT);
+          EVENT,
+          SLA);
 
   Program {
     variables = List.copyOf(variables);
@@ -87,6 +93,8 @@ record Program(
    *     {@code days_of_week}, {@code day_of_month}, {@code interval_minutes}, {@code run_at},
    *     {@code time_zone}). 시간대가 비면 테넌트 시간대로 계산한다
    * @param event {@code event}: 이벤트 이름
+   * @param sla {@code sla}: SLA 정의 이름
+   * @param at {@code sla}: 기준점(%)
    */
   record Trigger(
       String type,
@@ -100,7 +108,9 @@ record Program(
       List<String> roles,
       List<String> outputs,
       Map<String, Object> schedule,
-      String event) {
+      String event,
+      String sla,
+      int at) {
 
     Trigger {
       changeFields = List.copyOf(changeFields);

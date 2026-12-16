@@ -10,6 +10,7 @@ const TRIGGERS: Record<TriggerType, MessageKey> = {
   subflow: 'workflow.trigger.subflow',
   scheduled: 'workflow.trigger.scheduled',
   event: 'workflow.trigger.event',
+  sla: 'workflow.trigger.sla',
 };
 
 const STATUSES: Record<WorkflowStatus, MessageKey> = {
