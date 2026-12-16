@@ -32,15 +32,17 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.3.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.4.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.3.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.4.0.json");
 
   /** 업그레이드 시험용 이전 버전 */
-  private static final Path PREVIOUS = Path.of("src/test/resources/apps/x_vuln-1.2.0.json");
+  private static final Path V1_2 = Path.of("src/test/resources/apps/x_vuln-1.2.0.json");
+
+  private static final Path V1_3 = Path.of("src/test/resources/apps/x_vuln-1.3.0.json");
 
   private static final String TENANT = "xvulnapp";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
@@ -270,13 +272,13 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     assertThat(requestAcceptance(requester, id)).hasStatus(HttpStatus.CREATED);
   }
 
-  /** 1.2.0이 설치된 테넌트를 1.3.0으로 올린다: 이미 수용한 건은 그대로이고 새 규칙이 적용된다 */
+  /** 1.2.0이 설치된 테넌트를 지금 버전으로 올린다: 이미 수용한 건은 그대로이고 새 규칙이 적용된다 */
   @Test
-  void upgradesFromThePreviousVersion() throws Exception {
+  void upgradesFromTheVersionBeforeRiskApproval() throws Exception {
     String tenant = "xvulnup";
     provisioner.provision(TenantKey.of(tenant), "x_vuln upgrade", ADMIN_PW);
     String token = TestLogin.bearer(mvc, tenant, "admin", ADMIN_PW);
-    assertThat(installPackage(token, PREVIOUS)).isEmpty();
+    assertThat(installPackage(token, V1_2)).isEmpty();
     String asset = create(token, "x_vuln_asset", Map.of("name", "old", "asset_type", "host"));
     String accepted = finding(token, asset, Map.of("severity", "LOW"));
     String open = finding(token, asset, Map.of("severity", "LOW"));
@@ -303,6 +305,107 @@ class XVulnPackageTests extends AbstractIntegrationTest {
             body(get("/api/v1/table/sys_workflow?query=name=" + WORKFLOW, token)),
             "$.result[0].sys_id");
     assertThat(wf).isNotNull();
+  }
+
+  // ---------------------------------------------------------------- 기한 초과 알림 (1.4.0)
+
+  @Test
+  void overdueFindingNotifiesTheAssigneeOnceUntilItIsResolved() {
+    String analystId = reachable("x_vuln.analyst");
+    String analyst = login(analystId);
+    String id =
+        finding(
+            admin, asset(), Map.of("severity", "LOW", "assigned_to", analystId, "due_date", PAST));
+    runSla(TENANT);
+    assertThat(measurements(TENANT, id)).containsExactly("running true");
+    String number = value(admin, F, id, "number");
+    assertThat(mails(TENANT, analystId))
+        .containsExactly("SLA overdue: " + number + " Vulnerability remediation due");
+    // 다시 저장해도 또 보내지 않는다
+    assertThat(patch(analyst, id, Map.of("state", 2))).hasStatusOk();
+    runSla(TENANT);
+    assertThat(mails(TENANT, analystId)).hasSize(1);
+
+    // 해결하면 끝나고, 재개하면 다시 측정해 바로 알린다
+    assertThat(patch(analyst, id, Map.of("state", 3))).hasStatusOk();
+    runSla(TENANT);
+    assertThat(measurements(TENANT, id)).containsExactly("completed true");
+    assertThat(patch(analyst, id, Map.of("state", 7))).hasStatusOk();
+    runSla(TENANT);
+    assertThat(measurements(TENANT, id)).containsExactly("completed true", "running true");
+    assertThat(mails(TENANT, analystId)).hasSize(2);
+  }
+
+  @Test
+  void overdueFindingWithoutAssigneeNotifiesTheGroupAndSeverityMovesTheDueDate() {
+    String member = reachable("x_vuln.viewer");
+    String outsider = reachable();
+    String group = create(admin, "sys_user_group", Map.of("name", "grp " + suffix()));
+    for (String u : List.of(member, outsider)) {
+      create(admin, "sys_user_grmember", Map.of("user", u, "group", group));
+    }
+    String id =
+        finding(
+            admin, asset(), Map.of("severity", "LOW", "assignment_group", group, "due_date", PAST));
+    runSla(TENANT);
+    assertThat(mails(TENANT, member)).hasSize(1);
+    assertThat(mails(TENANT, outsider)).as("cannot read findings").isEmpty();
+
+    // 심각도가 바뀌면 기한을 다시 정하므로 초과가 풀린다
+    assertThat(patch(admin, id, Map.of("severity", "HIGH"))).hasStatusOk();
+    runSla(TENANT);
+    assertThat(measurements(TENANT, id)).containsExactly("running false");
+    assertThat(
+            sql(
+                TENANT,
+                "SELECT (r.target_at = f.due_date)::text FROM sys_sla_record r JOIN task f ON f.sys_id = r.document WHERE f.sys_id = '"
+                    + id
+                    + "'"))
+        .containsExactly("true");
+
+    // 기본 기한이 없는 INFO는 측정하지 않는다
+    String info = finding(admin, asset(), Map.of("severity", "INFO"));
+    runSla(TENANT);
+    assertThat(measurements(TENANT, info)).isEmpty();
+  }
+
+  /** 1.3.0에서 올린다: 이미 기한이 지난 건은 다음에 저장할 때 측정하고 알린다 */
+  @Test
+  void upgradeNotifiesExistingOverdueFindingsOnTheirNextSave() throws Exception {
+    String tenant = "xvulnsla";
+    provisioner.provision(TenantKey.of(tenant), "x_vuln upgrade", ADMIN_PW);
+    String token = TestLogin.bearer(mvc, tenant, "admin", ADMIN_PW);
+    assertThat(installPackage(token, V1_3)).isEmpty();
+    String asset = create(token, "x_vuln_asset", Map.of("name", "old", "asset_type", "host"));
+    String user =
+        create(
+            token,
+            "sys_user",
+            Map.of(
+                "user_name",
+                "owner",
+                "name",
+                "owner",
+                "password_hash",
+                USER_PW,
+                "email",
+                "owner@example.com"));
+    String role =
+        JsonPath.read(
+            body(get("/api/v1/table/sys_user_role?query=name=x_vuln.analyst", token)),
+            "$.result[0].sys_id");
+    create(token, "sys_user_has_role", Map.of("user", user, "role", role));
+    String id =
+        finding(token, asset, Map.of("severity", "LOW", "assigned_to", user, "due_date", PAST));
+
+    installPackage(token, PACKAGE);
+    runSla(tenant);
+    assertThat(measurements(tenant, id)).isEmpty();
+    assertThat(mails(tenant, user)).isEmpty();
+    assertThat(patch(token, id, Map.of("description", "touched"))).hasStatusOk();
+    runSla(tenant);
+    assertThat(measurements(tenant, id)).containsExactly("running true");
+    assertThat(mails(tenant, user)).hasSize(1);
   }
 
   @Test
@@ -515,11 +618,49 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     return tenantJdbc.inTenant(TenantKey.of(tenant), j -> j.sql(query).query(String.class).list());
   }
 
-  /** 등록된 워크플로우 작업을 차례로 실행한다 */
+  private static final String PAST = "2020-01-01T00:00:00Z";
+
+  /** 메일을 받을 수 있는 사용자 */
+  private String reachable(String... roles) {
+    String id = newUser(roles);
+    assertThat(
+            call(
+                admin,
+                "PATCH",
+                "/api/v1/table/sys_user/" + id,
+                Map.of("email", "u" + suffix() + "@example.com")))
+        .hasStatusOk();
+    return id;
+  }
+
+  /** 측정(저장 반영)과 기준점 알림 */
+  private void runSla(String tenant) {
+    runJobs(tenant, "sla.evaluate");
+    runJobs(tenant, "sla.notify");
+  }
+
+  /** "상태 초과여부", 시작한 순서 */
+  private List<String> measurements(String tenant, String id) {
+    return sql(
+        tenant,
+        "SELECT state || ' ' || breached FROM sys_sla_record WHERE document = '"
+            + id
+            + "' ORDER BY started_at");
+  }
+
+  private List<String> mails(String tenant, String user) {
+    return sql(tenant, "SELECT subject FROM sys_email WHERE recipient = '" + user + "'");
+  }
+
   private void runWorkflows(String tenant) {
+    runJobs(tenant, WORKFLOW_JOB);
+  }
+
+  /** 등록된 작업을 차례로 실행한다 */
+  private void runJobs(String tenant, String type) {
     TenantKey key = TenantKey.of(tenant);
     JobHandler handler =
-        handlers.stream().filter(h -> h.type().equals(WORKFLOW_JOB)).findFirst().orElseThrow();
+        handlers.stream().filter(h -> h.type().equals(type)).findFirst().orElseThrow();
     for (int guard = 0; guard < 100; guard++) {
       List<Map<String, Object>> ready =
           tenantJdbc.inTenant(
@@ -528,7 +669,7 @@ class XVulnPackageTests extends AbstractIntegrationTest {
                   j.sql(
                           "SELECT sys_id, payload::text AS payload, sys_created_by AS actor FROM"
                               + " sys_job WHERE state = 'ready' AND type = ? ORDER BY sequence LIMIT 1")
-                      .param(WORKFLOW_JOB)
+                      .param(type)
                       .query()
                       .listOfRows());
       if (ready.isEmpty()) {
@@ -539,8 +680,8 @@ class XVulnPackageTests extends AbstractIntegrationTest {
       Job job =
           new Job(
               (UUID) row.get("sys_id"),
-              WORKFLOW_JOB,
-              WORKFLOW_JOB,
+              type,
+              type,
               (String) row.get("payload"),
               UUID.randomUUID(),
               1,
@@ -559,7 +700,7 @@ class XVulnPackageTests extends AbstractIntegrationTest {
                 .update();
           });
     }
-    throw new AssertionError("workflow jobs did not finish");
+    throw new AssertionError("jobs did not finish");
   }
 
   private void assertAborted(MvcTestResult r, String message) {
