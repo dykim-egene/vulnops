@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  UI 페이지 격리 프레임 (P-20 §5, ADR-009). 권한 없는 프레임(sandbox="allow-scripts")에서만 쓴다.
+  응답 CSP는 아래 시작 스크립트의 해시만 허용한다. 'unsafe-inline'을 쓰면 중첩 srcdoc 프레임에서 WebRTC가 되살아난다.
+  스크립트를 한 글자라도 고치면 client/config/csp.ts(PAGE_FRAME_CSP)와 docker/nginx/default.conf.template의 해시도 바꾼다
+  (csp.test.ts가 검사하고 새 값을 알려 준다).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page</title>
+    <style id="page-style"></style>
+    <script>
+      (() => {
+        'use strict';
+
+        // CSP connect-src는 WebRTC를 막지 않는다. 페이지 스크립트가 실행되기 전에 지운다
+        for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection']) {
+          if (name in window) Object.defineProperty(window, name, { value: undefined, writable: false, configurable: false });
+        }
+
+        // 주소를 직접 열었거나 격리되지 않은 상태면 아무것도 실행하지 않는다
+        if (window.parent === window || window.origin !== 'null') return;
+
+        const text = (value) => (typeof value === 'string' ? value : '');
+
+        const render = ({ html, css, script }) => {
+          document.getElementById('page-style').textContent = text(css);
+          document.body.innerHTML = text(html);
+          // 전역 범위에서 실행한다. 프레임 밖의 권한은 없다
+          (0, eval)(text(script) + '\n//# sourceURL=page.js');
+        };
+
+        // 부모가 첫 메시지로 전용 MessagePort를 넘기고, 그 포트로 { type: 'init', html, css, script }를 한 번 보낸다
+        const onPort = (event) => {
+          const port = event.ports[0];
+          if (event.source !== window.parent || !port) return;
+          window.removeEventListener('message', onPort);
+          port.onmessage = ({ data }) => {
+            if (data?.type !== 'init') return;
+            port.onmessage = null;
+            render(data);
+          };
+          port.postMessage({ type: 'ready' });
+        };
+        window.addEventListener('message', onPort);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

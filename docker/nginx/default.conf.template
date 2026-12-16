@@ -54,6 +54,16 @@ server {
         try_files $uri =404;
     }
 
+    # UI 페이지 격리 프레임 (P-20 §5, ADR-009): 응답에도 sandbox를 붙인다. 플랫폼 화면이 프레임으로 열므로 X-Frame-Options는 없다.
+    # 값은 client/config/csp.ts(PAGE_FRAME_CSP)와 같게 유지한다
+    location = /pageFrame.html {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'sha256-5thlYG6vpF3G48PQC3G36Zen2SPPp7Dz8XfTqnM7h9k=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'" always;
+        try_files $uri =404;
+    }
+
     # SPA fallback. 페이지 CSP: eval 없음, Worker는 같은 출처 파일만 (client/config/csp.ts PAGE_CSP와 같게 유지)
     location / {
         add_header Cache-Control "no-cache" always;

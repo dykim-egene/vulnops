@@ -21,6 +21,27 @@ export const PAGE_CSP = [
 
 export const WORKER_CSP = "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'; worker-src 'none'";
 
+/**
+ * UI 페이지 격리 프레임 응답 (P-20 §5, ADR-009). 응답 자체에 sandbox를 붙여 주소를 직접 열어도 출처가 null이 된다.
+ * 스크립트는 pageFrame.html의 시작 스크립트(해시)만 허용하고, 페이지 스크립트는 그것이 eval로 실행한다. 중첩 프레임도 이 CSP를
+ * 물려받으므로 'unsafe-inline'을 쓰면 안 된다(WebRTC 우회).
+ * 이 파일만 X-Frame-Options를 붙이지 않는다.
+ */
+export const PAGE_FRAME_CSP = [
+  'sandbox allow-scripts',
+  "default-src 'none'",
+  "script-src 'sha256-5thlYG6vpF3G48PQC3G36Zen2SPPp7Dz8XfTqnM7h9k=' 'unsafe-eval'",
+  "style-src 'unsafe-inline'",
+  'img-src data:',
+  'font-src data:',
+  "connect-src 'none'",
+  "form-action 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'self'",
+].join('; ');
+
+export const isPageFrame = (url: string): boolean => url.split('?')[0] === '/pageFrame.html';
+
 /** dev: `/src/platform/script/clientScriptWorker.ts?…`, build: `/assets/clientScriptWorker-[hash].js` */
 export const isClientScriptWorker = (url: string): boolean => /\/clientScriptWorker[-.][^/]*$/.test(url.split('?')[0] ?? '');
 
@@ -31,6 +52,7 @@ export function cspPlugin(): Plugin {
   const middleware = (pageCsp: boolean) => (req: { url?: string }, res: { setHeader(n: string, v: string): void }, next: () => void) => {
     const url = req.url ?? '';
     if (isClientScriptWorker(url)) res.setHeader('Content-Security-Policy', WORKER_CSP);
+    else if (isPageFrame(url)) res.setHeader('Content-Security-Policy', PAGE_FRAME_CSP);
     else if (pageCsp && !url.startsWith('/api/') && !url.startsWith('/assets/')) res.setHeader('Content-Security-Policy', PAGE_CSP);
     next();
   };
