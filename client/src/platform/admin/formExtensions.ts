@@ -12,6 +12,8 @@ import { ScheduledJobPanel } from './ScheduledJobPanel';
 import { ScriptUsagesPanel } from './ScriptUsagesPanel';
 import { TableFieldsPanel } from './TableFieldsPanel';
 import { UpdateSetPanel } from './UpdateSetPanel';
+import { SlaPreviewPanel } from '../sla/SlaPreviewPanel';
+import { SlaRecordPanel } from '../sla/SlaRecordPanel';
 
 export interface FormExtensionProps {
   table: string;
@@ -41,6 +43,8 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sysevent_email_action: [NotificationPanel],
   sysevent_email_template: [NotificationPanel],
   sys_email_layout: [NotificationPanel],
+  sys_sla: [SlaPreviewPanel],
+  sys_sla_record: [SlaRecordPanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<FormExtensionProps>[] {

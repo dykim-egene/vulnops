@@ -176,7 +176,7 @@ public class UiMetadataWriteHook implements SchemaWriteHook {
       JsonNode f = c.isObject() && c.size() == 1 ? c.get("field") : null;
       String path = f != null && f.isString() ? f.asString() : null;
       boolean ok =
-          ListBundleService.WORKFLOW_STAGE.equals(path)
+          ListBundleService.isComputed(path)
               || path != null
                   && FieldPaths.resolve(table, path, all)
                       .filter(chain -> !chain.getLast().type().isSecret())

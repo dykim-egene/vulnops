@@ -6,6 +6,7 @@ import com.vulnops.platform.sla.SlaService.Measurement;
 import com.vulnops.platform.sla.SlaService.Preview;
 import com.vulnops.platform.sla.SlaService.PreviewRequest;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +20,10 @@ class SlaController {
 
   record Measurements(List<Measurement> records) {}
 
+  record ListRequest(String table, List<UUID> ids) {}
+
+  record Urgent(Map<UUID, Measurement> records) {}
+
   private final SlaService service;
 
   SlaController(SlaService service) {
@@ -29,6 +34,15 @@ class SlaController {
   ApiResult<Measurements> record(@PathVariable String table, @PathVariable UUID sysId) {
     return ApiResult.of(
         new Measurements(service.forRecord(RecordContext.currentUser(), table, sysId)));
+  }
+
+  /** 목록의 SLA 컬럼 */
+  @PostMapping("/api/v1/sla/list")
+  ApiResult<Urgent> list(@RequestBody ListRequest in) {
+    return ApiResult.of(
+        new Urgent(
+            service.mostUrgent(
+                RecordContext.currentUser(), in.table(), in.ids() == null ? List.of() : in.ids())));
   }
 
   @PostMapping("/api/v1/sla/preview")

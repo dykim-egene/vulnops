@@ -13,6 +13,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.sla.SlaDisplay;
 import com.vulnops.platform.workflow.WorkflowProgress;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -67,13 +68,15 @@ public class FormBundleService {
    * @param approval 결재 탭 (P-23 §7: 양식이 있는 테이블이거나 결재 문서가 있는 레코드)
    * @param approvalLines 결재선 편집 패널 (P-23 §7: 결재 양식 레코드)
    * @param workflow 진행 표시줄·작업 버튼·진행 기록 탭 (P-13 §12: 게시된 워크플로우가 있는 테이블이거나 실행이 있는 레코드)
+   * @param sla SLA 영역 (P-16 §9: SLA 정의가 있는 테이블)
    */
   public record Tabs(
       boolean history,
       boolean versions,
       boolean approval,
       boolean approvalLines,
-      boolean workflow) {}
+      boolean workflow,
+      boolean sla) {}
 
   /** P-08 §7: 액션 값은 {@code true}/{@code false}/{@code leave} */
   public record PolicyAction(
@@ -128,6 +131,7 @@ public class FormBundleService {
 
   private final ApprovalService approvals;
   private final WorkflowProgress workflows;
+  private final SlaDisplay sla;
 
   public FormBundleService(
       RecordService records,
@@ -138,7 +142,9 @@ public class FormBundleService {
       UiMetadataCache cache,
       TranslationService translations,
       ApprovalService approvals,
-      WorkflowProgress workflows) {
+      WorkflowProgress workflows,
+      SlaDisplay sla) {
+    this.sla = sla;
     this.approvals = approvals;
     this.workflows = workflows;
     this.translations = translations;
@@ -229,7 +235,8 @@ public class FormBundleService {
             existing && table.updateSynch() && (ctx.system() || ctx.hasRole("admin")),
             existing && sysId != null && approvals.showTab(ctx, table, sysId),
             existing && ApprovalService.TEMPLATE.equals(table.name()),
-            existing && sysId != null && workflows.show(ctx, table, sysId));
+            existing && sysId != null && workflows.show(ctx, table, sysId),
+            existing && sysId != null && sla.applies(ctx, table));
     return new FormBundle(
         table.name(),
         translations.tableLabel(ctx, table),

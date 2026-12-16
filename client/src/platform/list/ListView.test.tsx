@@ -122,6 +122,28 @@ describe('범용 리스트', () => {
     expect(asked[0]?.ids).toHaveLength(20);
   });
 
+  it('SLA 컬럼은 페이지의 레코드를 한 번에 물어 가장 급한 측정을 보인다', async () => {
+    const asked: { table: string; ids: string[] }[] = [];
+    server.use(
+      http.get('/api/v1/ui/list/c_task', () =>
+        HttpResponse.json({
+          result: { ...bundle, columns: [...bundle.columns, { field: '$sla', label: 'SLA', type: 'sla', reference: null, sortable: false }] },
+        }),
+      ),
+      http.post('/api/v1/sla/list', async ({ request }) => {
+        asked.push((await request.json()) as { table: string; ids: string[] });
+        return HttpResponse.json({
+          result: { records: { [id(1)]: { name: 'P1', state: 'running', breached: true, remaining_seconds: -7200, percent: 150 } } },
+        });
+      }),
+    );
+    renderWithShell('/app/c_task/list', routes);
+    expect(await screen.findByText('2시간 초과')).toHaveAttribute('title', 'P1');
+    expect(lastQuery?.get('fields')).toBe('number,state,owner,flag,sys_id');
+    expect(asked).toHaveLength(1);
+    expect(asked[0]?.ids).toHaveLength(20);
+  });
+
   it('머리글 클릭은 오름 → 내림 순환 정렬을 URL에 반영한다', async () => {
     renderWithShell('/app/c_task/list?query=state%3Dopen', routes);
     fireEvent.click(await screen.findByRole('button', { name: '번호 오름차순 정렬' }));

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.33.0",
+    "version" : "1.34.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:d2a7ab1229bca0577fe2bc9cd209470cbac5f85749daf416ddecf5ccee7cdd7a"
+    "checksum" : "sha256:e6b5cf246c5b277f250935e8671dd4d6bca4889d082482000ebe6cbc600bda47"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -35546,7 +35546,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=work_hours"
     }
   }, {
     "table" : "sys_dictionary",
@@ -36534,7 +36535,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=table_name"
     }
   }, {
     "table" : "sys_dictionary",
@@ -36689,7 +36691,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=field_name,dependent=table_name,field_types=glide_date_time"
     }
   }, {
     "table" : "sys_dictionary",
@@ -36746,7 +36749,8 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
-      "active" : true
+      "active" : true,
+      "attributes" : "widget=field_name,dependent=table_name,field_types=glide_date_time"
     }
   }, {
     "table" : "sys_dictionary",

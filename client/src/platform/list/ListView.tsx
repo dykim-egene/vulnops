@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/http';
 import { deleteRecord, displayText, type DisplayRecord } from '../../api/table';
 import type { ListBundle, ListColumn } from '../../api/ui';
+import { fetchListSla, slaKeys } from '../../api/sla';
 import { fetchStageLabels, taskKeys } from '../../api/workflow';
 import { useCurrentUser, useDateSettings } from '../../app/shell/queries';
 import { usePage } from '../../app/shell/usePage';
@@ -23,11 +24,15 @@ import {
 import { ColumnSettings } from './ColumnSettings';
 import { cellText, conditionLabel, effectiveOrder, PAGE_SIZES, withFixed } from './listModel';
 import { resetPersonal, savePersonal, saveViewDefault } from './listSettings';
+import { SlaText } from '../sla/SlaBar';
 import styles from './list.module.css';
 import { useListBundle, useTableRows } from './queries';
 
 /** 목록의 현재 단계 컬럼 (서버 `ListBundleService.WORKFLOW_STAGE`) */
 const WORKFLOW_STAGE = '$workflow_stage';
+
+/** 목록의 SLA 컬럼 (서버 `ListBundleService.SLA`) */
+const SLA = '$sla';
 
 interface ListViewProps {
   table: string;
@@ -90,7 +95,7 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const fields = useMemo(() => {
-    const set = new Set(bundle.columns.map((c) => c.field).filter((f) => f !== WORKFLOW_STAGE));
+    const set = new Set(bundle.columns.map((c) => c.field).filter((f) => f !== WORKFLOW_STAGE && f !== SLA));
     set.add('sys_id');
     if (bundle.display_field) set.add(bundle.display_field);
     return [...set];
@@ -105,6 +110,13 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
     queryKey: taskKeys.stages(table, rowIds),
     queryFn: () => fetchStageLabels(table, rowIds),
     enabled: hasStage && rowIds.length > 0,
+  });
+  // SLA 컬럼(P-16 §9)도 계산한 값이라 따로 묻는다
+  const sla = useQuery({
+    queryKey: slaKeys.list(table, rowIds),
+    queryFn: () => fetchListSla(table, rowIds),
+    enabled: bundle.columns.some((c) => c.field === SLA) && rowIds.length > 0,
+    refetchInterval: 60_000,
   });
 
   const applyQuery = (next: ParsedQuery) => {
@@ -298,6 +310,8 @@ function ListBody({ table, view, query, embedded, bundle }: ListViewProps & { bu
                     <td key={c.field}>
                       {c.field === WORKFLOW_STAGE ? (
                         (stages.data?.[id] ?? '')
+                      ) : c.field === SLA ? (
+                        sla.data?.[id] && <SlaText m={sla.data[id]} titled />
                       ) : (
                         <Cell column={c} row={row} first={ci === 0} table={table} sysId={id} view={view} dates={dates} />
                       )}
