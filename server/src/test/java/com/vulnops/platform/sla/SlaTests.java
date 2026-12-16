@@ -500,6 +500,140 @@ class SlaTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void holidaysAreCheckedBeforeSavingAndSavedAllOrNothing() {
+    String calendar = create("sys_holiday_calendar", Map.of("name", unique("hol")));
+    String path = "/api/v1/sla/holiday-calendar/" + calendar;
+    create(
+        "sys_holiday",
+        Map.of(
+            "calendar",
+            calendar,
+            "name",
+            "Xmas",
+            "start_date",
+            "2020-12-25",
+            "end_date",
+            "2020-12-25",
+            "repeat_yearly",
+            true));
+
+    String csv =
+        "2031-01-23,New year\n2031-12-25,Again\n2031-01-23,Same file\nbad 1,Broken\n2031-02-01,";
+    MvcTestResult r = send("POST", path + "/check", Map.of("format", "csv", "content", csv), admin);
+    assertStatus(r, 200);
+    assertThat((List<?>) JsonPath.read(body(r), "$.result.items[*].status"))
+        .isEqualTo(List.of("new", "duplicate", "duplicate", "error"));
+    assertThat((List<?>) JsonPath.read(body(r), "$.result.errors[*].line")).isEqualTo(List.of(4));
+    assertThat(holidays(calendar)).as("nothing is saved by the check").isEqualTo(1);
+
+    Map<String, Object> good = Map.of("name", "New year", "start_date", "2031-01-23");
+    Map<String, Object> bad =
+        Map.of("name", "Long", "start_date", "2031-01-01", "end_date", "2031-06-01");
+    r = send("POST", path + "/holidays", Map.of("items", List.of(good, bad)), admin);
+    assertStatus(r, 400);
+    assertThat((String) JsonPath.read(body(r), "$.errors[0].field")).isEqualTo("items[1]");
+    assertThat(holidays(calendar)).isEqualTo(1);
+    r = send("POST", path + "/holidays", Map.of("items", List.of(good)), admin);
+    assertStatus(r, 200);
+    assertThat(holidays(calendar)).isEqualTo(2);
+    // 가져온 휴일도 Update Set에 기록된다
+    assertThat(
+            one(
+                "SELECT count(*)::text FROM sys_update_entry WHERE target_sys_id IN (SELECT sys_id"
+                    + " FROM sys_holiday WHERE calendar='"
+                    + calendar
+                    + "')"))
+        .isEqualTo("2");
+
+    for (Map<String, Object> refused :
+        List.<Map<String, Object>>of(
+            Map.of("format", "csv", "content", ""),
+            Map.of("format", "ics", "content", "not a calendar"),
+            Map.of("format", "xlsx", "content", "x"),
+            Map.of("format", "csv", "content", "x".repeat(1024 * 1024 + 1)),
+            Map.of("format", "csv", "content", "2031-01-01,A\n".repeat(1001)))) {
+      assertStatus(send("POST", path + "/check", refused, admin), 400);
+    }
+    String viewer = login(user("viewer"));
+    assertStatus(
+        send("POST", path + "/check", Map.of("format", "csv", "content", csv), viewer), 403);
+    assertStatus(send("POST", path + "/holidays", Map.of("items", List.of(good)), viewer), 403);
+    assertStatus(send("GET", path + "/recalculate", null, viewer), 403);
+    assertStatus(send("POST", path + "/recalculate", null, viewer), 403);
+
+    provisioner.provision(TenantKey.of("slaholiday"), "SLA isolation", PASSWORD);
+    String other = TestLogin.bearer(mvc, "slaholiday", "admin", PASSWORD);
+    assertStatus(send("POST", path + "/holidays", Map.of("items", List.of(good)), other), 404);
+    assertStatus(send("POST", path + "/recalculate", null, other), 404);
+  }
+
+  @Test
+  void openMeasurementsOfTheCalendarAreRecalculatedByTheJob() {
+    String holidays = create("sys_holiday_calendar", Map.of("name", unique("hol")));
+    String calendar = calendar(null);
+    create(
+        "sys_work_calendar_holidays",
+        Map.of("work_calendar", calendar, "holiday_calendar", holidays));
+    sla(Map.of("name", "Shared", "duration_minutes", 60, "calendar", calendar));
+    sla(Map.of("name", "Unrelated", "duration_minutes", 60));
+    String open = create(table, Map.of("st", "new"));
+    String closing = create(table, Map.of("st", "new"));
+    String done = create(table, Map.of("st", "new"));
+    patch(done, Map.of("st", "done"));
+    runJobs();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    create(
+        "sys_holiday",
+        Map.of(
+            "calendar",
+            holidays,
+            "name",
+            "Temporary",
+            "start_date",
+            now.toLocalDate().toString(),
+            "end_date",
+            now.toLocalDate().plusDays(1).toString()));
+
+    String path = "/api/v1/sla/holiday-calendar/" + holidays + "/recalculate";
+    MvcTestResult r = send("GET", path, null, admin);
+    assertThat((Integer) JsonPath.read(body(r), "$.result.count")).isEqualTo(2);
+    r = send("POST", path, null, admin);
+    assertStatus(r, 200);
+    assertThat((Integer) JsonPath.read(body(r), "$.result.count")).isEqualTo(2);
+    // 등록한 뒤 끝난 측정은 건너뛰고 나머지를 막지 않는다
+    patch(closing, Map.of("st", "done"));
+    runJobs();
+    runJobs(SlaRecalculateJob.TYPE);
+
+    assertThat(instant(measurementOf(open, "Shared"), "target_at"))
+        .isEqualTo(now.toLocalDate().plusDays(2).atTime(1, 0).toInstant(ZoneOffset.UTC));
+    assertThat(column(measurementOf(open, "Unrelated"), "target_at - started_at"))
+        .isEqualTo("01:00:00");
+    assertThat(column(measurementOf(closing, "Shared"), "state")).isEqualTo("completed");
+    assertThat(
+            one(
+                "SELECT sys_created_by FROM sys_audit WHERE documentkey='"
+                    + measurementOf(open, "Shared")
+                    + "' AND fieldname='target_at' ORDER BY sys_created_on DESC LIMIT 1"))
+        .isEqualTo("admin");
+  }
+
+  private long holidays(String calendar) {
+    return Long.parseLong(
+        one("SELECT count(*)::text FROM sys_holiday WHERE calendar='" + calendar + "'"));
+  }
+
+  private String measurementOf(String doc, String name) {
+    return one(
+        "SELECT r.sys_id::text FROM sys_sla_record r JOIN sys_sla s ON s.sys_id = r.sla WHERE"
+            + " r.document='"
+            + doc
+            + "' AND s.name='"
+            + name
+            + "'");
+  }
+
+  @Test
   void previewShowsTheDueTimeAndThresholds() {
     String calendar =
         calendar("{\"fri\": [[\"09:00\", \"18:00\"]], \"mon\": [[\"09:00\", \"18:00\"]]}");
@@ -658,8 +792,12 @@ class SlaTests extends AbstractIntegrationTest {
   }
 
   private void runJobs() {
+    runJobs(SlaJob.TYPE);
+  }
+
+  private void runJobs(String type) {
     JobHandler handler =
-        handlers.stream().filter(h -> h.type().equals(SlaJob.TYPE)).findFirst().orElseThrow();
+        handlers.stream().filter(h -> h.type().equals(type)).findFirst().orElseThrow();
     while (true) {
       List<Map<String, Object>> ready =
           tenantJdbc.inTenant(
@@ -668,7 +806,7 @@ class SlaTests extends AbstractIntegrationTest {
                   j.sql(
                           "SELECT sys_id, payload::text AS payload FROM sys_job WHERE state = 'ready'"
                               + " AND type = ? ORDER BY sequence LIMIT 1")
-                      .param(SlaJob.TYPE)
+                      .param(type)
                       .query()
                       .listOfRows());
       if (ready.isEmpty()) {
@@ -678,14 +816,14 @@ class SlaTests extends AbstractIntegrationTest {
       Job job =
           new Job(
               id,
-              SlaJob.TYPE,
-              SlaJob.TYPE,
+              type,
+              type,
               (String) ready.getFirst().get("payload"),
               UUID.randomUUID(),
               1,
               1,
               null,
-              "system",
+              "admin",
               null,
               0,
               null,

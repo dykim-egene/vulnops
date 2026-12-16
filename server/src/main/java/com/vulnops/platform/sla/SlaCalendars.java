@@ -52,17 +52,20 @@ class SlaCalendars {
     List<WorkCalendar.Holiday> days = new ArrayList<>();
     for (RecordData link : all(system, LINK, "work_calendar=" + calendar)) {
       for (RecordData h : all(system, HOLIDAY, "calendar=" + link.get("holiday_calendar"))) {
-        LocalDate from = (LocalDate) h.get("start_date");
-        LocalDate to = (LocalDate) h.get("end_date");
-        days.add(
-            new WorkCalendar.Holiday(
-                from, to == null ? from : to, Boolean.TRUE.equals(h.get("repeat_yearly"))));
+        days.add(holiday(h));
       }
     }
     return new WorkCalendar(
         zone(tenant, (String) r.get("time_zone")),
         WorkCalendar.parseHours(SlaTerms.JSON.readTree((String) r.get("hours"))),
         List.copyOf(days));
+  }
+
+  static WorkCalendar.Holiday holiday(RecordData h) {
+    LocalDate from = (LocalDate) h.get("start_date");
+    LocalDate to = (LocalDate) h.get("end_date");
+    return new WorkCalendar.Holiday(
+        from, to == null ? from : to, Boolean.TRUE.equals(h.get("repeat_yearly")));
   }
 
   private ZoneId zone(TenantKey tenant, String name) {

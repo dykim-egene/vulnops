@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.28.0",
+    "version" : "1.29.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:3ea4557d23edb835adf245250460c9f8812e4c17e6aa6ee4eff96311c06ebddf"
+    "checksum" : "sha256:fe0950afe6c5dc6397bf8857d98250ffbb697032ba3d3f72d2d962711bc2f3db"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -4862,11 +4862,6 @@
           } ]
         } ],
         "related_lists" : [ {
-          "table" : "sys_holiday",
-          "field" : "calendar",
-          "label" : "Holidays",
-          "view" : ""
-        }, {
           "table" : "sys_work_calendar_holidays",
           "field" : "holiday_calendar",
           "label" : "Work calendars using this calendar",

@@ -1,0 +1,162 @@
+.year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+}
+
+.month {
+  align-self: start;
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  background: var(--color-surface);
+}
+
+.month caption {
+  padding: var(--space-1);
+  font-weight: 600;
+  text-align: left;
+}
+
+.month th {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.month td {
+  padding: 1px;
+  text-align: center;
+}
+
+.day,
+.weekend,
+.holiday {
+  width: 100%;
+  min-height: 26px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.day:hover,
+.weekend:hover {
+  background: var(--color-hover);
+}
+
+.weekend {
+  color: var(--color-muted);
+}
+
+.holiday {
+  color: #fff;
+  font-weight: 600;
+  background: var(--color-danger);
+}
+
+.day[aria-current],
+.weekend[aria-current],
+.holiday[aria-current] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.dialog {
+  width: min(440px, 94vw);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.dialog form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.dialog h3 {
+  margin: 0;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.wide {
+  width: min(960px, 94vw);
+}
+
+.scroll {
+  min-height: min(400px, 55vh);
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > td {
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.date {
+  min-width: 160px;
+}
+
+.bad {
+  color: var(--color-danger);
+}
+
+.note {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  border-radius: var(--radius);
+}
+
+.note ul {
+  max-height: 8em;
+  margin: var(--space-1) 0 0;
+  overflow: auto;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.remove {
+  margin-right: auto;
+  color: var(--color-danger);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.link {
+  padding: 0;
+  font: inherit;
+  color: var(--color-accent);
+  text-align: left;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

@@ -12,6 +12,7 @@ import { ScheduledJobPanel } from './ScheduledJobPanel';
 import { ScriptUsagesPanel } from './ScriptUsagesPanel';
 import { TableFieldsPanel } from './TableFieldsPanel';
 import { UpdateSetPanel } from './UpdateSetPanel';
+import { HolidayCalendarPanel } from '../sla/HolidayCalendarPanel';
 import { SlaPreviewPanel } from '../sla/SlaPreviewPanel';
 import { SlaRecordPanel } from '../sla/SlaRecordPanel';
 
@@ -43,6 +44,7 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<FormExtensionProp
   sysevent_email_action: [NotificationPanel],
   sysevent_email_template: [NotificationPanel],
   sys_email_layout: [NotificationPanel],
+  sys_holiday_calendar: [HolidayCalendarPanel],
   sys_sla: [SlaPreviewPanel],
   sys_sla_record: [SlaRecordPanel],
 };
