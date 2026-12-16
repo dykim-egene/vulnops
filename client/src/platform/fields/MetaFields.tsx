@@ -86,6 +86,9 @@ export function FieldNameField(p: FieldWidgetProps) {
   const table = dependentTable(p);
   const { data } = useListBundle(!p.readOnly && table ? table : null);
   if (p.readOnly || !table) return <TextField {...p} />;
+  // `$`로 시작하는 계산 컬럼은 필드가 아니다. `attributes.field_types`가 있으면 그 타입만 제안한다
+  const type = p.info.attributes.field_types;
+  const fields = (data?.available_fields ?? []).filter((f) => !f.field.startsWith('$') && (!type || f.type === type));
   return (
     <>
       <input
@@ -98,7 +101,7 @@ export function FieldNameField(p: FieldWidgetProps) {
         onChange={(e) => p.onChange(e.target.value)}
       />
       <datalist id={listId}>
-        {(data?.available_fields ?? []).map((f) => (
+        {fields.map((f) => (
           <option key={f.field} value={f.field}>
             {f.label}
           </option>
@@ -143,7 +146,7 @@ export function NameListField(p: FieldWidgetProps) {
   if (p.readOnly) return <ReadOnlyText {...p} display={items.join(', ')} />;
   const options: { value: string; label?: string }[] = listTable
     ? (values.data?.rows ?? []).map((r) => ({ value: asText(r[listField ?? ''] ?? null) }))
-    : (bundle.data?.available_fields ?? []).map((f) => ({ value: f.field, label: f.label }));
+    : (bundle.data?.available_fields ?? []).filter((f) => !f.field.startsWith('$')).map((f) => ({ value: f.field, label: f.label }));
   const save = (next: string[]) => p.onChange(next.join(', '));
   const add = () => {
     const name = text.trim();

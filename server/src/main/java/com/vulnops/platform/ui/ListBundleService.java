@@ -13,6 +13,7 @@ import com.vulnops.platform.record.RecordErrors;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.AccessEvaluator;
 import com.vulnops.platform.record.pipeline.Operation;
+import com.vulnops.platform.sla.SlaDisplay;
 import com.vulnops.platform.workflow.WorkflowProgress;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +35,14 @@ public class ListBundleService {
 
   /** 목록의 현재 단계 컬럼 (P-13 §5): 딕셔너리 필드가 아닌 가상 컬럼. 값은 화면이 워크플로우 API로 따로 묻는다 */
   public static final String WORKFLOW_STAGE = "$workflow_stage";
+
+  /** SLA 컬럼 (P-16 §9): 가장 급한 측정. 필드가 아니라 화면이 SLA API로 따로 묻는다 */
+  public static final String SLA = "$sla";
+
+  /** 딕셔너리 필드가 아닌 컬럼인지 */
+  static boolean isComputed(String path) {
+    return WORKFLOW_STAGE.equals(path) || SLA.equals(path);
+  }
 
   public record Column(
       String field, String label, String type, String reference, boolean sortable) {}
@@ -69,6 +78,7 @@ public class ListBundleService {
   private final ChoiceLoader choices;
   private final TranslationService translations;
   private final WorkflowProgress workflows;
+  private final SlaDisplay sla;
 
   public ListBundleService(
       RecordService records,
@@ -77,7 +87,9 @@ public class ListBundleService {
       UiLayoutResolver layouts,
       ChoiceLoader choices,
       TranslationService translations,
-      WorkflowProgress workflows) {
+      WorkflowProgress workflows,
+      SlaDisplay sla) {
+    this.sla = sla;
     this.translations = translations;
     this.workflows = workflows;
     this.records = records;
@@ -99,6 +111,8 @@ public class ListBundleService {
     for (String path : layout.columns().stream().distinct().toList()) {
       if (WORKFLOW_STAGE.equals(path)) {
         columns.add(stageColumn(ctx));
+      } else if (SLA.equals(path)) {
+        columns.add(slaColumn(ctx));
       } else if (visible(ctx, table, path, all)) {
         column(ctx, table, path, all).ifPresent(columns::add);
       }
@@ -106,6 +120,9 @@ public class ListBundleService {
     List<Column> available = new ArrayList<>();
     if (workflows.hasStages(ctx, table)) {
       available.add(stageColumn(ctx));
+    }
+    if (sla.applies(ctx, table)) {
+      available.add(slaColumn(ctx));
     }
     List<FilterField> filters = new ArrayList<>();
     for (FieldMeta f : table.allFields()) {
@@ -204,6 +221,11 @@ public class ListBundleService {
             .filter(chain -> !chain.getLast().type().isSecret())
             .isPresent()
         && access.canQueryField(ctx, table, path);
+  }
+
+  private Column slaColumn(RecordContext ctx) {
+    return new Column(
+        SLA, translations.message(ctx, Msg.of("server.sla.column")), "sla", null, false);
   }
 
   private Column stageColumn(RecordContext ctx) {

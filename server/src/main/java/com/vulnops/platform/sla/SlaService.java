@@ -13,7 +13,11 @@ import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +28,11 @@ class SlaService {
   static final String ADMIN = "admin";
 
   private static final int MAX_RECORDS = 100;
+
+  /** 목록 한 페이지 */
+  private static final int MAX_IDS = 200;
+
+  private static final int MAX_OPEN = 5000;
 
   /**
    * @param targetAt 기한. 목표 시간 방식이 정지 중이면 정해지지 않아 null
@@ -56,6 +65,11 @@ class SlaService {
 
   record Preview(@JsonProperty("target_at") OffsetDateTime targetAt, List<PreviewPoint> points) {}
 
+  /** 정지 중인 측정은 시간이 흐르지 않으므로 진행 중인 것 뒤로 */
+  private static final Comparator<Measurement> URGENCY =
+      Comparator.comparing((Measurement m) -> SlaEngine.PAUSED.equals(m.state()))
+          .thenComparingLong(Measurement::remainingSeconds);
+
   private final RecordService records;
   private final SlaEngine engine;
   private final SlaCalendars calendars;
@@ -85,6 +99,57 @@ class SlaService {
         .stream()
         .map(r -> measurement(r, now))
         .toList();
+  }
+
+  /** 목록의 SLA 컬럼: 레코드마다 진행 중인 측정 가운데 가장 급한 것. 읽을 수 있는 레코드만, 조회는 두 번 */
+  Map<UUID, Measurement> mostUrgent(RecordContext ctx, String tableName, Collection<UUID> ids) {
+    Map<UUID, Measurement> out = new LinkedHashMap<>();
+    TableMeta table = records.table(ctx, tableName);
+    List<UUID> readable =
+        ids.isEmpty()
+            ? List.of()
+            : records
+                .query(
+                    ctx,
+                    table.name(),
+                    EncodedQuery.parse(
+                        "sys_idIN" + join(ids.stream().distinct().limit(MAX_IDS).toList())),
+                    MAX_IDS,
+                    0,
+                    DisplayMode.FALSE)
+                .rows()
+                .stream()
+                .map(RecordData::sysId)
+                .toList();
+    if (readable.isEmpty()) {
+      return out;
+    }
+    Instant now = Instant.now();
+    for (RecordData r :
+        records
+            .query(
+                RecordContext.system(ctx.tenant()),
+                SlaEngine.RECORD,
+                EncodedQuery.parse(
+                    "documentIN"
+                        + join(readable)
+                        + "^"
+                        + SlaEngine.OPEN_QUERY
+                        + "^ORDERBYtarget_at"),
+                MAX_OPEN,
+                0,
+                DisplayMode.FALSE)
+            .rows()) {
+      out.merge(
+          (UUID) r.get("document"),
+          measurement(r, now),
+          (a, b) -> URGENCY.compare(a, b) <= 0 ? a : b);
+    }
+    return out;
+  }
+
+  private static String join(Collection<UUID> ids) {
+    return String.join(",", ids.stream().map(UUID::toString).toList());
   }
 
   Measurement recalculate(RecordContext ctx, UUID id) {

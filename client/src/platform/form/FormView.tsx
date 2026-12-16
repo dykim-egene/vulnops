@@ -22,6 +22,7 @@ import { FormSections } from './FormSections';
 import { formExtensions } from '../admin/formExtensions';
 import { isTranslated } from '../fields/types';
 import { RequestButton } from '../approval/ApprovalTab';
+import { SlaBar } from '../sla/SlaBar';
 import { WorkflowBar } from '../workflow/WorkflowBar';
 import { RecordTabs } from './RecordTabs';
 import { changedValues, fromRecord, isDirty, layoutFields, newRecordValues, validate, type FormValues } from './formState';
@@ -398,6 +399,7 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
           onChanged={() => onReload(null)}
         />
       )}
+      {!isNew && sysId && bundle.tabs.sla && <SlaBar table={bundle.table} sysId={sysId} />}
       <form
         ref={formRef}
         noValidate

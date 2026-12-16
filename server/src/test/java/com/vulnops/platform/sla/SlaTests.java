@@ -423,6 +423,83 @@ class SlaTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void listShowsTheMostUrgentOpenMeasurementOfReadableRecords() {
+    String before = body(send("GET", "/api/v1/ui/list/" + table, null, admin));
+    assertThat((List<?>) JsonPath.read(before, "$.result.available_fields[?(@.field=='$sla')]"))
+        .isEmpty();
+    sla(Map.of("name", "Long", "duration_minutes", 600));
+    sla(Map.of("name", "Short", "duration_minutes", 60));
+    String doc = create(table, Map.of("st", "new"));
+    String done = create(table, Map.of("st", "new"));
+    patch(done, Map.of("st", "done"));
+    runJobs();
+
+    MvcTestResult r =
+        send("POST", "/api/v1/sla/list", Map.of("table", table, "ids", List.of(doc, done)), admin);
+    assertStatus(r, 200);
+    Map<String, Map<String, Object>> found = JsonPath.read(body(r), "$.result.records");
+    assertThat(found).containsOnlyKeys(doc);
+    assertThat(found.get(doc)).containsEntry("name", "Short").containsEntry("state", "running");
+
+    // 정지한 측정은 진행 중인 측정 뒤로 간다
+    sql(
+        "UPDATE sys_sla_record SET state = 'paused', paused_at = started_at WHERE document = '"
+            + doc
+            + "' AND target_at - started_at < interval '2 hours'");
+    r = send("POST", "/api/v1/sla/list", Map.of("table", table, "ids", List.of(doc)), admin);
+    assertThat((String) JsonPath.read(body(r), "$.result.records['" + doc + "'].name"))
+        .isEqualTo("Long");
+
+    MvcTestResult hidden =
+        send(
+            "POST",
+            "/api/v1/sla/list",
+            Map.of("table", table, "ids", List.of(doc)),
+            login(user("viewer")));
+    if (hidden.getResponse().getStatus() != 403) {
+      Map<String, Object> none = JsonPath.read(body(hidden), "$.result.records");
+      assertThat(none).isEmpty();
+    }
+
+    // 폼과 목록은 SLA 정의가 있는 테이블에서만 SLA를 보인다
+    assertThat(
+            (Boolean)
+                JsonPath.read(
+                    body(send("GET", "/api/v1/ui/form/" + table + "?sys_id=" + doc, null, admin)),
+                    "$.result.tabs.sla"))
+        .isTrue();
+    assertThat(
+            (List<?>)
+                JsonPath.read(
+                    body(send("GET", "/api/v1/ui/list/" + table, null, admin)),
+                    "$.result.available_fields[?(@.field=='$sla')]"))
+        .hasSize(1);
+    assertStatus(
+        send(
+            "POST",
+            "/api/v1/table/sys_ui_list",
+            Map.of(
+                "table",
+                table,
+                "view",
+                defaultView(),
+                "columns",
+                List.of(Map.of("field", "st"), Map.of("field", "$sla"))),
+            admin),
+        201);
+    assertThat(
+            (List<?>)
+                JsonPath.read(
+                    body(send("GET", "/api/v1/ui/list/" + table, null, admin)),
+                    "$.result.columns[?(@.field=='$sla')]"))
+        .hasSize(1);
+  }
+
+  private String defaultView() {
+    return one("SELECT sys_id::text FROM sys_ui_view WHERE name = 'default'");
+  }
+
+  @Test
   void previewShowsTheDueTimeAndThresholds() {
     String calendar =
         calendar("{\"fri\": [[\"09:00\", \"18:00\"]], \"mon\": [[\"09:00\", \"18:00\"]]}");

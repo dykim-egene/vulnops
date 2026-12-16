@@ -3,6 +3,7 @@ import type { FieldInfo } from '../../api/ui';
 import { CodeEditorField } from './CodeEditorField';
 import { ConditionsField, FieldNameField, NameListField, TableNameField } from './MetaFields';
 import { ReferenceField } from './ReferenceField';
+import { WorkHoursField } from '../sla/WorkHoursField';
 import type { FieldWidgetProps } from './types';
 import {
   BooleanField,
@@ -62,6 +63,7 @@ const warned = new Set<string>();
 export function widgetFor(info: FieldInfo): Widget {
   const custom = info.attributes.widget ? BY_WIDGET[info.attributes.widget] : undefined;
   if (custom && info.type === 'string') return custom;
+  if (info.type === 'json' && info.attributes.widget === 'work_hours') return WorkHoursField;
   // choice 목록이 있는 string·integer는 선택 상자
   if (info.choices && info.choices.length > 0 && info.type !== 'boolean') return ChoiceField;
   const widget = BY_TYPE[info.type];

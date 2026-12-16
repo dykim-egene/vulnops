@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.27.0",
+    "version" : "1.28.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:bc6c1eb4adf290272f77c641bdf14779ec2ee4138e0e33771f50a92e4144624d"
+    "checksum" : "sha256:3ea4557d23edb835adf245250460c9f8812e4c17e6aa6ee4eff96311c06ebddf"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -160,6 +160,19 @@
       "title" : "Workflows",
       "order" : 390,
       "roles" : "admin,workflow_admin",
+      "active" : true,
+      "hint" : null,
+      "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "SLA",
+      "order" : 395,
+      "roles" : "admin",
       "active" : true,
       "hint" : null,
       "description" : null
@@ -1598,6 +1611,126 @@
       "filter" : null,
       "view_name" : null,
       "query" : "/app/workflow-actions",
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-486e-7a95-8ece-107b1330fc99",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "SLA Definitions",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 10,
+      "link_type" : "LIST",
+      "name" : "sys_sla",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-4870-7b96-ba51-73db03a0a034",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Work Calendars",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_work_calendar",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-4873-7107-8925-d8e48aab0acd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Holiday Calendars",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_holiday_calendar",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-4876-779d-a86f-7cfe9a36aaf4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Open SLAs",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_sla_record",
+      "filter" : "stateINrunning,paused^ORDERBYtarget_at",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-4878-7280-9603-ebd2cd721bde",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Breached SLAs",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 50,
+      "link_type" : "LIST",
+      "name" : "sys_sla_record",
+      "filter" : "breached=true^ORDERBYDESCtarget_at",
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a27ca6-487b-75f2-918d-9194704d7ff1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "All SLA Records",
+      "application" : "01a27ca6-4869-737d-bfe2-6c9ddb4693ff",
+      "order" : 60,
+      "link_type" : "LIST",
+      "name" : "sys_sla_record",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
       "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
@@ -4542,6 +4675,356 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-487e-7aa0-b2d0-8bb6f6beb543",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "kind"
+          }, {
+            "field" : "sys_scope"
+          }, {
+            "field" : "description",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "target",
+          "title" : "Target",
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "Open measurements keep the target, work calendar and holidays they started with. Recalculate them from the SLA record.",
+            "span" : "full"
+          }, {
+            "field" : "target_type"
+          }, {
+            "field" : "calendar"
+          }, {
+            "field" : "duration_minutes"
+          }, {
+            "field" : "target_field"
+          }, {
+            "field" : "start_field"
+          }, {
+            "field" : "thresholds"
+          }, {
+            "type" : "annotation",
+            "text" : "Thresholds are percentages separated by commas, for example 50,75,100.",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "conditions",
+          "title" : "When to measure",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "start_condition"
+          }, {
+            "field" : "on_start_unmatched"
+          }, {
+            "field" : "pause_condition"
+          }, {
+            "field" : "stop_condition"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_sla_record",
+          "field" : "sla",
+          "label" : "SLA records of this definition",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-487f-7e67-a310-68f06f096ba6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_work_calendar",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "time_zone"
+          }, {
+            "field" : "description",
+            "span" : "full"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "hours",
+          "title" : "Working hours by day",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "hours"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_work_calendar_holidays",
+          "field" : "work_calendar",
+          "label" : "Holiday calendars in use",
+          "view" : ""
+        }, {
+          "table" : "sys_sla",
+          "field" : "calendar",
+          "label" : "SLA definitions using this calendar",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-4880-76e4-b993-3cdfb8421af4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_holiday_calendar",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "sys_scope"
+          }, {
+            "field" : "description",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_holiday",
+          "field" : "calendar",
+          "label" : "Holidays",
+          "view" : ""
+        }, {
+          "table" : "sys_work_calendar_holidays",
+          "field" : "holiday_calendar",
+          "label" : "Work calendars using this calendar",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-4882-7fad-9165-a8f1fa2b4e5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_holiday",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "calendar"
+          }, {
+            "field" : "name"
+          }, {
+            "field" : "start_date"
+          }, {
+            "field" : "end_date"
+          }, {
+            "field" : "repeat_yearly"
+          }, {
+            "type" : "annotation",
+            "text" : "For a single day off, enter the same start and end date.",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-4883-7b04-b833-662d30a461b4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_work_calendar_holidays",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "work_calendar"
+          }, {
+            "field" : "holiday_calendar"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a27ca6-4884-73fc-a4a0-0bf413b265ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla_record",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "sla"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "table_name"
+          }, {
+            "field" : "breached"
+          }, {
+            "field" : "started_at"
+          }, {
+            "field" : "target_at"
+          }, {
+            "field" : "paused_at"
+          }, {
+            "field" : "paused_seconds"
+          }, {
+            "field" : "reached"
+          }, {
+            "field" : "reached_at"
+          }, {
+            "field" : "ended_at"
+          }, {
+            "field" : "elapsed_seconds"
+          } ]
+        }, {
+          "id" : "detail",
+          "title" : "Definition at start",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "pauses"
+          }, {
+            "field" : "definition"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -5246,6 +5729,138 @@
       "page_size" : 20
     }
   }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-4888-7395-9042-6dc21a3d11f2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "kind"
+      }, {
+        "field" : "target_type"
+      }, {
+        "field" : "duration_minutes"
+      }, {
+        "field" : "calendar"
+      }, {
+        "field" : "active"
+      } ],
+      "default_order" : "ORDERBYtable_name^ORDERBYorder",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-488a-7aaa-84a1-bae6deb902ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_work_calendar",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "time_zone"
+      }, {
+        "field" : "description"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-488b-7d00-bf77-95c998b5d9ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_holiday_calendar",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "description"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-488c-762a-bb6b-229e2a7c2903",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_holiday",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "start_date"
+      }, {
+        "field" : "end_date"
+      }, {
+        "field" : "repeat_yearly"
+      }, {
+        "field" : "calendar"
+      } ],
+      "default_order" : "ORDERBYDESCstart_date",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-488d-7900-8274-cc9c2f607666",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_work_calendar_holidays",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "work_calendar"
+      }, {
+        "field" : "holiday_calendar"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYwork_calendar",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a27ca6-488f-7ab9-8ea4-e6bdb8413daa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla_record",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "sla"
+      }, {
+        "field" : "table_name"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "breached"
+      }, {
+        "field" : "started_at"
+      }, {
+        "field" : "target_at"
+      }, {
+        "field" : "reached"
+      }, {
+        "field" : "ended_at"
+      } ],
+      "default_order" : "ORDERBYDESCstarted_at",
+      "page_size" : 20
+    }
+  }, {
     "table" : "sys_ui_policy",
     "sysId" : "01a25809-cd96-7fc3-8a4b-3de846659927",
     "action" : "INSERT_OR_UPDATE",
@@ -5462,6 +6077,38 @@
       "table" : "sys_approval_template_line",
       "short_description" : "Hide approvers when the requester chooses",
       "conditions" : "approver_type!=requester",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 20,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a27ca6-4890-7f75-95fe-1879c3a05ebc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla",
+      "short_description" : "Show the target time",
+      "conditions" : "target_type=duration",
+      "view" : null,
+      "on_load" : true,
+      "reverse_if_false" : true,
+      "inherit" : false,
+      "order" : 10,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_ui_policy",
+    "sysId" : "01a27ca6-4893-752f-a017-1feb47ad59c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_sla",
+      "short_description" : "Show the due date field",
+      "conditions" : "target_type=field",
       "view" : null,
       "on_load" : true,
       "reverse_if_false" : true,
@@ -5765,6 +6412,30 @@
     "payload" : {
       "ui_policy" : "01a25977-c7d3-721b-8aff-a25f5f4f4ac2",
       "field" : "approvers",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a27ca6-4891-7625-8717-90dff3d2c0ec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a27ca6-4890-7f75-95fe-1879c3a05ebc",
+      "field" : "duration_minutes",
+      "visible" : "true",
+      "mandatory" : "true",
+      "read_only" : "leave"
+    }
+  }, {
+    "table" : "sys_ui_policy_action",
+    "sysId" : "01a27ca6-4894-7a21-815a-e9f74e82f822",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "ui_policy" : "01a27ca6-4893-752f-a017-1feb47ad59c8",
+      "field" : "target_field",
       "visible" : "true",
       "mandatory" : "true",
       "read_only" : "leave"
