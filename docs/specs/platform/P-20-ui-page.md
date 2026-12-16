@@ -123,17 +123,17 @@
 
 ## 9. 구현 순서
 1. (DONE 2026-12-16) 격리 PoC: 프레임·CSP와 ADR-009 확인 항목 (Playwright). 실패하면 여기서 멈추고 방식을 다시 정한다
-2. 테이블, 저장 검사, `ui_page` ACL과 자동 생성, 로그인용 API
+2. (DONE 2026-12-16) 테이블, 저장 검사, `ui_page` ACL과 자동 생성, 로그인용 API
 3. `/p/{page_id}` 화면과 `page` API, 관리 화면
 4. 공개 페이지: 공개용 API, 비로그인 흐름, Preview 경고
 
 ## 10. 인수 조건
 권한
-- [ ] 페이지를 만들면 `ui_page` ACL(read, admin)이 함께 생기고 같은 Update Set에 캡처된다
-- [ ] 기본 상태에서 admin은 보고 일반 사용자는 404. Role을 추가하면 그 Role 사용자만, Role을 모두 빼면 로그인한 모든 사용자가 본다
-- [ ] 페이지 삭제 후 같은 ID로 다시 만들면 admin만 볼 수 있다
-- [ ] 페이지를 볼 수 있는 일반 사용자도 Table API로 `sys_ui_page`를 읽지 못한다
-- [ ] `security_admin`을 활성화하지 않은 admin은 `access`를 바꾸거나 공개 페이지를 만들 수 없다(403)
+- [x] 페이지를 만들면 `ui_page` ACL(read, admin)이 함께 생기고 같은 Update Set에 캡처된다
+- [x] 기본 상태에서 admin은 보고 일반 사용자는 404. Role을 추가하면 그 Role 사용자만, Role을 모두 빼면 로그인한 모든 사용자가 본다
+- [x] 페이지 삭제 후 같은 ID로 다시 만들면 admin만 볼 수 있다
+- [x] 페이지를 볼 수 있는 일반 사용자도 Table API로 `sys_ui_page`를 읽지 못한다
+- [x] `security_admin`을 활성화하지 않은 admin은 `access`를 바꾸거나 공개 페이지를 만들 수 없다(403)
 
 로그인 구분
 - [ ] 공개 페이지는 세션 없이 열린다. 로그인 필요 페이지는 로그인 화면으로 가고, 로그인하면 원래 페이지(쿼리 포함)로 돌아온다
@@ -170,3 +170,10 @@
 - 2026-12-08: spec 승인 (사용자). §12 네 항목을 초안대로 확정: 공개 페이지의 서버 호출 제외, 새 페이지는 admin만, 공개 전환은 `security_admin`, 주소 `/p/{page_id}`
 - 2026-12-16: 1단계 격리 PoC 완료 (`client/e2e/pageFrameSandbox.spec.ts`). 처음 정한 CSP(`script-src 'self' 'unsafe-inline'`)는 중첩 `srcdoc`·`javascript:` 프레임의 WebRTC로 외부 연결이 되어, 시작 스크립트 해시 + `'unsafe-eval'`로 바꿨다 (사용자 승인). `html` 안의 인라인 스크립트와 이벤트 속성은 쓸 수 없게 된다
 - 2026-12-16: `preconnect`·`dns-prefetch`의 DNS 조회는 CSP로 막을 수 없어 남는 위험으로 받아들인다 (사용자 승인, ADR-009)
+- 2026-12-16: 2단계 구현 (baseline-core 1.37.0 / baseline-security 1.24.0 / lang-ko 1.35.0, `V202612291000__ui_page.sql`, `UiPageWriteHook`·`UiPageService`)
+  - `html`·`css`는 `script` 타입이지만 `language` 속성으로 구문 검사에서 뺀다 (저장, Update Set Preview 모두)
+  - "설치하는 중"은 Update Set 캡처를 끈 쓰기(`CaptureMode.NONE`)로 구분한다. 이때는 ACL을 자동으로 만들지 않는다
+  - 페이지 삭제는 설치 중에도 같은 이름의 `ui_page` ACL과 Role 연결을 지운다. 대상 환경에서 따로 만든 ACL도 지우며, 삭제를 Back out하면 Update Set에 든 ACL만 돌아온다
+  - `ui_page` ACL은 operation이 read가 아니어도 400이다
+  - 공개 페이지의 API 응답은 저장값과 관계없이 `show_shell=false`다
+  - 이관의 나머지 조건(새로 공개되는 페이지의 Preview 경고)은 4단계

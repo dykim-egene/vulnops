@@ -3,6 +3,7 @@ package com.vulnops.platform.script;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.FieldAttributes;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.record.RecordValidator;
 import com.vulnops.platform.record.pipeline.Operation;
@@ -29,6 +30,12 @@ public class ScriptSyntaxValidator implements SchemaWriteHook {
     this.runner = runner;
   }
 
+  /** 구문을 검사할 필드인지. script 타입이라도 {@code language=html|css}이면 JavaScript가 아니다 (P-20 §2) */
+  public static boolean isJavaScript(FieldMeta f) {
+    return SCRIPT_TYPE.equals(f.internalType())
+        && "javascript".equals(f.attributes().getOrDefault(FieldAttributes.LANGUAGE, "javascript"));
+  }
+
   @Override
   public boolean supports(String table) {
     return true;
@@ -41,7 +48,7 @@ public class ScriptSyntaxValidator implements SchemaWriteHook {
     }
     List<FieldError> errors = new ArrayList<>();
     for (FieldMeta f : event.table().allFields()) {
-      boolean script = SCRIPT_TYPE.equals(f.internalType());
+      boolean script = isJavaScript(f);
       boolean conditions = CONDITIONS_TYPE.equals(f.internalType());
       if (!f.active() || (!script && !conditions)) {
         continue;

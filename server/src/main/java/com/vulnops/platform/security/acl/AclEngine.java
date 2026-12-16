@@ -79,12 +79,21 @@ public class AclEngine implements AccessEvaluator {
     return checkExecute(ctx, AclRule.REST_ENDPOINT, endpoint);
   }
 
+  /** ui_page read ACL (P-20 §4.1): {@code {page_id}} → {@code *}. 규칙이 없으면 거부. */
+  public boolean checkPage(RecordContext ctx, String pageId) {
+    return checkNamed(ctx, AclRule.UI_PAGE, op(Operation.READ), pageId);
+  }
+
   private boolean checkExecute(RecordContext ctx, String type, String target) {
+    return checkNamed(ctx, type, "execute", target);
+  }
+
+  private boolean checkNamed(RecordContext ctx, String type, String operation, String target) {
     if (ctx.system()) {
       return true;
     }
     for (String name : List.of(target, WILDCARD)) {
-      List<AclRule> rules = cache.rules(ctx.tenant(), type, "execute", name);
+      List<AclRule> rules = cache.rules(ctx.tenant(), type, operation, name);
       if (!rules.isEmpty()) {
         Evaluation ev = new Evaluation(ctx);
         return rules.stream().anyMatch(r -> ev.passes(r, null, null));

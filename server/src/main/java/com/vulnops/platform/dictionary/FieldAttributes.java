@@ -18,9 +18,13 @@ public final class FieldAttributes {
   public static final String WIDGET = "widget";
   public static final String SCRIPT_API = "script_api";
 
+  /** script 타입 필드의 내용 종류 (P-20 §2). 없으면 javascript */
+  public static final String LANGUAGE = "language";
+
   private static final Pattern ELEMENT = Pattern.compile("^[a-z][a-z0-9_]{0,79}$");
   private static final Set<String> WIDGETS = Set.of("table_name", "field_name");
   private static final Set<String> SCRIPT_APIS = Set.of("server", "client", "rest", "event");
+  private static final Set<String> LANGUAGES = Set.of("html", "css", "javascript");
 
   private FieldAttributes() {}
 
@@ -61,6 +65,7 @@ public final class FieldAttributes {
             case DEPENDENT -> ELEMENT.matcher(value).matches();
             case WIDGET -> WIDGETS.contains(value);
             case SCRIPT_API -> SCRIPT_APIS.contains(value);
+            case LANGUAGE -> LANGUAGES.contains(value);
             default -> false;
           };
       if (!ok) {

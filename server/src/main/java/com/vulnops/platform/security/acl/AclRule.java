@@ -22,6 +22,7 @@ public record AclRule(
   public static final String FIELD = "field";
   public static final String SCRIPT_INCLUDE = "script_include";
   public static final String REST_ENDPOINT = "rest_endpoint";
+  public static final String UI_PAGE = "ui_page";
 
   public AclRule {
     roles = Set.copyOf(roles);
