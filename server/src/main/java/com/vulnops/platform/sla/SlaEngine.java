@@ -45,18 +45,21 @@ class SlaEngine {
   private final SlaCalendars calendars;
   private final ObjectProvider<JobQueue> queue;
   private final SyslogWriter syslog;
+  private final SlaReached reached;
 
   SlaEngine(
       TenantJdbc tenantJdbc,
       RecordService records,
       SlaCalendars calendars,
       ObjectProvider<JobQueue> queue,
-      SyslogWriter syslog) {
+      SyslogWriter syslog,
+      SlaReached reached) {
     this.tenantJdbc = tenantJdbc;
     this.records = records;
     this.calendars = calendars;
     this.queue = queue;
     this.syslog = syslog;
+    this.reached = reached;
   }
 
   // ---------------------------------------------------------------- 저장 반영
@@ -163,8 +166,9 @@ class SlaEngine {
     v.put("paused_at", paused ? utc(at) : null);
     v.put("definition", terms.toJson());
     v.putAll(reach(clock, 0, at));
-    RecordData r = records.insert(system, RECORD, v);
-    schedule(system, record(system, r.sysId()));
+    RecordData r = record(system, records.insert(system, RECORD, v).sysId());
+    fire(system, 0, r);
+    schedule(system, r);
   }
 
   private void pause(RecordContext system, RecordData r, Instant at) {
@@ -172,7 +176,7 @@ class SlaEngine {
     Map<String, Object> v = reach(clock, reached(r), at);
     v.put("state", PAUSED);
     v.put("paused_at", utc(at));
-    update(system, r, v);
+    fire(system, reached(r), update(system, r, v));
   }
 
   private void resume(RecordContext system, RecordData r, Instant at) {
@@ -188,7 +192,9 @@ class SlaEngine {
     v.put("pauses", SlaTerms.JSON.writeValueAsString(pauses));
     v.put("paused_seconds", paused);
     v.put("target_at", utc(clock.due()));
-    schedule(system, update(system, r, v));
+    RecordData saved = update(system, r, v);
+    fire(system, reached(r), saved);
+    schedule(system, saved);
   }
 
   /** 기한 필드가 바뀌었다 */
@@ -203,6 +209,7 @@ class SlaEngine {
     // 기한이 늦춰지면 아직 닿지 않은 기준점으로 되돌린다
     v.put("reached", reached);
     RecordData saved = update(system, r, v);
+    fire(system, reached(r), saved);
     schedule(system, saved);
     return saved;
   }
@@ -241,7 +248,9 @@ class SlaEngine {
             // 멈춤·완료와 겹치지 않게 revision은 그대로 둔다 (기준점 작업은 하나뿐이다)
             records.update(system, RECORD, id, v, null, false);
           }
-          schedule(system, record(system, id));
+          RecordData saved = record(system, id);
+          fire(system, reached(r), saved);
+          schedule(system, saved);
           return null;
         });
   }
@@ -255,6 +264,13 @@ class SlaEngine {
             .query(Long.class)
             .single()
         > 0;
+  }
+
+  /** 새 기준점에 닿았으면 알림과 워크플로우를 등록한다. 완료와 다시 계산에서는 부르지 않는다 (P-16 §7) */
+  private void fire(RecordContext system, int before, RecordData saved) {
+    if (reached(saved) > before) {
+      reached.fire(system, saved);
+    }
   }
 
   /** 새로 지난 기준점 가운데 가장 높은 것 (없으면 빈 값) */

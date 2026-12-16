@@ -186,6 +186,20 @@ class SlaWriteHook implements SchemaWriteHook {
         }
       }
     }
+    assignment(
+        table,
+        "assignee_field",
+        "sys_user",
+        r,
+        Boolean.TRUE.equals(r.get("notify_assignee")),
+        errors);
+    assignment(
+        table,
+        "group_field",
+        "sys_user_group",
+        r,
+        Boolean.TRUE.equals(r.get("notify_group")) || Boolean.TRUE.equals(r.get("notify_manager")),
+        errors);
     if (SlaTerms.parseThresholds((String) r.get("thresholds")) == null) {
       errors.add(new FieldError("thresholds", Msg.of("server.sla.thresholds")));
     }
@@ -210,6 +224,28 @@ class SlaWriteHook implements SchemaWriteHook {
             .anyMatch(p -> table.activeField(p).isEmpty());
     if (unknown || condition.contains("javascript:")) {
       errors.add(new FieldError(field, Msg.of("server.sla.condition", condition)));
+    }
+  }
+
+  /** 알림을 받을 사람·그룹을 가리키는 reference 필드 */
+  private static void assignment(
+      TableMeta table,
+      String field,
+      String reference,
+      RecordData r,
+      boolean required,
+      List<FieldError> errors) {
+    String value = (String) r.get(field);
+    boolean blank = value == null || value.isBlank();
+    if (blank) {
+      if (required) {
+        errors.add(new FieldError(field, Msg.of("server.sla.assignmentRequired")));
+      }
+      return;
+    }
+    if (table.activeField(value.trim()).filter(f -> reference.equals(f.reference())).isEmpty()) {
+      errors.add(
+          new FieldError(field, Msg.of("server.sla.assignmentField", value.trim(), reference)));
     }
   }
 

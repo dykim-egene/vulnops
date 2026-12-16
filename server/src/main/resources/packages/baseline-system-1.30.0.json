@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.29.0",
+    "version" : "1.30.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:fe0950afe6c5dc6397bf8857d98250ffbb697032ba3d3f72d2d962711bc2f3db"
+    "checksum" : "sha256:b0dd0caa35cfcfbd213fcb99051fe47432d4477708fffb6ca13f9d4f94d3a187"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -4744,6 +4744,29 @@
             "field" : "stop_condition"
           } ]
         }, {
+          "id" : "notify",
+          "title" : "Threshold notifications",
+          "columns" : 2,
+          "elements" : [ {
+            "type" : "annotation",
+            "text" : "Mail is sent once when a threshold is reached: sla.warning before the due time and sla.breached from 100%. Change the text in those notifications.",
+            "span" : "full"
+          }, {
+            "field" : "assignee_field"
+          }, {
+            "field" : "group_field"
+          }, {
+            "field" : "notify_assignee"
+          }, {
+            "field" : "notify_group"
+          }, {
+            "field" : "notify_manager"
+          }, {
+            "type" : "annotation",
+            "text" : "Only people who can read the record get the mail. These settings also apply to open measurements.",
+            "span" : "full"
+          } ]
+        }, {
           "id" : "sys_info",
           "title" : null,
           "columns" : 1,
@@ -6960,6 +6983,128 @@
         "mandatory" : false,
         "default" : null,
         "example" : "REST call returned HTTP 500"
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a27d43-2bcb-7c7b-af8f-9846e026447f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sla.warning",
+      "description" : "Sent once when a measurement reaches a threshold below 100% (P-16)",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "SLA ${var.percent}% used: ${var.record} ${var.sla}",
+      "body" : "<p>${var.percent}% of the SLA time has been used.</p><p>${var.record}: ${var.sla}</p><p>Due: ${var.due}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "sla",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Resolve within 8 hours"
+      }, {
+        "name" : "record",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "INC0001234"
+      }, {
+        "name" : "percent",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "75"
+      }, {
+        "name" : "due",
+        "type" : "date_time",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "2026-12-16T09:00:00Z"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/..."
+      } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a27d43-2bcd-7465-b3ec-6f48b0a60afa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sla.breached",
+      "description" : "Sent once when a measurement reaches 100% and each threshold above it (P-16)",
+      "active" : true,
+      "mandatory" : false,
+      "table_name" : null,
+      "send_when" : "called",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : null,
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : null,
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : false,
+      "template" : null,
+      "subject" : "SLA overdue: ${var.record} ${var.sla}",
+      "body" : "<p>The SLA due time has passed.</p><p>${var.record}: ${var.sla}</p><p>Due: ${var.due}</p><p>${var.link}</p>",
+      "variables" : [ {
+        "name" : "sla",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "Resolve within 8 hours"
+      }, {
+        "name" : "record",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "INC0001234"
+      }, {
+        "name" : "percent",
+        "type" : "integer",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "75"
+      }, {
+        "name" : "due",
+        "type" : "date_time",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "2026-12-16T09:00:00Z"
+      }, {
+        "name" : "link",
+        "type" : "string",
+        "mandatory" : false,
+        "default" : null,
+        "example" : "https://demo.example.com/app/..."
       } ]
     }
   } ]

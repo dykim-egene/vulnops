@@ -127,7 +127,8 @@ public class WorkflowLiveTest {
                   null,
                   variables,
                   ctx.userSysId(),
-                  ctx.actor()),
+                  ctx.actor(),
+                  WorkflowSla.sample(trigger)),
               runAs,
               ctx.userSysId(),
               json);

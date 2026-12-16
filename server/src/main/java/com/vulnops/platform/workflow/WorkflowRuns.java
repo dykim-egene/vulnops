@@ -53,7 +53,8 @@ class WorkflowRuns {
    * @param table 대상 레코드의 실제 테이블 (대상이 없으면 null)
    * @param startedBy 시작한 사용자 (system이면 null)
    * @param actor 기록에 남길 이름
-   * @param event 이벤트 트리거: {@code {name, parm1, parm2}} (context의 {@code trigger.event})
+   * @param event 이벤트 트리거: {@code {name, parm1, parm2}} (context의 {@code trigger.event}). SLA 트리거:
+   *     {@code {name, due, percent, breached}} ({@code trigger.sla})
    */
   record Start(
       Published workflow,
@@ -314,7 +315,7 @@ class WorkflowRuns {
       context.set("variables", s.variables());
     }
     if (s.event() != null) {
-      triggerNode.set("event", s.event());
+      triggerNode.set(Program.SLA.equals(s.triggerType()) ? "sla" : "event", s.event());
     }
     ObjectNode run = (ObjectNode) context.get("run");
     run.put("sys_id", id.toString());

@@ -115,6 +115,7 @@ export function SimulateDialog({
             </label>
           </>
         )}
+        {definition.trigger.type === 'sla' && <p className={styles.muted}>{t('workflow.sim.slaHint')}</p>}
         {(definition.variables ?? []).length > 0 && (
           <label>
             {t('workflow.sim.inputs')}

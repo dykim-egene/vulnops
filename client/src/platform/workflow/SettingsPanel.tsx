@@ -84,7 +84,7 @@ const list = (v: string): string[] =>
 const ON_UPDATE: TriggerType[] = ['record_updated', 'record_created_or_updated'];
 const STARTED: TriggerType[] = ['manual', 'api'];
 /** 사용자의 저장·시작이 아닌 트리거: 저장 경로·Role로 좁히지 않는다 */
-const NOT_BY_USER: TriggerType[] = ['scheduled', 'event', 'subflow'];
+const NOT_BY_USER: TriggerType[] = ['scheduled', 'event', 'subflow', 'sla'];
 
 /** 오른쪽 설정 패널: 고른 트리거·단계·스텝의 설정 (P-13 §12) */
 export function SettingsPanel(p: PanelProps) {
@@ -128,6 +128,8 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
               type,
               schedule: type === 'scheduled' ? (tr.schedule ?? { type: 'daily', run_time: '09:00' }) : undefined,
               event: type === 'event' ? tr.event : undefined,
+              sla: type === 'sla' ? tr.sla : undefined,
+              at: type === 'sla' ? tr.at : undefined,
             });
           }}
         >
@@ -142,9 +144,10 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
       {tr.type === 'event' && (
         <NameInput label={t('workflow.trigger.eventName')} table="sysevent_register" value={tr.event} onChange={(event) => set({ event: event || undefined })} />
       )}
+      {tr.type === 'sla' && <SlaFields value={tr} onChange={set} />}
       <label>
         {t('workflow.field.table')}
-        <input value={tr.table ?? ''} onChange={(e) => set({ table: e.target.value || undefined })} />
+        <input value={tr.table ?? ''} readOnly={tr.type === 'sla'} onChange={(e) => set({ table: e.target.value || undefined })} />
         {tr.type === 'scheduled' && <span className={styles.muted}>{t('workflow.trigger.scheduledTableHint')}</span>}
       </label>
       {tr.table && (
@@ -236,6 +239,7 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
         </>
       )}
       {tr.type === 'scheduled' && <span className={styles.muted}>{t('workflow.trigger.runAsHint')}</span>}
+      {tr.type === 'sla' && <span className={styles.muted}>{t('workflow.trigger.slaRunAsHint')}</span>}
       <h3>{t('workflow.variables')}</h3>
       {vars.map((v, i) => (
         <div key={i} className={styles.row}>
@@ -302,6 +306,66 @@ function TriggerSettings({ definition, onChange }: PanelProps) {
       )}
     </>
   );
+}
+
+/** SLA 정의와 기준점. 테이블은 정의의 테이블로 정해진다 (P-16 §7) */
+function SlaFields({ value, onChange }: { value: WorkflowTrigger; onChange: (change: Partial<WorkflowTrigger>) => void }) {
+  const query = useQuery({
+    queryKey: ['table', 'sys_sla', 'active=true', ['name', 'table_name', 'thresholds']],
+    queryFn: () =>
+      queryValues('sys_sla', { query: 'active=true^ORDERBYname', fields: ['name', 'table_name', 'thresholds'], limit: 200 }),
+    staleTime: 60_000,
+  });
+  const definitions = (query.data?.rows ?? []).map((r) => ({
+    name: String(r.name),
+    table: String(r.table_name),
+    points: checkpoints(r.thresholds),
+  }));
+  const chosen = definitions.find((d) => d.name === value.sla);
+  const points = chosen?.points ?? [];
+  return (
+    <>
+      <label>
+        {t('workflow.trigger.slaName')}
+        <select
+          value={value.sla ?? ''}
+          onChange={(e) => {
+            const d = definitions.find((x) => x.name === e.target.value);
+            onChange({ sla: d?.name, table: d?.table, at: d?.points.includes(value.at ?? 0) ? value.at : d ? 100 : undefined });
+          }}
+        >
+          <option value="" />
+          {definitions.map((d) => (
+            <option key={d.name} value={d.name}>
+              {d.name}
+            </option>
+          ))}
+          {value.sla && !chosen && <option value={value.sla}>{query.isPending ? value.sla : t('workflow.trigger.slaMissing', { name: value.sla })}</option>}
+        </select>
+      </label>
+      <label>
+        {t('workflow.trigger.slaAt')}
+        <select value={value.at ?? ''} onChange={(e) => onChange({ at: e.target.value ? Number(e.target.value) : undefined })}>
+          <option value="" />
+          {points.map((p) => (
+            <option key={p} value={p}>
+              {p >= 100 ? t('workflow.trigger.slaBreached', { percent: p }) : `${p}%`}
+            </option>
+          ))}
+          {value.at !== undefined && !points.includes(value.at) && <option value={value.at}>{`${value.at}%`}</option>}
+        </select>
+        <span className={styles.muted}>{t('workflow.trigger.slaHint')}</span>
+      </label>
+    </>
+  );
+}
+
+/** "50, 75" → [50, 75, 100]. 초과(100)는 정의에 없어도 있다 */
+function checkpoints(thresholds: unknown): number[] {
+  const given = list(typeof thresholds === 'string' ? thresholds : '')
+    .map(Number)
+    .filter((n) => n > 0);
+  return [...new Set([...given, 100])].sort((a, b) => a - b);
 }
 
 // ---------------------------------------------------------------- 단계

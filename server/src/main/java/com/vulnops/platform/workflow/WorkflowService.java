@@ -16,6 +16,7 @@ import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.script.ScriptConditions;
 import com.vulnops.platform.script.ScriptKind;
 import com.vulnops.platform.script.ScriptRunner;
+import com.vulnops.platform.sla.SlaCatalog;
 import com.vulnops.platform.workflow.Program.Trigger;
 import com.vulnops.platform.workflow.Program.Variable;
 import com.vulnops.platform.workflow.WorkflowCache.Published;
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -100,6 +102,7 @@ public class WorkflowService {
   private final ScriptConditions conditions;
   private final ObjectProvider<ScriptRunner> scriptRunner;
   private final ObjectProvider<WorkflowTestService> tests;
+  private final ObjectProvider<SlaCatalog> slas;
 
   WorkflowService(
       RecordService records,
@@ -109,7 +112,9 @@ public class WorkflowService {
       WorkflowRuns runs,
       ScriptConditions conditions,
       ObjectProvider<ScriptRunner> scriptRunner,
-      ObjectProvider<WorkflowTestService> tests) {
+      ObjectProvider<WorkflowTestService> tests,
+      ObjectProvider<SlaCatalog> slas) {
+    this.slas = slas;
     this.scriptRunner = scriptRunner;
     this.tests = tests;
     this.records = records;
@@ -437,14 +442,18 @@ public class WorkflowService {
             }
           }
           List<Problem> problems = new ArrayList<>(compile(ctx, definition).problems());
-          // 예약 트리거는 시작한 사람이 없다: 실행 사용자가 있어야 한다 (P-13 §4.2)
-          if (Program.SCHEDULED.equals(definition.path("trigger").path("type").asString(null))
+          // 예약·SLA 트리거는 시작한 사람이 없다: 실행 사용자가 있어야 한다 (P-13 §4.2)
+          String triggerType = definition.path("trigger").path("type").asString(null);
+          if ((Program.SCHEDULED.equals(triggerType) || Program.SLA.equals(triggerType))
               && wf.get("run_as") == null) {
             problems.add(
                 new Problem(
                     "trigger.type",
                     "RUN_AS_REQUIRED",
-                    Msg.of("server.workflow.invalid.scheduledRunAs")));
+                    Msg.of(
+                        Program.SLA.equals(triggerType)
+                            ? "server.workflow.invalid.slaRunAs"
+                            : "server.workflow.invalid.scheduledRunAs")));
           }
           if (!problems.isEmpty()) {
             throw invalid(problems);
@@ -817,7 +826,14 @@ public class WorkflowService {
         events,
         restMethods,
         subflows(ctx),
-        actions(ctx));
+        actions(ctx),
+        slas.getObject().checkpoints(ctx.tenant()).entrySet().stream()
+            .collect(
+                Collectors.toMap(
+                    Map.Entry::getKey,
+                    e ->
+                        new WorkflowCompiler.SlaInfo(
+                            e.getValue().table(), e.getValue().checkpoints()))));
   }
 
   /** 스크립트 스텝 구문 검사 (패키지로 들어온 정의도 게시 전에 같은 검사를 받는다) */

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jayway.jsonpath.JsonPath;
 import com.vulnops.AbstractIntegrationTest;
+import com.vulnops.common.MailRedirect;
 import com.vulnops.platform.job.Job;
 import com.vulnops.platform.job.JobHandler;
 import com.vulnops.platform.record.RecordContext;
@@ -677,6 +678,330 @@ class SlaTests extends AbstractIntegrationTest {
   }
 
   // ---------------------------------------------------------------- 도우미
+
+  // ---------------------------------------------------------------- 기준점 알림과 워크플로우 (M8.5c-1)
+
+  @Test
+  void thresholdMailGoesOnceToThePeopleOfTheDefinitionWhoCanReadTheRecord() {
+    ownerFields();
+    String assignee = person(true);
+    String member = person(true);
+    String outsider = person(false);
+    String manager = person(true);
+    String group = create("sys_user_group", Map.of("name", unique("grp"), "manager", manager));
+    create("sys_user_grmember", Map.of("user", member, "group", group));
+    create("sys_user_grmember", Map.of("user", outsider, "group", group));
+    String name = unique("sla");
+    String sla =
+        sla(
+            with(
+                Map.of("name", name, "duration_minutes", 100, "thresholds", "50,75"),
+                "assignee_field",
+                "owner",
+                "group_field",
+                "team",
+                "notify_assignee",
+                true,
+                "notify_group",
+                true));
+
+    // 담당자가 있으면 담당자에게만
+    String doc = create(table, Map.of("st", "new", "owner", assignee, "team", group));
+    String id = measured(doc);
+    reach(id, 50);
+    assertThat(mails(name)).containsExactly(assignee + " SLA 50% used:  " + name);
+    // 같은 기준점은 다시 보내지 않고, 75%와 100%를 한꺼번에 지나면 초과만 보낸다
+    reach(id, 60);
+    reach(id, 101);
+    assertThat(mails(name))
+        .containsExactly(assignee + " SLA 50% used:  " + name, assignee + " SLA overdue:  " + name);
+
+    // 담당자가 없으면 그룹 구성원 가운데 레코드를 읽을 수 있는 사람에게만. 설정은 진행 중인 측정에도 적용된다
+    String unassigned = create(table, Map.of("st", "new", "team", group));
+    String second = measured(unassigned);
+    sql("DELETE FROM sys_email WHERE subject LIKE '%" + name + "'");
+    assertStatus(
+        send("PATCH", "/api/v1/table/sys_sla/" + sla, Map.of("notify_manager", true), admin), 200);
+    reach(second, 50);
+    assertThat(mails(name))
+        .containsExactlyInAnyOrder(
+            member + " SLA 50% used:  " + name, manager + " SLA 50% used:  " + name);
+
+    // 메일을 만들기 전에 끝난 측정은 보내지 않는다
+    sql("DELETE FROM sys_email WHERE subject LIKE '%" + name + "'");
+    tick(second, 76);
+    patch(unassigned, Map.of("st", "done"));
+    runJobs();
+    runJobs(SlaNotifyJob.TYPE);
+    assertThat(mails(name)).isEmpty();
+  }
+
+  @Test
+  void recalculationAndLateCompletionDoNotNotifyAndUnsetDefinitionsSendNothing() {
+    ownerFields();
+    String assignee = person(true);
+    String name = unique("sla");
+    Map<String, Object> notify =
+        Map.of(
+            "name",
+            name,
+            "duration_minutes",
+            60,
+            "thresholds",
+            "50",
+            "assignee_field",
+            "owner",
+            "notify_assignee",
+            true);
+    sla(notify);
+    String doc = create(table, Map.of("st", "new", "owner", assignee));
+    String id = measured(doc);
+    shift(id, Duration.ofHours(3));
+    assertStatus(send("POST", "/api/v1/sla/record/" + id + "/recalculate", null, admin), 200);
+    assertThat(column(id, "reached")).isEqualTo("100");
+    String late = create(table, Map.of("st", "new", "owner", assignee));
+    shift(measured(late), Duration.ofHours(3));
+    patch(late, Map.of("st", "done"));
+    runJobs();
+    assertThat(count("sys_job WHERE type = 'sla.notify' AND name LIKE '%" + name + "%'")).isZero();
+
+    // 받을 사람을 정하지 않은 정의는 기록만 한다
+    String silent = unique("sla");
+    sla(Map.of("name", silent, "start_condition", "st=quiet", "duration_minutes", 100));
+    sql("UPDATE sys_sla SET active = false WHERE name = '" + name + "'");
+    String quiet = create(table, Map.of("st", "quiet"));
+    String quietId = measured(quiet);
+    reach(quietId, 101);
+    assertThat(column(quietId, "breached")).isEqualTo("true");
+    assertThat(count("sys_job WHERE type = 'sla.notify' AND name LIKE '%" + silent + "%'"))
+        .isZero();
+  }
+
+  @Test
+  void mailOfALiveTestGoesToTheTester() {
+    ownerFields();
+    String assignee = person(true);
+    String tester = person(true);
+    String name = unique("sla");
+    sla(
+        Map.of(
+            "name",
+            name,
+            "duration_minutes",
+            100,
+            "assignee_field",
+            "owner",
+            "notify_assignee",
+            true));
+    String[] id = new String[1];
+    MailRedirect.run(
+        UUID.fromString(tester),
+        () -> id[0] = measured(create(table, Map.of("st", "new", "owner", assignee))));
+    tick(id[0], 101);
+    // 측정에서 이어진 작업은 시험하는 사람을 이어받는다
+    assertThat(
+            text(
+                "SELECT mail_to::text FROM sys_job WHERE type = 'sla.timer' AND payload::text LIKE '%"
+                    + id[0]
+                    + "%' ORDER BY sequence LIMIT 1"))
+        .isEqualTo(tester);
+    MailRedirect.run(UUID.fromString(tester), () -> runJobs(SlaNotifyJob.TYPE));
+    assertThat(mails(name)).hasSize(1);
+    assertThat(mails(name).getFirst()).startsWith(tester + " [Live test to ");
+  }
+
+  @Test
+  void notificationFieldsAreChecked() {
+    ownerFields();
+    for (Map<String, Object> wrong :
+        List.<Map<String, Object>>of(
+            Map.of("notify_assignee", true),
+            Map.of("notify_manager", true),
+            Map.of("assignee_field", "st"),
+            Map.of("assignee_field", "team"),
+            Map.of("group_field", "nope"))) {
+      MvcTestResult r =
+          send(
+              "POST",
+              "/api/v1/table/sys_sla",
+              definition(with(wrong, "duration_minutes", 60)),
+              admin);
+      assertStatus(r, 400);
+      assertThat(body(r)).containsPattern("assignee_field|group_field");
+    }
+  }
+
+  @Test
+  void slaTriggerStartsTheWorkflowOfTheHighestThresholdOnce() {
+    String name = unique("sla");
+    sla(Map.of("name", name, "duration_minutes", 100, "thresholds", "50,75"));
+    String runAs = person(false);
+    String half = workflow(name, 50, "", runAs);
+    String threeQuarters = workflow(name, 75, "", runAs);
+    String breached = workflow(name, 100, "", runAs);
+    String other = workflow(name, 100, "st=other", runAs);
+
+    String doc = create(table, Map.of("st", "new"));
+    String id = measured(doc);
+    reach(id, 50);
+    reach(id, 60);
+    assertThat(runs(half)).isEqualTo(1);
+    String context =
+        text("SELECT context::text FROM sys_workflow_run WHERE workflow='" + half + "'");
+    assertThat((String) JsonPath.read(context, "$.trigger.sla.name")).isEqualTo(name);
+    assertThat((Integer) JsonPath.read(context, "$.trigger.sla.percent")).isEqualTo(50);
+    assertThat((Boolean) JsonPath.read(context, "$.trigger.sla.breached")).isFalse();
+    assertThat((String) JsonPath.read(context, "$.run.document")).isEqualTo(doc);
+    assertThat(text("SELECT run_as::text FROM sys_workflow_run WHERE workflow='" + half + "'"))
+        .isEqualTo(runAs);
+
+    // 75%와 100%를 한꺼번에 지났다: 높은 것만. 조건에 맞지 않는 워크플로우는 시작하지 않는다
+    reach(id, 101);
+    assertThat(runs(threeQuarters)).isZero();
+    assertThat(runs(breached)).isEqualTo(1);
+    assertThat(runs(other)).isZero();
+    assertThat(runs(half)).isEqualTo(1);
+  }
+
+  @Test
+  void slaTriggerIsCheckedBeforePublishingAndCanBeSimulated() {
+    String name = unique("sla");
+    sla(Map.of("name", name, "duration_minutes", 100, "thresholds", "50"));
+    String wf = create("sys_workflow", Map.of("name", unique("wf"), "table_name", table));
+    assertThat(body(publish(wf, trigger(name, 60, table, ""))))
+        .contains("trigger.at")
+        .contains("trigger.type")
+        .contains("needs a Run as user");
+    assertThat(body(publish(wf, trigger("missing", 100, table, "")))).contains("trigger.sla");
+    assertThat(body(publish(wf, trigger(name, 100, "sys_user", "")))).contains("trigger.table");
+
+    String doc = create(table, Map.of("st", "new"));
+    MvcTestResult sim =
+        send(
+            "POST",
+            "/api/v1/workflow/" + wf + "/simulate",
+            Map.of("definition", JSON.readTree(trigger(name, 100, table, "")), "sys_id", doc),
+            admin);
+    assertStatus(sim, 200);
+    assertThat(body(sim)).contains("reached " + name + " 100 true");
+  }
+
+  private void ownerFields() {
+    for (Map.Entry<String, String> e :
+        Map.of("owner", "sys_user", "team", "sys_user_group").entrySet()) {
+      create(
+          "sys_dictionary",
+          Map.of(
+              "name",
+              table,
+              "element",
+              e.getKey(),
+              "column_label",
+              e.getKey(),
+              "internal_type",
+              "reference",
+              "reference",
+              e.getValue()));
+    }
+  }
+
+  /** 메일을 받을 수 있는 사용자. 새 테이블은 admin만 읽는다 */
+  private String person(boolean reader) {
+    String name = unique("person");
+    String id =
+        create(
+            "sys_user",
+            Map.of(
+                "user_name",
+                name,
+                "name",
+                name,
+                "email",
+                name + "@example.com",
+                "password_hash",
+                PASSWORD));
+    if (reader) {
+      create(
+          "sys_user_has_role",
+          Map.of(
+              "user",
+              id,
+              "role",
+              one("SELECT sys_id::text FROM sys_user_role WHERE name='admin'")));
+    }
+    return id;
+  }
+
+  private String measured(String doc) {
+    runJobs();
+    return one("SELECT sys_id::text FROM sys_sla_record WHERE document='" + doc + "'");
+  }
+
+  /** 시작하고 {@code minutes}분 뒤의 기준점 작업 */
+  private void tick(String id, int minutes) {
+    engine.timer(
+        TENANT,
+        UUID.fromString(id),
+        revision(id),
+        instant(id, "started_at").plus(minutes, ChronoUnit.MINUTES));
+  }
+
+  private void reach(String id, int minutes) {
+    tick(id, minutes);
+    runJobs(SlaNotifyJob.TYPE);
+    runJobs("workflow.sla");
+  }
+
+  /** "받는 사람 제목" */
+  private List<String> mails(String sla) {
+    return tenantJdbc.inTenant(
+        TENANT,
+        j ->
+            j.sql(
+                    "SELECT recipient::text || ' ' || subject FROM sys_email WHERE subject LIKE ?"
+                        + " ORDER BY sys_created_on, sys_id")
+                .param("%" + sla)
+                .query(String.class)
+                .list());
+  }
+
+  private long count(String from) {
+    return Long.parseLong(text("SELECT count(*)::text FROM " + from));
+  }
+
+  private long runs(String workflow) {
+    return count("sys_workflow_run WHERE workflow='" + workflow + "'");
+  }
+
+  private static String trigger(String sla, int at, String table, String condition) {
+    return """
+    {"trigger": {"type": "sla", "sla": "%s", "at": %d, "table": "%s", "condition": "%s"},
+     "stages": [{"id": "s", "label": "S", "steps": [
+       {"id": "say", "type": "action", "action": "log", "inputs": {"message":
+        "reached {{trigger.sla.name}} {{trigger.sla.percent}} {{trigger.sla.breached}}"}}]}]}
+    """
+        .formatted(sla, at, table, condition);
+  }
+
+  private String workflow(String sla, int at, String condition, String runAs) {
+    String wf =
+        create("sys_workflow", Map.of("name", unique("wf"), "table_name", table, "run_as", runAs));
+    assertStatus(publish(wf, trigger(sla, at, table, condition)), 201);
+    return wf;
+  }
+
+  private MvcTestResult publish(String wf, String definition) {
+    MvcTestResult d = send("GET", "/api/v1/workflow/" + wf + "/draft", null, admin);
+    int mod = JsonPath.read(body(d), "$.result.mod_count");
+    assertStatus(
+        send(
+            "PUT",
+            "/api/v1/workflow/" + wf + "/draft",
+            Map.of("definition", JSON.readTree(definition), "mod_count", mod),
+            admin),
+        200);
+    return send("POST", "/api/v1/workflow/" + wf + "/publish", Map.of("notes", "v1"), admin);
+  }
 
   private static Map<String, Object> with(Map<String, Object> base, Object... pairs) {
     Map<String, Object> out = new HashMap<>(base);
