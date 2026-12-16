@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.29.0",
+    "version" : "1.30.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:85bc09729ff5138578ba4b5f415eee5274477fa229d7a196c53aa97fa2b1e842"
+    "createdOn" : "2026-12-16T00:00:00Z",
+    "checksum" : "sha256:72ab281093b4eb6cb25a1da0b509b0f3de25ff4cfab8ca3d71b0e173ef17a444"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -4835,6 +4835,300 @@
       "value" : "failed",
       "label" : "실패",
       "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3c6f-7d3c-a905-afd940b8dc4b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3c72-7407-ba55-bd7e5a4278be",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3ca4-7f3d-bb43-b087d9283a27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3ca7-7234-86f2-f0306bc00814",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3cdd-7900-b851-a31d7cf784c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3ce0-7525-8cad-e9472c565019",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d0e-7b0f-bca0-d6097b992430",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d10-7010-aad2-74bbec92af9c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d68-72b2-bcdd-ccedf5f5537b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d6a-779d-8c2b-6ed36ebbc8a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d6d-7feb-bf57-501850845e27",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "kind",
+      "value" : "response",
+      "label" : "응답",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d70-7d95-9e43-9b1424c27a87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "kind",
+      "value" : "resolution",
+      "label" : "해결",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d73-7fd7-a372-7517bc12357b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "kind",
+      "value" : "other",
+      "label" : "기타",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d76-7bc6-a140-d4b16bea8a3f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "on_start_unmatched",
+      "value" : "cancel",
+      "label" : "측정 취소",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d79-7efe-8b9f-190293748eb7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "on_start_unmatched",
+      "value" : "continue",
+      "label" : "계속",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d7c-7099-bf88-5cb51a0fe191",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "target_type",
+      "value" : "duration",
+      "label" : "목표 시간",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3d7f-79b5-b0c4-183201d030c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "target_type",
+      "value" : "field",
+      "label" : "날짜 필드",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3dcf-7e4b-80a1-c316880e5bd2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "state",
+      "value" : "running",
+      "label" : "진행 중",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3dd2-78cb-b0e3-51cf9f88ff22",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "state",
+      "value" : "paused",
+      "label" : "일시정지",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3dd5-7bb2-8b29-8c85546fb1a0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "state",
+      "value" : "completed",
+      "label" : "완료",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a27c70-3dd8-711b-9562-6fc9b06554d4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "state",
+      "value" : "cancelled",
+      "label" : "취소됨",
+      "sequence" : 40,
       "language" : "ko",
       "inactive" : false
     }
@@ -13560,6 +13854,567 @@
       "element" : "mail_to",
       "language" : "ko",
       "label" : "메일 수신자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c65-7f71-9be5-9ae393d2bae9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "",
+      "language" : "ko",
+      "label" : "업무 시간표"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c66-74ed-80df-295b05785258",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c68-701b-9c05-f7d1d3943a17",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c69-7df1-a936-650ad1a71951",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "time_zone",
+      "language" : "ko",
+      "label" : "시간대"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c6b-7b02-bcad-8557a6e4b02d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "element" : "hours",
+      "language" : "ko",
+      "label" : "업무 시간"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c9c-7d9f-88c4-d89463f918c7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "element" : "",
+      "language" : "ko",
+      "label" : "휴일 달력"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c9e-7841-b123-c32b2301a388",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3c9f-7d77-b1ac-87e94a1efff3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd1-77be-822f-b75bc9f43497",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "",
+      "language" : "ko",
+      "label" : "휴일"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd3-71e4-b8d5-110128869fab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "calendar",
+      "language" : "ko",
+      "label" : "휴일 달력"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd4-7b07-8802-0f29c6872cc6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd6-7463-8296-15fd97c6dbe8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "start_date",
+      "language" : "ko",
+      "label" : "시작일"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd7-7499-a931-34f1ae31f6ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "end_date",
+      "language" : "ko",
+      "label" : "종료일"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3cd9-7fa8-9809-42192a94999d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "element" : "repeat_yearly",
+      "language" : "ko",
+      "label" : "매년 반복"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d06-7cfc-99fe-b1deb1427ac7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "element" : "",
+      "language" : "ko",
+      "label" : "업무 시간표의 휴일 달력"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d08-7b4e-a9b5-e7540e3dc835",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "element" : "work_calendar",
+      "language" : "ko",
+      "label" : "업무 시간표"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d09-7107-a16e-a6be73410e7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "element" : "holiday_calendar",
+      "language" : "ko",
+      "label" : "휴일 달력"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d4c-74a6-870d-75985f26ce04",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "",
+      "language" : "ko",
+      "label" : "SLA 정의"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d4d-7447-a61d-0652426e2943",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d4f-7414-8b62-e989095ee0ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d50-7c08-b109-42cd0186a83d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "table_name",
+      "language" : "ko",
+      "label" : "테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d52-7162-8c25-88300656e0ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "사용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d53-76c8-8cde-8df7380fc42b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d55-7d67-adab-0aaa8397b9c0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "kind",
+      "language" : "ko",
+      "label" : "구분"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d56-77f7-8754-99ad3941af8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "start_condition",
+      "language" : "ko",
+      "label" : "시작 조건"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d57-7318-9c28-7d735c1f85bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "pause_condition",
+      "language" : "ko",
+      "label" : "일시정지 조건"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d59-7cd0-a30a-11e612b0b607",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "stop_condition",
+      "language" : "ko",
+      "label" : "완료 조건"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d5a-775d-ba23-a9401d0b5c72",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "on_start_unmatched",
+      "language" : "ko",
+      "label" : "시작 조건에서 벗어나면"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d5b-71af-b0c5-7bbac233f82d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "start_field",
+      "language" : "ko",
+      "label" : "시작 시각 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d5d-7eb6-8038-39944fdd0558",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "target_type",
+      "language" : "ko",
+      "label" : "목표 방식"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d5f-78af-babd-0ea9c6a2b753",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "duration_minutes",
+      "language" : "ko",
+      "label" : "목표 시간(분)"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d60-7dac-8d80-bb684a1fb28b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "target_field",
+      "language" : "ko",
+      "label" : "기한 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d62-76b5-aa8d-afaf6be74008",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "calendar",
+      "language" : "ko",
+      "label" : "업무 시간표"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3d63-738f-a86a-4ac1035bdf9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "element" : "thresholds",
+      "language" : "ko",
+      "label" : "기준점(%)"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3db4-73f1-ba4e-2c8f93eb9637",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "",
+      "language" : "ko",
+      "label" : "SLA 측정 기록"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3db6-70e8-8096-c3e2e0b60c16",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "sla",
+      "language" : "ko",
+      "label" : "SLA"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3db7-71c2-a3c3-15c357b24e74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "table_name",
+      "language" : "ko",
+      "label" : "테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3db9-75da-98af-81db7c15f298",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "document",
+      "language" : "ko",
+      "label" : "레코드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dba-7fb6-b35e-6c6e7a1cb7b5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "state",
+      "language" : "ko",
+      "label" : "상태"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dbb-7d79-8a29-c4943ab00cca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "breached",
+      "language" : "ko",
+      "label" : "초과"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dbd-7178-baf3-47955e025a0d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "started_at",
+      "language" : "ko",
+      "label" : "시작"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dbe-7449-a7d3-818a13ecc2a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "target_at",
+      "language" : "ko",
+      "label" : "기한"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dbf-7c4e-b186-8647c3a0e516",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "paused_at",
+      "language" : "ko",
+      "label" : "일시정지"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc1-7278-bdd5-9e53a14a65eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "pauses",
+      "language" : "ko",
+      "label" : "정지 구간"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc2-7004-bcf9-2b6ab18dc5d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "paused_seconds",
+      "language" : "ko",
+      "label" : "정지 시간(초)"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc4-75e9-bf05-a1c12d7bf1ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "reached",
+      "language" : "ko",
+      "label" : "지난 기준점(%)"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc5-7a51-980d-606b8ee0e620",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "reached_at",
+      "language" : "ko",
+      "label" : "기준점 도달 시각"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc7-7791-81d3-e6fe7a323f0b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "ended_at",
+      "language" : "ko",
+      "label" : "종료"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dc9-7206-99bd-816da763cc41",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "elapsed_seconds",
+      "language" : "ko",
+      "label" : "경과 시간(초)"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dca-7322-b6a8-7ec2302cbe1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "definition",
+      "language" : "ko",
+      "label" : "시작할 때의 정의"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a27c70-3dcc-790e-91b8-b8265bd5ef49",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "element" : "revision",
+      "language" : "ko",
+      "label" : "개정"
     }
   }, {
     "table" : "sys_language",
@@ -31611,6 +32466,176 @@
       "key" : "workflow.liveTest.by",
       "language" : "ko",
       "message" : "{name}이(가) 실행했습니다. 메일은 이 사람에게만 보냈습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3ddf-7145-8893-21783fd083d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarHours",
+      "language" : "ko",
+      "message" : "업무 시간은 요일별 시작·종료 시각으로 입력합니다. 예: \"mon\": [[\"09:00\", \"18:00\"]]"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de0-768d-b8a1-085c704efa6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarOverlap",
+      "language" : "ko",
+      "message" : "{0}의 업무 시간이 겹치거나 종료가 시작보다 빠릅니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de2-7832-a3e4-744ea9ff7dbe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarEmpty",
+      "language" : "ko",
+      "message" : "업무 시간을 하나 이상 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de3-7aaa-a7e6-acb22a73134a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.timeZone",
+      "language" : "ko",
+      "message" : "시간대 {0}이(가) 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de5-7a86-9c17-c9328177ccce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.calendarInUse",
+      "language" : "ko",
+      "message" : "SLA 정의에서 쓰고 있는 업무 시간표입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de6-7b16-8082-d58d327377a6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.holidayCalendarInUse",
+      "language" : "ko",
+      "message" : "업무 시간표에서 쓰고 있는 휴일 달력입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de8-7fb9-b54f-0ca9042865c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.holidayRange",
+      "language" : "ko",
+      "message" : "종료일은 시작일과 같거나 뒤여야 하고 {0}일 이내여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3de9-7a3f-b030-3c1b3df613d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.table",
+      "language" : "ko",
+      "message" : "SLA는 업무 테이블만 측정할 수 있습니다. {0}은(는) 쓸 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3deb-7c5f-a8d7-fe5e08b80238",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.condition",
+      "language" : "ko",
+      "message" : "조건을 확인하세요: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3dec-7fa3-b6ff-a91e9746f2ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.dateField",
+      "language" : "ko",
+      "message" : "{0}은(는) 이 테이블의 날짜·시간 필드가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3dee-7515-b7bf-0336ebceb0b6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.duration",
+      "language" : "ko",
+      "message" : "목표 시간은 1~{0}분으로 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3def-7729-8a8c-76d11a65456d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.thresholds",
+      "language" : "ko",
+      "message" : "기준점은 1~200 사이의 비율을 쉼표로 구분해 10개까지 입력하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3df1-7f03-a003-fc4334f9311d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.unreachable",
+      "language" : "ko",
+      "message" : "이 업무 시간표로는 목표 시간에 도달할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3df2-7263-b4e6-7fe0b93f79a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.inUse",
+      "language" : "ko",
+      "message" : "측정 기록이 있는 SLA 정의입니다. 삭제하지 말고 사용을 끄세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3df4-75a6-857d-b94a446fb2b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.notOpen",
+      "language" : "ko",
+      "message" : "이미 끝난 측정입니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3df5-709a-8dc6-be63dbfcd3e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.noTarget",
+      "language" : "ko",
+      "message" : "레코드의 기한 필드가 비어 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a27c70-3df6-7660-aaa6-8bc44e9456c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.sla.startRequired",
+      "language" : "ko",
+      "message" : "시작 시각을 입력하세요"
     }
   } ]
 }

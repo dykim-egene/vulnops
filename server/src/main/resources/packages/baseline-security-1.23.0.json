@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.22.0",
+    "version" : "1.23.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-10T00:00:00Z",
-    "checksum" : "sha256:675c38487f0b4af70b664163cef848a7abb797222aa00109bc97f67f94bca231"
+    "createdOn" : "2026-12-16T00:00:00Z",
+    "checksum" : "sha256:abace5d70e6fe625ade0fbbfcfb087a74a85c96ed4f09337f3b214f3291f248a"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -3804,6 +3804,486 @@
       "description" : "Saved workflow tests: workflow_admin writes and runs them (P-13 §10, §13)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c74-715d-99b0-640e040b9bac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c77-7a2b-b7d2-f36657f1003c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c7a-771a-8f59-b29f5b530677",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c7d-734a-811a-5030c57ad345",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c80-7062-bb05-94aaa69424dd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3c83-7aba-9b12-5014204a568b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ca9-7da5-9b58-b7bafc1b2abc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cac-713d-bc49-1d6e72a308db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3caf-79b1-95f4-f197f57c99ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cb2-7c1d-9325-dd7f8d85421d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cb5-712f-9246-7df0b52785bf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cb8-7aa1-83ba-c2f24163f806",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday_calendar.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ce1-79f3-b401-ab412db559dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ce4-7d34-afff-33ae1de319a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ce7-73a8-9afb-847121189ee4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cea-7e85-b05d-4e7ec0f7338b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ced-7234-95dd-c5f7154ce48f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3cf1-71e1-9828-ef665981c7cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_holiday.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d12-70d2-9bc8-74759374de29",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d14-79e0-bd95-2df7a1b15d57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d17-7e06-9a80-836aada603df",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d19-726b-85a6-df7f422deace",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d1f-78e5-9e0f-2dcb16b1cc63",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d21-7e6d-baa6-d7b32f15c136",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_work_calendar_holidays.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d80-7de1-8cac-38df4c35833a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d83-7505-83fb-3144ac3facc1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d86-7ad4-9054-85ee349a572f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d89-7407-992f-c695166c43c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d8c-7ddd-88b2-9ef88de9f9bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3d8f-71ac-a830-93561572d2ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla.*",
+      "type" : "field",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA and calendars: admin (P-16 §10)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3dd9-7c9f-88de-aabf583647a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA records: admin reads; others use the SLA API (P-16 §5)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a27c70-3ddc-7fde-a368-ff4ccc749126",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_sla_record.*",
+      "type" : "field",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "SLA records: admin reads; others use the SLA API (P-16 §5)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -6466,6 +6946,294 @@
     "payload" : {
       "acl" : "01a277a2-247e-7cbd-bef7-ed5cc94ba6be",
       "role" : "01a25da0-46f6-7e6b-81eb-b4cd606ca57e"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c75-731e-93bd-bab43ae6f3c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c74-715d-99b0-640e040b9bac",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c78-7b0f-a879-9e01360d1798",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c77-7a2b-b7d2-f36657f1003c",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c7b-7e36-8344-efd87776d0ac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c7a-771a-8f59-b29f5b530677",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c7e-7334-88c6-6bd1e254fc08",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c7d-734a-811a-5030c57ad345",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c81-719d-a237-918cba186dd7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c80-7062-bb05-94aaa69424dd",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3c84-7e83-8da6-ebd1056b89b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3c83-7aba-9b12-5014204a568b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3caa-7f66-b711-5d7f3ebc5202",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ca9-7da5-9b58-b7bafc1b2abc",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cad-73a1-8e26-1d56fa9beaf7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cac-713d-bc49-1d6e72a308db",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cb0-7cfd-959e-c20fc1404468",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3caf-79b1-95f4-f197f57c99ff",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cb3-7b98-b56d-12903e4df15d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cb2-7c1d-9325-dd7f8d85421d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cb6-76c9-bdf2-dd5eb6829c7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cb5-712f-9246-7df0b52785bf",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cb9-7b20-ad09-1c6b559e9883",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cb8-7aa1-83ba-c2f24163f806",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ce3-7e5e-bf25-23d67ea00c8a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ce1-79f3-b401-ab412db559dc",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ce5-74a5-9624-a0c908f37918",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ce4-7d34-afff-33ae1de319a8",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ce8-7681-a552-9964f66b47f8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ce7-73a8-9afb-847121189ee4",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ceb-7c43-9066-8b4f58b64fef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cea-7e85-b05d-4e7ec0f7338b",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cef-7909-b5ad-ff176ad29064",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ced-7234-95dd-c5f7154ce48f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3cf2-7521-81f3-18482da26a01",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3cf1-71e1-9828-ef665981c7cd",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d13-7030-aa32-347bd8c07563",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d12-70d2-9bc8-74759374de29",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d16-7477-8d76-c97ae641e1c6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d14-79e0-bd95-2df7a1b15d57",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d18-7555-a2c3-0a59cabb2940",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d17-7e06-9a80-836aada603df",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d1b-75c6-a72a-cc974702f2de",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d19-726b-85a6-df7f422deace",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d20-7e4c-a8b7-6882f233e5bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d1f-78e5-9e0f-2dcb16b1cc63",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d23-7c98-ba1f-bd62271b7fb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d21-7e6d-baa6-d7b32f15c136",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d82-7357-969a-1485b68104b7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d80-7de1-8cac-38df4c35833a",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d85-7f57-a10c-c14e30a30b4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d83-7505-83fb-3144ac3facc1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d88-70e5-9341-d01400c970a4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d86-7ad4-9054-85ee349a572f",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d8b-7a14-b17a-24deb9a0e87e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d89-7407-992f-c695166c43c1",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d8e-7132-8a21-cd5b4270b99d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d8c-7ddd-88b2-9ef88de9f9bc",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3d91-7e9e-8bc9-b8ccc9e86eab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3d8f-71ac-a830-93561572d2ac",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ddb-7e03-af2a-0b6695621d63",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3dd9-7c9f-88de-aabf583647a9",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a27c70-3ddd-73ff-88a2-89688a371a09",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a27c70-3ddc-7fde-a368-ff4ccc749126",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {
     "table" : "sys_user_role",
