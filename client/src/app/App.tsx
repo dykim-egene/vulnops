@@ -13,6 +13,7 @@ import { DocumentPage } from '../platform/approval/DocumentPage';
 import { InboxPage } from '../platform/approval/InboxPage';
 import { FormDesignerPage } from '../platform/designer/FormDesigner';
 import { AppShell } from './shell/AppShell';
+import { UiPageView } from '../platform/page/UiPageView';
 import { WorkflowDesignerPage } from '../platform/workflow/WorkflowDesignerPage';
 import { WorkflowListPage } from '../platform/workflow/WorkflowListPage';
 import { TasksPage } from '../platform/workflow/TasksPage';
@@ -22,7 +23,7 @@ import { RunDetailPage } from '../platform/workflow/RunDetailPage';
 import { RunListPage } from '../platform/workflow/RunListPage';
 
 /**
- * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼.
+ * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼, `/p/{page_id}`는 UI 페이지 (P-20).
  * `/login`만 공개, 나머지는 로그인 필요 (P-04 §6).
  */
 export function App() {
@@ -57,6 +58,7 @@ export function App() {
           <Route path=":table/:sysId" element={<FormPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        <Route path="p/:pageId" element={<UiPageView />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
         </Route>

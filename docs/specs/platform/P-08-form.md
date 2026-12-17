@@ -43,7 +43,7 @@
 |---|---|---|
 | `dependent` | 같은 테이블의 필드 이름 | conditions·field_name 위젯이 대상 테이블을 이 필드 값에서 얻는다. 값이 `table.field` 형식이면 `.` 앞부분 (ACL `name`) |
 | `widget` | `table_name` / `field_name` | string 필드를 테이블 선택·필드 선택 위젯으로 렌더링 |
-| `script_api` | `server` / `client` | script 필드의 Monaco 자동완성 정의(`.d.ts`) 선택. 기본 `server` |
+| `script_api` | `server` / `client` / `rest` / `event` / `page` | script 필드의 Monaco 자동완성 정의(`.d.ts`) 선택. 기본 `server` |
 | `language` | `html` / `css` / `javascript` | script 필드의 내용 종류와 편집기 언어. 기본 `javascript`, `html`·`css`는 구문 검사를 하지 않는다 (P-20 §2) |
 
 - baseline 패키지에서 코어 메타데이터 필드에 attributes를 지정한다 (예: `sys_script.collection` → `widget=table_name`, `sys_script.condition` → `dependent=collection`, `sys_client_script.script` → `script_api=client`). **테이블 이름으로 분기하는 클라이언트 코드 금지** (client/CLAUDE.md) — 화면 동작은 이 속성으로만 결정한다.
@@ -116,7 +116,7 @@
 | reference | 자동완성 입력 + 대상 레코드 열기 링크 | 대상 테이블 표시 필드 `LIKE` 검색 10건(250ms 디바운스), 대상 read ACL 적용. 표시값은 `display_value=all` |
 | glide_date_time / glide_date | 날짜(시간) 입력 + 달력 | 사용자 TZ(`/auth/me` time_zone → `vulnops.sys.default_time_zone`)와 테넌트 형식(P-19 §4.1)으로 표시, UTC로 저장 |
 | conditions | 조건 빌더 (P-09 §7.4와 같은 컴포넌트) | 대상 테이블은 `attributes.dependent` 필드 값. 미지정이면 원문 입력 |
-| script | Monaco (M5.2, 그 전엔 고정폭 textarea) | `attributes.script_api`로 `.d.ts` 선택. 지연 로드 |
+| script | Monaco (M5.2, 그 전엔 고정폭 textarea) | `attributes.script_api`로 `.d.ts`, `attributes.language`로 html·css 편집 선택 (P-20). 지연 로드 |
 | json | Monaco JSON 모드 (M5.2) | 저장 전 파싱 검사 |
 | html | 읽기: DOMPurify sanitize 후 표시 / 편집: Tiptap 리치 텍스트 편집기 (M7.1a, §6.5. 그 전엔 textarea) | 지연 로드. 서버는 저장 시 sanitize |
 | url / email | 입력 + 형식 검사 | url 링크는 http/https만 |

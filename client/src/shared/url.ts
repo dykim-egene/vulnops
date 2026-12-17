@@ -1,13 +1,13 @@
 /** 셸 화면 경로 규칙 (P-09 §2.3, §3). */
-export const APP_PREFIX = '/app/';
+const INTERNAL_PREFIXES = ['/app/', '/p/'] as const;
 export const DEFAULT_HOME = '/app/home';
 
 export type SafeLink = { kind: 'internal'; to: string } | { kind: 'external'; href: string };
 
-/** `/app/`으로 시작하는 셸 내부 경로인지. `//`·역슬래시·공백·제어문자가 있으면 거부한다 (서버 `UserDataWriteHook`과 같은 규칙). */
+/** `/app/`이나 `/p/`(UI 페이지)로 시작하는 내부 경로인지. `//`·역슬래시·공백·제어문자가 있으면 거부한다 (서버 `UserDataWriteHook`과 같은 규칙). */
 export function isAppPath(url: string): boolean {
   // eslint-disable-next-line no-control-regex
-  return url.startsWith(APP_PREFIX) && !url.includes('//') && !/[\\\s\u0000-\u001f\u007f]/.test(url);
+  return INTERNAL_PREFIXES.some((prefix) => url.startsWith(prefix)) && !url.includes('//') && !/[\\\s\u0000-\u001f\u007f]/.test(url);
 }
 
 /**
@@ -49,6 +49,7 @@ export const appPaths = {
   list: (table: string, query = '', view = '') => withParams(`/app/${table}/list`, { query, view }),
   newRecord: (table: string, view = '') => withParams(`/app/${table}/new`, { view }),
   record: (table: string, sysId: string, view = '') => withParams(`/app/${table}/${sysId}`, { view }),
+  uiPage: (pageId: string) => `/p/${encodeURIComponent(pageId)}`,
   search: (q: string) => withParams('/app/search', { q }),
   /** 폼 디자이너 (P-08 §10). default 뷰는 생략 */
   designer: (table: string, view = '') => withParams('/app/form-designer', { table, view: view === 'default' ? '' : view }),

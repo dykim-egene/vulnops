@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.37.0",
+    "version" : "1.38.0",
     "type" : "baseline",
     "dependsOn" : [ ],
-    "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:4e5c1e667f2ae815930837699a13b1b23e379ba7bc278d03e358eccb529000a2"
+    "createdOn" : "2026-12-17T00:00:00Z",
+    "checksum" : "sha256:8c142d59ff4f7a33655d91db161abb501cf14e1b24ab596efcdb4d172d54f463"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -37786,7 +37786,7 @@
       "display" : false,
       "default_value" : null,
       "active" : true,
-      "attributes" : "language=javascript"
+      "attributes" : "language=javascript,script_api=page"
     }
   }, {
     "table" : "sys_dictionary",

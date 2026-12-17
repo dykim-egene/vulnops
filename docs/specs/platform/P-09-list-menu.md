@@ -54,6 +54,7 @@
 | `/app/{table}/new?view=` | 자리표시자(테이블명 표시) | 새 레코드 폼 (P-08, M5) |
 | `/app/{table}/{sysId}?view=` | 자리표시자(테이블명·sysId 표시) | 범용 폼 (P-08, M5) |
 | `/app/search?q=` | 자리표시자 | 전역 검색 |
+| `/p/{page_id}?이름=값` | - | UI 페이지 (P-20). `show_shell=false`면 셸 없이 표시 |
 | 그 밖의 `/app/*` | 셸 안의 "페이지를 찾을 수 없음" | 동일 |
 
 - 경로 규칙: 한 단계(`/app/home`, `/app/search`)는 셸 고정 페이지, 두 단계 이상은 `/app/{table}/…`. 따라서 테이블 이름과 고정 페이지가 겹치지 않는다. `list`·`new`는 예약어이고 레코드는 UUID `sysId`로만 연다.
@@ -63,7 +64,7 @@
 
 ### 2.4 홈 페이지 결정
 우선순위: 사용자 설정 `sys_user_preference(name='vulnops.ui.home_page')` → 시스템 속성 `vulnops.ui.home_page` → 기본값 `/app/home`.
-- 값은 `/app/`로 시작하는 내부 경로만 허용. 그 외 값은 무시하고 기본값 사용.
+- 값은 `/app/`·`/p/`(UI 페이지, P-20)로 시작하는 내부 경로만 허용. 그 외 값은 무시하고 기본값 사용.
 - M1.5에서는 fixture 설정을 쓰고, M5에서 Table API로 읽는다. 시스템 속성 레코드는 M5에서 baseline-system 패키지에 추가한다.
 
 ## 3. 메뉴 데이터 모델 (테이블 생성·관리 화면은 M5)
@@ -101,7 +102,7 @@
 | LIST | `/app/{name}/list?query={filter}&view={view_name}` |
 | NEW | `/app/{name}/new?view={view_name}` |
 | HOMEPAGE | `/app/home` |
-| URL | `query`. `/app/`로 시작하면 셸 안에서 이동, `https://`·`http://`면 새 탭(`rel="noopener noreferrer"`). 그 외 스킴(`javascript:` 등)은 렌더링하지 않음 |
+| URL | `query`. `/app/`·`/p/`로 시작하면 셸 안에서 이동, `https://`·`http://`면 새 탭(`rel="noopener noreferrer"`). 그 외 스킴(`javascript:` 등)은 렌더링하지 않음 |
 | SEPARATOR | 이동 없음 (소제목) |
 
 ### 표시 규칙 (서버에서 적용, M5)
@@ -132,7 +133,7 @@
   }
 }
 ```
-- `url`·`target`은 서버가 link_type 규칙으로 계산한다. 클라이언트도 같은 규칙으로 `url`을 다시 검증하고(`/app/` 또는 http/https만), 아니면 렌더링하지 않는다.
+- `url`·`target`은 서버가 link_type 규칙으로 계산한다. 클라이언트도 같은 규칙으로 `url`을 다시 검증하고(`/app/`·`/p/` 또는 http/https만), 아니면 렌더링하지 않는다.
 - 즐겨찾기·히스토리·사용자 설정은 Table API(`sys_ui_bookmark`, `sys_ui_navigator_history`, `sys_user_preference`)를 쓴다.
 - **M1.5**: 위 `result`와 같은 형태의 fixture를 `client/src/api/navigation.ts`가 반환한다. 사용자·홈 설정도 fixture. M5에서 이 파일만 HTTP 호출로 바꾼다.
 

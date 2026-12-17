@@ -11,14 +11,17 @@ const POSITION = /^line (\d+), column (\d+): (.*)$/s;
 
 type Editor = ReturnType<Monaco['editor']['create']>;
 
+const SCRIPT_APIS: readonly ScriptApi[] = ['client', 'rest', 'event', 'workflow', 'page'];
+const editorLanguage = (declared: string | undefined) => (declared === 'html' || declared === 'css' ? declared : 'javascript');
+
 /**
  * script·json 필드: Monaco 편집기 (P-08 §6.3, 지연 로드). 불러오기 전이나 실패하면 고정폭 textarea.
- * script는 `attributes.script_api`(server/client/rest/event)로 자동완성 정의를 고르고, 422 줄·열은 편집기 마커로도 표시한다.
+ * script는 `attributes.script_api`로 자동완성 정의를 고르고(없으면 server), `attributes.language`가 html·css면 그 언어로 연다(P-20). 422 줄·열은 편집기 마커로도 표시한다.
  */
 export function CodeEditorField(p: FieldWidgetProps) {
-  const language = p.info.type === 'json' ? 'json' : 'javascript';
+  const language = p.info.type === 'json' ? 'json' : editorLanguage(p.info.attributes.language);
   const declared = p.info.attributes.script_api;
-  const api: ScriptApi = declared === 'client' || declared === 'rest' || declared === 'event' || declared === 'workflow' ? declared : 'server';
+  const api: ScriptApi = SCRIPT_APIS.find((a) => a === declared) ?? 'server';
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<Editor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);

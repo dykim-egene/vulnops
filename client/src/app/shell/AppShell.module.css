@@ -4,6 +4,15 @@
   height: 100vh;
 }
 
+/* 셸 없이 표시하는 UI 페이지 (P-20) */
+.bare {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.bare .main {
+  padding: 0;
+}
+
 .body {
   position: relative;
   display: flex;

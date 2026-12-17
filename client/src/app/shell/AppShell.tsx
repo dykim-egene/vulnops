@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import { Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Outlet, useMatch } from 'react-router';
 import { t } from '../../shared/i18n';
+import { useUiPage } from '../../platform/page/useUiPage';
 import { useAuth } from '../auth/AuthProvider';
 import styles from './AppShell.module.css';
 import { Navigator } from './Navigator';
@@ -9,9 +10,23 @@ import { TopBar } from './TopBar';
 
 export const MAIN_CONTENT_ID = 'main-content';
 
+/**
+ * 상단바·내비게이터를 보일지 (P-20 §3). UI 페이지는 내용을 받아야 알 수 있으므로 그동안 이전 상태를 유지한다 (깜빡임 방지).
+ * 셸 상태(즐겨찾기·히스토리)는 그대로 두고 표시만 바꾼다.
+ */
+function useChrome(): boolean {
+  const pageId = useMatch('/p/:pageId')?.params.pageId;
+  const { data, isError } = useUiPage(pageId);
+  const [chrome, setChrome] = useState(!pageId);
+  const next = !pageId || isError || (data ? data.show_shell : chrome);
+  if (next !== chrome) setChrome(next);
+  return next;
+}
+
 function ShellLayout() {
+  const chrome = useChrome();
   const { mode, navOpen, closeOverlay, navToggleRef } = useShell();
-  const overlayOpen = mode === 'overlay' && navOpen;
+  const overlayOpen = chrome && mode === 'overlay' && navOpen;
 
   // 오버레이 내비게이터: Esc로 닫고 토글 버튼으로 포커스를 돌려준다.
   useEffect(() => {
@@ -26,13 +41,13 @@ function ShellLayout() {
   }, [overlayOpen, closeOverlay, navToggleRef]);
 
   return (
-    <div className={styles.shell}>
+    <div className={chrome ? styles.shell : `${styles.shell} ${styles.bare}`}>
       <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
         {t('shell.skipToContent')}
       </a>
-      <TopBar />
+      {chrome && <TopBar />}
       <div className={styles.body}>
-        {navOpen && <Navigator />}
+        {chrome && navOpen && <Navigator />}
         {overlayOpen && <div className={styles.backdrop} data-testid="navigator-backdrop" onClick={closeOverlay} />}
         <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
           <Outlet />

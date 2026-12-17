@@ -105,7 +105,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | TODO |
 | P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
 | P-19 | 다국어(i18n)·언어팩 (기본 en, ServiceNow 방식) | `docs/specs/platform/P-19-i18n.md` | DONE (M7.5, 숫자 표시 형식은 미결) |
-| P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | APPROVED (M9) · 1단계 격리 PoC · 2단계 테이블·ACL·로그인용 API DONE |
+| P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | APPROVED (M9) · 1단계 격리 PoC · 2단계 테이블·ACL·로그인용 API · 3단계 화면·`page` API·관리 화면 DONE |
 | P-21 | 통합검색 (테이블별 색인 설정, 레코드·첨부 파일명·본문) | `docs/specs/platform/P-21-global-search.md` | DRAFT (M9.5, 첨부 검색은 M14 뒤) |
 | P-22 | 개인정보 필드 암호화 (화면 평문, 전체 일치 검색, ADR-010) | `docs/specs/platform/P-22-field-encryption.md` | TODO (M9.5) |
 | P-23 | 결재 (결재선·결재함, 워크플로우와 연결) | `docs/specs/platform/P-23-approval.md` | DONE (M8.3a 1~3단계: 엔진·API, 결재함·알림·기한, 결재선 편집·위임·전결·합의·일괄 승인) |

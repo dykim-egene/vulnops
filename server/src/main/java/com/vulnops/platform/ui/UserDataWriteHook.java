@@ -123,11 +123,14 @@ public class UserDataWriteHook implements SchemaWriteHook {
   }
 
   /**
-   * {@code /app/}로 시작하는 같은 출처 상대 경로. {@code //}·{@code \}·공백·제어문자 불가. 클라이언트 {@code shared/url.ts}와
-   * 같은 규칙.
+   * {@code /app/}·{@code /p/}(UI 페이지, P-20)로 시작하는 같은 출처 상대 경로. {@code //}·{@code \}·공백·제어문자 불가.
+   * 클라이언트 {@code shared/url.ts}와 같은 규칙.
    */
   public static boolean isAppPath(String url) {
-    if (url == null || !url.startsWith("/app/") || url.contains("//") || url.contains("\\")) {
+    if (url == null
+        || !(url.startsWith("/app/") || url.startsWith("/p/"))
+        || url.contains("//")
+        || url.contains("\\")) {
       return false;
     }
     // 클라이언트 /\s/와 같은 범위: isWhitespace는 U+00A0·U+2007·U+202F를, isSpaceChar는 U+FEFF를 빠뜨린다

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.31.0",
+    "version" : "1.32.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-14T00:00:00Z",
-    "checksum" : "sha256:5b30c763d6e4de807dfb0d1870bda6fd93d31f9c8ec512aa7fafec99c62acca5"
+    "createdOn" : "2026-12-17T00:00:00Z",
+    "checksum" : "sha256:debe11dd67364a01bfa7a6ee23e58e3fb7062b40ac6893fdda102ade270cac33"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1728,6 +1728,26 @@
       "order" : 60,
       "link_type" : "LIST",
       "name" : "sys_sla_record",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a28143-a66d-7929-9b54-359acb7896eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "UI Pages",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 65,
+      "link_type" : "LIST",
+      "name" : "sys_ui_page",
       "filter" : null,
       "view_name" : null,
       "query" : null,

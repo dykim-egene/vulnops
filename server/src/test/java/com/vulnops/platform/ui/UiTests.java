@@ -274,6 +274,16 @@ class UiTests extends AbstractIntegrationTest {
     assertThat(UserDataWriteHook.isAppPath("/app/x\u00A0list")).isFalse();
     assertThat(UserDataWriteHook.isAppPath("/app/x\uFEFFlist")).isFalse();
     assertThat(UserDataWriteHook.isAppPath("/app/x/list")).isTrue();
+    // UI 페이지 (P-20 §3)
+    assertThat(UserDataWriteHook.isAppPath("/p/notice?id=1")).isTrue();
+    for (String bad : List.of("/p", "/page/x", "/p//evil.example", "/p/a b", "/p/a\\b", "/login")) {
+      assertThat(UserDataWriteHook.isAppPath(bad)).as(bad).isFalse();
+    }
+    create(
+        admin,
+        "sys_app_module",
+        Map.of("title", "page", "application", app, "link_type", "URL", "query", "/p/notice?id=1"));
+    create(admin, "sys_ui_bookmark", Map.of("title", "page", "url", "/p/notice?id=1"));
     // LIST인데 테이블 이름이 없으면 500이 아니라 400 + name 필드 오류
     MvcTestResult noName =
         post(

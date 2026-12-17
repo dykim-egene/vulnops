@@ -58,6 +58,10 @@ describe('appPaths', () => {
   it('isAppPath / isTableName / isSysId', () => {
     expect(isAppPath('/app/home')).toBe(true);
     expect(isAppPath('/apps/home')).toBe(false);
+    expect(isAppPath('/p/notice?id=1')).toBe(true);
+    for (const bad of ['/p', '/page/x', '/p//evil.example.com', '//p/x', '/p/a b', '/p/a\\b', '/login', '/api/v1/ui/page/x']) {
+      expect(isAppPath(bad), bad).toBe(false);
+    }
     expect(isAppPath('/app//evil.example.com')).toBe(false);
     expect(isTableName('x_vuln_finding')).toBe(true);
     expect(isTableName('Bad-Name')).toBe(false);
