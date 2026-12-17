@@ -60,7 +60,7 @@ server {
         add_header Cache-Control "no-cache" always;
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy no-referrer always;
-        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'sha256-5thlYG6vpF3G48PQC3G36Zen2SPPp7Dz8XfTqnM7h9k=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'" always;
+        add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'sha256-ytWkzqlkZi8kekc+Q1UccowvcNp4hAP5U6BEq1NG0Jg=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'" always;
         try_files $uri =404;
     }
 

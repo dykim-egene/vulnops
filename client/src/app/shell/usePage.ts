@@ -8,15 +8,16 @@ import { useShell } from './ShellContext';
 /**
  * 셸 안 페이지 공통 처리: 브라우저 제목 설정 + 히스토리 기록 (P-09 §2.3).
  * 현재 URL과 같은 모듈이 있으면 모듈 제목을 쓴다. 탭 제목에는 테넌트를 앞에 붙인다 (`/auth/me`를 받기 전에는 생략).
+ * @param fixed 모듈 제목 대신 항상 `defaultTitle`을 쓴다 (UI 페이지는 자기 제목이 있다, P-20 §3)
  * @returns 실제로 사용한 페이지 제목
  */
-export function usePage(defaultTitle: string, { record = true }: { record?: boolean } = {}): string {
+export function usePage(defaultTitle: string, { record = true, fixed = false }: { record?: boolean; fixed?: boolean } = {}): string {
   const { pathname, search } = useLocation();
   const { data } = useNavigator();
   const { recordVisit } = useShell();
   const tenant = useCurrentUser().data?.tenant;
   const url = pathname + search;
-  const title = findModuleByUrl(data?.applications, url)?.title ?? defaultTitle;
+  const title = (fixed ? undefined : findModuleByUrl(data?.applications, url)?.title) ?? defaultTitle;
 
   useEffect(() => {
     if (record) recordVisit({ url, title });

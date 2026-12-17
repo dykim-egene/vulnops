@@ -442,7 +442,7 @@ function FormEditor({ bundle, record, sysId, view, query, dates, notice, onNotic
         sysId &&
         record &&
         formExtensions(bundle.table).map((Panel, i) => (
-          <Panel key={i} table={bundle.table} sysId={sysId} record={record} onChanged={() => reloadAfterServerChange(null)} />
+          <Panel key={i} table={bundle.table} sysId={sysId} record={record} values={values} onChanged={() => reloadAfterServerChange(null)} />
         ))}
       {!isNew && sysId && (
         <RecordTabs

@@ -196,3 +196,21 @@ export function callAjax(apiName: string, method: string, params: unknown): Prom
     body: JSON.stringify(params ?? {}),
   });
 }
+
+/** UI 페이지 내용 (P-20 §7) */
+export interface UiPage {
+  page_id: string;
+  title: string;
+  access: 'authenticated' | 'public';
+  show_shell: boolean;
+  html: string | null;
+  css: string | null;
+  script: string | null;
+  /** 사용자 언어로 바꾼 `getMessage` 문구 */
+  messages: Record<string, string>;
+}
+
+/** 없는 페이지·비활성·권한 없음은 모두 404 `PAGE_NOT_FOUND` */
+export function fetchUiPage(pageId: string): Promise<UiPage> {
+  return apiFetch<UiPage>(`/api/v1/ui/page/${encodeURIComponent(pageId)}`);
+}

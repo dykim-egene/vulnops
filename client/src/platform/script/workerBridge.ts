@@ -1,11 +1,10 @@
-import { t } from '../../shared/i18n';
+import { INCLUDE_LIMITS, IncludeCalls, isIncludeRequest, isObject, type IncludeLimits } from './includeCalls';
 import {
   COMMAND_OPS,
   MAX_MESSAGE,
   MAX_VALUE,
   type Command,
   type FieldSnapshot,
-  type IncludeError,
   type MainToWorker,
   type RecordInfo,
   type RunEvent,
@@ -49,43 +48,29 @@ export interface BridgeHost {
   onScriptError(e: ScriptErrorInfo): void;
 }
 
-export interface BridgeLimits {
+export interface BridgeLimits extends IncludeLimits {
   loadChangeMs: number;
   submitMs: number;
   maxDepth: number;
-  includeConcurrent: number;
-  includePerMinute: number;
 }
 
 export const DEFAULT_LIMITS: BridgeLimits = {
   loadChangeMs: 1000,
   submitMs: 10_000,
   maxDepth: 5,
-  includeConcurrent: 4,
-  includePerMinute: 60,
+  ...INCLUDE_LIMITS,
 };
 
 export type SubmitResult = 'ok' | 'cancel' | 'error';
 
 const FIELD = /^[a-z][a-z0-9_]{0,79}$/;
-const API_NAME = /^[A-Za-z0-9_]{1,100}(\.[A-Za-z0-9_]{1,100})?$/;
-const METHOD = /^[A-Za-z][A-Za-z0-9_]{0,99}$/;
 const MESSAGE_TYPES = new Set(['info', 'warning', 'error']);
 const LOG_LEVELS = new Set(['log', 'info', 'warn', 'error']);
 const OPS: ReadonlySet<string> = new Set(COMMAND_OPS);
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isField = (v: unknown): v is string => typeof v === 'string' && FIELD.test(v);
 const isText = (v: unknown, max = MAX_MESSAGE): v is string => typeof v === 'string' && v.length <= max;
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
-
-function jsonSize(v: unknown): number {
-  try {
-    return JSON.stringify(v ?? null).length;
-  } catch {
-    return Number.POSITIVE_INFINITY;
-  }
-}
 
 function scriptValue(v: unknown): v is ScriptValue {
   if (v === null || typeof v === 'boolean') return true;
@@ -141,14 +126,7 @@ export function validateWorkerMessage(data: unknown): WorkerToMain | null {
         ? (data as WorkerToMain)
         : null;
     case 'include':
-      return isInt(data.call_id) &&
-        typeof data.api_name === 'string' &&
-        API_NAME.test(data.api_name) &&
-        typeof data.method === 'string' &&
-        METHOD.test(data.method) &&
-        jsonSize(data.params) <= MAX_VALUE
-        ? (data as WorkerToMain)
-        : null;
+      return isIncludeRequest(data) ? (data as WorkerToMain) : null;
     case 'done':
       return isInt(data.id) && (data.result === undefined || typeof data.result === 'boolean')
         ? { type: 'done', id: data.id, result: data.result as boolean | undefined }
@@ -203,8 +181,7 @@ export class ClientScriptBridge {
   private synced: Record<string, FieldSnapshot> = {};
   /** 아직 시작하지 않은 change 이벤트 (같은 필드 연속 입력은 하나로 합친다) */
   private readonly queuedChanges = new Map<string, { old: ScriptValue; value: ScriptValue; depth: number }>();
-  private includesInFlight = 0;
-  private includeTimes: number[] = [];
+  private readonly includes: IncludeCalls;
   private disposed = false;
 
   private readonly opts: BridgeOptions;
@@ -212,6 +189,7 @@ export class ClientScriptBridge {
   constructor(opts: BridgeOptions) {
     this.opts = opts;
     this.limits = { ...DEFAULT_LIMITS, ...opts.limits };
+    this.includes = new IncludeCalls((...call) => this.opts.host.callInclude(...call), this.limits);
   }
 
   /** 정책 적용 후 호출: Worker 생성 → UI Script·Client Script 로드 → onLoad(order순) */
@@ -432,35 +410,9 @@ export class ClientScriptBridge {
 
   private async include(callId: number, apiName: string, method: string, params: unknown): Promise<void> {
     const generation = this.generation;
-    const reply = (msg: MainToWorker) => {
-      if (generation === this.generation && !this.disposed) this.worker?.postMessage(msg);
-    };
-    const now = Date.now();
-    this.includeTimes = this.includeTimes.filter((at) => now - at < 60_000);
-    if (this.includesInFlight >= this.limits.includeConcurrent || this.includeTimes.length >= this.limits.includePerMinute) {
-      reply({ type: 'include_result', call_id: callId, ok: false, error: { status: 429, code: 'TOO_MANY_CALLS', message: t('form.scriptTooManyCalls') } });
-      return;
-    }
-    this.includesInFlight++;
-    this.includeTimes.push(now);
-    try {
-      const result = await this.opts.host.callInclude(apiName, method, params);
-      reply({ type: 'include_result', call_id: callId, ok: true, result: jsonSize(result) <= MAX_VALUE ? result : null });
-    } catch (e) {
-      reply({ type: 'include_result', call_id: callId, ok: false, error: includeError(e) });
-    } finally {
-      this.includesInFlight--;
+    const outcome = await this.includes.run(apiName, method, params);
+    if (generation === this.generation && !this.disposed) {
+      this.worker?.postMessage({ type: 'include_result', call_id: callId, ...outcome });
     }
   }
-}
-
-function includeError(e: unknown): IncludeError {
-  if (isObject(e) && typeof e.status === 'number') {
-    return {
-      status: e.status,
-      code: typeof e.code === 'string' ? e.code : 'ERROR',
-      message: typeof e.message === 'string' ? e.message.slice(0, MAX_MESSAGE) : '',
-    };
-  }
-  return { status: 0, code: 'ERROR', message: e instanceof Error ? e.message.slice(0, MAX_MESSAGE) : 'error' };
 }

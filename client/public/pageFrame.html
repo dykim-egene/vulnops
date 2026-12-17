@@ -10,6 +10,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Page</title>
+    <style>
+      html { font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', sans-serif; color: var(--color-text); }
+      body { margin: 0; }
+      *, *::before, *::after { box-sizing: border-box; }
+    </style>
     <style id="page-style"></style>
     <script>
       (() => {
@@ -25,22 +30,107 @@
 
         const text = (value) => (typeof value === 'string' ? value : '');
 
-        const render = ({ html, css, script }) => {
-          document.getElementById('page-style').textContent = text(css);
-          document.body.innerHTML = text(html);
-          // 전역 범위에서 실행한다. 프레임 밖의 권한은 없다
-          (0, eval)(text(script) + '\n//# sourceURL=page.js');
+        const short = (value) => String(value).slice(0, 1000);
+
+        /** 페이지 스크립트가 쓰는 `page` (docs: P-20 §5, 자동완성: page.d.ts) */
+        const createPage = ({ params, user, roles, messages }, post) => {
+          const calls = new Map();
+          let nextCall = 1;
+          const page = Object.freeze({
+            params: Object.freeze({ ...params }),
+            getUser: () => (user ? { ...user } : null),
+            hasRole: (role) => !!roles && (roles.includes('admin') || roles.includes(String(role))),
+            getMessage: (key, args) => {
+              const k = String(key);
+              const message = messages && Object.hasOwn(messages, k) ? messages[k] : k;
+              if (args === undefined || args === null) return message;
+              const list = Array.isArray(args) ? args : [args];
+              return message.replace(/\{(\d+)\}/g, (match, i) => (Number(i) < list.length ? String(list[Number(i)]) : match));
+            },
+            callInclude: (apiName, method, args) =>
+              new Promise((resolve, reject) => {
+                const id = nextCall++;
+                // JSON으로 바꿔 넘긴다: 함수처럼 보낼 수 없는 값은 여기서 바로 실패한다
+                post({ type: 'include', call_id: id, api_name: String(apiName), method: String(method), params: JSON.parse(JSON.stringify(args ?? {})) });
+                calls.set(id, { resolve, reject });
+              }),
+            navigate: (path) => post({ type: 'navigate', path: String(path) }),
+          });
+          const onResult = (data) => {
+            const call = calls.get(data.call_id);
+            if (!call) return;
+            calls.delete(data.call_id);
+            if (data.ok) call.resolve(data.result);
+            else call.reject(Object.assign(new Error(data.error.message), { status: data.error.status, code: data.error.code }));
+          };
+          return { page, onResult };
         };
 
-        // 부모가 첫 메시지로 전용 MessagePort를 넘기고, 그 포트로 { type: 'init', html, css, script }를 한 번 보낸다
+        /** 링크는 프레임을 옮기지 않고 부모가 처리한다. `#`은 프레임 안에서 이동한다 */
+        const forwardLinks = (post) =>
+          window.addEventListener('click', (event) => {
+            if (event.defaultPrevented) return;
+            const link = event.composedPath().find((e) => e instanceof Element && e.matches('a[href], area[href]'));
+            const href = link?.getAttribute('href').trim();
+            if (!href || href.startsWith('#')) return;
+            event.preventDefault();
+            post({ type: 'link', url: href });
+          });
+
+        /** 내용 높이를 알린다. 부모가 높이를 바꾼 직후 또 커지는 것은 vh 단위 때문이므로 무시한다 (끝없이 커지는 것 방지) */
+        const reportHeight = (post) => {
+          let sent = 0;
+          let width = innerWidth;
+          let resized = false;
+          window.addEventListener('resize', () => {
+            resized = innerWidth === width;
+            width = innerWidth;
+            requestAnimationFrame(() => setTimeout(() => { resized = false; }));
+          });
+          new ResizeObserver(() => {
+            const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+            if (height === sent || (resized && height > sent)) return;
+            sent = height;
+            post({ type: 'height', height });
+          }).observe(document.documentElement);
+        };
+
+        const reportErrors = (post) => {
+          const send = (message, line, column) => post({ type: 'error', message: short(message), line, column });
+          window.addEventListener('error', (event) => {
+            // Firefox는 sourceURL 대신 `… > eval`로 알려 준다
+            const own = /(page\.js|> eval)$/.test(event.filename);
+            send(event.message, own ? event.lineno : undefined, own ? event.colno : undefined);
+          });
+          window.addEventListener('unhandledrejection', (event) => send(event.reason instanceof Error ? event.reason.message : event.reason));
+        };
+
+        const render = (data, port) => {
+          const post = (message) => port.postMessage(message);
+          const { page, onResult } = createPage(data, post);
+          port.onmessage = (event) => {
+            if (event.data?.type === 'include_result') onResult(event.data);
+          };
+          Object.defineProperty(window, 'page', { value: page, writable: false, configurable: false });
+          const root = document.documentElement;
+          if (data.language) root.lang = data.language;
+          for (const [name, value] of Object.entries(data.theme ?? {})) root.style.setProperty(name, value);
+          document.getElementById('page-style').textContent = text(data.css);
+          document.body.innerHTML = text(data.html);
+          reportErrors(post);
+          forwardLinks(post);
+          reportHeight(post);
+          // 전역 범위에서 실행한다. 프레임 밖의 권한은 없다
+          (0, eval)(text(data.script) + '\n//# sourceURL=page.js');
+        };
+
+        // 부모가 첫 메시지로 전용 MessagePort를 넘기고, 그 포트로 { type: 'init', html, css, script, … }를 한 번 보낸다
         const onPort = (event) => {
           const port = event.ports[0];
           if (event.source !== window.parent || !port) return;
           window.removeEventListener('message', onPort);
           port.onmessage = ({ data }) => {
-            if (data?.type !== 'init') return;
-            port.onmessage = null;
-            render(data);
+            if (data?.type === 'init') render(data, port);
           };
           port.postMessage({ type: 'ready' });
         };

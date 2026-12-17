@@ -30,7 +30,7 @@ export const WORKER_CSP = "default-src 'none'; script-src 'self' 'unsafe-eval'; 
 export const PAGE_FRAME_CSP = [
   'sandbox allow-scripts',
   "default-src 'none'",
-  "script-src 'sha256-5thlYG6vpF3G48PQC3G36Zen2SPPp7Dz8XfTqnM7h9k=' 'unsafe-eval'",
+  "script-src 'sha256-ytWkzqlkZi8kekc+Q1UccowvcNp4hAP5U6BEq1NG0Jg=' 'unsafe-eval'",
   "style-src 'unsafe-inline'",
   'img-src data:',
   'font-src data:',

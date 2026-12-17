@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.35.0",
+    "version" : "1.36.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-16T00:00:00Z",
-    "checksum" : "sha256:652dc19fba1a21186f842740c6144e21e596b31af8ae18590bfd9fe79a8b5101"
+    "createdOn" : "2026-12-17T00:00:00Z",
+    "checksum" : "sha256:8dc5640bd8849ee50ad12cbfa70b5979a8ed1a4532f0c3968c8dea33eb6de2ff"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -16028,6 +16028,18 @@
       "label" : "<p>SLA 기한이 지났습니다.</p><p>${var.record}: ${var.sla}</p><p>기한: ${var.due}</p><p>${var.link}</p>"
     }
   }, {
+    "table" : "sys_translated",
+    "sysId" : "01a28145-8e1d-7a00-a447-27263bc74566",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "UI Pages",
+      "language" : "ko",
+      "label" : "UI 페이지"
+    }
+  }, {
     "table" : "sys_ui_message",
     "sysId" : "01a25060-0601-7258-9d4d-b4139f63ce0d",
     "action" : "INSERT_OR_UPDATE",
@@ -22935,7 +22947,7 @@
     "payload" : {
       "key" : "server.ui.appPath",
       "language" : "ko",
-      "message" : "/app/로 시작하는 내부 경로만 허용합니다"
+      "message" : "/app/ 또는 /p/로 시작하는 내부 경로만 허용합니다"
     }
   }, {
     "table" : "sys_ui_message",
@@ -23255,7 +23267,7 @@
     "payload" : {
       "key" : "server.ui.moduleUrl",
       "language" : "ko",
-      "message" : "/app/ 경로 또는 http(s) URL만 허용합니다"
+      "message" : "/app/, /p/ 경로 또는 http(s) URL만 허용합니다"
     }
   }, {
     "table" : "sys_ui_message",
@@ -34436,6 +34448,286 @@
       "key" : "server.ui.page.tooLong",
       "language" : "ko",
       "message" : "{0}KB 이하여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-718c-bfa2-4e110235cda5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.previewTitle",
+      "language" : "ko",
+      "message" : "미리보기: {title}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7193-9d08-b29f0312e4c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.externalCancel",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-71f9-aa4c-e25ede4ee488",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.externalOpen",
+      "language" : "ko",
+      "message" : "열기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7278-a099-e8739be016bb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.closePreview",
+      "language" : "ko",
+      "message" : "미리보기 닫기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-72b2-bf90-5453baddae6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.acl",
+      "language" : "ko",
+      "message" : "이 페이지를 열 수 있는 사람"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-72c4-8065-99451767fd25",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.title",
+      "language" : "ko",
+      "message" : "페이지 주소와 권한"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-755c-addf-a1ba5b255b0f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.copy",
+      "language" : "ko",
+      "message" : "주소 복사"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7725-b2fb-22a457763e55",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.externalLink",
+      "language" : "ko",
+      "message" : "이 페이지가 다른 사이트로 연결합니다. 새 탭에서 열까요?"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7732-9f63-fb66789e1562",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.copied",
+      "language" : "ko",
+      "message" : "복사했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-775c-a1c4-5dfc01338fee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.scriptError",
+      "language" : "ko",
+      "message" : "페이지 스크립트 오류: {message}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-77c4-a002-a4527a32a298",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.open",
+      "language" : "ko",
+      "message" : "열기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7878-a438-5d984b69d0ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.previewNote",
+      "language" : "ko",
+      "message" : "미리보기는 저장하지 않은 수정까지 포함해 이 폼의 내용을 실행합니다. 끝나지 않는 스크립트는 이 탭을 멈추게 하므로 먼저 저장하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-797f-b89f-dc4a7d471222",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.loadFailed",
+      "language" : "ko",
+      "message" : "페이지를 불러오지 못했습니다. 다시 시도하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-79cd-b944-20b9043300e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.preview",
+      "language" : "ko",
+      "message" : "미리보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7b59-a450-f11357de3ed5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.scriptErrorLine",
+      "language" : "ko",
+      "message" : "페이지 스크립트 오류: {message} ({line}번째 줄)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7b62-a20a-3f8950516919",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclPublic",
+      "language" : "ko",
+      "message" : "공개 페이지라 아래 ACL을 적용하지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7cef-9a12-56a0602e6072",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.left",
+      "language" : "ko",
+      "message" : "이 페이지가 다른 문서를 열려고 해서 닫았습니다. 다시 열려면 새로 고침하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f4-7f3c-9008-5f983dcfe2a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.navigateIgnored",
+      "language" : "ko",
+      "message" : "페이지가 {path}(으)로 이동하려고 했습니다. 미리보기에서는 이동하지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-713e-9b9f-d3643e4e04e0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.no",
+      "language" : "ko",
+      "message" : "아니요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-718b-b886-3bd40f797af5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclNote",
+      "language" : "ko",
+      "message" : "ACL을 바꾸려면 security_admin을 활성화해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-724e-9630-c81bf3ea87b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclFailed",
+      "language" : "ko",
+      "message" : "ACL을 불러오지 못했습니다. 읽을 권한이 없을 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-75c9-aa41-a73a73096b1b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclOpen",
+      "language" : "ko",
+      "message" : "ACL 열기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-7674-812e-6cb9a1dd923f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclNone",
+      "language" : "ko",
+      "message" : "이 페이지의 ACL이 없어 * 규칙을 적용합니다 (기본값은 admin만)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-767e-8609-1b41f6597b5e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclEveryone",
+      "language" : "ko",
+      "message" : "로그인한 모든 사용자"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-772f-bd4c-5f4f6c9fcc7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclScript",
+      "language" : "ko",
+      "message" : "스크립트 조건"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-7afb-a537-dec9429cbc0e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.yes",
+      "language" : "ko",
+      "message" : "예"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-7dcc-85a0-0f55044f02b5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclRoles",
+      "language" : "ko",
+      "message" : "Role"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28143-a6f5-7fbf-90eb-77d3a7c5781e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.uiPage.aclActive",
+      "language" : "ko",
+      "message" : "활성"
     }
   } ]
 }
