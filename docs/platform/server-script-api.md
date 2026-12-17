@@ -152,6 +152,18 @@ outputs.score = include('RiskScore').calc(inputs.severity);   // Script Include�
 - `RestMessage`는 실행하지 않고 `haveError()=true`, 오류 코드 `NOT_ALLOWED`를 돌려준다. 외부 호출은 REST 스텝을 쓴다
 - 스크립트 글에 `{{…}}`를 쓸 수 없다. 값은 입력으로 넘긴다
 
+## 데이터 가져오기 스크립트 (P-14 §6, M9)
+```js
+// 변환 맵 before_script: row = 원본 행(읽기 전용), target = 저장할 레코드, action = 'insert' | 'update'
+if (row.risk === '0') { transform.skip('Informational'); return; }
+if (action === 'insert') target.setValue('state', 1);
+// 필드 매핑 script(value_from=script): row를 받아 값을 return. null·undefined는 빈 값
+return row.host.toLowerCase();
+```
+- `transform.skip(이유)` 이 맵만 건너뜀 / `transform.skipRow(이유)` 행 전체를 건너뛰고 앞 맵의 변경도 되돌림 / `transform.error(이유)` 행 오류. 스크립트가 끝난 뒤 엔진이 처리한다
+- 실행 사용자(실행한 사람) 권한, `include()`는 정의의 스코프에서 찾는다. `RestMessage`는 `NOT_ALLOWED`
+- 스크립트가 실패하면 행 오류이고 행에는 줄 번호만 남는다 (상세는 syslog)
+
 ## RestMessage (Outbound, M7.3 — P-10 §6)
 ```js
 const res = new RestMessage('x_vuln.NvdApi', 'getCve')   // sys_rest_message scope.name + 함수 이름

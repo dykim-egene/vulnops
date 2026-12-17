@@ -62,6 +62,7 @@
   | `syslog` | `vulnops.syslog.retention_days` | 90일 |
   | 끝난 `sys_job`·`sysevent`·`sysauto_run` | `vulnops.jobs.retention_days` | 30일 |
   | `sys_audit` | `vulnops.audit.retention_days` | **0 (지우지 않음)** |
+  | 끝난 `sys_import_set`과 임시 행 `sys_import_row`(P-14 §9). 실행하지 않은 `loaded`도 같다 | `vulnops.import.retention_days` | 30일 |
 - `failed`·`needs_check` 작업은 90일 뒤 지운다
 
 ### A.7 이벤트
@@ -149,6 +150,7 @@
 | `called` | 워크플로우·결재가 호출할 때만 (B.5) | 호출할 때 |
 - 조건은 조건 빌더로 만든다. 하위 테이블 포함 여부를 고른다(기본 포함)
 - `record`의 수정은 발송 빈도를 고른다. P-13 §4.1과 같은 값이다: `on_match`(기본, 조건에 맞지 않다가 맞게 될 때) / `on_change`(지정한 필드가 바뀌고 조건에 맞을 때) / `first_only` / `every`. 조건에 맞는 레코드를 고칠 때마다 메일이 가는 일을 막는다
+- **데이터 가져오기(P-14)로 생기거나 바뀐 레코드는 `record` 알림을 검사하지 않는다.** 완료 알림(`import.completed` 이벤트)으로 대신한다. `event`·`called` 알림과 SLA 알림은 그대로다 (P-14 §14 Q4)
 - `weight`(기본 0): 저장 한 번 또는 이벤트 하나로 여러 알림이 같은 사람에게 가게 되면 1 이상인 것 중 가장 큰 것 하나만 보낸다. 값이 같으면 이름 순으로 앞선 것이다. 0인 알림은 항상 보낸다. `called`에는 적용하지 않는다
 
 #### B.3.2 누구에게 — 수신자
