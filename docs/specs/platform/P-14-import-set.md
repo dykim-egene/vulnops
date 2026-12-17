@@ -1,0 +1,266 @@
+# P-14: 데이터 가져오기 (Import Set / Transform Map)
+
+> 상태: APPROVED (2026-12-17) · 마일스톤: M9 · 참조: P-03 §5(쓰기 경로), P-05(ACL), P-06·ADR-003(스크립트), P-07, P-10 §5.4(연계 토큰), P-11 §A(감사), P-12 §A(작업 큐), P-13 §10(시험), A-01(첫 사용처), A-02(M13 CMDB 적재)
+> 명칭: 테이블·API 이름은 현재 규칙대로 두고 서비스나우 고유 명칭 대체는 M12(ADR-007)에서 한다.
+
+## 1. 목적
+- 외부 파일(스캐너 결과, 자산 목록)을 올리면 **임시 행으로 저장 → 변환 규칙 적용 → 대상 테이블에 생성 또는 갱신**한다.
+- 같은 데이터를 다시 가져와도 중복이 생기지 않는다. 일치 키로 기존 레코드를 찾아 갱신한다.
+- 가져오기 정의는 메타데이터 레코드다. 새 스캐너는 Java 코드 없이 정의를 추가해 지원하고, Update Set·앱 패키지로 옮긴다.
+- 첫 사용처는 취약점 관리(A-01)다. M13 CMDB도 같은 기능으로 적재한다.
+
+## 2. 전체 흐름
+```
+파일 업로드 → 형식 확인·해석 → 임시 행(sys_import_row) → [미리 실행] → 실행(작업 큐, 100행 단위)
+                                                              행마다: 맵 1(자산) → 맵 2(CVE) → 맵 3(취약점)
+                                                              → 행별 결과·오류 → 완료 이벤트
+```
+- **저장은 모두 레코드 엔진을 거친다.** ACL, Business Rule, 감사가 화면에서 저장할 때와 똑같이 적용되고 끄는 옵션은 없다.
+- **실행 사용자는 파일을 올린 사람**이다 (P-12 §A.3). 가져오기로 자기 권한보다 많은 일을 할 수 없다.
+
+## 3. 데이터 모델
+정의 3개는 메타데이터(`update_synch=true`, 스코프 보유), 실행 2개는 운영 데이터(`update_synch=false`)다.
+
+### 3.1 sys_import_source (가져오기 정의)
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| name | string(100) | 화면에 보이는 이름. 필수 |
+| api_name | string(100) | `{스코프}.{이름}`. unique, 만든 뒤 변경 불가. API 경로에 쓴다 |
+| format | choice | `csv` / `xml` / `json` |
+| charset | choice | `utf-8`(기본) / `ms949`. CSV만. BOM은 자동으로 제거 |
+| delimiter | choice | `comma`(기본) / `semicolon` / `tab`. CSV만 |
+| row_path | string(255) | 행이 되는 요소 (XML·JSON 필수, §4.2·4.3) |
+| columns | json | 추출할 컬럼 `[{name, path}]`. CSV는 비우면 머리글 전체 |
+| split_column | string(80) | 이 컬럼에 값이 여러 개면 값마다 행을 나눈다 (한 항목에 CVE가 여러 개일 때) |
+| roles | string(255) | 이 정의로 가져올 수 있는 Role (쉼표 구분). 비우면 admin만 |
+| active | boolean | 기본 true |
+| description | string(1000) | |
+
+### 3.2 sys_transform_map (변환 맵)
+정의 하나에 맵을 여러 개 두고 `order` 순서로 실행한다. 앞 맵이 만든 자산을 뒤 맵이 참조할 수 있다.
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| name / source / order / active | | `source`는 sys_import_source 참조. `order` 기본 100 |
+| target_table | string(80) | 대상 테이블 (§7.3의 제한) |
+| match_filter | conditions | 일치 키로 찾을 때 더하는 조건. 예: 종료되지 않은 건만 |
+| on_match | choice | `update`(기본) / `skip` |
+| on_no_match | choice | `insert`(기본) / `skip` |
+| on_empty_key | choice | 일치 키 값이 비었을 때 `error`(기본) / `skip` |
+| before_script | script | 저장 직전에 실행 (§6) |
+
+### 3.3 sys_transform_entry (필드 매핑)
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| map / order / active | | `map`은 sys_transform_map 참조 |
+| target_field | string(80) | 대상 필드. 맵 안에서 unique |
+| value_from | choice | `column` / `constant` / `script` |
+| source_column / constant_value / script | | `value_from`에 맞는 하나만 쓴다 |
+| match_key | boolean | 일치 키. 여러 개면 모두 같아야 일치한다 |
+| apply_on | choice | `both`(기본) / `insert` / `update`. 예: 상태·담당자는 새로 만들 때만 |
+| on_empty | choice | 원본 값이 비었을 때 `ignore`(기본, 기존 값 유지) / `clear` / `error` |
+| value_map | json | 값 바꾸기. 예 `{"4": "CRITICAL", "3": "HIGH"}` |
+| reference_field | string(80) | 참조 필드일 때 대상 테이블에서 찾을 필드. 예 `cve_id`. 비우면 표시 필드 |
+| on_invalid | choice | 참조가 없거나 선택 값이 목록에 없을 때 `error`(기본) / `ignore` |
+| date_format / time_zone | string | 날짜 해석. 비우면 ISO-8601, 시간대가 없으면 테넌트 시간대 |
+| truncate | boolean | 최대 길이를 넘으면 자르기. 기본 false(오류) |
+
+### 3.4 sys_import_set (가져오기 1회)
+number(`IMP`), source, file_name, file_size, state, requested_by, loaded_at, started_at, finished_at, total_rows, 결과별 건수(inserted·updated·unchanged·skipped·error), error
+- 상태: `loaded`(임시 행 저장됨) → `queued` → `running` → `completed` / `completed_with_errors` / `cancelled` / `failed`
+- 원본 파일은 저장하지 않는다. 첨부(P-11 §C, M8.1)가 생기기 전이고, 다시 실행할 때는 임시 행을 쓴다
+
+### 3.5 sys_import_row (임시 행)
+import_set, row_number(원본의 위치), data(json: 컬럼 이름 → 문자열), state(`pending`·`done`·`error`·`skipped`), results(json: 맵마다 동작, 대상 테이블, 대상 sys_id), error
+- 정의마다 임시 테이블을 만들지 않고 json 한 컬럼에 담는다. 서비스나우는 정의마다 테이블을 만들지만, 여기서는 스캐너 컬럼이 바뀔 때마다 런타임 DDL이 생기는 것을 피한다
+- 대량이라 임시 행은 **고정 SQL로 묶어서 쓰고**, 감사와 BR 대상이 아니다(`no_audit=true`). 감사·첨부 본문과 같은 엔진 예외다 (§14 Q6). 대상 테이블에는 이 예외를 쓰지 않는다
+
+## 4. 파일 해석
+공통
+- 값은 모두 문자열로 읽고 타입 변환은 매핑에서 한다. 앞뒤 공백은 지운다
+- 상한(플랫폼 설정 `vulnops.import.*`, 고객이 바꿀 수 없음): 파일 25MB, 50,000행(나눈 뒤 기준), 컬럼 200개, 값 하나 64KB. 하나라도 넘으면 아무것도 저장하지 않고 거부한다. 잘라서 받지 않는다
+- 파일 형식은 정의의 `format`으로 정하고 요청의 Content-Type을 믿지 않는다. NUL 바이트가 있으면 거부하고 압축 파일은 받지 않는다
+- 형식 오류는 줄 번호와 함께 400으로 알린다
+- **새 라이브러리를 쓰지 않는다.** XML은 JDK의 StAX, JSON은 이미 쓰는 Jackson, CSV는 작은 해석기를 직접 만든다
+
+### 4.1 CSV
+- RFC 4180(따옴표 안의 줄바꿈·구분자·`""`). 첫 줄은 머리글이며 비었거나 중복된 머리글은 거부한다. 컬럼 수가 다른 행은 그 행만 오류로 남긴다
+
+### 4.2 XML
+- DTD와 외부 엔티티를 모두 끈다(XXE, 엔티티 폭탄). DOCTYPE이 있으면 거부한다. 중첩은 50단계까지
+- 경로는 XPath가 아니라 아래 문법만 받는다: `이름`, `이름/이름`, `@속성`, `../`, `이름[@속성=값]`
+- Nessus 예: `row_path`는 `/NessusClientData_v2/Report/ReportHost/ReportItem`
+
+| 컬럼 | path |
+|---|---|
+| host | `../@name` |
+| host_ip | `../HostProperties/tag[@name=host-ip]` |
+| plugin_id | `@pluginID` |
+| cve | `cve` (여러 개면 줄바꿈으로 이어 붙이고 `split_column`으로 나눈다) |
+
+- 앞에서부터 한 번만 읽으므로 `../` 값은 행보다 **앞에 나온 것만** 쓸 수 있다
+
+### 4.3 JSON
+- 최상위가 객체 배열이거나, `row_path`(예 `data.items`)가 배열을 가리켜야 한다. 컬럼 path는 점으로 내려간다(`asset.hostname`)
+
+## 5. 변환 규칙
+### 5.1 행 하나의 처리
+1. 맵마다 매핑을 계산한다
+2. `match_key` 필드와 `match_filter`로 기존 레코드를 찾는다
+   - 0건 → `on_no_match`, 1건 → `on_match`
+   - **2건 이상 → 행 오류.** 임의로 하나를 고르지 않는다
+   - 키가 없는 맵은 항상 새로 만든다 (화면에서 경고)
+   - 실행 사용자가 읽을 수 없는 레코드는 찾지 못한다. 이때 생기는 중복은 unique 제약이나 BR이 막는다
+3. `before_script`를 실행하고 저장한다. 바뀐 값이 없으면 저장하지 않고 `unchanged`로 센다 (P-03)
+
+### 5.2 행 단위 원자성
+- 행 하나는 savepoint 하나다. 맵 3개 중 하나라도 실패하면 **그 행의 변경을 모두 되돌리고** 다음 행으로 간다. 자산만 생기고 취약점은 없는 상태를 남기지 않는다
+- 이 방식으로 BR abort가 다른 행을 함께 되돌리던 A-01 §11의 문제를 없앤다
+
+### 5.3 실행 (작업 큐)
+- 100행씩 나눈 작업을 실행을 시작할 때 **한 번에 모두 등록한다.** 작업이 다음 작업을 만들면 깊이 제한 5(P-12 §A.3)에 걸린다
+- 작업 방식은 트랜잭션이다. 묶음의 저장과 행 상태, 작업 완료를 함께 커밋하므로 서버가 꺼져도 중복 없이 이어서 실행된다
+- 테넌트마다 **한 번에 하나의 가져오기만** 실행하고 나머지는 `queued`로 기다린다(같은 `group_key`). 두 가져오기가 동시에 같은 자산을 만드는 것을 막고, 작업 자리 하나를 다른 일에 남긴다
+- 자동 번호의 카운터 행은 커밋할 때까지 잠긴다. 묶음이 길면 그동안 다른 사용자가 같은 번호를 쓰는 테이블에 저장하지 못하고 기다린다. 100행은 시작값이며 1단계에서 묶음의 잠금 시간을 재고 정한다 (목표 2초 이하)
+- 취소하면 남은 묶음을 실행하지 않는다. 이미 저장한 묶음은 되돌리지 않는다
+- 실패한 행만 다시 실행할 수 있다. 정의를 고친 뒤에는 현재 정의로 실행한다
+
+### 5.4 미리 실행
+- 앞 100행(또는 고른 행)을 실제와 같은 코드로 실행하고 **항상 롤백한다**(`inRolledBackTransaction`). 행마다 생성·갱신·건너뜀·오류와 바뀔 필드의 이전 값·새 값을 보여 준다
+- 작업·이벤트·메일 등록도 함께 롤백된다. 외부 호출(`RestMessage`)은 롤백할 수 없으므로 미리 실행에서는 BR 안에서도 막고 `NOT_ALLOWED`를 돌려준다
+- 제한 시간 30초. 넘으면 그때까지의 결과를 보여 준다
+
+## 6. 스크립트
+```js
+// before_script (함수 본문): row = 원본 행(읽기 전용), target = 대상 레코드, action = 'insert' | 'update'
+if (row.risk === '0') { transform.skip('Informational'); return; }
+if (action === 'update' && String(target.getValue('state')) === '3') {
+  target.setValue('state', 7);          // 조치했는데 다시 발견됨 → 재개
+}
+```
+- 매핑 스크립트(`value_from=script`)는 `row`를 받아 값을 `return`한다
+- `transform.skip(이유)`: 이 맵만 건너뛴다. `transform.skipRow(이유)`: 행 전체를 건너뛰고 앞 맵의 변경도 되돌린다. `transform.error(이유)`: 행 오류
+- 실행 사용자 권한, 동기 스크립트 제한(5초)을 따른다. `include()`는 정의의 스코프에서 찾는다. `RestMessage`는 쓸 수 없다
+- 저장 후 스크립트는 두지 않는다. after BR이나 워크플로우를 쓴다
+
+## 7. 권한과 보안
+### 7.1 권한
+| 작업 | 권한 |
+|---|---|
+| 정의·맵·매핑 편집 | `admin`, `script_admin` (스크립트가 들어가므로) |
+| 가져오기, 미리 실행, 실행, 취소 | 정의의 `roles` + admin. 실행·취소는 자기가 올린 것만 (admin은 모두) |
+| 가져오기 결과와 임시 행 보기 | 올린 사람과 admin |
+
+- 실행하는 사람에게 정의 테이블의 ACL을 열지 않는다. 화면은 §8의 API로 이름과 형식만 받는다
+- 임시 행은 Table API로 admin만 읽고 아무도 쓸 수 없다
+
+### 7.2 데이터
+- 로그와 syslog에 행의 값을 남기지 않고 행 번호와 필드 이름만 남긴다
+- 임시 행에는 원본 값이 평문으로 남는다. 개인정보 필드 암호화(P-22, M9.5)가 감사 이력과 함께 이 테이블도 다뤄야 한다
+
+### 7.3 대상 테이블 제한
+- `sys_`로 시작하는 테이블과 메타데이터 테이블은 대상이 될 수 없다. 사용자·Role·ACL·스크립트를 파일로 바꾸는 길을 만들지 않는다
+- 비밀 타입 필드와 읽기 전용 필드, 표준 컬럼에는 매핑할 수 없다. 저장할 때 400
+
+## 8. API
+| Method | Path | 설명 |
+|---|---|---|
+| GET | /api/v1/import/sources | 내가 쓸 수 있는 정의 목록 |
+| POST | /api/v1/import/sources/{api_name}/sets?file_name=&run= | 본문 = 파일. 201 + 가져오기. `run=true`면 바로 실행 |
+| POST | /api/v1/import/sets/{id}/preview | 미리 실행. `{rows: [번호]}` 선택 |
+| POST | /api/v1/import/sets/{id}/run | 실행. `{only: "error"}`면 실패한 행만. 202 |
+| POST | /api/v1/import/sets/{id}/cancel | 취소 |
+| GET | /api/v1/import/sets/{id} | 상태와 건수 |
+| GET | /api/v1/import/sets/{id}/rows?state=&limit=&offset= | 행별 결과 |
+
+- multipart는 쓰지 않는다 (P-11 §C.3과 같음). 받는 동안 DB 연결을 잡지 않고, 평문을 디스크에 쓰지 않도록 메모리에서 해석한다. 서버 전체의 동시 업로드는 2건이고 넘으면 429
+- **연계 토큰도 쓸 수 있다.** 허용 경로에 `/api/v1/import/**`를 추가해 스캐너나 CI가 결과를 바로 올리게 한다. 정의의 `roles`와 ACL은 같고, 맵의 대상 테이블 중 하나라도 `ws_access=false`면 403이다
+- 오류 코드: `IMPORT_SOURCE_NOT_FOUND` 404(권한 없음도 같음), `IMPORT_FILE_TOO_LARGE` 413, `IMPORT_PARSE_ERROR` 400, `IMPORT_LIMIT_EXCEEDED` 400, `IMPORT_INVALID_STATE` 409
+
+## 9. 완료 알림과 정리
+- 끝나면 이벤트 `import.completed`(parm1 = 상태, parm2 = 오류 건수)를 일으킨다. 메일은 알림(P-12 §B) 정의로 보낸다. 기본 알림은 올린 사람에게 보내며 꺼진 상태로 넣는다
+- 보존: 끝난 가져오기와 임시 행은 `vulnops.import.retention_days`(기본 30일) 뒤 지운다(P-12 §A.6에 추가). 실행하지 않은 `loaded`도 같다
+- **한 번에 많은 레코드가 생기면** async BR·워크플로우·SLA도 그만큼 실행된다. 알림 메일 중 레코드 등록·수정 알림은 보내지 않는다 (§14 Q4)
+
+## 10. 화면
+- **데이터 가져오기** (정의를 쓸 수 있는 사용자): 정의 선택 → 파일 선택·끌어다 놓기 → 읽은 행 미리보기 → [미리 실행] → [실행] → 진행률 → 결과 건수와 오류 행. 화면을 닫아도 실행은 계속된다
+- **가져오기 이력**: 범용 목록 + 결과 패널(상태별 행, 원본 값, 만들어진 레코드 링크, [실패한 행 다시 실행], [취소])
+- **가져오기 정의**(admin·script_admin): 범용 폼 + 매핑 편집 패널. 예시 파일을 올리면 컬럼 목록을 읽고, 원본 컬럼과 대상 필드를 표에서 연결한다. 이름이 같은 필드는 자동 연결을 제안한다. 예시 파일은 저장하지 않는다
+- 문구는 en 원문 + `lang-ko`
+
+## 11. A-01 적용 (x_vuln 1.5.0, 4단계에서 A-01 spec에 반영)
+- 정의 `x_vuln.nessus`(XML)와 `x_vuln.findings_csv`(CSV 공통 양식), roles `x_vuln.analyst`
+- 맵
+
+| 순서 | 대상 | 일치 키 | 비고 |
+|---|---|---|---|
+| 100 | x_vuln_asset | hostname | |
+| 200 | x_vuln_cve | cve_id | CVE가 없으면 건너뜀 |
+| 300 | x_vuln_finding (CVE 있음) | asset + cve | `match_filter`: `active=true^ORstate=6` |
+| 310 | x_vuln_finding (CVE 없음) | asset + scanner_ref | 위와 같음. CVE가 있으면 건너뜀 |
+
+- 필드 추가: `scanner_ref`(스캐너의 항목 ID와 포트), `last_seen`(마지막으로 발견된 시각)
+- **위험 수용(6) 건은 `active=false`지만 일치 대상에 넣는다.** 넣지 않으면 수용한 취약점이 스캔할 때마다 새로 생긴다. `last_seen`만 갱신한다
+- 다시 발견됐을 때: open·in_progress·reopened는 갱신, resolved는 reopened로 전이, verified는 `last_seen`만 갱신(현재 전이 규칙에 verified → reopened가 없음), closed는 새 건 생성
+- 주의
+  - `state` 쓰기는 본인 할당 건이나 `x_vuln.admin`만 된다. analyst가 가져오면 남의 resolved 건의 재개가 행 오류가 된다 (§14 Q3)
+  - 결재 중인 건은 `severity`·`cvss_score`가 잠겨 있어, 값이 달라지면 409로 행 오류가 된다. 결재가 끝난 뒤 실패한 행만 다시 실행한다
+- 중복 방지 BR(`Dedupe on import`)은 그대로 둔다. 맵을 거치지 않는 입력의 안전장치다
+
+## 12. 구현 순서 (단계마다 PR)
+1. 테이블, 해석기 3종, 업로드 API, 임시 행. 묶음 크기와 잠금 시간 측정
+2. 변환 엔진(일치·참조·값 변환·스크립트), 실행·취소·재실행, 미리 실행, 이벤트, 레코드 알림 억제(P-12 §B), 보존 정리
+3. 화면: 가져오기, 이력, 매핑 편집
+4. A-01 1.5.0과 실제 형식의 예시 파일로 확인
+
+## 13. 인수 조건
+해석
+- [ ] CSV: 따옴표 안의 줄바꿈·구분자, BOM, MS949 한글을 원본대로 읽음
+- [ ] XML: Nessus 형식에서 부모 요소의 값을 행에 넣고, CVE가 3개인 항목은 3행이 됨
+- [ ] DOCTYPE·외부 엔티티가 든 XML 거부. 크기·행·값 상한을 넘으면 거부하고 저장된 행 없음
+
+변환
+- [ ] 같은 파일을 두 번 가져오면 두 번째는 새 레코드 0건, 바뀐 것이 없으면 감사도 없음
+- [ ] 앞 맵이 만든 자산을 같은 행의 뒤 맵이 참조. 뒤 맵이 실패하면 그 자산도 남지 않음
+- [ ] 한 행의 BR abort가 다른 행에 영향을 주지 않고, 오류 행에 BR 메시지가 남음
+- [ ] 일치가 2건이면 행 오류, 빈 키는 `on_empty_key`대로 처리
+- [ ] `apply_on`, `on_empty`, `value_map`, `on_invalid`, 날짜 형식·시간대가 각각 규칙대로 동작
+
+실행
+- [ ] 묶음 처리 중 임대가 끊겨 다시 실행돼도 레코드가 중복되지 않음
+- [ ] 같은 테넌트의 가져오기 두 건은 차례로 실행되고, 다른 테넌트의 작업은 기다리지 않음
+- [ ] 취소 후 남은 묶음 미실행. 실패한 행만 다시 실행
+- [ ] 가져오기로 생기거나 바뀐 레코드의 등록·수정 알림은 발송되지 않고, 이벤트·SLA 알림은 발송됨
+- [ ] 미리 실행 후 레코드·번호·작업·이벤트·감사에 변화가 없고 외부 호출이 없음
+- [ ] 10,000행(맵 3개)이 로컬에서 10분 안에 끝나고, 그동안 다른 사용자의 저장이 2초 넘게 기다리지 않음
+
+권한
+- [ ] 올린 사람의 ACL로 저장. 대상 쓰기 권한이 없으면 행 오류
+- [ ] `roles`에 없는 사용자는 정의가 보이지 않고 업로드는 404. 남의 가져오기는 볼 수 없음
+- [ ] `sys_` 테이블과 비밀·읽기 전용 필드로의 매핑은 저장 거부
+- [ ] 연계 토큰으로 업로드·실행·결과 조회. `ws_access=false` 대상이 있으면 403
+- [ ] 다른 테넌트의 가져오기에 접근할 수 없음
+
+이관·앱
+- [ ] 정의·맵·매핑은 Update Set으로 옮겨지고 임시 행은 캡처되지 않음
+- [ ] A-01: 스캐너 XML·CSV 가져오기 → 자산·CVE·취약점 생성. 다시 가져오면 갱신, resolved는 재개, 위험 수용 건은 중복 생성되지 않음 (M9 완료 기준)
+
+## 14. 승인 때 정한 것 (2026-12-17)
+| # | 질문 | 결정 |
+|---|---|---|
+| Q1 | Excel(xlsx)을 1차에 넣을까 | 제외. Apache POI 같은 새 의존성이 필요하다. CSV로 저장해 올린다 |
+| Q2 | 파일 25MB·50,000행으로 충분한가. 실제 스캐너와 파일 크기는 | 25MB로 시작. 현재 nginx 상한과 같다. 더 크면 스캔을 나눠 올린다 |
+| Q3 | analyst가 가져올 때 남의 resolved 건을 재개할 수 없는 문제 | 재개가 필요한 가져오기는 `x_vuln.admin`(또는 그 Role을 가진 연계 사용자)이 실행. ACL은 넓히지 않는다 |
+| Q4 | 가져오기로 생긴 레코드마다 알림 메일을 보낼까 | 레코드 등록·수정 알림은 보내지 않고 완료 알림으로 대신한다. SLA 기한 알림과 이벤트 알림은 그대로 보낸다. 2단계에서 P-12 §B에 규칙을 추가한다 |
+| Q5 | 이번 스캔에 없는 기존 취약점을 자동으로 해결 처리할까 | 1차 제외. 스캔 범위를 모르면 일부만 스캔했을 때 멀쩡한 건을 해결로 바꾼다. `last_seen`으로 목록에서 찾는다 |
+| Q6 | 임시 행을 레코드 엔진 밖에서 묶어 쓰는 예외 | 허용. 최대 50,000행이고 업무 데이터가 아니다 |
+
+## 15. 범위 밖
+- 외부 주소·SFTP·DB에서 주기적으로 가져오기. 외부에서 올리는 쪽(§8 연계 토큰)을 먼저 쓴다
+- 가져오기 되돌리기, 데이터 내보내기, CMDB 식별·조정 규칙(M13, A-02)
+- 감사 묶음 저장 최적화(P-11 §A.5에서 넘어온 항목): 1단계 측정에서 목표를 못 맞출 때만 한다
+
+## 16. 결정 로그
+- 2026-12-17: 초안
+- 2026-12-17: spec 승인 (사용자). §14 여섯 항목을 제안대로 확정: xlsx 제외, 25MB·50,000행, 재개는 `x_vuln.admin`이 실행, 레코드 등록·수정 알림 억제, 자동 해결 제외, 임시 행은 엔진 밖에서 묶어 쓰기
+  - 실제로 쓸 스캐너와 파일 크기는 아직 확인하지 못했다. Nessus 형식을 가정했으며 4단계(A-01 정의) 전에 확인한다
