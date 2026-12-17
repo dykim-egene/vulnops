@@ -4,11 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.vulnops.AbstractIntegrationTest;
-import com.vulnops.platform.record.DisplayMode;
+import com.vulnops.platform.job.Job;
+import com.vulnops.platform.job.JobHandler;
+import com.vulnops.platform.job.JobUserResolver;
 import com.vulnops.platform.record.RecordContext;
-import com.vulnops.platform.record.RecordContext.CaptureMode;
-import com.vulnops.platform.record.RecordService;
-import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.support.TestLogin;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -17,9 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -29,10 +28,11 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 묶음 하나의 잠금 시간 측정 (P-14 §5.3·§12). 자동 번호의 카운터 행은 첫 저장부터 커밋까지 잠기므로 묶음의 트랜잭션 시간을 잰다. 변환 엔진(2단계)이 하는 일
- * 중 일치 조회와 저장만 흉내 낸다: 행마다 자산·CVE·취약점을 찾고 만든다. 기계에 따라 값이 달라 CI에서는 돌리지 않는다.
+ * 묶음 하나의 잠금 시간 측정 (P-14 §5.3·§12). 자동 번호의 카운터 행은 첫 저장부터 커밋까지 잠기므로 묶음의 트랜잭션 시간을 잰다. 실제 변환 엔진으로
+ * 10,000행을 자산·CVE·취약점 맵 3개에 넣는다. 기계에 따라 값이 달라 CI에서는 돌리지 않는다.
  *
  * <pre>IMPORT_MEASURE=1 ./gradlew test --tests '*ImportBatchMeasurement' -i | grep IMPORT-MEASURE
  * </pre>
@@ -42,13 +42,14 @@ class ImportBatchMeasurement extends AbstractIntegrationTest {
 
   private static final TenantKey TENANT = TenantKey.of("importperf");
   private static final String PASSWORD = "import-perf-password-1";
-  private static final int WARM_UP = 5;
-  private static final int BATCHES = 15;
+  private static final int ROWS = 10_000;
+  private static final JsonMapper JSON = JsonMapper.builder().build();
 
   @Autowired MockMvcTester mvc;
   @Autowired TenantProvisioner provisioner;
   @Autowired TenantJdbc tenantJdbc;
-  @Autowired RecordService records;
+  @Autowired List<JobHandler> handlers;
+  @Autowired JobUserResolver users;
 
   @DynamicPropertySource
   static void jobs(DynamicPropertyRegistry r) {
@@ -58,92 +59,163 @@ class ImportBatchMeasurement extends AbstractIntegrationTest {
   @Test
   void batchLockTime() throws Exception {
     provisioner.provision(TENANT, "Import measurement", PASSWORD);
-    install(TestLogin.bearer(mvc, TENANT.value(), "admin", PASSWORD));
-    UUID admin =
-        tenantJdbc.inTenant(
-            TENANT,
-            j ->
-                j.sql("SELECT sys_id FROM sys_user WHERE user_name = 'admin'")
-                    .query(UUID.class)
-                    .single());
-    RecordContext ctx =
-        new RecordContext(
-            TENANT,
-            admin,
-            "admin",
-            Set.of("admin", "x_vuln.admin", "x_vuln.analyst"),
-            false,
-            CaptureMode.CURRENT,
-            false,
-            null,
-            null,
-            null);
-    for (int size : List.of(50, 100, 200)) {
-      List<Long> times = new ArrayList<>();
-      for (int b = 0; b < WARM_UP + BATCHES; b++) {
-        long ms = batch(ctx, size + "-" + b, size);
-        if (b >= WARM_UP) {
-          times.add(ms);
-        }
-      }
-      times.sort(null);
-      System.out.printf(
-          "IMPORT-MEASURE rows=%d median=%dms max=%dms per-row=%.1fms%n",
-          size,
-          times.get(times.size() / 2),
-          times.getLast(),
-          times.stream().mapToLong(Long::longValue).average().orElse(0) / size);
+    String token = TestLogin.bearer(mvc, TENANT.value(), "admin", PASSWORD);
+    install(token);
+    String api = "global.measure";
+    String source =
+        create(
+            token,
+            "sys_import_source",
+            Map.of("name", "Measure", "api_name", api, "format", "csv"));
+    String asset = map(token, source, "x_vuln_asset", 10);
+    entry(token, asset, "hostname", Map.of("source_column", "host", "match_key", true));
+    entry(token, asset, "name", Map.of("source_column", "host", "apply_on", "insert"));
+    String cve = map(token, source, "x_vuln_cve", 20);
+    entry(token, cve, "cve_id", Map.of("source_column", "cve", "match_key", true));
+    String finding = map(token, source, "x_vuln_finding", 30);
+    entry(
+        token,
+        finding,
+        "asset",
+        Map.of("source_column", "host", "match_key", true, "reference_field", "hostname"));
+    entry(
+        token,
+        finding,
+        "cve",
+        Map.of("source_column", "cve", "match_key", true, "reference_field", "cve_id"));
+    entry(
+        token,
+        finding,
+        "severity",
+        Map.of("source_column", "severity", "value_map", "{\"High\":\"HIGH\"}"));
+    entry(token, finding, "source", Map.of("value_from", "constant", "constant_value", "IMPORT"));
+    entry(token, finding, "short_description", Map.of("source_column", "title"));
+
+    StringBuilder csv = new StringBuilder("host,cve,severity,title\n");
+    for (int i = 0; i < ROWS; i++) {
+      csv.append("host-")
+          .append(i % 2_000)
+          .append(",CVE-2026-")
+          .append(String.format("%06d", i % 3_000))
+          .append(",High,Finding ")
+          .append(i)
+          .append('\n');
     }
+    MvcTestResult up =
+        mvc.post()
+            .uri("/api/v1/import/sources/" + api + "/sets?run=true")
+            .header("Authorization", token)
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .content(csv.toString().getBytes(StandardCharsets.UTF_8))
+            .exchange();
+    assertThat(up.getResponse().getStatus()).as(body(up)).isEqualTo(201);
+    String set = JsonPath.read(body(up), "$.result.sys_id");
+
+    JobHandler handler =
+        handlers.stream()
+            .filter(h -> h.type().equals(ImportBatchJob.TYPE))
+            .findFirst()
+            .orElseThrow();
+    List<Long> times = new ArrayList<>();
+    long total = System.nanoTime();
+    while (true) {
+      List<Map<String, Object>> ready =
+          tenantJdbc.inTenant(
+              TENANT,
+              j ->
+                  j.sql(
+                          "SELECT sys_id, payload::text AS payload, run_user FROM sys_job"
+                              + " WHERE state = 'ready' AND type = ? ORDER BY sequence LIMIT 1")
+                      .param(ImportBatchJob.TYPE)
+                      .query()
+                      .listOfRows());
+      if (ready.isEmpty()) {
+        break;
+      }
+      UUID id = (UUID) ready.getFirst().get("sys_id");
+      RecordContext ctx = users.byId(TENANT, (UUID) ready.getFirst().get("run_user"));
+      Job job =
+          new Job(
+              id,
+              ImportBatchJob.TYPE,
+              ImportBatchJob.TYPE,
+              (String) ready.getFirst().get("payload"),
+              UUID.randomUUID(),
+              1,
+              1,
+              null,
+              ctx.actor(),
+              null,
+              0,
+              null,
+              null);
+      long start = System.nanoTime();
+      tenantJdbc.inTenant(
+          TENANT,
+          j -> {
+            handler.run(ctx, job);
+            return j.sql("UPDATE sys_job SET state = 'done' WHERE sys_id = ?").param(id).update();
+          });
+      long ms = (System.nanoTime() - start) / 1_000_000;
+      times.add(ms);
+      if (ms > 2000) {
+        System.out.printf("IMPORT-MEASURE slow batch #%d %dms%n", times.size(), ms);
+      }
+    }
+    long totalMs = (System.nanoTime() - total) / 1_000_000;
+    List<Long> sorted = new ArrayList<>(times);
+    sorted.sort(null);
+    System.out.printf(
+        "IMPORT-MEASURE rows=%d maps=3 batches=%d first=%dms median=%dms p95=%dms max=%dms over2s=%d"
+            + " total=%ds per-row=%.1fms%n",
+        ROWS,
+        times.size(),
+        times.getFirst(),
+        sorted.get(sorted.size() / 2),
+        sorted.get(sorted.size() * 95 / 100),
+        sorted.getLast(),
+        sorted.stream().filter(t -> t > 2000).count(),
+        totalMs / 1000,
+        (double) totalMs / ROWS);
+    MvcTestResult done =
+        mvc.get().uri("/api/v1/import/sets/" + set).header("Authorization", token).exchange();
+    assertThat((String) JsonPath.read(body(done), "$.result.state"))
+        .as(body(done))
+        .isEqualTo("completed");
     Long findings =
         tenantJdbc.inTenant(
             TENANT, j -> j.sql("SELECT count(*) FROM x_vuln_finding").query(Long.class).single());
-    assertThat(findings).isEqualTo((long) (WARM_UP + BATCHES) * (50 + 100 + 200));
+    assertThat(findings).isEqualTo(6_000L);
   }
 
-  private long batch(RecordContext ctx, String key, int size) {
-    long start = System.nanoTime();
-    tenantJdbc.inTenant(
-        TENANT,
-        outer -> {
-          for (int i = 0; i < size; i++) {
-            String id = key + "-" + i;
-            tenantJdbc.inSavepoint(TENANT, j -> row(ctx, id));
-          }
-          return null;
-        });
-    return (System.nanoTime() - start) / 1_000_000;
+  private String map(String token, String source, String table, int order) {
+    return create(
+        token,
+        "sys_transform_map",
+        Map.of("name", table, "source", source, "target_table", table, "order", order));
   }
 
-  private Object row(RecordContext ctx, String id) {
-    String host = "host-" + id;
-    String cve = "CVE-2026-" + String.format("%06d", Math.floorMod(id.hashCode(), 1_000_000));
-    UUID asset =
-        find(ctx, "x_vuln_asset", "hostname=" + host, Map.of("hostname", host, "name", host));
-    UUID cveId = find(ctx, "x_vuln_cve", "cve_id=" + cve, Map.of("cve_id", cve));
-    find(
-        ctx,
-        "x_vuln_finding",
-        "asset=" + asset + "^cve=" + cveId + "^active=true^ORstate=6",
-        Map.of(
-            "asset",
-            asset,
-            "cve",
-            cveId,
-            "severity",
-            "HIGH",
-            "short_description",
-            "Finding " + id));
-    return null;
+  private void entry(String token, String map, String field, Map<String, Object> extra) {
+    Map<String, Object> v = new HashMap<>(extra);
+    v.put("map", map);
+    v.put("target_field", field);
+    create(token, "sys_transform_entry", v);
   }
 
-  private UUID find(RecordContext ctx, String table, String query, Map<String, Object> values) {
-    return records
-        .query(ctx, table, EncodedQuery.parse(query), 2, 0, DisplayMode.FALSE)
-        .rows()
-        .stream()
-        .findFirst()
-        .orElseGet(() -> records.insert(ctx, table, values))
-        .sysId();
+  private String create(String token, String table, Map<String, Object> values) {
+    try {
+      MvcTestResult r =
+          mvc.post()
+              .uri("/api/v1/table/" + table)
+              .header("Authorization", token)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(JSON.writeValueAsString(values))
+              .exchange();
+      assertThat(r.getResponse().getStatus()).as(table + " " + body(r)).isEqualTo(201);
+      return JsonPath.read(body(r), "$.result.sys_id");
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   private void install(String token) throws Exception {

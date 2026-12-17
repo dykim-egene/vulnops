@@ -116,10 +116,11 @@ class ImportSetTests extends AbstractIntegrationTest {
         upload(admin, api + "/sets", "a\n" + "x".repeat(26 * 1024 * 1024)),
         HttpStatus.CONTENT_TOO_LARGE,
         "IMPORT_FILE_TOO_LARGE");
+    // 맵이 없는 정의는 올리면서 실행할 수 없고, 올린 것도 남지 않는다
     problem(
         upload(admin, api + "/sets?run=true", "a\n1"),
-        HttpStatus.BAD_REQUEST,
-        "IMPORT_RUN_UNAVAILABLE");
+        HttpStatus.CONFLICT,
+        "IMPORT_DEFINITION_INVALID");
 
     assertThat(count("sys_import_set")).isEqualTo(sets);
     assertThat(count("sys_import_row")).isEqualTo(rows);

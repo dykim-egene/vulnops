@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.38.0",
+    "version" : "1.39.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:f658a3f5dd9db0190801cb993436719d0bffab2b4df857a754805a1f1523f418"
+    "checksum" : "sha256:79ef28fd09c9eea09e4ccd814fc1f61f4d99ea9758ada25dfa175d4429d72a4b"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -17352,6 +17352,30 @@
       "value" : "UI Pages",
       "language" : "ko",
       "label" : "UI 페이지"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a28268-478e-7f42-b79c-821936eb66a7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "subject",
+      "value" : "Import ${number} finished: ${state}",
+      "language" : "ko",
+      "label" : "가져오기 ${number} 끝남: ${state}"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a28268-478f-7571-8f35-db1c4688d6b9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sysevent_email_action",
+      "element" : "body",
+      "value" : "<p>Import ${number} (${source.name}) finished: ${state}</p><p>Created ${inserted_count}, updated ${updated_count}, rows with errors ${error_count}</p><p>${record.link}</p>",
+      "language" : "ko",
+      "label" : "<p>가져오기 ${number}(${source.name})이(가) 끝났습니다: ${state}</p><p>생성 ${inserted_count}, 갱신 ${updated_count}, 오류 행 ${error_count}</p><p>${record.link}</p>"
     }
   }, {
     "table" : "sys_ui_message",
@@ -36305,16 +36329,6 @@
     }
   }, {
     "table" : "sys_ui_message",
-    "sysId" : "01a28214-c5da-7310-9fbd-20b0ea4e59d0",
-    "action" : "INSERT_OR_UPDATE",
-    "baseModCount" : null,
-    "payload" : {
-      "key" : "server.import.runUnavailable",
-      "language" : "ko",
-      "message" : "가져오기 실행은 아직 쓸 수 없습니다. run=true 없이 올리세요"
-    }
-  }, {
-    "table" : "sys_ui_message",
     "sysId" : "01a28214-c5db-70d6-adac-9b8686e47e75",
     "action" : "INSERT_OR_UPDATE",
     "baseModCount" : null,
@@ -36502,6 +36516,166 @@
       "key" : "server.import.totalTooLarge",
       "language" : "ko",
       "message" : "이 파일의 행을 모두 더하면 {0}MB를 넘습니다. 파일을 나누세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4790-7e37-988e-cc2092e599c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.outbound.dryRunBlocked",
+      "language" : "ko",
+      "message" : "미리 실행에서는 외부 호출을 하지 않습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4791-789c-af37-7bda6221221d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.noMaps",
+      "language" : "ko",
+      "message" : "가져오기 정의에 활성 변환 맵이 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4792-769b-bbca-b08f00881548",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.invalidState",
+      "language" : "ko",
+      "message" : "가져오기 상태가 {0}이면 이 작업을 할 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4793-73f3-bd96-7a3f7ca61ba2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.notProcessed",
+      "language" : "ko",
+      "message" : "{0}개 행을 처리하지 못했습니다. 다시 실행하면 이어서 처리합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4794-7996-a5d8-baf71c23741c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.stopped",
+      "language" : "ko",
+      "message" : "가져오기가 끝나기 전에 멈췄습니다. 다시 실행하면 이어서 처리합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4795-7c37-bdd6-31411a826c3c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.script",
+      "language" : "ko",
+      "message" : "스크립트가 실패했습니다. 시스템 로그를 확인하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4796-74a9-9300-13512e790936",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.scriptLine",
+      "language" : "ko",
+      "message" : "스크립트가 {0}행에서 실패했습니다. 시스템 로그를 확인하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4797-7069-b3e9-f9e46d5b71e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.unexpected",
+      "language" : "ko",
+      "message" : "행을 처리하지 못했습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4798-7d6d-9f9b-a1e86d64ca3b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.emptyKey",
+      "language" : "ko",
+      "message" : "일치 키 {0}이(가) 비었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-4799-7115-bf2c-29639a9bcdb6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.stopped",
+      "language" : "ko",
+      "message" : "스크립트가 행을 멈췄습니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-479a-7439-b912-c11fc46f5c63",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.multipleMatch",
+      "language" : "ko",
+      "message" : "{0}에 일치 키에 맞는 레코드가 둘 이상 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-479b-70ad-b45b-0d2fc5a765ea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.empty",
+      "language" : "ko",
+      "message" : "{0}의 값이 비었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-479c-776f-a7c0-fef45ce99722",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.invalid",
+      "language" : "ko",
+      "message" : "{0}은(는) {1}에 맞는 값이 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-479d-7a5d-bf81-a4efb17bd5fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.tooLong",
+      "language" : "ko",
+      "message" : "{0}의 값이 {1}자보다 깁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a28268-479e-7ea5-bb6f-6d32a0b1c38e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.row.multipleReference",
+      "language" : "ko",
+      "message" : "{1}에 값이 {0}인 레코드가 둘 이상 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2827b-e3e7-7d46-8a0d-4d86fc01a8a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.import.uploaderInactive",
+      "language" : "ko",
+      "message" : "파일을 올린 사용자가 비활성 상태입니다. 파일을 다시 올리세요"
     }
   } ]
 }
