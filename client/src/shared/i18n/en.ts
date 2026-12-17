@@ -1302,6 +1302,8 @@ export const en = {
   'sla.recalculate.confirm': 'Recalculate {n} open SLAs with the current definitions, work calendars and holidays? Their due times can change.',
   'sla.recalculate.done': 'Recalculation of {n} SLAs was requested. Failures are written to the system log.',
   'uiPage.loadFailed': 'The page could not be loaded. Try again.',
+  'uiPage.tooMany': 'Too many requests. Try again in a moment.',
+  'uiPage.retry': 'Try again',
   'uiPage.left': 'This page tried to open another document, so it was closed. Reload to open it again.',
   'uiPage.scriptError': 'Page script error: {message}',
   'uiPage.scriptErrorLine': 'Page script error: {message} (line {line})',

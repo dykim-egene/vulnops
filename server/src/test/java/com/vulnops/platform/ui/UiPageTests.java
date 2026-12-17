@@ -344,6 +344,51 @@ class UiPageTests extends AbstractIntegrationTest {
     denied(user(OTHER, other, null, null), id);
   }
 
+  /** 새로 공개되는 페이지만 알린다 (P-20 §4.2) */
+  @Test
+  void previewWarnsWhenAPageBecomesPublic() {
+    String id = pageId();
+    String set = newCurrentSet();
+    Map<String, Object> page = page(id);
+    page.put("access", "public");
+    String sysId = create(secAdmin, "sys_ui_page", page);
+    String remote = importInto(set);
+    List<Map<String, Object>> problems = preview(remote);
+    assertThat(problems).hasSize(1);
+    assertThat(problems.getFirst().toString()).contains("PAGE_BECOMES_PUBLIC", "warning", id);
+    // 고르기 전에는 반영할 수 없다
+    assertThat(call(other, "POST", "/api/v1/updateset/remote/" + remote + "/commit", null))
+        .hasStatus(HttpStatus.CONFLICT);
+    denied(other, id);
+    accept(remote, problems);
+    assertThat(open(user(OTHER, other, null, null), id)).hasStatusOk();
+
+    // 이미 공개인 페이지의 내용 변경은 알리지 않는다
+    set = newCurrentSet();
+    patch(admin, "sys_ui_page", sysId, Map.of("html", "<p>v2</p>"));
+    remote = importInto(set);
+    problems = preview(remote);
+    assertThat(problems.toString()).doesNotContain("PAGE_BECOMES_PUBLIC");
+    accept(remote, problems);
+
+    // 대상에서 껐던 공개 페이지를 다시 켜는 것은 알린다
+    patch(other, "sys_ui_page", sysId, Map.of("active", false));
+    set = newCurrentSet();
+    patch(admin, "sys_ui_page", sysId, Map.of("html", "<p>v3</p>"));
+    assertThat(preview(importInto(set)).toString()).contains("PAGE_BECOMES_PUBLIC");
+  }
+
+  /** 환경 도메인이 없으면 테넌트를 알 수 없다 */
+  @Test
+  void publicApiIsClosedWithoutABaseDomain() {
+    String id = pageId();
+    Map<String, Object> page = page(id);
+    page.put("access", "public");
+    create(secAdmin, "sys_ui_page", page);
+    assertThat(mvc.get().uri("/api/v1/public/page/" + id).exchange())
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
   @Test
   void pagesStayInTheirTenant() {
     String id = pageId();
@@ -480,6 +525,39 @@ class UiPageTests extends AbstractIntegrationTest {
     String remote = JsonPath.read(body(imported), "$.result.sysId");
     commit(remote);
     return remote;
+  }
+
+  private String importInto(String set) {
+    assertThat(call(admin, "POST", "/api/v1/updateset/" + set + "/complete", null)).hasStatusOk();
+    MvcTestResult r =
+        mvc.post()
+            .uri("/api/v1/updateset/import")
+            .header("Authorization", other)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(export(set))
+            .exchange();
+    assertThat(r).hasStatus(HttpStatus.CREATED);
+    return JsonPath.read(body(r), "$.result.sysId");
+  }
+
+  private List<Map<String, Object>> preview(String remote) {
+    MvcTestResult r = call(other, "POST", "/api/v1/updateset/remote/" + remote + "/preview", null);
+    assertThat(r).as(body(r)).hasStatusOk();
+    return JsonPath.read(body(r), "$.result.problems");
+  }
+
+  private void accept(String remote, List<Map<String, Object>> problems) {
+    for (Map<String, Object> p : problems) {
+      MvcTestResult r =
+          call(
+              other,
+              "PATCH",
+              "/api/v1/updateset/remote/" + remote + "/problems/" + p.get("sysId"),
+              Map.of("resolution", "accept"));
+      assertThat(r).as(body(r)).hasStatusOk();
+    }
+    MvcTestResult r = call(other, "POST", "/api/v1/updateset/remote/" + remote + "/commit", null);
+    assertThat(r).as(body(r)).hasStatusOk();
   }
 
   private void backout(String remote) {

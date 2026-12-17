@@ -24,7 +24,7 @@ interface PageApi {
   hasRole(role: string): boolean;
   /** 페이지의 Messages 필드에 적은 키의 사용자 언어 문구. `{0}` 자리는 args로 바꾼다. 없는 키는 그대로 */
   getMessage(key: string, args?: unknown): string;
-  /** client_callable Script Include 호출 (사용자 권한, execute ACL). 실패하면 PageCallError. 공개 페이지에서는 쓸 수 없다 */
+  /** client_callable Script Include 호출. apiName은 `{스코프}.{이름}` (예: `global.VulnStats`) (사용자 권한, execute ACL). 실패하면 PageCallError. 공개 페이지에서는 쓸 수 없다 */
   callInclude(apiName: string, method: string, params?: { [key: string]: unknown }): Promise<unknown>;
   /** `/app/`, `/p/`로 시작하는 내부 경로로 이동. 그 밖의 값은 무시된다 */
   navigate(path: string): void;

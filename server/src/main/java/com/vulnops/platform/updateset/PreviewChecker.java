@@ -28,7 +28,7 @@ import tools.jackson.databind.JsonNode;
  * <ul>
  *   <li>error(해결 불가): checksum 불일치, 스코프 미설치
  *   <li>error(skip만): 테이블·필드 없음, 참조 대상 없음, 스크립트 구문 오류
- *   <li>warning(accept/skip): 대상 레코드가 base 이후 변경됨(충돌), baseline protected 레코드 변경
+ *   <li>warning(accept/skip): 대상 레코드가 base 이후 변경됨(충돌), baseline protected 레코드 변경, 새로 공개되는 UI 페이지
  * </ul>
  */
 @Component
@@ -117,6 +117,7 @@ class PreviewChecker {
         checkScripts(re, table, out);
       }
       Optional<RecordData> target = records.get(system, table.name(), e.sysId(), DisplayMode.FALSE);
+      checkPublicPage(re, target, out);
       if (target.isEmpty()) {
         continue;
       }
@@ -148,6 +149,31 @@ class PreviewChecker {
       }
     }
     return out;
+  }
+
+  /** 로그인 없이 볼 수 없던 페이지가 볼 수 있게 되는지 (P-20 §4.2). 이미 공개인 페이지의 내용 변경은 알리지 않는다 */
+  private static void checkPublicPage(
+      RemoteEntry re, Optional<RecordData> target, List<Problem> out) {
+    PackageEntry e = re.entry();
+    if (!"sys_ui_page".equals(e.table()) || !PackageEntry.INSERT_OR_UPDATE.equals(e.action())) {
+      return;
+    }
+    boolean opens =
+        "public".equals(e.payload().path("access").asString(""))
+            && e.payload().path("active").asBoolean(true);
+    boolean alreadyOpen =
+        target
+            .filter(t -> "public".equals(t.get("access")) && Boolean.TRUE.equals(t.get("active")))
+            .isPresent();
+    if (opens && !alreadyOpen) {
+      out.add(
+          new Problem(
+              re.id(),
+              WARNING,
+              "PAGE_BECOMES_PUBLIC",
+              Msg.of("server.preview.publicPage", e.payload().path("page_id").asString("")),
+              ACCEPT_SKIP));
+    }
   }
 
   private static void checkFields(

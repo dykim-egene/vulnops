@@ -18,7 +18,7 @@ export const canEditPages = (user: CurrentUser | undefined) =>
 export function pageContent(
   page: Pick<UiPage, 'html' | 'css' | 'script' | 'messages' | 'access'>,
   params: Record<string, string>,
-  user: CurrentUser,
+  user: CurrentUser | null,
 ): PageContent {
   return {
     html: page.html ?? '',

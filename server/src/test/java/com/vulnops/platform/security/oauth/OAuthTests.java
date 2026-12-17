@@ -257,7 +257,11 @@ class OAuthTests extends AbstractIntegrationTest {
         .hasStatus(HttpStatus.FORBIDDEN);
     // 허용 경로 밖 (auth·elevate·메타데이터 API)
     for (String path :
-        List.of("/api/v1/auth/me", "/api/v1/updateset/current", "/api/v1/ui/page/any")) {
+        List.of(
+            "/api/v1/auth/me",
+            "/api/v1/updateset/current",
+            "/api/v1/ui/page/any",
+            "/api/v1/public/page/any")) {
       MvcTestResult r = get(path, bearer);
       assertThat(r).as(path).hasStatus(HttpStatus.FORBIDDEN);
       assertThat(body(r)).contains("\"code\":\"FORBIDDEN\"");

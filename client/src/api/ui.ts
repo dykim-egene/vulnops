@@ -1,4 +1,4 @@
-import { apiFetch } from './http';
+import { apiFetch, publicFetch } from './http';
 
 /** 범용 렌더러 번들 API 타입 (P-08 §5.2, P-09 §7.3). snake_case는 서버 응답 그대로. */
 
@@ -208,6 +208,11 @@ export interface UiPage {
   script: string | null;
   /** 사용자 언어로 바꾼 `getMessage` 문구 */
   messages: Record<string, string>;
+}
+
+/** 로그인하지 않고 보는 공개 페이지. 그 밖의 페이지는 있는지도 알 수 없게 모두 같은 404 */
+export function fetchPublicPage(pageId: string): Promise<UiPage> {
+  return publicFetch<UiPage>(`/api/v1/public/page/${encodeURIComponent(pageId)}`);
 }
 
 /** 없는 페이지·비활성·권한 없음은 모두 404 `PAGE_NOT_FOUND` */

@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.36.0",
+    "version" : "1.37.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:8dc5640bd8849ee50ad12cbfa70b5979a8ed1a4532f0c3968c8dea33eb6de2ff"
+    "checksum" : "sha256:8de2526b94143ea66a73b15f7590034fb965497651071c723468edd4af875243"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -34728,6 +34728,46 @@
       "key" : "admin.uiPage.aclActive",
       "language" : "ko",
       "message" : "활성"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2818a-4805-71e5-a160-e9ae0baec47a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.tooMany",
+      "language" : "ko",
+      "message" : "요청이 너무 많습니다. 잠시 후 다시 시도하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2818a-4805-75e9-a278-8cfde65f50a1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.preview.publicPage",
+      "language" : "ko",
+      "message" : "로그인하지 않은 사람도 이 UI 페이지를 볼 수 있게 됩니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2818a-4805-7643-9442-cecaa36c8cd1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "uiPage.retry",
+      "language" : "ko",
+      "message" : "다시 시도"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2818a-4805-7a03-af8a-c38f6ff395eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.ui.page.tooManyRequests",
+      "language" : "ko",
+      "message" : "요청이 너무 많습니다. 잠시 후 다시 시도하세요"
     }
   } ]
 }
