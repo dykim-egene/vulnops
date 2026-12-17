@@ -173,6 +173,10 @@ public class OutboundHttpService {
       throw new OutboundException(
           "INVALID_REQUEST", Msg.of("server.rest.method.unsupportedNamed", req.method()));
     }
+    if (DryRun.outboundBlocked()) {
+      // 데이터 가져오기 미리 실행: 되돌릴 수 없는 호출이므로 막는다 (P-14 §5.4)
+      throw new OutboundException("NOT_ALLOWED", Msg.of("server.outbound.dryRunBlocked"));
+    }
     if (DryRun.active()) {
       // 모의 실행: 보내지 않고 정해 둔 응답 (P-13 §10). 쿼리·헤더·본문은 적지 않는다 (비밀값이 있을 수 있다)
       URI u = req.uri();
