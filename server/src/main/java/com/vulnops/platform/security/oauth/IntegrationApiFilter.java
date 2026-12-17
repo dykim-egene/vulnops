@@ -20,15 +20,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * OAuth 연계 토큰 요청 처리 (P-10 §5.4~§5.6): 허용 경로({@code /api/v1/table/**}, {@code /api/v1/x/**}) 검사,
- * allowed_ips 검사, 클라이언트별 rate limit, {@code sys_api_log} 기록. 세션 토큰(UI) 요청은 그대로 통과한다.
+ * OAuth 연계 토큰 요청 처리 (P-10 §5.4~§5.6): 허용 경로({@code /api/v1/table/**}, {@code /api/v1/x/**}, {@code
+ * /api/v1/import/**} 등) 검사, allowed_ips 검사, 클라이언트별 rate limit, {@code sys_api_log} 기록. 세션 토큰(UI)
+ * 요청은 그대로 통과한다.
  *
  * <p>SecurityConfig가 Bearer 인증 필터 뒤에 직접 등록한다 (Bean으로 두면 서블릿 필터로도 등록되어 인증 전에 실행된다).
  */
 public class IntegrationApiFilter extends OncePerRequestFilter {
 
   static final List<String> ALLOWED_PREFIXES =
-      List.of("/api/v1/table/", "/api/v1/x/", "/api/v1/updateset/source/", "/api/v1/openapi/");
+      List.of(
+          "/api/v1/table/",
+          "/api/v1/x/",
+          "/api/v1/updateset/source/",
+          "/api/v1/openapi/",
+          "/api/v1/import/");
 
   /** ws_access 검사 대상: 경로의 다음 세그먼트가 테이블 이름 (P-10 §4.1) */
   static final List<String> TABLE_PREFIXES = List.of("/api/v1/table/", "/api/v1/openapi/table/");

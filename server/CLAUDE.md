@@ -21,6 +21,7 @@ com.vulnops
     ├── approval/      # 결재: ApprovalService(요청·결정·회수·진행), ApprovalListener(결과 받는 쪽), ApprovalLockHook(결재 중 필드 잠금), ApprovalNotifier·ApprovalNotifyJob(기본 알림, 커밋 후), ApprovalDueJob(기한 지남 알림), ApprovalDelegates(위임 조회·저장 규칙)
     ├── workflow/      # 워크플로우: WorkflowCompiler(정의 해석·게시 전 검사 → Program), WorkflowTrigger(레코드 트리거), WorkflowRuns(실행 시작·취소), WorkflowEngine(작업 큐에서 스텝 실행), WorkflowActions(레코드·스크립트·알림·이벤트·로그·담당자 지정 액션), WorkflowOutbound(REST 스텝: 트랜잭션 밖 호출 작업·needs_check 정리), WorkflowWake(wait 깨우기 작업), WorkflowSchedule(예약 트리거: 일정 제공·회차 작업), WorkflowEvents(이벤트 트리거·이벤트 wait), WorkflowSla(SLA 트리거), WorkflowService(초안·게시·시작·목록·복사·값 목록), WorkflowSimulator(모의 실행, 항상 롤백 — 외부 호출·메일·작업은 `common/DryRun`이 막는다), WorkflowActionService·WorkflowActionController(사용자 정의 액션: 초안·게시·사용처, 시험은 WorkflowSimulator), WorkflowActionWriteHook(사용 중 삭제·이름 변경 금지), WorkflowRunService·WorkflowRunController(실행 상세·재시도·건너뛰기·취소, 조작 기록은 operation 스텝), WorkflowTestService·WorkflowTestController(저장한 시험: 실행·비교, 게시 전 실행), WorkflowLiveTest(실제 실행 시험: 초안 실제 실행, 메일 수신자 바꾸기는 `common/MailRedirect`), WorkflowTasks(작업 목록·가져가기·완료·기한 지남 처리), WorkflowTaskDue(작업 기한 작업), WorkflowAssignment(담당자 지정·할당 규칙), WorkflowApprovals(결재 결과 → 실행 재개), WorkflowProtectHook(보호 필드 409·조건 완료·하위 작업 완료·삭제 시 취소), WorkflowProgress(진행 표시줄·진행 기록·목록의 현재 단계)
     ├── sla/           # SLA: WorkCalendar(업무 시간 계산), SlaTrigger(저장 시 조건 판단 → 작업 등록), SlaEngine(시작·정지·완료·기준점·다시 계산), SlaTimerJob(기준점 시각), SlaReached(기준점에 닿은 뒤 작업 등록)·SlaNotifyJob(알림 메일)·SlaListener(받는 쪽), SlaClock(경과·기한 계산), SlaCalendars(시간표·휴일 달력 읽기), WorkCalendars(다른 기능의 기한을 업무 시간으로 계산)·CalendarUser(시간표를 이름으로 쓰는 쪽), SlaWriteHook(저장 검사·사용 중 삭제 방지), HolidayFile(CSV·iCalendar 해석), HolidayService(휴일 검사·한 번에 저장), SlaRecalculateJob(일괄 다시 계산)
+    ├── importset/     # 데이터 가져오기(P-14): ImportParser(형식 선택)·CsvParser·XmlRowParser·JsonRowParser(해석), RowCollector(행 나누기·상한), ImportRowStore(임시 행 묶음 저장), ImportService(업로드·조회), ImportWriteHook(정의·맵·매핑 검사)
     ├── ui/            # 폼·리스트 번들, 메뉴, UI 페이지(UiPageService: 내용과 열람 판정, UiPageWriteHook: 저장 검사·페이지 ACL 자동 생성·삭제 — P-20)
     ├── audit/ ...
 ```
@@ -30,7 +31,7 @@ com.vulnops
 - JPA 사용 금지 (ADR-001). `JdbcClient` 사용.
 - 동적 테이블 접근은 `RecordService`만 사용. 다른 계층에서 동적 테이블 SQL 직접 작성 금지.
 - SQL 식별자(테이블·컬럼·정렬 필드)는 딕셔너리에 존재하는지 확인 후 인용 처리. 값은 항상 바인딩.
-- 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록, 작업 큐 상태(`JobStore`)·이벤트 발생 기록·메일과 발송 로그(`EmailStore`).
+- 코어 `sys_` 테이블 전용 Repository도 내부적으로는 RecordService 쓰기 경로를 통해 저장한다 (Update Set 캡처·감사 누락 방지). 예외: 부트스트랩(Package Loader 초기 단계), 감사/로그 테이블 자체 기록, 작업 큐 상태(`JobStore`)·이벤트 발생 기록·메일과 발송 로그(`EmailStore`)·가져오기 임시 행(`ImportRowStore`).
 
 ## 쓰기 경로 순서 (변경 금지, 바꿀 때는 ADR)
 `ACL 검사 → BR before → 딕셔너리 검증(Data Policy) → 저장(sys_mod_count 증가) → sys_audit → Update Set 캡처 → BR after → 쓰기 리스너(알림 조건, 작업 등록만) → (커밋 후) BR async·알림`
