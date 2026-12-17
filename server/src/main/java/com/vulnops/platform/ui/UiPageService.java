@@ -11,7 +11,9 @@ import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.query.EncodedQuery;
 import com.vulnops.platform.security.acl.AclEngine;
+import com.vulnops.tenant.TenantKey;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -51,36 +53,46 @@ public class UiPageService {
 
   /** 없는 페이지, 비활성 페이지, 권한 없는 페이지의 응답은 같다 */
   public Page page(RecordContext ctx, String pageId) {
+    RecordData page = find(ctx.tenant(), pageId).orElseThrow(UiPageService::notFound);
+    if (!isPublic(page) && !acl.checkPage(ctx, pageId)) {
+      throw notFound();
+    }
+    return render(ctx, page);
+  }
+
+  /** 활성 페이지. 열람 권한은 부른 쪽이 확인한다 */
+  Optional<RecordData> find(TenantKey tenant, String pageId) {
     // 형식 검사가 먼저다: 아래에서 값을 encoded query에 넣는다
     if (!UiPageWriteHook.PAGE_ID.matcher(pageId).matches()) {
-      throw notFound();
+      return Optional.empty();
     }
-    RecordContext system = ctx.elevated();
-    RecordData page =
-        records
-            .query(
-                system,
-                TABLE,
-                EncodedQuery.parse("active=true^page_id=" + pageId),
-                1,
-                0,
-                DisplayMode.FALSE)
-            .rows()
-            .stream()
-            .findFirst()
-            .orElseThrow(UiPageService::notFound);
-    boolean open = PUBLIC.equals(page.get("access"));
-    if (!open && !acl.checkPage(ctx, pageId)) {
-      throw notFound();
-    }
-    TableMeta table = records.table(system, TABLE);
+    return records
+        .query(
+            RecordContext.system(tenant),
+            TABLE,
+            EncodedQuery.parse("active=true^page_id=" + pageId),
+            1,
+            0,
+            DisplayMode.FALSE)
+        .rows()
+        .stream()
+        .findFirst();
+  }
+
+  static boolean isPublic(RecordData page) {
+    return PUBLIC.equals(page.get("access"));
+  }
+
+  /** 제목과 문구는 {@code ctx}의 언어로 바꾼다 */
+  Page render(RecordContext ctx, RecordData page) {
+    TableMeta table = records.table(RecordContext.system(ctx.tenant()), TABLE);
     return new Page(
-        pageId,
+        (String) page.get("page_id"),
         translations.value(
             ctx, table, table.field("title").orElseThrow(), (String) page.get("title")),
         (String) page.get("access"),
         // 공개 페이지는 항상 셸 없이 표시한다 (§2)
-        !open && Boolean.TRUE.equals(page.get("show_shell")),
+        !isPublic(page) && Boolean.TRUE.equals(page.get("show_shell")),
         (String) page.get("html"),
         (String) page.get("css"),
         (String) page.get("script"),
@@ -90,7 +102,7 @@ public class UiPageService {
             FormBundleService.messageKeys((String) page.get("messages"))));
   }
 
-  private static ApiException notFound() {
+  static ApiException notFound() {
     return new ApiException(
         HttpStatus.NOT_FOUND, "PAGE_NOT_FOUND", Msg.of("server.ui.page.notFound"));
   }

@@ -47,6 +47,8 @@ public class SecurityConfig {
     "/api/v1/auth/site",
     "/api/v1/auth/refresh",
     "/api/v1/auth/logout",
+    // ADR-009: 로그인 전에 보여 주는 읽기 전용 내용 (고객 주소로 테넌트 결정)
+    "/api/v1/public/**",
     "/api/platform/auth/login",
     // P-10 §5.3: OAuth Client Credentials 토큰 발급 (클라이언트 자격증명으로 인증)
     "/oauth/token"

@@ -28,6 +28,7 @@ async function mockApi(context: BrowserContext, { roles = [], signedIn = true, p
   const calls: string[] = [];
   const history: { title?: string; url?: string }[] = [];
   let session = signedIn;
+  let publicStatus = 200;
   const token = { access_token: 'e2e-token', token_type: 'Bearer', expires_in: 900, user: USER };
   await context.route('**/api/**', async (route) => {
     const req = route.request();
@@ -50,6 +51,14 @@ async function mockApi(context: BrowserContext, { roles = [], signedIn = true, p
         result: { page_id: id, title: `Title ${id}`, access: 'authenticated', show_shell: true, html: '', css: null, script: null, messages: {}, ...def },
       });
     }
+    if (path.startsWith('/api/v1/public/page/')) {
+      expect(req.headers()['authorization']).toBeUndefined();
+      const id = decodeURIComponent(path.slice('/api/v1/public/page/'.length));
+      if (publicStatus !== 200) return json({ code: 'X', detail: 'x' }, publicStatus);
+      const def = pages[id];
+      if (def?.access !== 'public') return json({ code: 'PAGE_NOT_FOUND', detail: 'Page not found' }, 404);
+      return json({ result: { page_id: id, title: `Title ${id}`, html: '', css: null, script: null, messages: {}, ...def, show_shell: false } });
+    }
     if (path.startsWith('/api/v1/ajax/')) {
       calls.push(path);
       const r = ajax?.(path, req.postDataJSON()) ?? { body: { result: null } };
@@ -65,7 +74,7 @@ async function mockApi(context: BrowserContext, { roles = [], signedIn = true, p
     }
     return json({ result: [] });
   });
-  return { calls, history };
+  return { calls, history, failPublic: (status: number) => (publicStatus = status) };
 }
 
 const field = (label: string, type: string, attributes: Record<string, string> = {}) => ({
@@ -104,13 +113,45 @@ test('로그인하지 않으면 로그인 뒤 쿼리까지 원래 페이지로 �
   await mockApi(context, { signedIn: false, pages: { notice: { script: show('page.params') } } });
   await page.goto('/p/notice?id=7&q=a%20b');
   await expect(page).toHaveURL(/\/login\?next=/);
-  const tenant = page.locator('input[name=tenant]');
-  if (await tenant.count()) await tenant.fill('demo');
+  await page.locator('input[name=tenant]').fill('demo');
   await page.locator('input[name=user_name]').fill('kim');
   await page.locator('input[name=password]').fill('pw');
   await page.locator('button[type=submit]').click();
   await expect(page).toHaveURL(/\/p\/notice\?id=7&q=a%20b$/);
   await expect(frame(page).locator('#out')).toHaveText('{"id":"7","q":"a b"}');
+});
+
+test('공개 페이지는 로그인하지 않고 보고, 내부 링크는 로그인으로 이어진다', async ({ page, context }) => {
+  const { calls, history } = await mockApi(context, {
+    signedIn: false,
+    pages: {
+      open: {
+        access: 'public',
+        html: '<a href="/app/home">home</a>',
+        script: show(`(async () => [page.params, page.getUser(), page.hasRole('admin'), await page.callInclude('Stats', 'count').catch((e) => e.code)])()`),
+      },
+    },
+  });
+  await page.goto('/p/open?id=7');
+  await expect(frame(page).locator('#out')).toHaveText('[{"id":"7"},null,false,"PUBLIC_PAGE"]');
+  await expect(page).toHaveURL(/\/p\/open\?id=7$/);
+  await expect(page).toHaveTitle(/Title open/);
+  await expect(page.locator('header')).toHaveCount(0);
+  expect(calls).toEqual([]);
+  expect(history).toEqual([]);
+  await frame(page).locator('a').click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fhome$/);
+});
+
+test('공개용 API가 429이면 로그인으로 보내지 않고 다시 시도하게 한다', async ({ page, context }) => {
+  const { failPublic } = await mockApi(context, { signedIn: false, pages: { open: { access: 'public', html: '<h1>hi</h1>' } } });
+  failPublic(429);
+  await page.goto('/p/open');
+  await expect(page.getByRole('alert')).toContainText('Too many requests');
+  await expect(page).toHaveURL(/\/p\/open$/);
+  failPublic(200);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(frame(page).locator('h1')).toHaveText('hi');
 });
 
 test('show_shell에 따라 상단바를 보이고, 제목과 히스토리를 기록한다', async ({ page, context }) => {

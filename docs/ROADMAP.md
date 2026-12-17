@@ -26,7 +26,7 @@
 | **M14 ITSM 1: Incident·Problem** | 장애(Incident) 접수·분류·할당·해결·종료, 우선순위 = 영향도 × 긴급도, SLA, 주요 장애, 문제(Problem) 등록·근본 원인·알려진 오류, 장애↔문제 연결, CI 연결 | A-03, A-04 | 장애가 CI 기준으로 접수되어 SLA가 측정되고, 반복 장애를 문제로 묶어 알려진 오류로 종료 |
 | **M8.1 Journal·첨부** | 작업노트·댓글, 첨부(본문 암호화), 앞 마일스톤에서 미룬 의존 기능(아래 진행 현황) | P-11, ADR-010 | Incident에 작업노트·첨부 등록, 첨부 본문 통합검색 |
 | **M15 ITSM 2: Change·Service Request** | 변경(Change) 유형(표준·일반·긴급)·위험 평가·승인(CAB)·일정 충돌·CI 영향 분석, 서비스 요청(카탈로그·요청·요청 항목·작업, 이행 워크플로우) | A-05, A-06 | 포털에서 카탈로그 요청 → 승인 → 이행 작업 완료, 변경이 영향 CI·승인·일정 충돌 검사를 거쳐 구현됨 |
-| **M10 AWS INT 환경** | (1) 코드 준비: 신뢰 프록시 처리(클라이언트 IP·프로토콜), 같은 주소 Origin 검사, 고객 주소의 운영자 API 차단 (2) 내부 검증 환경 INT: 비운영 AWS 계정, VPC·보안 그룹, EC2 Rocky Linux(Docker, SSM Agent), RDS for PostgreSQL(생성 시 저장소·백업 암호화, TLS 연결 필수), KMS 마스터 키 관리, DB 계정 제한·접속 감사, IAM Role + GitHub OIDC, Secrets Manager, Route 53·ALB+ACM (3) 묶음 이름을 입력으로 받는 SSM 배포 job, 배포 가이드 8장 작성 | ADR-005, ADR-008 | 프록시 뒤에서 IP·Origin·Host 검사 테스트 통과, main 머지 시 INT에 `sha-…` 자동 배포, 헬스체크 실패 시 자동 롤백, 22번 포트 미개방 |
+| **M10 AWS INT 환경** | (1) 코드 준비: 신뢰 프록시 처리(클라이언트 IP·프로토콜. 그 전에는 로그인·공개 페이지(P-20) 속도 제한을 프록시 뒤 방문자가 함께 쓴다), 같은 주소 Origin 검사, 고객 주소의 운영자 API 차단 (2) 내부 검증 환경 INT: 비운영 AWS 계정, VPC·보안 그룹, EC2 Rocky Linux(Docker, SSM Agent), RDS for PostgreSQL(생성 시 저장소·백업 암호화, TLS 연결 필수), KMS 마스터 키 관리, DB 계정 제한·접속 감사, IAM Role + GitHub OIDC, Secrets Manager, Route 53·ALB+ACM (3) 묶음 이름을 입력으로 받는 SSM 배포 job, 배포 가이드 8장 작성 | ADR-005, ADR-008 | 프록시 뒤에서 IP·Origin·Host 검사 테스트 통과, main 머지 시 INT에 `sha-…` 자동 배포, 헬스체크 실패 시 자동 롤백, 22번 포트 미개방 |
 | **M11 고객 DEV·PROD 릴리스** | (1) 공용 운영 준비: 테넌트 업그레이드 실패 격리, 스크립트 메모리 대책(ADR-003 ISOLATED 재검토), `requiresPlatform` 검사, DB 연결 수 조정, 화면의 환경 표시 (2) DEV-1·PROD-1 묶음(INT와 동일 구성), 고객 배정 대장, 고객 개통 절차 (3) `vX.Y.Z` 태그 → 재태깅 → DEV → 관찰 기간 → 승인 → PROD, 배포 전 RDS 스냅샷·복원 연습, DEV→PROD Update Set 이관 (4) 부하 테스트 | ADR-005, ADR-008, P-07 | 시험 고객이 DEV에서 만든 테이블·스크립트를 PROD로 이관 성공, 태그로 PROD 배포·롤백 성공, 한 묶음에서 고객 20곳·사용자 10,000명(피크 초당 150건) 부하 테스트 통과(응답 시간 목표는 M11 전에 결정) |
 
 ## 진행 현황
@@ -175,10 +175,11 @@
 
 ### M9 수집·셀프서비스 — 먼저 정한 항목
 - [x] spec·ADR 승인: P-20 UI 페이지, ADR-009 (2026-12-08, 공개 페이지의 서버 호출 제외, 새 페이지는 admin만, 공개 전환은 security_admin)
-- [ ] UI 페이지 (P-20): 격리 PoC → 테이블·ACL → `/p/{ID}` 화면·관리 화면 → 공개 페이지
+- [x] UI 페이지 (P-20): 격리 PoC → 테이블·ACL → `/p/{ID}` 화면·관리 화면 → 공개 페이지
   - [x] 1단계 격리 PoC: 프레임 파일·CSP, E2E (2026-12-16)
   - [x] 2단계 테이블·저장 검사·`ui_page` ACL·로그인용 API (baseline-core 1.37.0 / baseline-security 1.24.0 / lang-ko 1.35.0, `V202612291000__ui_page.sql`) (2026-12-16)
   - [x] 3단계 `/p/{page_id}` 화면, `page` API, 관리 화면(주소·미리보기·ACL), `/p/` 메뉴·즐겨찾기·홈 (baseline-core 1.38.0 / baseline-system 1.32.0 / lang-ko 1.36.0) (2026-12-17)
+  - [x] 4단계 공개 페이지: 공개용 API, 비로그인 흐름, Preview 경고 (lang-ko 1.37.0) (2026-12-17)
 - [ ] 고객별 브랜딩 spec (P-15에 작성): 로고·배경·강조색·제목·언어별 안내 문구·배치 선택. 정해진 항목만 바꾸고 자유 HTML·스크립트는 넣지 않는다
 - [ ] 고객별 브랜딩 구현: 로그인 전 공개 API(ADR-009), 로그인 화면·포털 적용, 관리 화면과 미리보기. 로고 업로드는 첨부파일(P-11, M8.1)이 필요해 M14 뒤
 
