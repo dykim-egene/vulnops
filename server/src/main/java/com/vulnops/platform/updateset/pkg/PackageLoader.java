@@ -39,8 +39,15 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class PackageLoader {
 
+  /** 다른 레코드가 이름으로 쓰는 테이블을 먼저 (알림·워크플로우가 이름으로 쓰는 이벤트 등록) */
   private static final List<String> TABLE_ORDER =
-      List.of("sys_scope", "sys_glide_object", "sys_db_object", "sys_dictionary", "sys_choice");
+      List.of(
+          "sys_scope",
+          "sys_glide_object",
+          "sys_db_object",
+          "sys_dictionary",
+          "sys_choice",
+          "sysevent_register");
 
   public static final Comparator<PackageEntry> APPLY_ORDER =
       Comparator.<PackageEntry>comparingInt(

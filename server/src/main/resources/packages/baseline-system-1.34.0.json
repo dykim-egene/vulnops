@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.33.0",
+    "version" : "1.34.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:2618bd1b2df5677bbc7f68710837ec9a5127870cc277b3ea1df637782f6c5911"
+    "checksum" : "sha256:2159f0789f38f51f237e0ee850f1cfd4af35c1737a0d15edc17521d52f279ca3"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -2082,6 +2082,18 @@
       "value" : "false",
       "type" : "boolean",
       "description" : "Allow admins to run a workflow draft for real as a live test. Mail goes only to the tester (P-13)",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a28268-478b-71f1-a4f7-76ae6f266453",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.import.retention_days",
+      "value" : "30",
+      "type" : "integer",
+      "description" : "Days to keep finished imports and their rows (0 = keep forever). Imports that were never run are removed after the same time",
       "private" : false
     }
   }, {
@@ -7145,6 +7157,47 @@
         "default" : null,
         "example" : "https://demo.example.com/app/..."
       } ]
+    }
+  }, {
+    "table" : "sysevent_email_action",
+    "sysId" : "01a28268-478d-7b75-8795-d5f717e9e873",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "import.completed",
+      "description" : "Sent to the person who uploaded the file when an import finishes (off by default)",
+      "active" : false,
+      "mandatory" : false,
+      "table_name" : "sys_import_set",
+      "send_when" : "event",
+      "action_insert" : true,
+      "action_update" : false,
+      "frequency" : "on_match",
+      "change_fields" : null,
+      "include_children" : true,
+      "event_name" : "import.completed",
+      "condition" : null,
+      "weight" : 0,
+      "recipient_users" : null,
+      "recipient_groups" : null,
+      "recipient_fields" : "requested_by",
+      "event_parm1" : false,
+      "event_parm2" : false,
+      "send_to_self" : true,
+      "template" : null,
+      "subject" : "Import ${number} finished: ${state}",
+      "body" : "<p>Import ${number} (${source.name}) finished: ${state}</p><p>Created ${inserted_count}, updated ${updated_count}, rows with errors ${error_count}</p><p>${record.link}</p>",
+      "variables" : null
+    }
+  }, {
+    "table" : "sysevent_register",
+    "sysId" : "01a28268-478c-7821-8b98-63e2b9a79dbf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "import.completed",
+      "table_name" : "sys_import_set",
+      "description" : "An import finished. parm1: state (completed, completed_with_errors, cancelled, failed), parm2: number of rows with errors"
     }
   } ]
 }

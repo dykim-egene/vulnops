@@ -39,6 +39,12 @@ public class RetentionJob implements JobHandler {
   private static final String FINISHED = "\"finished_at\" < now() - make_interval(days => :days)";
   private static final String JOB_DAYS = "vulnops.jobs.retention_days";
   private static final String WORKFLOW_RUN_DAYS = "vulnops.workflow.run.retention_days";
+  private static final String IMPORT_DAYS = "vulnops.import.retention_days";
+
+  /** 끝났거나 실행하지 않고 둔 가져오기 */
+  private static final String IMPORT_ENDED =
+      "(\"state\" IN ('completed', 'completed_with_errors', 'cancelled', 'failed') AND \"finished_at\" < now() - make_interval(days => :days)) OR (\"state\" = 'loaded' AND \"sys_created_on\" < now() - make_interval(days => :days))";
+
   private static final String RUN_ENDED =
       "\"status\" IN ('completed', 'cancelled', 'error') AND \"ended_on\" < now() - make_interval(days => :days)";
 
@@ -70,7 +76,16 @@ public class RetentionJob implements JobHandler {
               WORKFLOW_RUN_DAYS,
               "\"run\" IN (SELECT \"sys_id\" FROM \"sys_workflow_run\" WHERE " + RUN_ENDED + ")",
               0),
-          new Target("sys_workflow_run", WORKFLOW_RUN_DAYS, RUN_ENDED, 0));
+          new Target("sys_workflow_run", WORKFLOW_RUN_DAYS, RUN_ENDED, 0),
+          // 가져오기 임시 행 (P-14 §8): 행을 먼저, 그다음 가져오기. 실행 중인 가져오기는 남긴다
+          new Target(
+              "sys_import_row",
+              IMPORT_DAYS,
+              "\"import_set\" IN (SELECT \"sys_id\" FROM \"sys_import_set\" WHERE "
+                  + IMPORT_ENDED
+                  + ")",
+              0),
+          new Target("sys_import_set", IMPORT_DAYS, IMPORT_ENDED, 0));
 
   private final TenantJdbc tenantJdbc;
   private final SystemPropertyService properties;

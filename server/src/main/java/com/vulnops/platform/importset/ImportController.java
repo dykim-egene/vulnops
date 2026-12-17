@@ -1,7 +1,9 @@
 package com.vulnops.platform.importset;
 
+import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.ApiResult;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.importset.ImportRunService.Preview;
 import com.vulnops.platform.importset.ImportService.ImportSet;
 import com.vulnops.platform.importset.ImportService.Rows;
 import com.vulnops.platform.importset.ImportService.Source;
@@ -18,6 +20,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -31,9 +34,11 @@ import org.springframework.web.util.UriUtils;
 class ImportController {
 
   private final ImportService service;
+  private final ImportRunService runs;
 
-  ImportController(ImportService service) {
+  ImportController(ImportService service, ImportRunService runs) {
     this.service = service;
+    this.runs = runs;
   }
 
   @GetMapping("/sources")
@@ -51,18 +56,55 @@ class ImportController {
       throws IOException {
     MultiValueMap<String, String> query =
         UriComponentsBuilder.newInstance().query(request.getQueryString()).build().getQueryParams();
-    if ("true".equals(query.getFirst("run"))) {
-      throw RecordErrors.badRequest(
-          "IMPORT_RUN_UNAVAILABLE", Msg.of("server.import.runUnavailable"));
+    RecordContext ctx = RecordContext.currentUser();
+    boolean run = "true".equals(query.getFirst("run"));
+    if (run) {
+      runs.checkRunnable(ctx, apiName);
     }
-    return ApiResult.of(
+    ImportSet set =
         service.upload(
-            RecordContext.currentUser(),
+            ctx,
             apiName,
             decode(query.getFirst("file_name")),
             request.getContentLengthLong(),
             request.getInputStream(),
-            AuthenticatedUser.current().map(AuthenticatedUser::integration).orElse(false)));
+            integration());
+    if (run) {
+      set = runs.run(ctx, set.sysId(), false, integration());
+    }
+    return ApiResult.of(set);
+  }
+
+  record RunRequest(String only) {}
+
+  record PreviewRequest(List<Integer> rows) {}
+
+  @PostMapping("/sets/{id}/preview")
+  ApiResult<Preview> preview(
+      @PathVariable UUID id, @RequestBody(required = false) PreviewRequest in) {
+    return ApiResult.of(
+        runs.preview(
+            RecordContext.currentUser(), id, in == null ? null : in.rows(), integration()));
+  }
+
+  @PostMapping("/sets/{id}/run")
+  @ResponseStatus(HttpStatus.ACCEPTED)
+  ApiResult<ImportSet> run(@PathVariable UUID id, @RequestBody(required = false) RunRequest in) {
+    String only = in == null ? null : in.only();
+    if (only != null && !"error".equals(only)) {
+      throw RecordErrors.validation(
+          List.of(new FieldError("only", Msg.of("server.field.invalidChoice"))));
+    }
+    return ApiResult.of(runs.run(RecordContext.currentUser(), id, only != null, integration()));
+  }
+
+  @PostMapping("/sets/{id}/cancel")
+  ApiResult<ImportSet> cancel(@PathVariable UUID id) {
+    return ApiResult.of(runs.cancel(RecordContext.currentUser(), id));
+  }
+
+  private static boolean integration() {
+    return AuthenticatedUser.current().map(AuthenticatedUser::integration).orElse(false);
   }
 
   @GetMapping("/sets/{id}")

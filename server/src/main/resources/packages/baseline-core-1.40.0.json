@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.39.0",
+    "version" : "1.40.0",
     "type" : "baseline",
     "dependsOn" : [ ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:fcb4bbcd37ea403d3f825b9755a3104f09ca34cdc31171fe66b211538fafd65b"
+    "checksum" : "sha256:372f4c4876cbbc3050860315bc76fdec4b8e596bd869dcf2259e8bfea3100ee6"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -40072,7 +40072,7 @@
       "element" : "state",
       "column_label" : "State",
       "internal_type" : "choice",
-      "max_length" : 20,
+      "max_length" : 40,
       "reference" : null,
       "mandatory" : true,
       "read_only" : true,

@@ -21,10 +21,31 @@ public final class DryRun {
 
   private static final ThreadLocal<List<Effect>> CURRENT = new ThreadLocal<>();
 
+  /** 외부 호출을 가짜 응답 대신 오류로 막는 시험 실행 (데이터 가져오기 미리 실행, P-14 §5.4) */
+  private static final ThreadLocal<Boolean> BLOCK_OUTBOUND = new ThreadLocal<>();
+
   private DryRun() {}
 
   public static boolean active() {
     return CURRENT.get() != null;
+  }
+
+  /** 외부 호출을 오류로 막아야 하는지 */
+  public static boolean outboundBlocked() {
+    return active() && BLOCK_OUTBOUND.get() != null;
+  }
+
+  /** {@link #run}과 같고, 외부 호출은 가짜 응답이 아니라 {@code NOT_ALLOWED}로 막는다 */
+  public static <T> T runBlockingOutbound(List<Effect> sink, Supplier<T> work) {
+    Boolean previous = BLOCK_OUTBOUND.get();
+    BLOCK_OUTBOUND.set(Boolean.TRUE);
+    try {
+      return run(sink, work);
+    } finally {
+      if (previous == null) {
+        BLOCK_OUTBOUND.remove();
+      }
+    }
   }
 
   /** 시험 실행 중이면 보내지 않은 일을 적는다 */

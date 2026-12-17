@@ -195,6 +195,28 @@ public class ImportService {
             .toList());
   }
 
+  /**
+   * 실행·취소·미리 실행 권한: 볼 수 있는 가져오기이고 지금도 정의의 Role이 있어야 한다. 연계 토큰이면 대상 테이블의 {@code ws_access}도 본다.
+   *
+   * @return 가져오기 정의
+   */
+  RecordData allowed(RecordContext ctx, UUID id, boolean integration) {
+    RecordData set = visible(ctx, id);
+    RecordData source =
+        records
+            .get(
+                RecordContext.system(ctx.tenant()),
+                ImportWriteHook.SOURCE,
+                (UUID) set.get("source"),
+                DisplayMode.FALSE)
+            .filter(s -> Boolean.TRUE.equals(s.get("active")) && usable(ctx, s))
+            .orElseThrow(ImportErrors::sourceNotFound);
+    if (integration) {
+      requireWsAccess(ctx.tenant(), source.sysId());
+    }
+    return source;
+  }
+
   // ---------------------------------------------------------------- 내부
 
   private byte[] read(InputStream in, int maxBytes) throws IOException {
@@ -258,7 +280,7 @@ public class ImportService {
     return name.length() <= MAX_FILE_NAME ? name : name.substring(0, MAX_FILE_NAME);
   }
 
-  private RecordData source(RecordContext ctx, String apiName) {
+  RecordData source(RecordContext ctx, String apiName) {
     // 형식 검사가 먼저다: 아래에서 값을 encoded query에 넣는다
     if (!API_NAME.matcher(apiName).matches()) {
       throw ImportErrors.sourceNotFound();
@@ -300,7 +322,7 @@ public class ImportService {
     }
   }
 
-  private RecordData visible(RecordContext ctx, UUID id) {
+  RecordData visible(RecordContext ctx, UUID id) {
     return records
         .get(RecordContext.system(ctx.tenant()), SET, id, DisplayMode.FALSE)
         .filter(s ->

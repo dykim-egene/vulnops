@@ -87,6 +87,21 @@ class OutboundHttpServiceTest {
     assertThat(DryRun.active()).isFalse();
   }
 
+  /** 데이터 가져오기 미리 실행 (P-14 §5.4): 가짜 응답이 아니라 NOT_ALLOWED로 막고 아무것도 보내지 않는다 */
+  @Test
+  void blockingDryRunRefusesOutbound() {
+    OutboundHttpService dev = new OutboundHttpService(new OutboundProperties(true, true));
+    List<DryRun.Effect> effects = new ArrayList<>();
+    assertThatThrownBy(
+            () -> DryRun.runBlockingOutbound(effects, () -> dev.execute(get(base + "/ok", ""))))
+        .isInstanceOfSatisfying(
+            OutboundException.class, e -> assertThat(e.code()).isEqualTo("NOT_ALLOWED"));
+    assertThat(DryRun.outboundBlocked()).isFalse();
+    // 워크플로우 모의 실행은 그대로 가짜 200
+    assertThat(DryRun.run(effects, () -> dev.execute(get(base + "/ok", ""))).status())
+        .isEqualTo(200);
+  }
+
   @Test
   void productionSettingsBlockLoopbackAndHttpAndUnlistedHosts() throws Exception {
     OutboundHttpService prod = new OutboundHttpService(new OutboundProperties(false, true));

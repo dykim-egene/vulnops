@@ -1,5 +1,6 @@
 package com.vulnops.platform.notification;
 
+import com.vulnops.common.QuietWrites;
 import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.job.JobQueue;
 import com.vulnops.platform.job.JobRequest;
@@ -58,7 +59,9 @@ class NotificationTrigger implements RecordWriteListener {
       RecordData previous,
       RecordData current) {
     // 이관은 업무 자동화를 일으키지 않는다 (async BR과 같음)
-    if (ctx.packageApply()
+    // 가져오기로 생긴 레코드는 완료 알림으로 대신한다 (P-14 §9)
+    if (QuietWrites.active()
+        || ctx.packageApply()
         || ctx.captureMode() == CaptureMode.NONE
         || current == null
         || (operation != Operation.CREATE && operation != Operation.WRITE)) {

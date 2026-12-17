@@ -15,6 +15,7 @@ import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.record.pipeline.Operation;
 import com.vulnops.platform.record.pipeline.SchemaWriteHook;
 import com.vulnops.platform.record.query.EncodedQuery;
+import com.vulnops.tenant.TenantKey;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -209,14 +210,26 @@ class ImportWriteHook implements SchemaWriteHook {
     }
   }
 
-  /** 업무 테이블만. 사용자·Role·ACL·스크립트를 파일로 바꾸는 길을 만들지 않는다 */
   private Optional<TableMeta> target(Event e, String name) {
+    return target(dictionary, e.ctx().tenant(), name);
+  }
+
+  /** 업무 테이블만. 사용자·Role·ACL·스크립트를 파일로 바꾸는 길을 만들지 않는다 (§7.3) */
+  static Optional<TableMeta> target(DictionaryService dictionary, TenantKey tenant, String name) {
     if (name == null) {
       return Optional.empty();
     }
     return dictionary
-        .table(e.ctx().tenant(), name)
+        .table(tenant, name)
         .filter(t -> !t.isMetadata() && t.hierarchy().stream().noneMatch(h -> h.startsWith("sys")));
+  }
+
+  /** 매핑할 수 있는 필드: 편집할 수 있는 일반 필드 (§7.3) */
+  static Optional<FieldMeta> editableField(TableMeta table, String name) {
+    return table
+        .activeField(name == null ? "" : name)
+        .filter(
+            f -> !f.isSystem() && !f.readOnly() && f.type().hasColumn() && !f.type().isSecret());
   }
 
   private static void filter(TableMeta table, String condition, List<FieldError> errors) {
@@ -278,12 +291,7 @@ class ImportWriteHook implements SchemaWriteHook {
   /** 편집할 수 있는 일반 필드만. 아니면 오류를 남기고 null */
   private static FieldMeta targetField(
       TableMeta table, String name, String errorField, List<FieldError> errors) {
-    FieldMeta field =
-        table
-            .activeField(name == null ? "" : name)
-            .filter(
-                f -> !f.isSystem() && !f.readOnly() && f.type().hasColumn() && !f.type().isSecret())
-            .orElse(null);
+    FieldMeta field = editableField(table, name).orElse(null);
     if (field == null) {
       errors.add(
           new FieldError(errorField, Msg.of("server.import.targetField", name, table.name())));
