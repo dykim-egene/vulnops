@@ -17,6 +17,7 @@ import com.vulnops.platform.script.api.HostBridge;
 import com.vulnops.platform.script.api.RecordHandle;
 import com.vulnops.platform.script.api.RestResponseHandle;
 import com.vulnops.platform.script.api.ScriptApiException;
+import com.vulnops.platform.script.api.TransformHandle;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
 import com.vulnops.platform.workflow.WorkflowService;
 import com.vulnops.tenant.TenantKey;
@@ -562,6 +563,71 @@ public class ScriptRunner implements ScriptHost {
           fn.execute(ex.api().getMember("frozen").execute(inputsJson), outputs);
           Value json = ex.api().getMember("stringify").execute(outputs);
           return json.isNull() ? "{}" : json.asString();
+        });
+  }
+
+  /**
+   * 데이터 가져오기 매핑 스크립트 (P-14 §6): {@code row}(읽기 전용)를 받아 값을 돌려준다. 실행 사용자 권한, 외부 호출 금지.
+   *
+   * @param scope 가져오기 정의의 스코프 이름 ({@code include()}를 찾는 곳)
+   * @return 문자열로 바꾼 값. {@code null}·{@code undefined}면 null
+   */
+  public String runImportValue(
+      RecordContext ctx, UUID entry, String scope, String script, String rowJson) {
+    return run(
+        ctx,
+        new FrameSpec("sys_transform_entry:" + entry, "sys_transform_entry", entry, scope),
+        false,
+        null,
+        ex -> {
+          ex.denyOutbound();
+          Value fn = eval(ex, ScriptKind.IMPORT_VALUE, script, "import/" + entry + ".js");
+          Value v = fn.execute(ex.api().getMember("frozen").execute(rowJson));
+          if (v == null || v.isNull()) {
+            return null;
+          }
+          if (v.isString()) {
+            return v.asString();
+          }
+          if (v.isHostObject() || v.hasMembers() || v.hasArrayElements()) {
+            Value json = ex.api().getMember("stringify").execute(v);
+            return json.isNull() ? null : json.asString();
+          }
+          return v.toString();
+        });
+  }
+
+  /**
+   * 변환 맵의 저장 전 스크립트 (P-14 §6). {@code target}은 저장할 레코드이고 바꾼 값은 엔진이 저장한다.
+   *
+   * @param previous 갱신이면 저장된 레코드, 생성이면 null
+   */
+  public void runImportBefore(
+      RecordContext ctx,
+      UUID map,
+      String scope,
+      String script,
+      String rowJson,
+      TableMeta table,
+      RecordData target,
+      RecordData previous,
+      TransformHandle transform) {
+    boolean insert = previous == null;
+    run(
+        ctx,
+        new FrameSpec("sys_transform_map:" + map, "sys_transform_map", map, scope),
+        false,
+        null,
+        ex -> {
+          ex.denyOutbound();
+          Value fn = eval(ex, ScriptKind.IMPORT_BEFORE, script, "import/" + map + ".js");
+          RecordHandle t = RecordHandle.bound(this, table, target, previous, true, insert);
+          fn.execute(
+              ex.api().getMember("frozen").execute(rowJson),
+              wrap(ex, t),
+              insert ? "insert" : "update",
+              transform);
+          return null;
         });
   }
 
