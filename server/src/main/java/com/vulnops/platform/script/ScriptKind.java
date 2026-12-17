@@ -26,6 +26,10 @@ public enum ScriptKind {
   SCRIPT_ACTION("(function (event, current) {", "\n})"),
   /** 워크플로우 스크립트 스텝 (P-13 §7.1): 함수 본문, 인자 inputs(읽기 전용)·outputs */
   WORKFLOW_SCRIPT("(function (inputs, outputs) {", "\n})"),
+  /** 변환 맵의 저장 전 스크립트 (P-14 §6): 함수 본문, 인자 row(읽기 전용)·target·action·transform */
+  IMPORT_BEFORE("(function (row, target, action, transform) {", "\n})"),
+  /** 필드 매핑 스크립트 (P-14 §6): 함수 본문, 인자 row(읽기 전용). 값을 return한다 */
+  IMPORT_VALUE("(function (row) {", "\n})"),
   /** UI 페이지 스크립트 (P-20 §5): 브라우저의 격리 프레임이 전역 범위에서 실행한다. 서버는 구문 검사만 한다 */
   UI_PAGE("", "");
 
@@ -54,6 +58,8 @@ public enum ScriptKind {
       case "sys_ws_operation" -> REST_OPERATION;
       case "sysauto_script" -> SCHEDULED_JOB;
       case "sys_ui_page" -> UI_PAGE;
+      case "sys_transform_map" -> IMPORT_BEFORE;
+      case "sys_transform_entry" -> IMPORT_VALUE;
       case "sysevent_script_action" -> SCRIPT_ACTION;
       default -> BUSINESS_RULE;
     };

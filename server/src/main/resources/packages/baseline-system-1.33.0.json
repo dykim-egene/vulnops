@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.32.0",
+    "version" : "1.33.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:debe11dd67364a01bfa7a6ee23e58e3fb7062b40ac6893fdda102ade270cac33"
+    "checksum" : "sha256:2618bd1b2df5677bbc7f68710837ec9a5127870cc277b3ea1df637782f6c5911"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1796,6 +1796,16 @@
     "payload" : {
       "category" : "sys_approval_request",
       "prefix" : "APR",
+      "maximum_digits" : 7
+    }
+  }, {
+    "table" : "sys_number",
+    "sysId" : "01a28214-c5c3-7b13-ade4-6f2e75123426",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "category" : "sys_import_set",
+      "prefix" : "IMP",
       "maximum_digits" : 7
     }
   }, {

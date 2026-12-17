@@ -158,7 +158,7 @@
 - Access token: JWT RS256, `aud=tenant`, `sub`=연계 사용자, `tenant`, `user_name`, `sid` 대신 `cid`(client sys_id). `sid`·`cid` 둘 다 있거나 둘 다 없으면 401
 - `PrincipalService`가 세션과 같은 방식으로 client 상태를 짧게 캐시해 요청마다 확인: 테넌트 ACTIVE, client active, client.user = sub, user 활성·비잠금·integration. `sys_oauth_client`·Role 테이블이 바뀌면 커밋 후 무효화 → **비활성화·사용자 변경 시 기존 토큰 즉시 401**
 - `AuthenticatedUser`에 `oauthClient`(sys_id, client_id) 추가, `sessionId`는 OAuth 주체에서 null
-- 연계 토큰 허용 경로: `/api/v1/table/**`, `/api/v1/x/**` 만. 그 밖의 `/api/v1/**`(auth·elevate·impersonate·ajax·메타데이터 UI API 등)는 403 `FORBIDDEN`
+- 연계 토큰 허용 경로: `/api/v1/table/**`, `/api/v1/x/**`, `/api/v1/import/**`(P-14, 맵의 대상 테이블로 `ws_access` 확인)만. 그 밖의 `/api/v1/**`(auth·elevate·impersonate·ajax·메타데이터 UI API 등)는 403 `FORBIDDEN`
 - allowed_ips는 토큰 발급 때뿐 아니라 **API 요청마다** 다시 확인한다 (유출된 토큰을 다른 곳에서 쓰지 못하게, 바꾸면 커밋 후 바로 적용) → 403 `FORBIDDEN`
 - 처리: `IntegrationApiFilter`(Bearer 인증 직후) — 경로 → IP → rate limit → 호출 로그. 응답에 `X-Request-Id`(호출 로그 request_id와 같음)
 

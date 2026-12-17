@@ -84,6 +84,8 @@ public class RecordService {
           "sys_approval",
           // SLA 측정 (P-16 §5): SLA 엔진만
           "sys_sla_record",
+          // 데이터 가져오기 (P-14 §3.4): 가져오기 서비스만
+          "sys_import_set",
           // 워크플로우 (P-13 §14.1): 게시한 버전·초안·실행은 워크플로우 엔진만
           "sys_workflow_version",
           "sys_workflow_draft",
@@ -100,7 +102,13 @@ public class RecordService {
 
   /** 전용 저장 코드만 쓰는 테이블. system 컨텍스트도 레코드 엔진으로는 쓸 수 없다. */
   private static final Set<String> STORE_ONLY_TABLES =
-      Set.of(AuditWriter.TABLE, JobStore.TABLE, EmailStore.TABLE, EmailStore.LOG_TABLE);
+      Set.of(
+          AuditWriter.TABLE,
+          JobStore.TABLE,
+          EmailStore.TABLE,
+          EmailStore.LOG_TABLE,
+          // 원본 행은 ImportRowStore만 쓴다 (P-14 §3.5)
+          "sys_import_row");
 
   private static final String SQLSTATE_UNIQUE = "23505";
 
