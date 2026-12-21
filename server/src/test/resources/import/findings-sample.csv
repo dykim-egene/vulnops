@@ -1,0 +1,4 @@
+host,ip,cve,cvss,severity,title,plugin_id,port,description,solution
+app-01.example.test,192.0.2.30,"CVE-2099-0101;CVE-2099-0102",7.2,High,Sample web framework flaws,,,Sample description,Upgrade the framework
+app-01.example.test,192.0.2.30,,,Medium,Sample missing security header,H-01,443,,Add the header
+app-02.example.test,192.0.2.31,,,Low,Row without cve or plugin_id,,,,

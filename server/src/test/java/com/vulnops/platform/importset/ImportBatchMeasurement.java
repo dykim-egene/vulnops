@@ -220,7 +220,10 @@ class ImportBatchMeasurement extends AbstractIntegrationTest {
 
   private void install(String token) throws Exception {
     MvcTestResult imported =
-        post(token, "import", Files.readString(Path.of("../apps/x_vuln/x_vuln-1.4.0.json")));
+        post(
+            token,
+            "import",
+            Files.readString(Path.of("src/test/resources/apps/x_vuln-1.4.0.json")));
     String remote = "remote/" + JsonPath.read(body(imported), "$.result.sysId");
     List<Map<String, Object>> problems =
         JsonPath.read(body(post(token, remote + "/preview", null)), "$.result.problems");
