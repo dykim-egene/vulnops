@@ -517,6 +517,55 @@ class ImportRunTests extends AbstractIntegrationTest {
     assertThat((String) JsonPath.read(body(r), "$.code")).isEqualTo("IMPORT_DEFINITION_INVALID");
   }
 
+  @Test
+  void sampleReadsColumnsWithoutStoringAndPendingRowsShowProgress() {
+    long sets = Long.parseLong(sql("SELECT count(*)::text FROM sys_import_set").getFirst());
+    MvcTestResult r =
+        mvc.post()
+            .uri("/api/v1/import/definitions/" + source + "/sample")
+            .header("Authorization", admin)
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .content("code,title\nA,one\nB,\"x\ny\"\nC".getBytes(StandardCharsets.UTF_8))
+            .exchange();
+    assertThat(r).as(body(r)).hasStatusOk();
+    assertThat((List<String>) JsonPath.read(body(r), "$.result.columns"))
+        .containsExactly("code", "title");
+    assertThat((String) JsonPath.read(body(r), "$.result.rows[1].title")).isEqualTo("x\ny");
+    assertThat((Integer) JsonPath.read(body(r), "$.result.total_rows")).isEqualTo(3);
+    assertThat((Integer) JsonPath.read(body(r), "$.result.errors[0].row_number")).isEqualTo(3);
+    assertThat(sql("SELECT count(*)::text FROM sys_import_set"))
+        .containsExactly(String.valueOf(sets));
+
+    // 정의를 고칠 수 없는 사용자는 정의가 없는 것과 같다
+    String name = "impsample_" + suffix();
+    String user =
+        create("sys_user", Map.of("user_name", name, "name", name, "password_hash", PASSWORD));
+    String role = values("sys_user_role", "sys_id", "name=itil").getFirst();
+    create("sys_user_has_role", Map.of("user", user, "role", role));
+    MvcTestResult denied =
+        mvc.post()
+            .uri("/api/v1/import/definitions/" + source + "/sample")
+            .header("Authorization", TestLogin.bearer(mvc, DEMO, name, PASSWORD))
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .content("a\n1".getBytes(StandardCharsets.UTF_8))
+            .exchange();
+    assertThat(denied.getResponse().getStatus()).isEqualTo(404);
+
+    String map = map(table, Map.of());
+    entry(map, "code", Map.of("source_column", "code"));
+    String set = upload("code\nA\nB");
+    assertThat(
+            (Integer)
+                JsonPath.read(body(get("/api/v1/import/sets/" + set)), "$.result.pending_rows"))
+        .isEqualTo(2);
+    run(set);
+    runJobs();
+    assertThat(
+            (Integer)
+                JsonPath.read(body(get("/api/v1/import/sets/" + set)), "$.result.pending_rows"))
+        .isZero();
+  }
+
   // ---------------------------------------------------------------- 미리 실행·알림·보존
 
   @Test

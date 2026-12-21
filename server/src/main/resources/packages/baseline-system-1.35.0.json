@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.34.0",
+    "version" : "1.35.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:2159f0789f38f51f237e0ee850f1cfd4af35c1737a0d15edc17521d52f279ca3"
+    "checksum" : "sha256:275e617b76e688110fa5bfdb94bdf29cd712b08e38cdaa9978067319342f2baf"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -176,6 +176,19 @@
       "active" : true,
       "hint" : null,
       "description" : null
+    }
+  }, {
+    "table" : "sys_app_application",
+    "sysId" : "01a282ed-df18-7fa1-b9b5-2de059d097dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Data Import",
+      "order" : 60,
+      "roles" : null,
+      "active" : true,
+      "hint" : null,
+      "description" : "Import files into tables (P-14)"
     }
   }, {
     "table" : "sys_app_module",
@@ -1752,6 +1765,86 @@
       "view_name" : null,
       "query" : null,
       "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a282ed-df1a-7d61-9e91-44742d1ebc0d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Import Data",
+      "application" : "01a282ed-df18-7fa1-b9b5-2de059d097dc",
+      "order" : 10,
+      "link_type" : "URL",
+      "name" : null,
+      "filter" : null,
+      "view_name" : null,
+      "query" : "/app/data-import",
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a282ed-df1c-7170-8908-6acfed20379a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Import History",
+      "application" : "01a282ed-df18-7fa1-b9b5-2de059d097dc",
+      "order" : 20,
+      "link_type" : "LIST",
+      "name" : "sys_import_set",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a282ed-df1e-774f-adb3-2cbbf77afcdf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Import Sources",
+      "application" : "01a282ed-df18-7fa1-b9b5-2de059d097dc",
+      "order" : 30,
+      "link_type" : "LIST",
+      "name" : "sys_import_source",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : "admin,script_admin",
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a282ed-df20-7999-a672-fcd69f364d47",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Transform Maps",
+      "application" : "01a282ed-df18-7fa1-b9b5-2de059d097dc",
+      "order" : 40,
+      "link_type" : "LIST",
+      "name" : "sys_transform_map",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : "admin,script_admin",
       "override_menu_roles" : false,
       "window_name" : null,
       "active" : true,
@@ -5094,6 +5187,298 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a282ed-df22-72f8-b976-46cda9fa0156",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_import_source",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "api_name"
+          }, {
+            "field" : "format"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "charset"
+          }, {
+            "field" : "delimiter"
+          }, {
+            "field" : "split_column"
+          }, {
+            "field" : "roles"
+          }, {
+            "field" : "sys_scope"
+          }, {
+            "field" : "description",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "columns",
+          "title" : "Columns (XML and JSON)",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "row_path"
+          }, {
+            "field" : "columns"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_transform_map",
+          "field" : "source",
+          "label" : "Transform maps",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a282ed-df23-78df-875b-65fdbde4c014",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_transform_map",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "source"
+          }, {
+            "field" : "target_table"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "sys_scope"
+          } ]
+        }, {
+          "id" : "matching",
+          "title" : "Matching",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "on_match"
+          }, {
+            "field" : "on_no_match"
+          }, {
+            "field" : "on_empty_key"
+          }, {
+            "field" : "match_filter",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "script",
+          "title" : "Before save script",
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "before_script"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ {
+          "table" : "sys_transform_entry",
+          "field" : "map",
+          "label" : "Field mappings",
+          "view" : ""
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a282ed-df24-78af-b9ad-f6114dedb8cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_transform_entry",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "map"
+          }, {
+            "field" : "target_field"
+          }, {
+            "field" : "order"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "match_key"
+          }, {
+            "field" : "apply_on"
+          } ]
+        }, {
+          "id" : "value",
+          "title" : "Value",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "value_from"
+          }, {
+            "field" : "source_column"
+          }, {
+            "field" : "constant_value"
+          }, {
+            "field" : "script",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "conversion",
+          "title" : "Conversion",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "on_empty"
+          }, {
+            "field" : "on_invalid"
+          }, {
+            "field" : "reference_field"
+          }, {
+            "field" : "truncate"
+          }, {
+            "field" : "date_format"
+          }, {
+            "field" : "time_zone"
+          }, {
+            "field" : "value_map",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ]
+      }
+    }
+  }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a282ed-df25-7755-8152-c66280330d77",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_import_set",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "active" : true,
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "number"
+          }, {
+            "field" : "state"
+          }, {
+            "field" : "source"
+          }, {
+            "field" : "requested_by"
+          }, {
+            "field" : "file_name"
+          }, {
+            "field" : "file_size"
+          }, {
+            "field" : "total_rows"
+          } ]
+        }, {
+          "id" : "result",
+          "title" : "Result",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "inserted_count"
+          }, {
+            "field" : "updated_count"
+          }, {
+            "field" : "unchanged_count"
+          }, {
+            "field" : "skipped_count"
+          }, {
+            "field" : "error_count"
+          }, {
+            "field" : "error",
+            "span" : "full"
+          } ]
+        }, {
+          "id" : "times",
+          "title" : "Times",
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "loaded_at"
+          }, {
+            "field" : "started_at"
+          }, {
+            "field" : "finished_at"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ]
+      }
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -5927,6 +6312,106 @@
         "field" : "ended_at"
       } ],
       "default_order" : "ORDERBYDESCstarted_at",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a282ed-df26-7c2f-bf8a-ab61c5ca34e1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_import_set",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "number"
+      }, {
+        "field" : "source"
+      }, {
+        "field" : "file_name"
+      }, {
+        "field" : "state"
+      }, {
+        "field" : "requested_by"
+      }, {
+        "field" : "total_rows"
+      }, {
+        "field" : "error_count"
+      }, {
+        "field" : "sys_created_on"
+      } ],
+      "default_order" : "ORDERBYDESCsys_created_on",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a282ed-df27-79c7-bf40-ee43c0f11dea",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_import_source",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "api_name"
+      }, {
+        "field" : "format"
+      }, {
+        "field" : "roles"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a282ed-df28-7ed2-9b49-627ce103c50d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_transform_map",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "source"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "target_table"
+      }, {
+        "field" : "active"
+      } ],
+      "default_order" : "ORDERBYsource^ORDERBYorder",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a282ed-df29-7544-b93f-caddf261a9f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_transform_entry",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "map"
+      }, {
+        "field" : "order"
+      }, {
+        "field" : "target_field"
+      }, {
+        "field" : "value_from"
+      }, {
+        "field" : "source_column"
+      }, {
+        "field" : "match_key"
+      }, {
+        "field" : "active"
+      } ],
+      "default_order" : "ORDERBYmap^ORDERBYorder",
       "page_size" : 20
     }
   }, {

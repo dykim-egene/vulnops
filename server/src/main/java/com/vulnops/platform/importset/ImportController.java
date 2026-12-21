@@ -6,6 +6,7 @@ import com.vulnops.common.Msg;
 import com.vulnops.platform.importset.ImportRunService.Preview;
 import com.vulnops.platform.importset.ImportService.ImportSet;
 import com.vulnops.platform.importset.ImportService.Rows;
+import com.vulnops.platform.importset.ImportService.Sample;
 import com.vulnops.platform.importset.ImportService.Source;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordErrors;
@@ -73,6 +74,18 @@ class ImportController {
       set = runs.run(ctx, set.sysId(), false, integration());
     }
     return ApiResult.of(set);
+  }
+
+  /** 매핑 편집: 예시 파일의 컬럼과 앞 행. 저장하지 않는다 */
+  @PostMapping("/definitions/{sourceId}/sample")
+  ApiResult<Sample> sample(@PathVariable UUID sourceId, HttpServletRequest request)
+      throws IOException {
+    return ApiResult.of(
+        service.sample(
+            RecordContext.currentUser(),
+            sourceId,
+            request.getContentLengthLong(),
+            request.getInputStream()));
   }
 
   record RunRequest(String only) {}
