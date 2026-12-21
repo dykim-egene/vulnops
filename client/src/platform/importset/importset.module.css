@@ -1,0 +1,126 @@
+.page {
+  max-width: 1200px;
+}
+
+.panel {
+  margin-top: var(--space-4, 1.5rem);
+  padding-top: var(--space-3, 1rem);
+  border-top: 1px solid var(--color-border, #d0d7de);
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-3, 1rem);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.drop {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: var(--space-3, 1rem);
+  text-align: center;
+  border: 2px dashed var(--color-border, #d0d7de);
+  border-radius: var(--radius, 4px);
+}
+
+.dropActive {
+  border-color: var(--color-primary, #0969da);
+  background: var(--color-hover, #f6f8fa);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 1rem);
+  margin: 0;
+}
+
+.counts div {
+  display: grid;
+}
+
+.counts dt {
+  color: var(--color-muted, #57606a);
+  font-size: 12px;
+}
+
+.counts dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  width: 100%;
+  max-width: 480px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border, #d0d7de);
+}
+
+.table th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cell {
+  max-width: 240px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  text-overflow: ellipsis;
+}
+
+.bad {
+  color: var(--color-danger, #cf222e);
+}
+
+.muted {
+  color: var(--color-muted, #57606a);
+}
+
+.changes {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.suggested {
+  background: var(--color-hover, #f6f8fa);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tabs button[aria-pressed='true'] {
+  font-weight: 600;
+}
