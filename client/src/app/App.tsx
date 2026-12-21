@@ -21,6 +21,7 @@ import { ActionDesignerPage } from '../platform/workflow/ActionDesignerPage';
 import { ActionListPage } from '../platform/workflow/ActionListPage';
 import { RunDetailPage } from '../platform/workflow/RunDetailPage';
 import { RunListPage } from '../platform/workflow/RunListPage';
+import { DataImportPage } from '../platform/importset/DataImportPage';
 
 /**
  * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼, `/p/{page_id}`는 UI 페이지 (P-20).
@@ -53,6 +54,7 @@ export function App() {
           <Route path="workflow-action/:id" element={<ActionDesignerPage />} />
           <Route path="workflow-runs" element={<RunListPage />} />
           <Route path="workflow-run/:id" element={<RunDetailPage />} />
+          <Route path="data-import" element={<DataImportPage />} />
           <Route path=":table/list" element={<ListPage />} />
           <Route path=":table/new" element={<FormPage isNew />} />
           <Route path=":table/:sysId" element={<FormPage />} />

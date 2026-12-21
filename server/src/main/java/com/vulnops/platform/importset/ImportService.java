@@ -6,6 +6,7 @@ import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
+import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.QueryResult;
 import com.vulnops.platform.record.RecordContext;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +32,8 @@ import java.util.concurrent.Semaphore;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 파일 올리기와 조회 (P-14 §7·§8). 사용자에게 정의 테이블의 권한을 주지 않으므로 system 권한으로 읽고, 쓸 수 있는지는 정의의 {@code roles}로,
@@ -42,6 +46,10 @@ public class ImportService {
   static final int MAX_ROWS_PER_PAGE = 100;
 
   private static final String ADMIN = "admin";
+  private static final String SCRIPT_ADMIN = "script_admin";
+  static final int SAMPLE_ROWS = 10;
+  private static final JsonMapper JSON = JsonMapper.builder().build();
+  private static final TypeReference<Map<String, String>> STRING_MAP = new TypeReference<>() {};
   private static final int MAX_FILE_NAME = 255;
   private static final Pattern API_NAME = Pattern.compile("^[a-z0-9_]+\\.[a-z0-9_]+$");
   private static final Set<String> ROW_STATES = Set.of("pending", "done", "error", "skipped");
@@ -68,7 +76,23 @@ public class ImportService {
       Integer unchanged,
       Integer skipped,
       Integer errors,
-      String error) {}
+      String error,
+      @JsonProperty("pending_rows") Long pendingRows) {}
+
+  /**
+   * 예시 파일을 읽은 결과 (매핑 편집, 저장하지 않음)
+   *
+   * @param columns 첫 행의 컬럼 이름 (파일의 순서)
+   * @param rows 앞 {@value #SAMPLE_ROWS}행의 값
+   * @param errors 해석 오류가 있는 앞 {@value #SAMPLE_ROWS}행
+   */
+  public record Sample(
+      List<String> columns,
+      List<Map<String, String>> rows,
+      @JsonProperty("total_rows") int totalRows,
+      List<SampleError> errors) {}
+
+  public record SampleError(@JsonProperty("row_number") int rowNumber, String message) {}
 
   public record Row(
       Integer sequence,
@@ -87,6 +111,7 @@ public class ImportService {
   private final TenantJdbc tenantJdbc;
   private final ImportProperties limits;
   private final Semaphore uploads;
+  private final TranslationService translations;
 
   public ImportService(
       RecordService records,
@@ -94,7 +119,9 @@ public class ImportService {
       ImportRowStore rowStore,
       WsAccessService wsAccess,
       TenantJdbc tenantJdbc,
-      ImportProperties limits) {
+      ImportProperties limits,
+      TranslationService translations) {
+    this.translations = translations;
     this.records = records;
     this.parser = parser;
     this.rowStore = rowStore;
@@ -154,6 +181,52 @@ public class ImportService {
       byte[] content = read(body, (int) maxBytes);
       List<ParsedRow> rows = parser.parse(content, ImportFormat.of(source));
       return store(ctx, source, fileName, content.length, rows);
+    } finally {
+      uploads.release();
+    }
+  }
+
+  /** 정의의 형식 설정으로 예시 파일을 읽는다. 매핑 편집(정의를 고칠 수 있는 사람)용이고 아무것도 저장하지 않는다. 비활성 정의도 읽는다. */
+  public Sample sample(RecordContext ctx, UUID sourceId, long contentLength, InputStream body)
+      throws IOException {
+    if (!ctx.hasRole(ADMIN) && !ctx.hasRole(SCRIPT_ADMIN)) {
+      throw ImportErrors.sourceNotFound();
+    }
+    RecordData source =
+        records
+            .get(
+                RecordContext.system(ctx.tenant()),
+                ImportWriteHook.SOURCE,
+                sourceId,
+                DisplayMode.FALSE)
+            .orElseThrow(ImportErrors::sourceNotFound);
+    long maxBytes = limits.maxFileMb() * 1024L * 1024;
+    if (contentLength > maxBytes) {
+      throw ImportErrors.tooLarge(limits.maxFileMb());
+    }
+    if (!uploads.tryAcquire()) {
+      throw new ApiException(
+          HttpStatus.TOO_MANY_REQUESTS, "IMPORT_BUSY", Msg.of("server.import.busy"));
+    }
+    try {
+      List<ParsedRow> parsed = parser.parse(read(body, (int) maxBytes), ImportFormat.of(source));
+      List<String> columns = new ArrayList<>();
+      List<Map<String, String>> rows = new ArrayList<>();
+      List<SampleError> errors = new ArrayList<>();
+      for (ParsedRow row : parsed) {
+        if (row.error() != null) {
+          if (errors.size() < SAMPLE_ROWS) {
+            errors.add(new SampleError(row.number(), translations.message(ctx, row.error())));
+          }
+          continue;
+        }
+        if (rows.size() < SAMPLE_ROWS) {
+          Map<String, String> values = JSON.readValue(row.json(), STRING_MAP);
+          values.keySet().stream().filter(k -> !columns.contains(k)).forEach(columns::add);
+          rows.add(values);
+        }
+      }
+      return new Sample(columns, rows, parsed.size(), errors);
     } finally {
       uploads.release();
     }
@@ -354,7 +427,9 @@ public class ImportService {
         (Integer) s.get("unchanged_count"),
         (Integer) s.get("skipped_count"),
         (Integer) s.get("error_count"),
-        (String) s.get("error"));
+        (String) s.get("error"),
+        query(tenant, ImportRowStore.TABLE, "import_set=" + s.sysId() + "^state=pending", 1, 0)
+            .totalCount());
   }
 
   private QueryResult query(TenantKey tenant, String table, String query, int limit, int offset) {

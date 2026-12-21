@@ -16,6 +16,8 @@ import { UpdateSetPanel } from './UpdateSetPanel';
 import { HolidayCalendarPanel } from '../sla/HolidayCalendarPanel';
 import { SlaPreviewPanel } from '../sla/SlaPreviewPanel';
 import { SlaRecordPanel } from '../sla/SlaRecordPanel';
+import { ImportSetPanel } from '../importset/ImportSetPanel';
+import { MappingPanel } from '../importset/MappingPanel';
 
 export interface FormExtensionProps {
   table: string;
@@ -54,6 +56,9 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<LiveFormExtension
   sys_ui_page: [UiPagePanel],
   sys_sla: [SlaPreviewPanel],
   sys_sla_record: [SlaRecordPanel],
+  sys_import_set: [ImportSetPanel],
+  sys_import_source: [MappingPanel],
+  sys_transform_map: [MappingPanel],
 };
 
 export function formExtensions(table: string): readonly ComponentType<LiveFormExtensionProps>[] {

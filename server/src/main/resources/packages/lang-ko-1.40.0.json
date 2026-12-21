@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.39.0",
+    "version" : "1.40.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:79ef28fd09c9eea09e4ccd814fc1f61f4d99ea9758ada25dfa175d4429d72a4b"
+    "checksum" : "sha256:395d027993a554b44a3a82930291c2ff5813b80e10b8a78e820790be529c5423"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -17376,6 +17376,66 @@
       "value" : "<p>Import ${number} (${source.name}) finished: ${state}</p><p>Created ${inserted_count}, updated ${updated_count}, rows with errors ${error_count}</p><p>${record.link}</p>",
       "language" : "ko",
       "label" : "<p>가져오기 ${number}(${source.name})이(가) 끝났습니다: ${state}</p><p>생성 ${inserted_count}, 갱신 ${updated_count}, 오류 행 ${error_count}</p><p>${record.link}</p>"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a282ed-df19-772b-b2c0-7c49b8ff0eaa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_application",
+      "element" : "title",
+      "value" : "Data Import",
+      "language" : "ko",
+      "label" : "데이터 가져오기"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a282ed-df1b-7c7b-bf08-c707f4a3c487",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Import Data",
+      "language" : "ko",
+      "label" : "데이터 가져오기"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a282ed-df1d-7a46-be91-f644502775ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Import History",
+      "language" : "ko",
+      "label" : "가져오기 이력"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a282ed-df1f-7949-8352-342bae9b168c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Import Sources",
+      "language" : "ko",
+      "label" : "가져오기 정의"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a282ed-df21-7935-aea9-e91a54d4db09",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Transform Maps",
+      "language" : "ko",
+      "label" : "변환 맵"
     }
   }, {
     "table" : "sys_ui_message",
@@ -36676,6 +36736,876 @@
       "key" : "server.import.uploaderInactive",
       "language" : "ko",
       "message" : "파일을 올린 사용자가 비활성 상태입니다. 파일을 다시 올리세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2a-77fd-b15c-36f86d913dcb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Columns (XML and JSON)",
+      "language" : "ko",
+      "message" : "컬럼 (XML·JSON)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2b-7a91-b1d2-fd11da65320d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Transform maps",
+      "language" : "ko",
+      "message" : "변환 맵"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2c-795e-9b07-f115b3abab4d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Matching",
+      "language" : "ko",
+      "message" : "일치"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2d-7dfe-a1ab-f5cc7b3254e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Before save script",
+      "language" : "ko",
+      "message" : "저장 전 스크립트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2e-7b75-b3a5-767a8ac0380c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Field mappings",
+      "language" : "ko",
+      "message" : "필드 매핑"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df2f-7718-af76-ddfb82e9e784",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Value",
+      "language" : "ko",
+      "message" : "값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df30-7860-a5aa-2730117bfad7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Conversion",
+      "language" : "ko",
+      "message" : "변환"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df31-7f76-889a-9b5ef212fab4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Result",
+      "language" : "ko",
+      "message" : "결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282ed-df32-7999-861a-53e2cc8cba2c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Times",
+      "language" : "ko",
+      "message" : "시각"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-691c-7366-badc-043ce3f98274",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.page.title",
+      "language" : "ko",
+      "message" : "데이터 가져오기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-691d-70c4-834e-233c437fc83e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.noSources",
+      "language" : "ko",
+      "message" : "쓸 수 있는 가져오기 정의가 없습니다. 관리자에게 정의를 만들거나 Role을 받도록 요청하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-691e-77a5-bba3-bf0872663898",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.source",
+      "language" : "ko",
+      "message" : "가져오기 정의"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-691f-7ca4-9c11-cd2383918c12",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.chooseSource",
+      "language" : "ko",
+      "message" : "선택…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6920-7cc3-aa2c-a09c6b2f5c3b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.file",
+      "language" : "ko",
+      "message" : "파일을 끌어다 놓거나 선택하세요 ({mb}MB까지)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6921-7dda-ac21-e7263383682b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.fileChosen",
+      "language" : "ko",
+      "message" : "{name} ({kb}KB)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6922-75ac-8872-68d01d4b47f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.tooLarge",
+      "language" : "ko",
+      "message" : "파일은 {mb}MB 이하여야 합니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6923-7dfc-a05f-1aa0ebea2fde",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.upload",
+      "language" : "ko",
+      "message" : "올리기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6924-744f-86fa-3c7ac5138351",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.uploading",
+      "language" : "ko",
+      "message" : "올리는 중…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6925-7a17-a67f-03e805d748da",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.uploadNote",
+      "language" : "ko",
+      "message" : "올리면 행을 읽기만 합니다. 실행하기 전에는 대상 테이블에 저장하지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6926-7c0e-b9a7-01e5cee39812",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.another",
+      "language" : "ko",
+      "message" : "다른 파일 가져오기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6927-71a3-9c19-220621dc90b8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.preview",
+      "language" : "ko",
+      "message" : "미리 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6928-79fc-b1c2-fec4e185b0d8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.previewing",
+      "language" : "ko",
+      "message" : "미리 실행 중…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6929-7aa7-8430-717e656b1228",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.run",
+      "language" : "ko",
+      "message" : "실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692a-74d3-8c48-678c8651f7db",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.continue",
+      "language" : "ko",
+      "message" : "이어서 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692b-7ca4-8457-f805f072cd9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rerunErrors",
+      "language" : "ko",
+      "message" : "실패한 행 다시 실행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692c-7284-99c9-9040dd3cf550",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.cancel",
+      "language" : "ko",
+      "message" : "취소"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692d-7212-9d83-be1b1787c4d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.runningNote",
+      "language" : "ko",
+      "message" : "화면을 닫아도 가져오기는 계속 실행됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692e-72bd-8cac-1f06b2854cb3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.progress",
+      "language" : "ko",
+      "message" : "{n}% 처리"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-692f-722b-8eca-8280c8399daf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.progressLabel",
+      "language" : "ko",
+      "message" : "진행률"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6930-7617-b22a-25fe9d01631a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.rows",
+      "language" : "ko",
+      "message" : "행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6931-7c1b-83b4-91124fe83e7f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.inserted",
+      "language" : "ko",
+      "message" : "생성"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6932-7831-900c-e4ca09429c8b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.updated",
+      "language" : "ko",
+      "message" : "갱신"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6933-74f5-aa10-28afde03f35a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.unchanged",
+      "language" : "ko",
+      "message" : "변경 없음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6934-7d95-adbb-b8cdea57bac8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.skipped",
+      "language" : "ko",
+      "message" : "건너뛴 행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6935-7838-be42-4e722ebb73e2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.count.errors",
+      "language" : "ko",
+      "message" : "오류 행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6936-7b23-b504-9f1061b50287",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.loaded",
+      "language" : "ko",
+      "message" : "읽음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6937-702c-ad03-a30c692462d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.queued",
+      "language" : "ko",
+      "message" : "대기 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6938-7952-9dd5-3717e511b6d0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.running",
+      "language" : "ko",
+      "message" : "실행 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6939-7ff9-8af8-c2c41f49049e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.completed",
+      "language" : "ko",
+      "message" : "완료"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693a-75e6-b6f3-152107f694b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.completed_with_errors",
+      "language" : "ko",
+      "message" : "오류가 있는 완료"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693b-7b8c-928c-b15a2766423d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.cancelled",
+      "language" : "ko",
+      "message" : "취소됨"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693c-7592-8c54-fb2742008352",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.state.failed",
+      "language" : "ko",
+      "message" : "실패"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693d-7ed5-9a19-400671a4a4ee",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rowState.pending",
+      "language" : "ko",
+      "message" : "처리 전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693e-72cb-881b-320a1b0f1df7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rowState.done",
+      "language" : "ko",
+      "message" : "처리됨"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-693f-79e4-ae53-ef02f14938ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rowState.skipped",
+      "language" : "ko",
+      "message" : "건너뜀"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6940-794f-9afc-0041d3c2f9ab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rowState.error",
+      "language" : "ko",
+      "message" : "오류"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6941-7051-9bdc-a6332facb0e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.action.insert",
+      "language" : "ko",
+      "message" : "생성"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6942-7bf8-a196-83bb1f468fb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.action.update",
+      "language" : "ko",
+      "message" : "갱신"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6943-7749-8059-722d274020ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.action.unchanged",
+      "language" : "ko",
+      "message" : "변경 없음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6944-7c50-8e33-9f6f23652e79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.action.skipped",
+      "language" : "ko",
+      "message" : "건너뜀"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6945-7861-9008-b6d667639b64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.change",
+      "language" : "ko",
+      "message" : "{field}: {old} → {new}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6946-790d-ab29-1e587a07a469",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.preview.title",
+      "language" : "ko",
+      "message" : "미리 실행 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6947-7c09-8446-15066d681b53",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.preview.note",
+      "language" : "ko",
+      "message" : "아무것도 저장하지 않았습니다. 외부 호출도 하지 않았습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6948-78d2-8828-50d9e5d460ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.preview.timedOut",
+      "language" : "ko",
+      "message" : "제한 시간에 걸려 앞의 {n}행만 보여 줍니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6949-72b8-8452-08fcb47834dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.preview.effects",
+      "language" : "ko",
+      "message" : "비즈니스 규칙이 메일·작업·호출 {n}건을 보내게 됩니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694a-756d-b54c-fcad7c9baa1f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.title",
+      "language" : "ko",
+      "message" : "행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694b-7d86-a28a-6a638ce10e78",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.filter",
+      "language" : "ko",
+      "message" : "볼 행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694c-7e1f-8626-42e7c1c55382",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.all",
+      "language" : "ko",
+      "message" : "전체"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694d-7c16-82df-43c2d971bd98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.none",
+      "language" : "ko",
+      "message" : "행이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694e-7b7d-8ce1-12437c0c21a2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.row",
+      "language" : "ko",
+      "message" : "행"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-694f-75e4-a66a-5a15a968bada",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.state",
+      "language" : "ko",
+      "message" : "상태"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6950-7368-af44-7760de4e9ea6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.result",
+      "language" : "ko",
+      "message" : "결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6951-7170-8f14-666d351cdb51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.previous",
+      "language" : "ko",
+      "message" : "이전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6952-783f-9fb9-99b2a9dd86e1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.next",
+      "language" : "ko",
+      "message" : "다음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6953-726f-8c1b-ae2a246306b6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.rows.range",
+      "language" : "ko",
+      "message" : "{total}개 중 {from}–{to}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6954-7981-a618-dfc408ad7135",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.panel.title",
+      "language" : "ko",
+      "message" : "가져오기 결과"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6955-7cba-b4dd-61d494137ac6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.title",
+      "language" : "ko",
+      "message" : "필드 매핑"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6956-77fe-9daa-da2ce0d22b57",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.help",
+      "language" : "ko",
+      "message" : "예시 파일을 읽어 컬럼을 확인하고 대상 필드와 연결하세요. 이름이 같은 필드는 연결을 제안합니다. 예시 파일은 저장하지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6957-76ff-a1a3-add722130648",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.sample",
+      "language" : "ko",
+      "message" : "예시 파일"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6958-7a9b-9a9c-cf9fce247952",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.sampleRead",
+      "language" : "ko",
+      "message" : "컬럼 {columns}개, 행 {rows}개를 읽었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6959-7d31-8a35-6c7e169ddc87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.sampleError",
+      "language" : "ko",
+      "message" : "{n}행: {message}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695a-727a-9b44-626e5c8cb6ce",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.noMaps",
+      "language" : "ko",
+      "message" : "이 정의에 변환 맵이 없습니다. 아래 목록에서 추가하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695b-76d4-a7b3-11289cc7d15b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.map",
+      "language" : "ko",
+      "message" : "변환 맵"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695c-744c-95ac-67e75b6fc007",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.needSample",
+      "language" : "ko",
+      "message" : "컬럼을 고르려면 예시 파일을 읽으세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695d-70a9-b2b8-acc847f8c328",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.field",
+      "language" : "ko",
+      "message" : "대상 필드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695e-7fae-a969-0446819562a0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.column",
+      "language" : "ko",
+      "message" : "컬럼"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-695f-7ba7-878e-b71eb63dfae5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.columnFor",
+      "language" : "ko",
+      "message" : "{field}의 컬럼"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6960-7667-b7dc-a5bc41d208b3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.matchKey",
+      "language" : "ko",
+      "message" : "일치 키"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6961-7653-ad53-cd131ea58f4d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.matchKeyFor",
+      "language" : "ko",
+      "message" : "{field}을(를) 일치 키로"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6962-7314-a92c-718a046d8ca6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.example",
+      "language" : "ko",
+      "message" : "예시 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6963-7946-9082-ce66bcbfabc6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.detail",
+      "language" : "ko",
+      "message" : "상세"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6964-7c90-8497-435104f0197e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.none",
+      "language" : "ko",
+      "message" : "연결 안 함"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6965-7bd9-a0ea-9134ec57b0a5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.suggested",
+      "language" : "ko",
+      "message" : "(제안)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6966-7b78-9f9e-61ebca8697c8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.fromScript",
+      "language" : "ko",
+      "message" : "스크립트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6967-70e6-83d5-457b811b8eab",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.fromConstant",
+      "language" : "ko",
+      "message" : "고정 값"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6968-7ce4-9e68-b4117d65fb98",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.save",
+      "language" : "ko",
+      "message" : "변경 {n}건 저장"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a282f1-6969-7c9a-8b24-8e2dc37ff476",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "import.mapping.saved",
+      "language" : "ko",
+      "message" : "저장했습니다."
     }
   } ]
 }
