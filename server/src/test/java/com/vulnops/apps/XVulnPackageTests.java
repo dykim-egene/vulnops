@@ -32,17 +32,19 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.4.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.5.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.4.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.5.0.json");
 
   /** 업그레이드 시험용 이전 버전 */
   private static final Path V1_2 = Path.of("src/test/resources/apps/x_vuln-1.2.0.json");
 
   private static final Path V1_3 = Path.of("src/test/resources/apps/x_vuln-1.3.0.json");
+
+  private static final Path V1_4 = Path.of("src/test/resources/apps/x_vuln-1.4.0.json");
 
   private static final String TENANT = "xvulnapp";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
@@ -114,6 +116,13 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     assertThat(titles).contains("Vulnerability Management");
     List<String> tables = JsonPath.read(nav, "$.result.applications[*].modules[*].table");
     assertThat(tables).contains(F, "x_vuln_asset", "x_vuln_cve");
+    // 스캔 결과 가져오기 메뉴는 analyst부터 (1.5.0)
+    assertThat((List<String>) JsonPath.read(nav, "$.result.applications[*].modules[*].title"))
+        .doesNotContain("Import Scan Results");
+    String analystNav = body(get("/api/v1/ui/navigator", userWithRoles("x_vuln.analyst")));
+    assertThat(
+            (List<String>) JsonPath.read(analystNav, "$.result.applications[*].modules[*].title"))
+        .contains("Import Scan Results");
 
     String list = body(get("/api/v1/ui/list/" + F, viewer));
     List<String> columns = JsonPath.read(list, "$.result.columns[*].field");
@@ -126,7 +135,8 @@ class XVulnPackageTests extends AbstractIntegrationTest {
             "cve",
             "state",
             "assigned_to",
-            "due_date");
+            "due_date",
+            "last_seen");
 
     String form = body(get("/api/v1/ui/form/" + F, viewer));
     assertThat((String) JsonPath.read(form, "$.result.resolved_from")).isEqualTo(F + "/default");
@@ -305,6 +315,23 @@ class XVulnPackageTests extends AbstractIntegrationTest {
             body(get("/api/v1/table/sys_workflow?query=name=" + WORKFLOW, token)),
             "$.result[0].sys_id");
     assertThat(wf).isNotNull();
+  }
+
+  @Test
+  void upgradesFromTheVersionBeforeScanImport() throws Exception {
+    String tenant = "xvulnimpup";
+    provisioner.provision(TenantKey.of(tenant), "x_vuln upgrade", ADMIN_PW);
+    String token = TestLogin.bearer(mvc, tenant, "admin", ADMIN_PW);
+    assertThat(installPackage(token, V1_4)).isEmpty();
+    String asset = create(token, "x_vuln_asset", Map.of("name", "old", "asset_type", "host"));
+    String id = finding(token, asset, Map.of("severity", "LOW"));
+
+    assertThat(installPackage(token, PACKAGE)).isNotEmpty();
+    assertThat(value(token, F, id, "severity")).isEqualTo("LOW");
+    assertThat(patch(token, id, Map.of("scanner_ref", "1:80"))).hasStatusOk();
+    List<String> sources =
+        JsonPath.read(body(get("/api/v1/import/sources", token)), "$.result[*].api_name");
+    assertThat(sources).contains("x_vuln.nessus", "x_vuln.findings_csv");
   }
 
   // ---------------------------------------------------------------- 기한 초과 알림 (1.4.0)

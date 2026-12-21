@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<!-- Synthetic sample in the Nessus v2 export layout (P-14 §11). Hosts use documentation addresses and CVE IDs are fake -->
+<NessusClientData_v2>
+  <Policy>
+    <policyName>Sample policy</policyName>
+  </Policy>
+  <Report name="Sample scan">
+    <ReportHost name="web-01.example.test">
+      <HostProperties>
+        <tag name="HOST_START">Mon Dec 21 01:00:00 2026</tag>
+        <tag name="host-ip">192.0.2.10</tag>
+        <tag name="operating-system">Linux Kernel 6.8</tag>
+      </HostProperties>
+      <ReportItem port="443" svc_name="www" protocol="tcp" severity="3" pluginID="900001" pluginName="Sample TLS library &lt; 3.2 multiple vulnerabilities" pluginFamily="General">
+        <description>The TLS library on the remote host is affected by multiple vulnerabilities.</description>
+        <solution>Upgrade the TLS library to 3.2 or later.</solution>
+        <risk_factor>High</risk_factor>
+        <cvss_base_score>7.5</cvss_base_score>
+        <cvss3_base_score>8.1</cvss3_base_score>
+        <cve>CVE-2099-0001</cve>
+        <cve>CVE-2099-0002</cve>
+        <cve>CVE-2099-0003</cve>
+      </ReportItem>
+      <ReportItem port="0" svc_name="general" protocol="tcp" severity="0" pluginID="19506" pluginName="Scan Information" pluginFamily="Settings">
+        <description>Information about this scan.</description>
+        <risk_factor>None</risk_factor>
+      </ReportItem>
+      <ReportItem port="22" svc_name="ssh" protocol="tcp" severity="2" pluginID="900002" pluginName="Sample SSH weak algorithms supported" pluginFamily="Misc.">
+        <description>The SSH server allows weak algorithms.</description>
+        <solution>Disable the weak algorithms.</solution>
+        <risk_factor>Medium</risk_factor>
+        <cvss_base_score>5.3</cvss_base_score>
+      </ReportItem>
+    </ReportHost>
+    <ReportHost name="db-01.example.test">
+      <HostProperties>
+        <tag name="host-ip">192.0.2.20</tag>
+      </HostProperties>
+      <ReportItem port="5432" svc_name="postgresql" protocol="tcp" severity="4" pluginID="900003" pluginName="Sample database remote code execution" pluginFamily="Databases">
+        <description>The database server allows remote code execution.</description>
+        <solution>Apply the vendor patch.</solution>
+        <risk_factor>Critical</risk_factor>
+        <cvss3_base_score>9.8</cvss3_base_score>
+        <cve>CVE-2099-0001</cve>
+      </ReportItem>
+    </ReportHost>
+  </Report>
+</NessusClientData_v2>
