@@ -2,7 +2,7 @@
 # 빌드 컨텍스트: 저장소 루트 (docker build -f docker/server.Dockerfile .)
 
 # ── build ─────────────────────────────────────────────
-FROM eclipse-temurin:21.0.13.1_2-jdk-noble AS build
+FROM eclipse-temurin:24.0.2_12-jdk-noble AS build
 WORKDIR /workspace
 # 의존성 레이어 캐시: 빌드 스크립트 먼저 복사
 COPY server/gradlew server/settings.gradle.kts server/build.gradle.kts ./
@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/root/.gradle ./gradlew bootJar --no-daemon -q -x 
  && java -Djarmode=tools -jar build/libs/vulnops-server-*.jar extract --layers --launcher --destination /extracted
 
 # ── runtime ───────────────────────────────────────────
-FROM eclipse-temurin:21.0.13.1_2-jre-noble
+FROM eclipse-temurin:24.0.2_12-jre-noble
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
