@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-security",
     "scope" : "global",
-    "version" : "1.25.0",
+    "version" : "1.26.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:83acdb383bacc54c35026e4d1dcb6908db11928bdc46aa10aaaf5efa0440ffc2"
+    "createdOn" : "2026-12-22T00:00:00Z",
+    "checksum" : "sha256:da9315e689839df74ec0901091a2b48e9355e9bb937caa8faa119efefe3fd674"
   },
   "entries" : [ {
     "table" : "sys_security_acl",
@@ -4599,6 +4599,66 @@
       "description" : "Import rows: admin read only; others use the import API (P-14 §7.1)"
     }
   }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a29b8b-3482-79a2-bd0a-dcf3455edf67",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "type" : "record",
+      "operation" : "create",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Branding: admin (P-15 §A)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a29b8b-3485-70f5-b803-81a75fa0608d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "type" : "record",
+      "operation" : "read",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Branding: admin (P-15 §A)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a29b8b-3488-742b-966f-d97c4b008505",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "type" : "record",
+      "operation" : "write",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Branding: admin (P-15 §A)"
+    }
+  }, {
+    "table" : "sys_security_acl",
+    "sysId" : "01a29b8b-348b-7815-883d-c5d11adbb6d3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "type" : "record",
+      "operation" : "delete",
+      "condition" : null,
+      "script" : null,
+      "admin_overrides" : true,
+      "active" : true,
+      "description" : "Branding: admin (P-15 §A)"
+    }
+  }, {
     "table" : "sys_security_acl_role",
     "sysId" : "01a22bc4-4dca-7635-ab8e-1911492675ee",
     "action" : "INSERT_OR_UPDATE",
@@ -7872,6 +7932,42 @@
     "baseModCount" : null,
     "payload" : {
       "acl" : "01a28214-c5c1-7bbb-b20f-e028046ab298",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a29b8b-3483-7ab7-b424-c135a6263984",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a29b8b-3482-79a2-bd0a-dcf3455edf67",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a29b8b-3487-74ef-8b1b-1cea6e35a9f1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a29b8b-3485-70f5-b803-81a75fa0608d",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a29b8b-348a-7b38-9e7a-af81b6fe3176",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a29b8b-3488-742b-966f-d97c4b008505",
+      "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
+    }
+  }, {
+    "table" : "sys_security_acl_role",
+    "sysId" : "01a29b8b-348d-7c53-aa6e-07f0cc8657fb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "acl" : "01a29b8b-348b-7815-883d-c5d11adbb6d3",
       "role" : "01a22bc4-4dbf-7297-986c-ba67ce52d1a8"
     }
   }, {
