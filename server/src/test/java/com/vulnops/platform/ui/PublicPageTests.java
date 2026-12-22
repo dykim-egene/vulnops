@@ -146,7 +146,7 @@ class PublicPageTests extends AbstractIntegrationTest {
 
   @Test
   void requestsAreLimitedPerAddress() {
-    for (int i = 0; i < PublicPageController.PER_MINUTE; i++) {
+    for (int i = 0; i < PublicRateLimit.PER_MINUTE; i++) {
       notFound(DEMO, "pg-missing");
     }
     MvcTestResult r = open(DEMO, "pg-missing");

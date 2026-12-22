@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.40.0",
+    "version" : "1.41.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:395d027993a554b44a3a82930291c2ff5813b80e10b8a78e820790be529c5423"
+    "createdOn" : "2026-12-22T00:00:00Z",
+    "checksum" : "sha256:18c05df818e4cf70293dd03ea454e61bbbdb2417a711fb32205f5295964c2527"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -5787,6 +5787,118 @@
       "value" : "skipped",
       "label" : "건너뜀",
       "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a0-79db-8022-9d747c6cb7e7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a1-7748-bac6-475c9ebc1889",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a3-709a-9bef-fbcff0c1852e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "background",
+      "value" : "plain",
+      "label" : "기본",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a4-7dd0-b819-97be9cc4063a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "background",
+      "value" : "color",
+      "label" : "단색",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a7-7925-a726-1ff547f0e330",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "background",
+      "value" : "gradient",
+      "label" : "그라데이션",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34a8-7a46-a67f-7a8567bc4116",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "layout",
+      "value" : "center",
+      "label" : "가운데",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34ab-7fbc-83ef-a60a276214fc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "layout",
+      "value" : "split_left",
+      "label" : "왼쪽 안내 패널",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a29b8b-34ac-7984-8462-74f6e4872ef5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "layout",
+      "value" : "split_right",
+      "label" : "오른쪽 안내 패널",
+      "sequence" : 30,
       "language" : "ko",
       "inactive" : false
     }
@@ -15997,6 +16109,116 @@
       "element" : "error",
       "language" : "ko",
       "label" : "오류 내용"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-348f-7c15-9747-b1ecdc0b3f53",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "",
+      "language" : "ko",
+      "label" : "브랜딩"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3490-7da1-9dda-0ea91a77ce34",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3492-7341-ae86-c46875975842",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3494-7232-a330-00a142165589",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3495-7599-9698-893227b9d95c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "message",
+      "language" : "ko",
+      "label" : "안내 문구"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3497-7dc0-81e4-b5737b446d68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "accent_color",
+      "language" : "ko",
+      "label" : "강조색"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-3499-7fd0-93ec-b70e59e4094c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "background",
+      "language" : "ko",
+      "label" : "배경"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-349b-7d61-a2e2-1561cc72e69b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "background_color",
+      "language" : "ko",
+      "label" : "배경색"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-349c-7d0e-b24a-6a4915fd1a7e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "layout",
+      "language" : "ko",
+      "label" : "배치"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a29b8b-349e-7014-9644-0fa8c47d1d79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_branding",
+      "element" : "footer",
+      "language" : "ko",
+      "label" : "아래쪽 문구"
     }
   }, {
     "table" : "sys_language",
@@ -37606,6 +37828,36 @@
       "key" : "import.mapping.saved",
       "language" : "ko",
       "message" : "저장했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29b8b-34ae-70f4-b739-c4486d0f898a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.branding.color",
+      "language" : "ko",
+      "message" : "#RRGGBB 형식의 색이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29b8b-34af-7505-a844-66f2b940bf34",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.branding.contrast",
+      "language" : "ko",
+      "message" : "흰 글자와의 대비가 4.5:1 이상이어야 합니다 (지금 {0}:1)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29b8b-34b1-7a6d-8fd8-ffa68e1aebfa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.branding.backgroundColor",
+      "language" : "ko",
+      "message" : "이 배경에는 배경색이 필요합니다"
     }
   } ]
 }
