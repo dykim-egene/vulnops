@@ -21,23 +21,26 @@ interface Props {
   title: string;
   /** 로그인 카드 내용. 안내 문구는 가운데 배치일 때 카드 안 맨 위에 넣는다 */
   children: (message: ReactNode) => ReactNode;
+  /** 관리 화면 미리보기: 화면 전체 높이 대신 상자 안에 그린다 */
+  preview?: boolean;
 }
 
 /**
  * 로그인 화면의 브랜딩 모양 (P-15 §A.2·§A.6). 정해진 항목만 바꾼다: 문구는 글자로만 그리고(HTML 해석 없음)
  * 색은 CSS 변수로만 넣는다. 관리 화면의 미리보기도 이 컴포넌트를 쓴다.
  */
-export function LoginLayout({ branding, title, children }: Props) {
+export function LoginLayout({ branding, title, children, preview = false }: Props) {
   const split = branding.layout !== 'center';
   const message = branding.message ? (
     <p className={styles.message} data-testid="branding-message">
       {branding.message}
     </p>
   ) : null;
-  const classes = [styles.page, BACKGROUND_CLASS[branding.background], LAYOUT_CLASS[branding.layout]].filter(Boolean).join(' ');
+  const classes = [styles.page, BACKGROUND_CLASS[branding.background], LAYOUT_CLASS[branding.layout], preview && styles.preview].filter(Boolean).join(' ');
+  const Root = preview ? 'div' : 'main';
 
   return (
-    <main className={classes} style={brandingVars(branding)} data-layout={branding.layout} data-background={branding.background}>
+    <Root className={classes} style={brandingVars(branding)} data-layout={branding.layout} data-background={branding.background}>
       <div className={styles.content}>
         {split && (
           <div className={styles.panel}>
@@ -55,6 +58,6 @@ export function LoginLayout({ branding, title, children }: Props) {
           {branding.footer}
         </footer>
       )}
-    </main>
+    </Root>
   );
 }

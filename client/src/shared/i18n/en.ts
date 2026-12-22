@@ -7,6 +7,8 @@ export const en = {
   'app.pageTitle': '{title} | VulnOps',
   // 테넌트를 앞에 둬 탭이 좁아도 보이게 한다 (같은 도메인에서 여러 테넌트를 열 때 구분)
   'app.pageTitleTenant': '[{tenant}] {title} | VulnOps',
+  'app.pageTitleBrand': '{title} | {brand}',
+  'app.pageTitleBrandTenant': '[{tenant}] {title} | {brand}',
   'shell.skipToContent': 'Skip to content',
 
   'topbar.toggleNav': 'Open or close the navigator',
@@ -1311,6 +1313,11 @@ export const en = {
   'uiPage.externalOpen': 'Open',
   'uiPage.externalCancel': 'Cancel',
   'admin.uiPage.title': 'Page address and access',
+  'admin.branding.title': 'Sign-in screen preview',
+  'admin.branding.note': 'Shows unsaved changes. Text in other languages comes from saved translations.',
+  'admin.branding.language': 'Preview language',
+  'admin.branding.contrast': 'The accent color has a contrast of {ratio}:1 with white text. It must be at least 4.5:1 to save.',
+  'admin.branding.inactive': 'This branding is not active. The sign-in screen shows the active branding.',
   'admin.uiPage.copy': 'Copy address',
   'admin.uiPage.copied': 'Copied',
   'admin.uiPage.open': 'Open',

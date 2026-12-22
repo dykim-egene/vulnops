@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.35.0",
+    "version" : "1.36.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-17T00:00:00Z",
-    "checksum" : "sha256:275e617b76e688110fa5bfdb94bdf29cd712b08e38cdaa9978067319342f2baf"
+    "createdOn" : "2026-12-22T00:00:00Z",
+    "checksum" : "sha256:d23dd200caa0421910e97f4cff41cf49014434fb0f77fa9dee9c95e1ae432747"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -1845,6 +1845,26 @@
       "view_name" : null,
       "query" : null,
       "roles" : "admin,script_admin",
+      "override_menu_roles" : false,
+      "window_name" : null,
+      "active" : true,
+      "hint" : null
+    }
+  }, {
+    "table" : "sys_app_module",
+    "sysId" : "01a29c88-d99b-7640-a3d2-8a0fcabb9ecb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "title" : "Branding",
+      "application" : "01a23904-90c3-7a10-b5dc-c910def8d50c",
+      "order" : 90,
+      "link_type" : "LIST",
+      "name" : "sys_branding",
+      "filter" : null,
+      "view_name" : null,
+      "query" : null,
+      "roles" : null,
       "override_menu_roles" : false,
       "window_name" : null,
       "active" : true,
@@ -5479,6 +5499,62 @@
       }
     }
   }, {
+    "table" : "sys_ui_form",
+    "sysId" : "01a29c88-d9a0-7b88-9188-cd378b623091",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_branding",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "layout" : {
+        "version" : 1,
+        "sections" : [ {
+          "id" : "main",
+          "title" : null,
+          "columns" : 2,
+          "elements" : [ {
+            "field" : "name"
+          }, {
+            "field" : "active"
+          }, {
+            "field" : "title"
+          }, {
+            "field" : "layout"
+          }, {
+            "field" : "accent_color"
+          }, {
+            "field" : "background"
+          }, {
+            "field" : "background_color"
+          } ]
+        }, {
+          "id" : "text",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "message"
+          }, {
+            "field" : "footer"
+          } ]
+        }, {
+          "id" : "sys_info",
+          "title" : null,
+          "columns" : 1,
+          "elements" : [ {
+            "field" : "sys_created_on"
+          }, {
+            "field" : "sys_created_by"
+          }, {
+            "field" : "sys_updated_on"
+          }, {
+            "field" : "sys_updated_by"
+          } ]
+        } ],
+        "related_lists" : [ ]
+      },
+      "active" : true
+    }
+  }, {
     "table" : "sys_ui_list",
     "sysId" : "01a253c2-4e05-7b4e-8695-61f8db2dbe83",
     "action" : "INSERT_OR_UPDATE",
@@ -6412,6 +6488,28 @@
         "field" : "active"
       } ],
       "default_order" : "ORDERBYmap^ORDERBYorder",
+      "page_size" : 20
+    }
+  }, {
+    "table" : "sys_ui_list",
+    "sysId" : "01a29c88-d99f-74c1-baf7-abda0fb9b99b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "table" : "sys_branding",
+      "view" : "01a2345f-1191-76a5-907f-f6a0e5bc8168",
+      "columns" : [ {
+        "field" : "name"
+      }, {
+        "field" : "active"
+      }, {
+        "field" : "title"
+      }, {
+        "field" : "layout"
+      }, {
+        "field" : "sys_updated_on"
+      } ],
+      "default_order" : "ORDERBYname",
       "page_size" : 20
     }
   }, {
