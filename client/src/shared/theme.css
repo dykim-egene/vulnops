@@ -37,6 +37,11 @@
   background: var(--color-bg);
 }
 
+/* 고객 브랜딩 강조색이 있으면 약한 강조색도 그 색에서 만든다 (P-15 §A.3) */
+[data-branded] {
+  --color-accent-weak: color-mix(in srgb, var(--color-accent) 12%, #fff);
+}
+
 *,
 *::before,
 *::after {

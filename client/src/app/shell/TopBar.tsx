@@ -6,6 +6,7 @@ import { HealthBadge } from '../HealthBadge';
 import { Dropdown } from './Dropdown';
 import { GlobalSearch } from './GlobalSearch';
 import { useAuth } from '../auth/AuthProvider';
+import { useShellBranding } from '../branding/useBranding';
 import { useCurrentUser } from './queries';
 import { NAVIGATOR_ID, useShell, type PageLink } from './ShellContext';
 import { ShellLink } from './ShellLink';
@@ -165,6 +166,8 @@ function ImpersonationBanner() {
 
 export function TopBar() {
   const { navToggleRef, navOpen, toggleNav, favorites, history, openTab } = useShell();
+  /** 고객 브랜딩 제목 (P-15 §A.3 Q3). 없으면 기본 이름 */
+  const brandTitle = useShellBranding().title;
   return (
     <header className={styles.topbar}>
       <button
@@ -180,7 +183,7 @@ export function TopBar() {
         <MenuIcon />
       </button>
       <Link to="/" className={styles.logo} aria-label={t('topbar.home')}>
-        {t('app.name')}
+        {brandTitle || t('app.name')}
       </Link>
       <Dropdown label={t('topbar.favorites')} buttonClassName={styles.iconButton} button={<StarIcon />}>
         {(close) => (

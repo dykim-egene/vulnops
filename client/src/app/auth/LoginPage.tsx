@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { fetchSiteTenant } from '../../api/auth';
 import { ApiError } from '../../api/http';
 import { applyBuiltinLanguage, t, useI18n, type MessageKey } from '../../shared/i18n';
 import { BUILTIN_LANGUAGES } from '../../shared/i18n/builtin';
+import { useBranding } from '../branding/useBranding';
 import { useAuth } from './AuthProvider';
+import { LoginLayout } from './LoginLayout';
 import styles from './LoginPage.module.css';
 
 const DEFAULT_TENANT = import.meta.env.VITE_DEFAULT_TENANT ?? '';
@@ -30,7 +32,10 @@ function errorKey(error: unknown): MessageKey {
   return 'login.error';
 }
 
-/** `/login` (P-04 §6, §11.6). 고객 주소면 테넌트를 묻지 않는다. 로그인 실패 원인은 구분하지 않고 같은 문구를 보여 준다. */
+/**
+ * `/login` (P-04 §6, §11.6). 고객 주소면 테넌트를 묻지 않는다. 로그인 실패 원인은 구분하지 않고 같은 문구를 보여 준다.
+ * 고객 브랜딩(P-15 §A)을 함께 받아 적용한다. 브랜딩이 실패하거나 1초 넘게 걸리면 기본 모양이다. 오류 화면은 항상 기본 모양이다.
+ */
 export function LoginPage() {
   const { status, login } = useAuth();
   const navigate = useNavigate();
@@ -46,6 +51,15 @@ export function LoginPage() {
   const [chosen, setChosen] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const { branding, pending: brandingPending } = useBranding(language);
+  const title = branding.title || site.data || t('app.name');
+  /** 브랜딩은 처음 한 번만 기다린다. 언어를 바꿀 때 다시 받는 동안 폼을 감추지 않는다 */
+  const [brandingReady, setBrandingReady] = useState(false);
+  if (!brandingPending && !brandingReady) setBrandingReady(true);
+
+  useEffect(() => {
+    if (branding.title) document.title = branding.title;
+  }, [branding.title]);
 
   if (status === 'authenticated' && !submitting) {
     return <Navigate to={next} replace />;
@@ -65,7 +79,7 @@ export function LoginPage() {
     }
   };
 
-  if (site.isPending) {
+  if (site.isPending || (!brandingReady && !site.isError)) {
     return (
       <main className={styles.page}>
         <p role="status">{t('auth.loading')}</p>
@@ -93,79 +107,82 @@ export function LoginPage() {
   }
 
   return (
-    <main className={styles.page}>
-      <form className={styles.card} onSubmit={onSubmit} aria-labelledby="login-title">
-        <h1 id="login-title" className={styles.title}>
-          {t('app.name')} · {t('login.title')}
-        </h1>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {t(error)}
-          </p>
-        )}
-        {site.data ? (
-          <div className={styles.field}>
-            <span>{t('login.tenant')}</span>
-            <strong>{site.data}</strong>
-          </div>
-        ) : (
+    <LoginLayout branding={branding} title={title}>
+      {(message) => (
+        <form className={styles.card} onSubmit={onSubmit} aria-labelledby="login-title">
+          <h1 id="login-title" className={styles.title}>
+            {title} · {t('login.title')}
+          </h1>
+          {message}
+          {error && (
+            <p role="alert" className={styles.error}>
+              {t(error)}
+            </p>
+          )}
+          {site.data ? (
+            <div className={styles.field}>
+              <span>{t('login.tenant')}</span>
+              <strong>{site.data}</strong>
+            </div>
+          ) : (
+            <label className={styles.field}>
+              <span>{t('login.tenant')}</span>
+              <input
+                name="tenant"
+                value={typedTenant}
+                onChange={(e) => setTypedTenant(e.target.value)}
+                autoComplete="organization"
+                required
+                maxLength={30}
+              />
+            </label>
+          )}
           <label className={styles.field}>
-            <span>{t('login.tenant')}</span>
+            <span>{t('login.userName')}</span>
             <input
-              name="tenant"
-              value={typedTenant}
-              onChange={(e) => setTypedTenant(e.target.value)}
-              autoComplete="organization"
+              name="user_name"
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              autoComplete="username"
               required
-              maxLength={30}
+              maxLength={100}
+              autoFocus
             />
           </label>
-        )}
-        <label className={styles.field}>
-          <span>{t('login.userName')}</span>
-          <input
-            name="user_name"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            autoComplete="username"
-            required
-            maxLength={100}
-            autoFocus
-          />
-        </label>
-        <label className={styles.field}>
-          <span>{t('login.password')}</span>
-          <input
-            name="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            maxLength={256}
-          />
-        </label>
-        <label className={styles.field}>
-          <span>{t('login.language')}</span>
-          <select
-            name="language"
-            value={language}
-            onChange={(e) => {
-              setChosen(e.target.value);
-              applyBuiltinLanguage(e.target.value);
-            }}
-          >
-            {BUILTIN_LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id} lang={l.id}>
-                {l.native_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className={styles.submit} disabled={submitting}>
-          {submitting ? t('login.submitting') : t('login.submit')}
-        </button>
-      </form>
-    </main>
+          <label className={styles.field}>
+            <span>{t('login.password')}</span>
+            <input
+              name="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              maxLength={256}
+            />
+          </label>
+          <label className={styles.field}>
+            <span>{t('login.language')}</span>
+            <select
+              name="language"
+              value={language}
+              onChange={(e) => {
+                setChosen(e.target.value);
+                applyBuiltinLanguage(e.target.value);
+              }}
+            >
+              {BUILTIN_LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id} lang={l.id}>
+                  {l.native_name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className={styles.submit} disabled={submitting}>
+            {submitting ? t('login.submitting') : t('login.submit')}
+          </button>
+        </form>
+      )}
+    </LoginLayout>
   );
 }

@@ -3,6 +3,7 @@ import { Outlet, useMatch } from 'react-router';
 import { t } from '../../shared/i18n';
 import { useUiPage } from '../../platform/page/useUiPage';
 import { useAuth } from '../auth/AuthProvider';
+import { useShellAccent } from '../branding/useBranding';
 import styles from './AppShell.module.css';
 import { Navigator } from './Navigator';
 import { ShellProvider, useShell } from './ShellContext';
@@ -61,6 +62,7 @@ function ShellLayout() {
 export function AppShell() {
   // 가장 시작·종료로 사용자가 바뀌면 셸 상태(즐겨찾기·히스토리)를 새로 만들어 그 사용자 것으로 다시 읽는다
   const userId = useAuth().user?.sys_id ?? '';
+  useShellAccent();
   return (
     <ShellProvider key={userId}>
       <ShellLayout />
