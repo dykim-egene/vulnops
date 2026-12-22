@@ -1,9 +1,94 @@
 .page {
   display: grid;
+  grid-template-rows: 1fr auto;
   place-items: center;
   min-height: 100vh;
   padding: var(--space-4);
   background: var(--color-bg);
+}
+
+/* 고객 브랜딩 배경 (P-15 §A.2). 색은 LoginLayout이 넣는 CSS 변수에서 온다 */
+.bgColor {
+  background: var(--brand-bg, var(--color-bg));
+}
+
+.bgGradient {
+  background: linear-gradient(135deg, var(--color-accent), var(--brand-bg, var(--color-bg)));
+}
+
+.content {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 820px;
+}
+
+.splitLeft .content,
+.splitRight .content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+
+.splitRight .content {
+  flex-direction: row-reverse;
+}
+
+.splitLeft .card,
+.splitRight .card {
+  flex: 0 1 360px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.panel {
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6);
+  color: #fff;
+  background: var(--color-accent);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.panel .message {
+  color: inherit;
+}
+
+.message {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  padding-top: var(--space-4);
+  font-size: 12px;
+  color: var(--color-muted);
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 640px) {
+  .splitLeft .content,
+  .splitRight .content {
+    flex-direction: column;
+  }
 }
 
 .card {
@@ -20,6 +105,7 @@
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 20px;
   font-weight: 600;
 }

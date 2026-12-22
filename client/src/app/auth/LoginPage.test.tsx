@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setAccessToken } from '../../api/http';
@@ -121,6 +121,151 @@ describe('고객 주소 (P-04 §11.6)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('서버에 연결할 수 없습니다.');
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
     expect(await screen.findByLabelText('테넌트')).toBeInTheDocument();
+  });
+});
+
+interface BrandingFixture {
+  title: string | null;
+  message: string | null;
+  footer: string | null;
+  accent_color: string | null;
+  background: string;
+  background_color: string | null;
+  layout: string;
+}
+
+const BRANDING: BrandingFixture = {
+  title: '에이 주식회사',
+  message: '사내 계정으로 로그인하세요.\n문의: 내선 1234',
+  footer: '© A Corp',
+  accent_color: '#1d4ed8',
+  background: 'gradient',
+  background_color: '#e0e7ff',
+  layout: 'split_left',
+};
+
+/** 브랜딩을 그린 화면 루트 */
+function mainOf(element: HTMLElement): HTMLElement {
+  const main = element.closest('main');
+  if (!main) throw new Error('no <main>');
+  return main;
+}
+
+/** 언어별 브랜딩 응답. 받은 `lang`을 기록한다 */
+function useBrandingHandler(byLang: Record<string, Partial<BrandingFixture>>, langs: string[] = []) {
+  server.use(
+    http.get('/api/v1/public/branding', ({ request }) => {
+      const lang = new URL(request.url).searchParams.get('lang') ?? '';
+      langs.push(lang);
+      return HttpResponse.json({ result: { ...BRANDING, ...(byLang[lang] ?? byLang['*']) } });
+    }),
+  );
+  return langs;
+}
+
+describe('고객 브랜딩 (P-15 §A)', () => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty('--color-accent');
+    delete document.documentElement.dataset.branded;
+  });
+
+  it('제목·안내 문구·아래 문구·배치·배경·강조색을 로그인 화면에 적용한다', async () => {
+    server.use(http.get('/api/v1/auth/site', () => HttpResponse.json({ result: { tenant: 'acorp' } })));
+    useBrandingHandler({ '*': {} });
+    renderApp('/login');
+    const heading = await screen.findByRole('heading', { name: '에이 주식회사 · 로그인' });
+    const main = mainOf(heading);
+    expect(main).toHaveAttribute('data-layout', 'split_left');
+    expect(main).toHaveAttribute('data-background', 'gradient');
+    expect(main.style.getPropertyValue('--color-accent')).toBe('#1d4ed8');
+    expect(main.style.getPropertyValue('--brand-bg')).toBe('#e0e7ff');
+    expect(screen.getByTestId('branding-message').textContent).toBe('사내 계정으로 로그인하세요.\n문의: 내선 1234');
+    expect(screen.getByTestId('branding-footer')).toHaveTextContent('© A Corp');
+    expect(document.title).toBe('에이 주식회사');
+  });
+
+  it('제목이 없으면 고객 이름을 쓰고, 가운데 배치는 안내 문구를 폼 안에 둔다', async () => {
+    server.use(http.get('/api/v1/auth/site', () => HttpResponse.json({ result: { tenant: 'acorp' } })));
+    useBrandingHandler({ '*': { title: null, layout: 'center', background: 'plain' } });
+    renderApp('/login');
+    const heading = await screen.findByRole('heading', { name: 'acorp · 로그인' });
+    expect(heading.closest('form')).toContainElement(screen.getByTestId('branding-message'));
+  });
+
+  it('문구의 HTML·스크립트는 글자로만 보이고, 형식이 틀린 색은 넣지 않는다', async () => {
+    const evil = '<script>alert(1)</script><a href="javascript:alert(1)">x</a>';
+    useBrandingHandler({ '*': { title: '<b>T</b>', message: evil, footer: '<img src=x onerror=alert(1)>', accent_color: 'red;}', background_color: 'url(x)' } });
+    renderApp('/login');
+    const heading = await screen.findByRole('heading', { name: '<b>T</b> · 로그인' });
+    const main = mainOf(heading);
+    expect(screen.getByTestId('branding-message').textContent).toBe(evil);
+    expect(main.querySelector('script, a, img, b')).toBeNull();
+    expect(main.style.getPropertyValue('--color-accent')).toBe('');
+    expect(main.style.getPropertyValue('--brand-bg')).toBe('');
+  });
+
+  it('언어를 바꾸면 그 언어의 문구로 다시 받는다', async () => {
+    const langs = useBrandingHandler({ ko: { message: '안내' }, en: { message: 'Notice' } });
+    renderApp('/login');
+    expect(await screen.findByTestId('branding-message')).toHaveTextContent('안내');
+    fireEvent.change(screen.getByLabelText('언어'), { target: { value: 'en' } });
+    await waitFor(() => expect(screen.getByTestId('branding-message')).toHaveTextContent('Notice'));
+    expect(langs).toEqual(['ko', 'en']);
+    // 다시 받는 동안에도 폼을 감추지 않아 입력값이 남는다
+    expect(screen.getByLabelText('User ID')).toBeInTheDocument();
+  });
+
+  it('브랜딩 API가 실패하면 기본 모양으로 로그인할 수 있다', async () => {
+    server.use(http.get('/api/v1/public/branding', () => new HttpResponse(null, { status: 500 })));
+    renderApp('/login');
+    const heading = await screen.findByRole('heading', { name: /로그인/ });
+    expect(heading.closest('main')).toHaveAttribute('data-layout', 'center');
+    fillAndSubmit('demo', 'admin', 'pw');
+    expect(await screen.findByText('시스템 관리자', { selector: 'span' })).toBeInTheDocument();
+  });
+
+  it('브랜딩 API가 1초 넘게 걸리면 기다리지 않고 기본 모양을 보여 준다', async () => {
+    server.use(
+      http.get('/api/v1/public/branding', async () => {
+        await delay(5000);
+        return HttpResponse.json({ result: BRANDING });
+      }),
+    );
+    renderApp('/login');
+    const heading = await screen.findByRole('heading', { name: /로그인/ }, { timeout: 2500 });
+    expect(heading).toHaveTextContent('VulnOps · 로그인');
+    expect(screen.queryByTestId('branding-message')).not.toBeInTheDocument();
+  });
+
+  it('주소 확인 오류 화면은 브랜딩 없이 기본 모양이다', async () => {
+    server.use(http.get('/api/v1/auth/site', () => HttpResponse.json({ status: 404, code: 'UNKNOWN_HOST' }, { status: 404 })));
+    useBrandingHandler({ '*': {} });
+    renderApp('/login');
+    const alert = await screen.findByRole('alert');
+    expect(mainOf(alert).style.getPropertyValue('--color-accent')).toBe('');
+    expect(screen.queryByText('에이 주식회사')).not.toBeInTheDocument();
+  });
+
+  it('로그인 후 셸에는 강조색과 상단 바 제목만 적용한다', async () => {
+    authState.hasRefreshCookie = true;
+    useBrandingHandler({ '*': {} });
+    const { unmount } = renderApp('/app/home');
+    const home = await screen.findByRole('link', { name: '홈으로 이동' });
+    await waitFor(() => expect(home).toHaveTextContent('에이 주식회사'));
+    const root = document.documentElement;
+    await waitFor(() => expect(root.style.getPropertyValue('--color-accent')).toBe('#1d4ed8'));
+    expect(root).toHaveAttribute('data-branded');
+    expect(screen.queryByTestId('branding-message')).not.toBeInTheDocument();
+    unmount();
+    expect(root.style.getPropertyValue('--color-accent')).toBe('');
+    expect(root).not.toHaveAttribute('data-branded');
+  });
+
+  it('브랜딩 제목이 없으면 셸은 기본 이름을 쓴다', async () => {
+    authState.hasRefreshCookie = true;
+    renderApp('/app/home');
+    expect(await screen.findByRole('link', { name: '홈으로 이동' })).toHaveTextContent('VulnOps');
+    expect(document.documentElement).not.toHaveAttribute('data-branded');
   });
 });
 
