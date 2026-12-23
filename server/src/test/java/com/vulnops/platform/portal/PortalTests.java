@@ -206,6 +206,43 @@ class PortalTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void previewIsAdminOnlyIgnoresActiveAndUsesTheChosenLanguage() {
+    call(
+        admin,
+        "PATCH",
+        "/api/v1/table/sys_request_form/" + form,
+        Map.of("active", false, "roles", "itil"));
+    create(
+        admin,
+        "sys_translated",
+        Map.of(
+            "name", "sys_request_form",
+            "element", "title",
+            "value", "Report something",
+            "language", "ko",
+            "label", "신고하기"));
+    String path = "/api/v1/portal/forms/preview/" + form;
+
+    MvcTestResult en = call(admin, "GET", path + "?lang=en", null);
+    assertThat(en).as(body(en)).hasStatusOk();
+    assertThat((String) JsonPath.read(body(en), "$.result.title")).isEqualTo("Report something");
+    assertThat((List<String>) JsonPath.read(body(en), "$.result.questions[*].name"))
+        .containsExactly("intro", "summary", "urgency", "when", "note");
+    MvcTestResult ko = call(admin, "GET", path + "?lang=ko", null);
+    assertThat((String) JsonPath.read(body(ko), "$.result.title")).isEqualTo("신고하기");
+    // 활성 언어가 아니면 기본 언어
+    MvcTestResult other = call(admin, "GET", path + "?lang=zz", null);
+    assertThat(other).as(body(other)).hasStatusOk();
+
+    // 비활성 양식은 포털에 없고, admin이 아니면 미리보기도 404
+    assertThat(call(admin, "GET", "/api/v1/portal/forms/" + formId, null))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(call(user("itil")[1], "GET", path, null)).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(call(admin, "GET", "/api/v1/portal/forms/preview/not-a-uuid", null))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
   void answersAreCheckedAndNothingIsSavedOnError() {
     String token = user(null)[1];
     MvcTestResult r =

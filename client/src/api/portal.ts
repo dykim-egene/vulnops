@@ -111,6 +111,11 @@ export function fetchFormDefinition(formId: string): Promise<FormDefinition> {
   return apiFetch<FormDefinition>(`/api/v1/portal/forms/${encodeURIComponent(formId)}`);
 }
 
+/** 관리 화면 미리보기 (admin): 저장된 양식을 `lang` 언어로. 비활성 양식도 보인다 (P-15 §C.4) */
+export function fetchFormPreview(sysId: string, lang: string): Promise<FormDefinition> {
+  return apiFetch<FormDefinition>(`/api/v1/portal/forms/preview/${encodeURIComponent(sysId)}?lang=${encodeURIComponent(lang)}`);
+}
+
 export function submitForm(formId: string, answers: Record<string, FieldValue>): Promise<Submitted> {
   return apiFetch<Submitted>(`/api/v1/portal/forms/${encodeURIComponent(formId)}/submit`, {
     method: 'POST',

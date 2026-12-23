@@ -170,7 +170,35 @@ public class RequestForms {
   }
 
   public Definition definition(RecordContext ctx, String formId) {
-    Form form = find(ctx, formId);
+    return definition(ctx, find(ctx, formId));
+  }
+
+  /**
+   * 관리 화면의 미리보기 (§C.4): 저장된 양식을 {@code lang} 언어로. 비활성·Role 조건과 상관없이 보인다. admin이 아니면 404 (양식 테이블을
+   * Table API로 열지 않는 것과 같은 규칙, §B.8)
+   *
+   * @param lang 활성 언어가 아니거나 비었으면 테넌트 기본 언어
+   */
+  public Definition preview(RecordContext ctx, String sysId, String lang) {
+    if (!ctx.hasRole("admin")) {
+      throw notFound();
+    }
+    UUID id;
+    try {
+      id = UUID.fromString(sysId);
+    } catch (IllegalArgumentException e) {
+      throw notFound();
+    }
+    RecordContext local = ctx.withLanguage(lang == null || lang.isBlank() ? null : lang);
+    Form form =
+        records
+            .get(reader(local), PortalWriteHook.FORM, id, DisplayMode.ALL)
+            .map(RequestForms::toForm)
+            .orElseThrow(RequestForms::notFound);
+    return definition(local, form);
+  }
+
+  private Definition definition(RecordContext ctx, Form form) {
     List<Question> questions = new ArrayList<>();
     for (RecordData q : questions(ctx, form.sysId())) {
       questions.add(toQuestion(ctx, q));
