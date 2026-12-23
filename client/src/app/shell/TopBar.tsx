@@ -7,6 +7,7 @@ import { Dropdown } from './Dropdown';
 import { GlobalSearch } from './GlobalSearch';
 import { useAuth } from '../auth/AuthProvider';
 import { useShellBranding } from '../branding/useBranding';
+import { PORTAL_HOME } from '../../shared/url';
 import { useCurrentUser } from './queries';
 import { NAVIGATOR_ID, useShell, type PageLink } from './ShellContext';
 import { ShellLink } from './ShellLink';
@@ -105,6 +106,11 @@ function UserMenu() {
             <li>
               <Link to="/app/my-notifications" className={styles.menuItem} onClick={close}>
                 {t('user.notifications')}
+              </Link>
+            </li>
+            <li>
+              <Link to={PORTAL_HOME} className={styles.menuItem} onClick={close}>
+                {t('user.portal')}
               </Link>
             </li>
             <li><button type="button" className={styles.menuItem} disabled>{t('user.preferences')}</button></li>

@@ -3,6 +3,9 @@ package com.vulnops.platform.portal;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.DictionaryService;
+import com.vulnops.platform.dictionary.FieldMeta;
+import com.vulnops.platform.dictionary.TableMeta;
 import com.vulnops.platform.i18n.TranslationService;
 import com.vulnops.platform.record.DisplayMode;
 import com.vulnops.platform.record.RecordContext;
@@ -35,7 +38,11 @@ public class RequestForms {
       @JsonProperty("default_value") String defaultValue,
       List<Choice> choices,
       @JsonProperty("reference_table") String referenceTable,
-      @JsonProperty("max_length") Integer maxLength) {}
+      @JsonProperty("max_length") Integer maxLength,
+      /** 참조 대상 테이블의 표시 필드 (화면 자동완성 검색 대상) */
+      @JsonProperty("reference_display") String referenceDisplay,
+      /** 참조 기본값의 표시 값. 제출자가 읽을 수 없으면 null */
+      @JsonProperty("default_display") String defaultDisplay) {}
 
   public record FormSummary(
       @JsonProperty("form_id") String formId,
@@ -91,8 +98,14 @@ public class RequestForms {
   private final RecordService records;
   private final TranslationService translations;
   private final JsonMapper json;
+  private final DictionaryService dictionary;
 
-  public RequestForms(RecordService records, TranslationService translations, JsonMapper json) {
+  public RequestForms(
+      RecordService records,
+      TranslationService translations,
+      JsonMapper json,
+      DictionaryService dictionary) {
+    this.dictionary = dictionary;
     this.records = records;
     this.translations = translations;
     this.json = json;
@@ -181,16 +194,43 @@ public class RequestForms {
 
   private Question toQuestion(RecordContext ctx, RecordData q) {
     String type = (String) q.get("type");
+    String defaultValue = defaultValue(ctx, (String) q.get("default_value"));
+    String referenceTable = "reference".equals(type) ? (String) q.get("reference_table") : null;
+    TableMeta target =
+        referenceTable == null ? null : dictionary.table(ctx.tenant(), referenceTable).orElse(null);
+    String displayField =
+        target == null ? null : target.displayField().map(FieldMeta::element).orElse(null);
     return new Question(
         (String) q.get("name"),
         text(q, "label"),
         text(q, "help"),
         type,
         Boolean.TRUE.equals(q.get("mandatory")),
-        defaultValue(ctx, (String) q.get("default_value")),
+        defaultValue,
         "choice".equals(type) ? choices(ctx, q) : List.of(),
-        "reference".equals(type) ? (String) q.get("reference_table") : null,
-        maxLength(q));
+        referenceTable,
+        maxLength(q),
+        displayField,
+        target == null ? null : referenceDisplay(ctx, target, displayField, defaultValue));
+  }
+
+  /** 참조 기본값의 표시 값. 제출자의 read ACL로 읽는다 (읽을 수 없으면 null) */
+  private String referenceDisplay(
+      RecordContext ctx, TableMeta target, String displayField, String sysId) {
+    if (displayField == null || sysId == null) {
+      return null;
+    }
+    UUID id;
+    try {
+      id = UUID.fromString(sysId);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
+    return records
+        .get(ctx, target.name(), id, DisplayMode.ALL)
+        .map(r -> r.get(displayField))
+        .map(String::valueOf)
+        .orElse(null);
   }
 
   /** {@code javascript:gs.getUserID()}만 동적 값 (§C.2) */

@@ -47,6 +47,12 @@ vi.mock('../../api/navigation', async (importOriginal) => ({
   fetchDateSettings: vi.fn(),
 }));
 
+// 포털 화면은 platform/portal/*.test.tsx. 여기서는 앱 셸에서 포털로 가는 이동만 본다
+vi.mock('../../api/portal', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/portal')>()),
+  fetchPortalHome: vi.fn().mockResolvedValue({ links: [], categories: [], uncategorized: 0, requests: [] }),
+}));
+
 // 셸 테스트는 화면 틀만 본다. 범용 리스트·폼은 platform/*.test.tsx (MSW)
 vi.mock('../../platform/list/ListView', async () => {
   const { usePage } = await import('./usePage');
@@ -187,6 +193,30 @@ describe('홈 페이지', () => {
     renderShell('/');
     expect(await screen.findByRole('heading', { name: '사용자' })).toBeInTheDocument();
     expect(location()).toBe('/app/t_user/list');
+  });
+
+  it('Role이 없는 사용자는 설정과 상관없이 포털로 간다 (P-15 §B.3)', async () => {
+    vi.mocked(api.fetchCurrentUser).mockResolvedValue({ sys_id: 'u-req', user_name: 'req', name: '요청자', roles: [], impersonator: null, tenant: 'demo' });
+    vi.mocked(api.fetchHomePage).mockResolvedValue({ user_preference: '/app/t_user/list', system_property: null });
+    renderShell('/');
+    await waitFor(() => expect(location()).toBe('/portal'));
+    expect(await screen.findByRole('heading', { name: '무엇을 도와드릴까요?' })).toBeInTheDocument();
+    expect(queryNavigator()).not.toBeInTheDocument();
+  });
+
+  it('Role이 없는 사용자가 앱 셸 경로를 열면 포털로 보낸다', async () => {
+    vi.mocked(api.fetchCurrentUser).mockResolvedValue({ sys_id: 'u-req', user_name: 'req', name: '요청자', roles: [], impersonator: null, tenant: 'demo' });
+    renderShell('/app/t_user/list');
+    await waitFor(() => expect(location()).toBe('/portal'));
+    // UI 페이지는 포털 바로가기로 쓰므로 그대로 연다
+  });
+
+  it('Role이 있는 사용자는 포털을 홈으로 고를 수 있다', async () => {
+    vi.mocked(api.fetchHomePage).mockResolvedValue({ user_preference: '/portal', system_property: null });
+    renderShell('/');
+    await waitFor(() => expect(location()).toBe('/portal'));
+    fireEvent.click(await screen.findByRole('button', { name: '사용자 메뉴' }));
+    expect(screen.getByRole('link', { name: '앱으로 이동' })).toHaveAttribute('href', '/app/home');
   });
 
   it('내부 경로가 아닌 설정은 무시한다', async () => {
@@ -502,6 +532,12 @@ describe('상단바', () => {
     expect(location()).toBe('/app/search?q=%ED%99%88');
     expect(await screen.findByText('"홈" 검색 결과는 준비 중입니다.')).toBeInTheDocument();
     expect(input).toHaveValue('');
+  });
+
+  it('사용자 메뉴에 포털 링크가 있다', async () => {
+    renderShell('/app/home');
+    fireEvent.click(await screen.findByRole('button', { name: '사용자 메뉴' }));
+    expect(screen.getByRole('link', { name: '포털' })).toHaveAttribute('href', '/portal');
   });
 
   it('사용자 메뉴에 사용자 이름을 표시한다', async () => {

@@ -8,13 +8,13 @@ import { useCurrentUser, useHomePage } from '../shell/queries';
 import { usePage } from '../shell/usePage';
 import styles from './pages.module.css';
 
-/** `/` → 홈 페이지 결정 규칙(P-09 §2.4)에 따라 이동. */
+/** `/` → 홈 페이지 결정 규칙(P-09 §2.4)에 따라 이동. Role이 없는 사용자는 포털 (P-15 §B.3). */
 export function HomeRedirect() {
   const me = useCurrentUser();
   const { data, isPending } = useHomePage();
   // 사용자를 못 읽으면 홈 페이지 조회가 꺼진 채 pending으로 남는다 → 기본 홈으로
   if (isPending && !me.isError) return <p className={styles.muted}>{t('page.loading')}</p>;
-  return <Navigate to={resolveHomePage(data?.user_preference ?? null, data?.system_property ?? null)} replace />;
+  return <Navigate to={resolveHomePage(data?.user_preference ?? null, data?.system_property ?? null, me.data?.roles ?? null)} replace />;
 }
 
 export function HomePage() {

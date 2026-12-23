@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.43.0",
+    "version" : "1.44.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-23T00:00:00Z",
-    "checksum" : "sha256:18dee394f9f5f0232bfa22d27229a4ed38e843d8c10590c03241a1702dcf9f16"
+    "checksum" : "sha256:a836bc6984e7a3edd80191dc9cc4d0c3edd4f055aba6c8b73852d5f3894eeeee"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -38965,6 +38965,446 @@
       "key" : "server.portal.targetTable",
       "language" : "ko",
       "message" : "요청 양식은 앱 테이블에만 레코드를 만들 수 있습니다. {0}은(는) 쓸 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7066-932a-85fe8402c311",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.state",
+      "language" : "ko",
+      "message" : "상태"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-708b-8d8f-6a91e445c550",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.forbidden",
+      "language" : "ko",
+      "message" : "이 요청을 제출할 권한이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-70ba-988b-ad20ba5ed4f6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.backHome",
+      "language" : "ko",
+      "message" : "홈으로"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7105-947f-43558b90cdec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.links",
+      "language" : "ko",
+      "message" : "바로가기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-711d-9f24-0627dd1a3ab6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.filter",
+      "language" : "ko",
+      "message" : "요청 상태"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7148-8269-85e4e4d222e9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.all",
+      "language" : "ko",
+      "message" : "전체 보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7172-8ac5-633ba6fe7c94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.toApp",
+      "language" : "ko",
+      "message" : "앱으로 이동"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7198-bb33-eef367016a8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.open",
+      "language" : "ko",
+      "message" : "진행 중"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-71a9-b816-dfe737a6e0d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.forms.none",
+      "language" : "ko",
+      "message" : "사용할 수 있는 요청 양식이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-71f4-ad90-15038e4df62f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests",
+      "language" : "ko",
+      "message" : "내 요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-722d-a464-a557618079c2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.updated",
+      "language" : "ko",
+      "message" : "마지막 변경"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7364-a64a-007a230a369f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.forms.other",
+      "language" : "ko",
+      "message" : "기타 요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-736c-b865-e583da924dcf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.created",
+      "language" : "ko",
+      "message" : "만든 날"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-736d-a5c4-18bcd65e50cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.nav",
+      "language" : "ko",
+      "message" : "포털 메뉴"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-74a4-845a-6a1729a81c15",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.language",
+      "language" : "ko",
+      "message" : "언어"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-74ae-b77c-adc9e054cb65",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.request",
+      "language" : "ko",
+      "message" : "요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-74b4-994f-b53f9ed98717",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.pages",
+      "language" : "ko",
+      "message" : "페이지"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-74d6-b64a-554f614522b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.next",
+      "language" : "ko",
+      "message" : "다음"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-74e4-91c7-2cb9927c09af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.viewRequest",
+      "language" : "ko",
+      "message" : "요청 보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7503-835c-88ab32ba6b93",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.recent",
+      "language" : "ko",
+      "message" : "최근 내 요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7595-b87a-de996e8a3eae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.request.notFound",
+      "language" : "ko",
+      "message" : "없거나 볼 수 없는 요청입니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-75a3-ace8-4a087363964e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.submitting",
+      "language" : "ko",
+      "message" : "제출하는 중…"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7673-806e-8a0c7be4c972",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.pageTitle",
+      "language" : "ko",
+      "message" : "{title} | {site}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-775d-b393-685f3b8e6661",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.submit",
+      "language" : "ko",
+      "message" : "제출"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-77f8-9757-83cf51a1d572",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.categories",
+      "language" : "ko",
+      "message" : "요청하기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7832-ab29-ec2e87a56cca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.submitted",
+      "language" : "ko",
+      "message" : "요청 {number}을(를) 제출했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7889-a5d9-3074966d250d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.fixErrors",
+      "language" : "ko",
+      "message" : "표시된 답을 확인하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7927-b7d7-01143c7f9b64",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.title",
+      "language" : "ko",
+      "message" : "요청"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-798f-833e-650b0f71a75d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.welcome",
+      "language" : "ko",
+      "message" : "무엇을 도와드릴까요?"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7a3b-8603-a4ff897fffc2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.forms.all",
+      "language" : "ko",
+      "message" : "모든 요청 양식"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7a88-9ec1-e812a0704eac",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.allStates",
+      "language" : "ko",
+      "message" : "전체"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7b2a-8267-4d93dfb4854e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.previous",
+      "language" : "ko",
+      "message" : "이전"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7b3e-abda-e02df31b6b40",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.failed",
+      "language" : "ko",
+      "message" : "요청을 제출하지 못했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7b8f-822f-9c0b5b5fc562",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "user.portal",
+      "language" : "ko",
+      "message" : "포털"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7bc9-aadf-34f520ed680b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.number",
+      "language" : "ko",
+      "message" : "번호"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7c2d-a03d-157d8c7ca702",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.forms.count",
+      "language" : "ko",
+      "message" : "양식 {n}개"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7c67-a51a-06f34c5c8d20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form.notFound",
+      "language" : "ko",
+      "message" : "없거나 사용할 수 없는 요청 양식입니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7d23-950a-2cd9f4cd458b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.loadFailed",
+      "language" : "ko",
+      "message" : "화면을 불러오지 못했습니다. 잠시 후 다시 시도하세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7d57-b38f-b3827f6b8382",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.range",
+      "language" : "ko",
+      "message" : "{total}건 중 {from}–{to}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7e3d-bf33-1c039f5f08dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.home",
+      "language" : "ko",
+      "message" : "홈"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7e89-95b0-6cd9162969ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.form",
+      "language" : "ko",
+      "message" : "요청 양식"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7f05-9328-69f63e8f789b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.none",
+      "language" : "ko",
+      "message" : "요청이 없습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7f16-8511-0798218449f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.back",
+      "language" : "ko",
+      "message" : "내 요청으로"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a114-318e-7f9e-baa2-1e3ebb6d6475",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "portal.requests.closed",
+      "language" : "ko",
+      "message" : "완료"
     }
   } ]
 }

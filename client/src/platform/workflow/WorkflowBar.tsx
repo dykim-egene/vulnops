@@ -143,6 +143,18 @@ export function WorkflowBar({ table, sysId, dirty, fieldValues, onChanged }: Pro
   );
 }
 
+/** 진행 표시줄만 (작업·시작 버튼 없음). 읽기 전용 화면용 — 포털의 내 요청 한 건 보기 (P-15 §B.4) */
+export function WorkflowProgressOnly({ table, sysId }: { table: string; sysId: string }) {
+  const status = useQuery({ queryKey: taskKeys.record(table, sysId), queryFn: () => fetchRecordWorkflow(table, sysId), retry: false });
+  const progress = status.data?.progress;
+  if (!progress) return null;
+  return (
+    <section className={styles.bar} aria-label={t('workflow.work.progress')}>
+      <ProgressBar progress={progress} />
+    </section>
+  );
+}
+
 function ProgressBar({ progress }: { progress: RunProgress }) {
   const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
   const ended = progress.status === 'cancelled' || progress.status === 'error';

@@ -279,6 +279,13 @@ class UiTests extends AbstractIntegrationTest {
     for (String bad : List.of("/p", "/page/x", "/p//evil.example", "/p/a b", "/p/a\\b", "/login")) {
       assertThat(UserDataWriteHook.isAppPath(bad)).as(bad).isFalse();
     }
+    // 포털 (P-15 §B.3)
+    for (String good : List.of("/portal", "/portal/requests", "/portal?x=1")) {
+      assertThat(UserDataWriteHook.isAppPath(good)).as(good).isTrue();
+    }
+    for (String bad : List.of("/portalx", "/portal//evil.example", "/portal/a b")) {
+      assertThat(UserDataWriteHook.isAppPath(bad)).as(bad).isFalse();
+    }
     create(
         admin,
         "sys_app_module",

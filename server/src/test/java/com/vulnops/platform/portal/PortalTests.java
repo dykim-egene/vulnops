@@ -186,6 +186,26 @@ class PortalTests extends AbstractIntegrationTest {
   }
 
   @Test
+  void referenceQuestionCarriesDisplayFieldAndDefaultDisplay() {
+    question(
+        form,
+        "who",
+        "reference",
+        50,
+        map("reference_table", "sys_user", "default_value", "javascript:gs.getUserID()"));
+    MvcTestResult def = call(admin, "GET", "/api/v1/portal/forms/" + formId, null);
+    assertThat(def).as(body(def)).hasStatusOk();
+    String who = "$.result.questions[?(@.name == 'who')]";
+    assertThat((List<String>) JsonPath.read(body(def), who + ".reference_display"))
+        .containsExactly("user_name");
+    assertThat((List<String>) JsonPath.read(body(def), who + ".default_display"))
+        .containsExactly("admin");
+    // 참조가 아닌 질문에는 없다
+    assertThat((Object) JsonPath.read(body(def), "$.result.questions[1].reference_display"))
+        .isNull();
+  }
+
+  @Test
   void answersAreCheckedAndNothingIsSavedOnError() {
     String token = user(null)[1];
     MvcTestResult r =

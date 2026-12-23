@@ -1,6 +1,6 @@
 # P-15: 포털 + 요청 양식 + 고객별 브랜딩
 
-> 상태: §A 브랜딩 APPROVED (2026-12-21) · 1단계 서버·2단계 로그인 화면·3단계 관리 화면 DONE · §B 포털·§C 요청 양식 APPROVED (2026-12-23) · 마일스톤: M9 · 참조: ADR-009(로그인 전 공개 API), ADR-008·P-04 §11(고객 주소), P-19(다국어), P-20(UI 페이지), P-07, P-11(첨부, M8.1)
+> 상태: §A 브랜딩 APPROVED (2026-12-21) · 1단계 서버·2단계 로그인 화면·3단계 관리 화면 DONE · §B 포털·§C 요청 양식 APPROVED (2026-12-23) · 1단계 서버·2단계 포털 화면 DONE · 마일스톤: M9 · 참조: ADR-009(로그인 전 공개 API), ADR-008·P-04 §11(고객 주소), P-19(다국어), P-20(UI 페이지), P-07, P-11(첨부, M8.1)
 > 명칭: 테이블·API 이름은 현재 규칙대로 두고 서비스나우 고유 명칭 대체는 M12(ADR-007)에서 한다. Record Producer는 "요청 양식"(ADR-007).
 
 ---
@@ -129,6 +129,14 @@
   - 대상 테이블 설정이 저장 뒤 깨진 양식(테이블·필드 삭제)은 제출할 때 409 `FORM_UNAVAILABLE`로 알린다
   - 한 건 보기는 범용 폼 번들(`portal` 뷰 → `default`)에서 클라이언트 스크립트·UI Policy·관련 목록을 빼고 권한을 읽기 전용으로 바꿔 준다. `portal` 뷰 레코드(`sys_ui_view`)는 `default` 뷰가 있는 baseline-system에 넣어야 하므로 3단계에서 추가한다. 그 전에는 `default` 뷰로 보인다
   - 데이터 가져오기와 함께 쓰는 업무 테이블·편집 가능 필드 판정을 `dictionary/BusinessTables`로 옮겼다
+- 2026-12-23: §B·§C 2단계 구현 (`client/src/platform/portal/`, `api/portal.ts`, 홈 페이지 규칙 `shared/url.ts`, `AppShell`·`TopBar`, lang-ko 1.44.0, `e2e/portal.spec.ts`)
+  - 질문은 화면에서 만든 폼 번들로 바꿔 범용 폼 섹션(`FormSections`)·필드 컴포넌트·화면 검사(`validate`)를 그대로 쓴다. 도움말은 필드 아래 안내 문구, `label` 질문은 일반 텍스트 요소
+  - 참조 질문의 자동완성에 대상 테이블의 표시 필드가 필요해 정의 API 질문에 `reference_display`를, 참조 기본값(예: 제출자)을 이름으로 보이도록 `default_display`(제출자 read ACL로 읽음)를 더했다
+  - 참조 질문의 후보는 앱 셸과 같은 자동완성(Table API)으로 찾는다. 요청자가 대상 테이블을 읽을 수 없으면 후보가 나오지 않으므로, 앱은 필요하면 대상 테이블의 read ACL을 둔다
+  - 포털에서는 참조 값을 앱 셸 폼으로 여는 링크를 보이지 않는다 (`ReferenceOpenLinks`)
+  - Role이 없는 사용자를 포털로 보내는 것은 `/app/**`만이다. UI 페이지(`/p/{id}`)는 포털 바로가기로 연결되므로 그대로 연다
+  - 홈 페이지·즐겨찾기·메뉴 URL의 내부 경로 규칙(`UserDataWriteHook.isAppPath`, `shared/url.ts`)에 `/portal`, `/portal/…`, `/portal?…`를 더했다
+  - 한 건 보기는 진행 표시줄만 보인다(작업 버튼 없음, `WorkflowProgressOnly`). 앱 셸 사용자 메뉴에 [포털] 링크
 
 ---
 
@@ -327,7 +335,7 @@
 
 ### C.8 구현 순서 (§B와 함께)
 1. (DONE 2026-12-23) 테이블·딕셔너리·저장 검사·ACL (Flyway + baseline-core/security, lang-ko), 포털 API 중 양식 목록·정의·제출, 내 요청 조회 (서버 테스트)
-2. 포털 레이아웃·홈·양식 작성·내 요청·한 건 보기, 홈 페이지 규칙(§B.3), 브랜딩 적용 (RTL + MSW), E2E 1건(Role 없는 사용자: 로그인 → 포털 → 제출 → 내 요청에 보임)
+2. (DONE 2026-12-23) 포털 레이아웃·홈·양식 작성·내 요청·한 건 보기, 홈 페이지 규칙(§B.3), 브랜딩 적용 (RTL + MSW), E2E 1건(Role 없는 사용자: 로그인 → 포털 → 제출 → 내 요청에 보임)
 3. 관리 화면: 메뉴·요청 양식 미리보기·바로가기 (baseline-system, lang-ko)
 4. x_vuln 1.6.0: "취약점 신고" 요청 양식 + 요청자 read ACL + `portal` 뷰 (A-01 결정 로그) — 범위에 넣을지 Q-C4
 

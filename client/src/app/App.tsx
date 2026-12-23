@@ -22,9 +22,16 @@ import { ActionListPage } from '../platform/workflow/ActionListPage';
 import { RunDetailPage } from '../platform/workflow/RunDetailPage';
 import { RunListPage } from '../platform/workflow/RunListPage';
 import { DataImportPage } from '../platform/importset/DataImportPage';
+import { PortalLayout } from '../platform/portal/PortalLayout';
+import { PortalHome, PortalNotFound } from '../platform/portal/PortalHome';
+import { FormListPage } from '../platform/portal/FormListPage';
+import { RequestFormPage } from '../platform/portal/RequestFormPage';
+import { MyRequestsPage } from '../platform/portal/MyRequestsPage';
+import { RequestDetailPage } from '../platform/portal/RequestDetailPage';
 
 /**
  * 셸 라우트 (P-09 §2.3). 한 단계는 고정 페이지, `/app/{table}/…`는 범용 리스트·폼, `/p/{page_id}`는 UI 페이지 (P-20).
+ * `/portal/**`은 앱 셸 밖의 포털 레이아웃 (P-15 §B.2).
  * `/login`만 공개, 나머지는 로그인 필요 (P-04 §6).
  */
 export function App() {
@@ -33,6 +40,14 @@ export function App() {
       <Routes>
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
+      <Route path="portal" element={<PortalLayout />}>
+        <Route index element={<PortalHome />} />
+        <Route path="forms" element={<FormListPage />} />
+        <Route path="forms/:formId" element={<RequestFormPage />} />
+        <Route path="requests" element={<MyRequestsPage />} />
+        <Route path="requests/:table/:sysId" element={<RequestDetailPage />} />
+        <Route path="*" element={<PortalNotFound />} />
+      </Route>
       <Route element={<AppShell />}>
         <Route index element={<HomeRedirect />} />
         <Route path="app">
