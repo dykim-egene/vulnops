@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-core",
     "scope" : "global",
-    "version" : "1.41.0",
+    "version" : "1.42.0",
     "type" : "baseline",
     "dependsOn" : [ ],
-    "createdOn" : "2026-12-22T00:00:00Z",
-    "checksum" : "sha256:0857475ca4d1c775608a582590c5fe590ed10e6c59241ccfab3fdbef351133de"
+    "createdOn" : "2026-12-23T00:00:00Z",
+    "checksum" : "sha256:74fd1447b5ffe7fa31063ccee17683db479a3edb6079d05f86c9858d7a005b12"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -6701,6 +6701,426 @@
       "inactive" : false
     }
   }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3c99-7943-83cc-b8966ad6bab6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3c9b-793f-b934-c4882a4056bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3c9d-74a7-be08-825b5add704a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3cd4-7474-9dcb-871adb8670a3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3cd7-73f2-9de2-af8560a4fe0d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3cd9-77bc-8aa8-735c696fb27a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d14-7913-bbe6-0046f7ad0f8d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d16-7f8e-95b1-ced67d54a7ec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d19-73b3-afd3-5da4453fe903",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d44-75aa-ab79-ec4c905953de",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "value" : "",
+      "label" : "None",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d47-79d6-833f-68fb1ada1e51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "Read-only",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d49-760b-94f7-f038c5040b26",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "Protected",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d4b-7949-bd6a-01bd974c2296",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "folder",
+      "label" : "Folder",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d4e-746c-9eb1-c6b011427bb3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "shield",
+      "label" : "Shield",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d50-7009-8cca-3dbd416b9080",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "bug",
+      "label" : "Bug",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d53-7417-a850-0bb0cc53322f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "laptop",
+      "label" : "Laptop",
+      "sequence" : 40,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d55-710b-a253-f00f8c145c2e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "user",
+      "label" : "User",
+      "sequence" : 50,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d57-70da-9392-a13a1b3114bc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "key",
+      "label" : "Key",
+      "sequence" : 60,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d5a-71e2-80fc-e7360e9cea20",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "help",
+      "label" : "Help",
+      "sequence" : 70,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d5c-7f8f-badf-de28cbe337b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "document",
+      "label" : "Document",
+      "sequence" : 80,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d5e-73c3-b0e9-11a2c034e459",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "string",
+      "label" : "Single line text",
+      "sequence" : 10,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d61-7367-acd0-c7c8fd10ff05",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "text",
+      "label" : "Multi-line text",
+      "sequence" : 20,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d63-7b95-9d13-bdb85817e8fd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "integer",
+      "label" : "Integer",
+      "sequence" : 30,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d66-7bde-8b15-8bb950b64abb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "boolean",
+      "label" : "Yes/No",
+      "sequence" : 40,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d68-79f9-a36f-8861303f9c10",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "choice",
+      "label" : "Choice",
+      "sequence" : 50,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d6a-73ee-83d4-00ef3c7a96d1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "date",
+      "label" : "Date",
+      "sequence" : 60,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d6d-7c62-81d0-45999069c6d7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "date_time",
+      "label" : "Date and time",
+      "sequence" : 70,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d6f-70b9-a6d8-f4cec7234e90",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "reference",
+      "label" : "Reference",
+      "sequence" : 80,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d72-77f8-a89a-aac23c5c30cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "email",
+      "label" : "Email",
+      "sequence" : 90,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3d74-719a-a20e-47d8ed8f9d50",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "label",
+      "label" : "Label (no value)",
+      "sequence" : 100,
+      "language" : "en",
+      "inactive" : false
+    }
+  }, {
     "table" : "sys_db_object",
     "sysId" : "01a22bc4-4c30-7df9-a771-ffd3cfe07e53",
     "action" : "INSERT_OR_UPDATE",
@@ -8359,6 +8779,70 @@
       "no_audit" : false,
       "access" : "public",
       "description" : "Customer branding of the sign-in screen and shell: fixed items only, no HTML or script (P-15 §A)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a2a067-3c75-7414-b223-4d12fbbd390b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "label" : "Request Category",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Portal category grouping request forms (P-15 §C)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a2a067-3ca0-79fc-9649-fe3401f34914",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "label" : "Request Form",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Portal form that creates one record in an app table (P-15 §C)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a2a067-3cdb-78e4-9b38-68ac967451f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "label" : "Request Question",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Question of a request form, optionally mapped to a target field (P-15 §C)"
+    }
+  }, {
+    "table" : "sys_db_object",
+    "sysId" : "01a2a067-3d1b-7ec9-9f72-1ea4d51a7228",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "label" : "Portal Link",
+      "super_class" : null,
+      "is_extendable" : false,
+      "number_prefix" : null,
+      "update_synch" : true,
+      "no_audit" : false,
+      "access" : "public",
+      "description" : "Shortcut on the portal home: /portal/ or /p/ paths only (P-15 §B)"
     }
   }, {
     "table" : "sys_dictionary",
@@ -41057,6 +41541,1470 @@
       "unique" : false,
       "display" : false,
       "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c78-7f6d-b544-c47c01f16032",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "",
+      "column_label" : "Request Category",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c7a-7511-84db-1ce1d423312a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c7c-7a2c-a550-a337498592a7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c7e-7ce4-8b3e-60f466d0bf88",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c81-7431-a32c-23ed5c2f2b40",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c83-7663-8889-16dd03d35860",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c85-7222-9725-e810e55b2825",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c87-79bb-9fcc-f635aaf3e354",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c8a-7bb7-ba06-7c9b5640b655",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c8c-75e7-bcfd-6b61b39bde03",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c8e-71e5-91f8-fd836c7b8bd0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "title",
+      "column_label" : "Title",
+      "internal_type" : "translated_field",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c90-7dd8-a1af-595dab918e15",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "translated_field",
+      "max_length" : 200,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c92-7822-bf09-35678872ed4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "column_label" : "Icon",
+      "internal_type" : "choice",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "folder",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c94-788b-a9ce-a3e7d36cd43a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "order",
+      "column_label" : "Order",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "100",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3c97-7427-a412-a09c3ccf6de2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ca2-7187-9b8c-1f2ec0f7ee44",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "",
+      "column_label" : "Request Form",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ca4-7ccc-8d77-0e45bf052033",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ca6-7320-942e-4db906ad3a47",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ca8-7be8-a1eb-1b1e61794fc4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cab-7ce2-90bc-5d9ad9960641",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cad-7ef9-90cd-64a64f233364",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3caf-769a-b37e-9ff5e501cd25",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cb1-70b7-9809-bf9368083f5c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cb3-7ba3-aaad-b8e46155f63a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cb5-710b-aa6d-844fca093f5b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cb8-7bb0-944c-c9d4c1991f79",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "form_id",
+      "column_label" : "Form ID",
+      "internal_type" : "string",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : true,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cba-7b88-bb4d-c24c60f856ca",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "title",
+      "column_label" : "Title",
+      "internal_type" : "translated_field",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cbc-77bf-9c90-e15f7f0053d6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "translated_text",
+      "max_length" : 2000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cbe-74e6-b9e3-a9864da1ce39",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "category",
+      "column_label" : "Category",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_request_category",
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cc0-7715-bb59-ae6535781c85",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "target_table",
+      "column_label" : "Target table",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cc3-7b29-b8e8-dc47470897e1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "requester_field",
+      "column_label" : "Requester field",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cc5-768b-b997-e683b6cf33aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "state_field",
+      "column_label" : "State field",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "state",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cc7-733b-b552-291fff83a3f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "closed_states",
+      "column_label" : "Closed states",
+      "internal_type" : "string",
+      "max_length" : 200,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cc9-7a05-841e-dd4c62763e4d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "roles",
+      "column_label" : "Roles",
+      "internal_type" : "string",
+      "max_length" : 1000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ccb-721e-a284-124b9556abdf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "script",
+      "column_label" : "Script",
+      "internal_type" : "script",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true,
+      "attributes" : "language=javascript,script_api=server"
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cce-7647-8fa8-b637c0bd12fc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "success_message",
+      "column_label" : "Success message",
+      "internal_type" : "translated_field",
+      "max_length" : 200,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cd0-7927-ac5a-166796d21aa3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "order",
+      "column_label" : "Order",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "100",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cd2-7146-8c80-5f16d4b28cbe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cde-7abc-b54f-01678be9b2e1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "",
+      "column_label" : "Request Question",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ce0-774d-93a9-4f27a61062dc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ce2-71aa-a042-9dca4d3780c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ce5-70cb-919d-c31dc5114376",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ce7-7485-8660-bd9f072dd6cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3ce9-76eb-a41a-861171b2f2cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cec-7eb3-b84c-86733bd567fa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cee-7e61-9273-b626b9d1808b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cf1-722d-b5e0-630b86212edb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cf3-7f3f-9d5b-8864164cebcf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cf5-765d-bcb4-89aa90c4a9d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "form",
+      "column_label" : "Request form",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_request_form",
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cf8-7ecc-8a0b-42baad3d4f56",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "name",
+      "column_label" : "Name",
+      "internal_type" : "string",
+      "max_length" : 40,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cfa-7c4b-86b8-9f9f2c304d1e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "label",
+      "column_label" : "Label",
+      "internal_type" : "translated_field",
+      "max_length" : 200,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cfc-748b-9bea-6545de062a82",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "help",
+      "column_label" : "Help",
+      "internal_type" : "translated_field",
+      "max_length" : 500,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3cff-7764-b10e-ba3622b8c22a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "column_label" : "Type",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "string",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d01-7fef-b128-c4607f6d727e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "mandatory",
+      "column_label" : "Mandatory",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "false",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d03-7ac4-8347-b28f845a9868",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "default_value",
+      "column_label" : "Default value",
+      "internal_type" : "string",
+      "max_length" : 1000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d06-72a6-aa73-7520b3191f03",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "choices",
+      "column_label" : "Choices",
+      "internal_type" : "json",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d08-78ed-9066-edfe9e5dfc3e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "reference_table",
+      "column_label" : "Reference table",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d0a-7994-a5e4-6d486c933d31",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "max_length",
+      "column_label" : "Max length",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d0d-776b-842d-51340fb8b307",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "field",
+      "column_label" : "Target field",
+      "internal_type" : "string",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d0f-7a43-b5c4-bc687d25aa6a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "order",
+      "column_label" : "Order",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "100",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d12-724f-b6ad-0b9dae0235c5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d1e-71da-b0ea-b96221d3db7d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "",
+      "column_label" : "Portal Link",
+      "internal_type" : "collection",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d20-739b-8368-1d62d42f73ec",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_id",
+      "column_label" : "Sys ID",
+      "internal_type" : "GUID",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : true,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d23-75b8-8e8b-bbe9965a99f9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_created_on",
+      "column_label" : "Created",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d25-7adb-b71f-1e106bf622fc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_created_by",
+      "column_label" : "Created by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d27-7e95-b2e8-7e2e5c0a4ddc",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_updated_on",
+      "column_label" : "Updated",
+      "internal_type" : "glide_date_time",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d2a-72ba-a265-c1f5541e6b25",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_updated_by",
+      "column_label" : "Updated by",
+      "internal_type" : "string",
+      "max_length" : 100,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d2c-7420-be1f-7fd6ea3cd6cd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_mod_count",
+      "column_label" : "Updates",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "0",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d2e-738b-8ebc-ec436da12efe",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_scope",
+      "column_label" : "Application",
+      "internal_type" : "reference",
+      "max_length" : null,
+      "reference" : "sys_scope",
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d31-77e3-bac9-56726f4464f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_update_name",
+      "column_label" : "Update name",
+      "internal_type" : "string",
+      "max_length" : 250,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d33-7f27-bbc1-4525cab7bbe9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "column_label" : "Protection policy",
+      "internal_type" : "choice",
+      "max_length" : 20,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : true,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d35-7f9a-9fc6-7bd5660ecc17",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "title",
+      "column_label" : "Title",
+      "internal_type" : "translated_field",
+      "max_length" : 80,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : true,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d38-7d39-bf2e-667c04703ce5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "description",
+      "column_label" : "Description",
+      "internal_type" : "translated_field",
+      "max_length" : 200,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d3a-71ab-a45b-6095e4d3d62f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "url",
+      "column_label" : "URL",
+      "internal_type" : "string",
+      "max_length" : 500,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d3d-721a-b7cc-7962ce32ca99",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "roles",
+      "column_label" : "Roles",
+      "internal_type" : "string",
+      "max_length" : 1000,
+      "reference" : null,
+      "mandatory" : false,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : null,
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d3f-73a8-a082-6ae170c3ef5e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "order",
+      "column_label" : "Order",
+      "internal_type" : "integer",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "100",
+      "active" : true
+    }
+  }, {
+    "table" : "sys_dictionary",
+    "sysId" : "01a2a067-3d42-7226-af9b-a0fce7d602d4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "active",
+      "column_label" : "Active",
+      "internal_type" : "boolean",
+      "max_length" : null,
+      "reference" : null,
+      "mandatory" : true,
+      "read_only" : false,
+      "unique" : false,
+      "display" : false,
+      "default_value" : "true",
       "active" : true
     }
   }, {

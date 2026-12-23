@@ -632,6 +632,43 @@ public class ScriptRunner implements ScriptHost {
   }
 
   /**
+   * 요청 양식 제출 스크립트 (P-15 §C.6). 실행 사용자는 제출자이고 외부 호출은 막는다. {@code current}는 저장 전 새 레코드이고 바꾼 값을 부른 쪽이
+   * 저장한다. {@code current.setAbortAction(true)}로 제출을 거부할 수 있다.
+   *
+   * @param scope 양식의 스코프 이름 ({@code include()}를 찾는 곳)
+   * @param answersJson 답 (읽기 전용)
+   * @param formJson {@code form_id}·{@code title}
+   */
+  public RuleOutcome runRequestForm(
+      RecordContext ctx,
+      UUID form,
+      String scope,
+      String script,
+      TableMeta table,
+      RecordData current,
+      String answersJson,
+      String formJson) {
+    return run(
+        ctx,
+        new FrameSpec("sys_request_form:" + form, "sys_request_form", form, scope),
+        false,
+        null,
+        ex -> {
+          ex.denyOutbound();
+          int start = ex.errorMessages().size();
+          Value fn = eval(ex, ScriptKind.REQUEST_FORM, script, "request_form/" + form + ".js");
+          RecordHandle cur = RecordHandle.bound(this, table, current, null, true, true);
+          fn.execute(
+              wrap(ex, cur),
+              ex.api().getMember("frozen").execute(answersJson),
+              ex.api().getMember("frozen").execute(formJson));
+          List<String> messages = ex.errorMessages();
+          return new RuleOutcome(
+              cur.aborted(), List.copyOf(messages.subList(start, messages.size())));
+        });
+  }
+
+  /**
    * client_callable Script Include 메서드 호출 (P-06 §5 /ajax). client_callable·execute ACL 검사는
    * 호출자({@code ScriptController})가 먼저 한다.
    *

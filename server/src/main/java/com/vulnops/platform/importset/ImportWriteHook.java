@@ -3,6 +3,7 @@ package com.vulnops.platform.importset;
 import com.vulnops.common.ApiException;
 import com.vulnops.common.ApiException.FieldError;
 import com.vulnops.common.Msg;
+import com.vulnops.platform.dictionary.BusinessTables;
 import com.vulnops.platform.dictionary.DictionaryService;
 import com.vulnops.platform.dictionary.FieldMeta;
 import com.vulnops.platform.dictionary.TableMeta;
@@ -214,22 +215,14 @@ class ImportWriteHook implements SchemaWriteHook {
     return target(dictionary, e.ctx().tenant(), name);
   }
 
-  /** 업무 테이블만. 사용자·Role·ACL·스크립트를 파일로 바꾸는 길을 만들지 않는다 (§7.3) */
+  /** 업무 테이블만 (§7.3) */
   static Optional<TableMeta> target(DictionaryService dictionary, TenantKey tenant, String name) {
-    if (name == null) {
-      return Optional.empty();
-    }
-    return dictionary
-        .table(tenant, name)
-        .filter(t -> !t.isMetadata() && t.hierarchy().stream().noneMatch(h -> h.startsWith("sys")));
+    return BusinessTables.target(dictionary, tenant, name);
   }
 
   /** 매핑할 수 있는 필드: 편집할 수 있는 일반 필드 (§7.3) */
   static Optional<FieldMeta> editableField(TableMeta table, String name) {
-    return table
-        .activeField(name == null ? "" : name)
-        .filter(
-            f -> !f.isSystem() && !f.readOnly() && f.type().hasColumn() && !f.type().isSecret());
+    return BusinessTables.editableField(table, name);
   }
 
   private static void filter(TableMeta table, String condition, List<FieldError> errors) {
