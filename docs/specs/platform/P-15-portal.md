@@ -1,6 +1,6 @@
 # P-15: 포털 + 요청 양식 + 고객별 브랜딩
 
-> 상태: §A 브랜딩 APPROVED (2026-12-21) · 1단계 서버·2단계 로그인 화면·3단계 관리 화면 DONE · §B 포털·§C 요청 양식 TODO (M9.2 지식관리 전에 작성) · 마일스톤: M9 · 참조: ADR-009(로그인 전 공개 API), ADR-008·P-04 §11(고객 주소), P-19(다국어), P-20(UI 페이지), P-07, P-11(첨부, M8.1)
+> 상태: §A 브랜딩 APPROVED (2026-12-21) · 1단계 서버·2단계 로그인 화면·3단계 관리 화면 DONE · §B 포털·§C 요청 양식 APPROVED (2026-12-23) · 마일스톤: M9 · 참조: ADR-009(로그인 전 공개 API), ADR-008·P-04 §11(고객 주소), P-19(다국어), P-20(UI 페이지), P-07, P-11(첨부, M8.1)
 > 명칭: 테이블·API 이름은 현재 규칙대로 두고 서비스나우 고유 명칭 대체는 M12(ADR-007)에서 한다. Record Producer는 "요청 양식"(ADR-007).
 
 ---
@@ -118,11 +118,221 @@
   - 미리보기 언어는 활성 언어에서 고르고 저장된 번역을 쓴다. 원문을 고친 항목은 그 원문의 번역이 아직 없으므로 고친 원문을 보인다
   - 대비 경고는 서버 저장 검사와 같은 식·같은 반올림(소수 첫째 자리 내림)으로 계산한다
   - 앱 셸 탭 제목: 브랜딩 제목이 있으면 `[{tenant}] {title} | {브랜딩 제목}`
+- 2026-12-23: §B 포털·§C 요청 양식 초안. 위젯 디자이너 없이 고정 구성 + 바로가기, 제출은 제출자의 create ACL로 레코드 엔진을 거친다(권한 상승 없음)
+- 2026-12-23: §B·§C 승인 (사용자). Q-B1~B4·Q-C1~C5 제안대로
 
 ---
 
 ## §B 포털
-(작성 전 — Q2)
+
+> 상태: APPROVED (2026-12-23, §B.10·§C.10 제안대로)
+
+### B.1 목적
+- **Role이 없는 일반 사용자**(요청자)가 쓰는 단순한 화면이다. 앱 셸(목록·폼·메뉴)을 몰라도 요청을 내고, 낸 요청의 진행 상태를 본다.
+- 이후 지식 문서 열람(A-07, M9.2), 서비스 요청 카탈로그(A-06, M15), 통합검색(P-21, M9.5)이 같은 포털에 붙는다. §B는 그 틀과 첫 두 기능(요청 양식·내 요청)만 만든다.
+- **모양은 정해진 구성만 쓴다.** 위젯을 조립하는 화면 디자이너(서비스나우 Service Portal의 페이지·위젯)는 만들지 않는다. 자유 구성이 필요하면 UI 페이지(P-20)를 만들어 포털 바로가기로 연결한다.
+- 포털도 단일 데이터 경로를 따른다: 화면은 §B.5의 포털 API로만 데이터를 받고, 그 API는 레코드 엔진(ACL 포함)을 거친다.
+
+### B.2 URL과 화면
+| 경로 | 화면 |
+|---|---|
+| `/portal` | 포털 홈: 배너(브랜딩 제목·안내 문구) → 바로가기 → 요청 양식 분류 → 내 요청(최근 5건) |
+| `/portal/forms?category={id}` | 분류별 요청 양식 목록 |
+| `/portal/forms/{form_id}` | 요청 양식 작성·제출 (§C) |
+| `/portal/requests` | 내 요청 전체 (페이징, 진행 중/완료 필터) |
+| `/portal/requests/{table}/{sys_id}` | 내 요청 한 건 읽기 전용 보기 (§B.4) |
+
+- 포털은 앱 셸과 다른 **별도 레이아웃**이다: 상단 바(제목·언어·사용자 메뉴), 본문, 아래 한 줄(footer). 왼쪽 메뉴·탭·즐겨찾기 없음
+- 로그인하지 않았으면 `/login?next=/portal…`로 보낸다. **공개(비로그인) 포털은 없다** (ADR-009: 로그인 전에는 쓰기 금지)
+- 앱 셸로 가는 링크는 Role이 있는 사용자에게만 보인다(UX일 뿐이고 권한은 서버가 판단). 앱 셸 사용자 메뉴에는 [포털] 링크를 둔다
+- 브라우저 탭 제목: `{화면 제목} | {브랜딩 제목 또는 고객 이름}`
+
+### B.3 로그인 후 첫 화면
+- 홈 페이지 결정(P-09 §2.4)에 Role 조건을 하나 더한다: **유효 Role이 하나도 없는 사용자**는 사용자 설정·시스템 속성과 상관없이 `/portal`로 간다 (Q-B1)
+- Role이 없는 사용자가 `/app/**`를 열면 `/portal`로 보낸다. 서버 권한은 지금과 같아서 이것은 화면 이동일 뿐이다
+- `next` 파라미터가 있으면 그대로 따른다(알림 메일 링크 등). 단, 위 규칙으로 `/app/**`는 `/portal`로 바뀐다
+- 홈 페이지 설정에 `/portal`로 시작하는 경로도 허용한다 (Role이 있는 사용자가 포털을 홈으로 고를 수 있게)
+
+### B.4 내 요청
+- "내 요청"은 **요청 양식으로 만든 레코드 중 내가 요청자인 것**이다. 요청 양식(§C)의 `target_table`과 `requester_field`로 찾는다
+  - 활성 요청 양식들의 (target_table, requester_field) 쌍마다 `requester_field=현재 사용자`로 레코드 엔진에서 조회해 합친다. ACL이 그대로 적용되어 읽을 수 없는 레코드는 나오지 않는다
+  - 같은 쌍은 한 번만 조회한다. 최대 20개 테이블, 정렬은 `sys_created_on` 내림차순
+  - 화면 열: 번호(테이블의 표시 필드), 요청 양식 제목, 상태, 만든 날, 마지막 변경일
+- **상태 표시**: 요청 양식의 `state_field`(기본 `state`)를 표시 값으로 보여 준다. 진행 중/완료 구분은 `closed_states`(쉼표 구분 값)로 한다
+- **한 건 보기**: 대상 테이블의 `portal` 뷰 폼(P-08 `sys_ui_form`, view=`portal`)을 읽기 전용으로 그린다. 없으면 `default` 뷰. field read ACL이 그대로 적용된다
+  - 클라이언트 스크립트·UI Policy는 실행하지 않는다(읽기 전용이므로). 진행 표시줄(P-13)이 있으면 보여 준다
+  - 댓글·작업노트(Journal)와 첨부는 P-11 §B·§C(M8.1, M14 뒤) 이후에 붙인다
+  - 요청 취소·수정은 범위 밖(§B.9). 필요하면 앱이 Scripted REST·UI 페이지로 만든다
+
+### B.5 API
+| Method | Path | 설명 |
+|---|---|---|
+| GET | /api/v1/portal/home | 홈 구성: 바로가기, 분류(요청 양식 수 포함), 내 요청 최근 5건 |
+| GET | /api/v1/portal/forms?category= | 볼 수 있는 요청 양식 목록 (§C.5) |
+| GET | /api/v1/portal/forms/{id} | 요청 양식 정의(질문·선택지·기본값), 사용자 언어 |
+| POST | /api/v1/portal/forms/{id}/submit | 제출 → 레코드 생성 (§C.6) |
+| GET | /api/v1/portal/requests?state=open\|closed&offset=&limit= | 내 요청 |
+| GET | /api/v1/portal/requests/{table}/{sys_id} | 한 건 보기용 폼 레이아웃 + 값. 내 요청이 아니면 404 |
+
+- 모두 로그인 필요(테넌트 토큰). OAuth 연계 토큰의 허용 경로에 넣지 않는다(P-10 §5.4) — 연계는 Table API를 쓴다
+- 문구는 사용자 언어로 바꿔서 준다 (P-19)
+- 한 건 보기는 "내 요청인지"(요청자 필드 = 나)를 먼저 확인하고, 그다음 레코드 엔진의 read ACL을 적용한다. 둘 다 통과해야 한다. 다른 사람의 요청을 이 API로 볼 수 없게 하려는 것이고 권한을 넓히지는 않는다
+
+### B.6 데이터 모델
+#### sys_portal_link (메타데이터: update_synch=true, 스코프 보유) — 홈 바로가기
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| title | translated_field(80) | 표시 이름 |
+| description | translated_field(200) | 한 줄 설명 |
+| url | string(500) | `/portal/…`, `/p/{page_id}`(UI 페이지)만. 외부 주소·`javascript:` 저장 거부 |
+| roles | string(1000) | 쉼표 구분 Role 이름. 비어 있으면 로그인한 모든 사용자. 표시 여부만 정한다(대상 화면의 권한은 그 화면이 따로 판단) |
+| order | integer | 정렬 |
+| active | boolean | |
+
+- 포털 설정 레코드(서비스나우 `sp_portal` 같은)는 두지 않는다. 테넌트에 포털은 하나이고 모양은 브랜딩(§A)을 쓴다 (Q-B2)
+
+### B.7 브랜딩 적용 (§A.3의 "포털" 행)
+| 항목 | 포털 |
+|---|---|
+| 제목 | 상단 바·배너 제목·탭 제목 |
+| 강조색 | 버튼·링크·강조선 (앱 셸과 같은 CSS 변수) |
+| 배경 | 홈 배너 배경(`plain`/`color`/`gradient`) |
+| 안내 문구 | 홈 배너 본문 |
+| 배치(layout) | 쓰지 않는다 (로그인 화면 전용) |
+| footer | 포털 아래 한 줄 |
+
+- 로그인 후이므로 같은 공개 API(§A.4)를 사용자 언어로 호출한다. 실패하면 기본 모양
+
+### B.8 권한
+- 포털 API는 로그인한 사용자 누구나 부를 수 있다. 그 안에서 읽고 쓰는 것은 모두 레코드 엔진의 ACL을 따른다
+- `sys_portal_link`·요청 양식 테이블(§C.2) 편집: `admin`. 읽기는 Table API로 열지 않고 포털 API가 필요한 필드만 전달한다 (UI 페이지·브랜딩과 같은 방식)
+- 대상 테이블의 ACL(요청자가 자기 요청을 읽는 규칙 등)은 **앱이 정한다**. 예: `x_vuln_…` read, condition `opened_by=javascript:gs.getUserID()`, Role 없음
+
+### B.9 범위 밖
+- 위젯·페이지 디자이너, 포털 여러 개, 포털별 주소
+- 비로그인 포털·익명 요청
+- 요청 취소·수정·재요청, 댓글·작업노트·첨부 (M8.1 뒤)
+- 포털 검색 (P-21, M9.5), 지식 문서 (A-07, M9.2에서 홈 구역 추가), 카탈로그 주문·장바구니 (A-06, M15)
+- 결재함의 포털 화면 (결재는 지금 앱 셸의 결재함을 쓴다)
+
+### B.10 승인 때 정한 것 (2026-12-23, 제안대로)
+| # | 질문 | 제안 |
+|---|---|---|
+| Q-B1 | Role 없는 사용자를 항상 포털로 보낼까 | 예. 사용자 설정·시스템 속성보다 앞선다. Role이 생기면 지금처럼 홈 페이지 규칙 |
+| Q-B2 | 포털 설정 레코드를 둘까 | 두지 않는다. 테넌트에 하나, 모양은 브랜딩, 홈 구성은 고정 순서 + 바로가기 레코드 |
+| Q-B3 | 내 요청을 무엇으로 찾을까 | 요청 양식의 `target_table`·`requester_field`로 조회(별도 "제출 기록" 테이블 없음). §C.10 Q-C3과 함께 결정 |
+| Q-B4 | 한 건 보기 폼 | `portal` 뷰가 있으면 그것, 없으면 `default` 뷰, 읽기 전용 |
+
+---
 
 ## §C 요청 양식 (Record Producer)
-(작성 전 — Q2)
+
+> 상태: APPROVED (2026-12-23)
+
+### C.1 목적
+- 일반 사용자가 질문에 답하면 **앱 테이블에 레코드를 만드는** 양식이다. 예: "취약점 신고" 양식 → `x_vuln_vulnerability` 레코드, 이후 "장애 신고"(A-03) → incident.
+- 양식은 메타데이터 레코드다: 질문, 질문 → 필드 연결, 제출 스크립트. 앱 패키지·Update Set으로 옮긴다.
+- 카탈로그 주문(수량·가격·장바구니·요청 항목·이행)은 A-06(M15)이다. §C는 "레코드 하나 만들기"만 한다.
+
+### C.2 데이터 모델
+#### sys_request_category (메타데이터: update_synch=true, 스코프 보유)
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| title | translated_field(80) | |
+| description | translated_field(200) | |
+| icon | choice | 정해진 아이콘 이름 목록 중 하나 (자유 이미지 없음, 업로드는 M8.1 뒤) |
+| order | integer | |
+| active | boolean | |
+
+#### sys_request_form (메타데이터: update_synch=true, 스코프 보유)
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| form_id | string(40) | 고유, `^[a-z][a-z0-9_]{0,39}$`. 주소에 쓴다 |
+| title | translated_field(80) | |
+| description | translated_text(2000) | 양식 위 설명. 일반 텍스트 |
+| category | reference(sys_request_category) | 비어 있으면 "기타" |
+| target_table | string(80) | 만들 레코드의 테이블. 앱 테이블만(코어 `sys_` 테이블 저장 거부) |
+| requester_field | string(80) | 제출자 sys_id를 넣을 reference(sys_user) 필드. 필수 (§B.4) |
+| state_field | string(80) | 내 요청 상태 표시 필드. 기본 `state` |
+| closed_states | string(200) | 완료로 볼 상태 값(쉼표 구분) |
+| roles | string(1000) | 쉼표 구분 Role. 비어 있으면 로그인한 모든 사용자가 본다 |
+| script | script | 제출 스크립트(선택). §C.6 |
+| success_message | translated_field(200) | 제출 후 문구. 비어 있으면 "요청이 접수되었습니다 ({번호})" |
+| order | integer | |
+| active | boolean | |
+
+#### sys_request_question (메타데이터: update_synch=true, 스코프 보유)
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| form | reference(sys_request_form) | |
+| name | string(40) | 양식 안에서 고유, `^[a-z][a-z0-9_]{0,39}$`. 스크립트에서 `answers.{name}` |
+| label | translated_field(200) | |
+| help | translated_field(500) | 질문 아래 도움말 |
+| type | choice | `string`·`text`·`integer`·`boolean`·`choice`·`date`·`date_time`·`reference`·`email`·`label`(안내 문구, 값 없음) |
+| mandatory | boolean | |
+| default_value | string(1000) | `javascript:gs.getUserID()` 토큰만 동적 값으로 허용 |
+| choices | json | `type=choice`: `[{value, label}]`, label은 번역 대상 (§C.7) |
+| reference_table | string(80) | `type=reference`. 고르는 목록은 사용자의 read ACL을 따른다 |
+| max_length | integer | `string`·`text` (기본 255·4000) |
+| field | string(80) | 값을 넣을 대상 테이블 필드(선택). 비어 있으면 스크립트에서만 쓴다 |
+| order | integer | |
+| active | boolean | |
+
+- 테이블·필드 이름은 문자열로 저장하고 저장 검사가 딕셔너리로 확인한다(딕셔너리에 테이블·필드 이름 타입이 없음)
+- 저장 검사(`RequestFormWriteHook`): `target_table`·`requester_field`·`state_field`·`field`가 딕셔너리에 있는지, 질문 타입과 필드 타입이 맞는지(예: `reference` 질문 → 같은 테이블의 reference 필드), 같은 `field`에 질문 두 개 금지, 스크립트 구문 검사(P-06)
+- 질문별 표시 조건(UI Policy 같은)은 범위 밖(§C.9)
+
+### C.3 화면 — 작성
+- `/portal/forms/{form_id}`: 제목·설명 → 질문을 `order`대로 → [제출]
+- 질문 입력은 범용 폼의 필드 컴포넌트를 다시 쓴다(같은 타입 → 같은 입력). 필수·길이·형식 검사는 화면에서 먼저 하고 서버가 다시 한다
+- 제출 성공: 성공 문구와 [요청 보기](§B.4 한 건 보기)·[홈으로]. 실패: 질문별 오류 표시(`errors[].field` = 질문 `name`)
+- 작성 중 이탈 경고(저장 안 함). 임시 저장은 범위 밖
+
+### C.4 화면 — 관리
+- System UI > 포털 아래 모듈: 요청 양식, 요청 분류, 포털 바로가기 (baseline-system)
+- 요청 양식 폼: 범용 폼 + 질문 관련 목록 + 확장 패널 **미리보기**(저장된 질문으로 포털 작성 화면을 입력 불가 상태로 렌더링, 언어 전환). 브랜딩 미리보기와 같이 저장한 레코드에서만 보인다
+
+### C.5 보이는 양식
+- `active=true`이고, `roles`가 비었거나 사용자가 그중 하나라도 가진 양식만 목록·정의·제출 API에 나온다. 아니면 404 (있는지 드러내지 않음)
+- 이것은 **양식을 보여 줄지**만 정한다. 레코드를 만들 수 있는지는 §C.6의 대상 테이블 ACL이 정한다 (Q-C1)
+
+### C.6 제출
+`POST /api/v1/portal/forms/{id}/submit` 본문 `{ answers: { 이름: 값 } }`
+
+1. 양식이 보이는지 확인 (§C.5)
+2. 답 검사: 모르는 이름 거부, 필수·타입·길이·선택지 값·reference 대상(사용자가 읽을 수 있는 레코드인지) 확인. 실패는 400 `VALIDATION_FAILED` + `errors[].field`
+3. 새 레코드 값 만들기: `field`가 있는 질문의 답을 그 필드에, `requester_field` = 제출자
+4. 제출 스크립트 실행(있으면): 샌드박스, **실행 사용자 = 제출자**, 쓸 수 있는 것은 `current`(만들 레코드, 아직 저장 전)·`answers`(읽기 전용)·`form`(form_id·title). `current.setAbortAction(true)` + `gs.addErrorMessage`로 거부 가능 → before BR과 같은 409 `RECORD_ABORTED`(메시지 표시)
+   - 스크립트 안에서 다른 테이블 조회·저장도 제출자의 ACL로 한다(P-06과 같음, 권한 상승 없음)
+5. 레코드 엔진으로 insert: **제출자의 create ACL** → Business Rule(before) → 저장 → 감사 → BR(after)·워크플로우 트리거. 거부면 403(양식은 보였지만 만들 권한 없음)
+6. 응답: `{ result: { table, sys_id, number, message } }`
+
+- 3~5는 한 트랜잭션이다. 스크립트·BR·ACL 중 하나라도 실패하면 아무것도 저장하지 않는다
+- 필드에 연결하지 않은 답은 따로 저장하지 않는다 (Q-C3). 남기려면 스크립트로 설명 필드 등에 넣는다
+- 같은 요청이 두 번 가지 않게 화면은 제출 중 버튼을 막는다. 서버 중복 방지 키는 범위 밖
+- 제출은 업무 데이터 생성이므로 Update Set에 캡처하지 않는다
+
+### C.7 다국어
+- 양식 제목·설명·질문 라벨·도움말·성공 문구·분류는 번역 필드(P-19). 선택지 label은 `sys_translated`에 `sys_request_question.choices.{value}` 키로 둔다
+- 정의 API는 사용자 언어로 바꾼 값을 준다. 오류 문구는 문구 키(lang-ko)
+
+### C.8 구현 순서 (§B와 함께)
+1. 테이블·딕셔너리·저장 검사·ACL (Flyway + baseline-core/security, lang-ko), 포털 API 중 양식 목록·정의·제출, 내 요청 조회 (서버 테스트)
+2. 포털 레이아웃·홈·양식 작성·내 요청·한 건 보기, 홈 페이지 규칙(§B.3), 브랜딩 적용 (RTL + MSW), E2E 1건(Role 없는 사용자: 로그인 → 포털 → 제출 → 내 요청에 보임)
+3. 관리 화면: 메뉴·요청 양식 미리보기·바로가기 (baseline-system, lang-ko)
+4. x_vuln 1.6.0: "취약점 신고" 요청 양식 + 요청자 read ACL + `portal` 뷰 (A-01 결정 로그) — 범위에 넣을지 Q-C4
+
+### C.9 범위 밖
+- 질문 표시 조건·클라이언트 스크립트, 질문 묶음(변수 세트), 여러 줄 표(multi-row)
+- 첨부 질문 (M8.1 뒤), 임시 저장, 대리 요청(다른 사람 이름으로 요청)
+- 수량·가격·장바구니·요청 항목·이행 워크플로우 (A-06, M15)
+- 비로그인 제출
+
+### C.10 승인 때 정한 것 (2026-12-23, 제안대로)
+| # | 질문 | 제안 |
+|---|---|---|
+| Q-C1 | 제출 권한을 무엇으로 판단할까 | **대상 테이블의 create ACL(제출자 권한)**. 양식의 `roles`는 보이기만 정한다. 서비스나우는 양식이 레코드를 만들어 주지만, 여기서는 "권한 상승 API 금지"(security.md)와 단일 데이터 경로를 지키기 위해 앱이 요청자용 create ACL을 직접 둔다 |
+| Q-C2 | 제출 스크립트에 무엇을 열까 | `current`·`answers`·`form`만. 실행 사용자는 제출자 |
+| Q-C3 | 필드에 연결하지 않은 답을 저장할까 | 저장하지 않는다(서비스나우의 질문 답 테이블 없음). 필요하면 스크립트로 필드에 넣는다. 나중에 필요하면 답 테이블을 추가(expand) |
+| Q-C4 | x_vuln 예시 양식을 이번 범위에 넣을까 | 넣는다(4단계). 실제 앱으로 ACL·뷰 설계를 확인하기 위해 |
+| Q-C5 | 테이블 이름 | `sys_request_category`·`sys_request_form`·`sys_request_question`·`sys_portal_link`. 서비스나우 이름(`sc_cat_item_producer`·`item_option_new`·`sp_*`)과 겹치지 않는다 |
