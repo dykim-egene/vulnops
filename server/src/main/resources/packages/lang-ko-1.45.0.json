@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.44.0",
+    "version" : "1.45.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-23T00:00:00Z",
-    "checksum" : "sha256:a836bc6984e7a3edd80191dc9cc4d0c3edd4f055aba6c8b73852d5f3894eeeee"
+    "checksum" : "sha256:f317945bc2c26da1fdd8ae1dc0b114900ca7998b50c6e1d0c1b6760a8195809d"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -18485,6 +18485,54 @@
       "value" : "Branding",
       "language" : "ko",
       "label" : "브랜딩"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a2a1c9-29b0-78ae-9e77-208e88117bc7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Portal",
+      "language" : "ko",
+      "label" : "포털"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a2a1c9-29b2-7993-8e3c-f25149885b51",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Request Forms",
+      "language" : "ko",
+      "label" : "요청 양식"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a2a1c9-29b4-73b9-960c-ebd5bcb50c11",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Request Categories",
+      "language" : "ko",
+      "label" : "요청 분류"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a2a1c9-29b7-73bd-8a7a-6058a615a4d1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Portal Links",
+      "language" : "ko",
+      "label" : "포털 바로가기"
     }
   }, {
     "table" : "sys_ui_message",
@@ -39405,6 +39453,116 @@
       "key" : "portal.requests.closed",
       "language" : "ko",
       "message" : "완료"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-2998-7df5-a0d9-35e31e3d6af8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.title",
+      "language" : "ko",
+      "message" : "포털 미리보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-299a-786d-8759-d703aa98a2f3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.language",
+      "language" : "ko",
+      "message" : "미리보기 언어"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-299c-7add-a741-7becb0454726",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.refresh",
+      "language" : "ko",
+      "message" : "새로 고침"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-299e-76a7-a6b0-49c55b27bf78",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.note",
+      "language" : "ko",
+      "message" : "저장된 양식과 질문을 요청자가 보는 모양으로 보여 줍니다. 여기서는 답을 입력할 수 없습니다. 질문을 바꾼 뒤에는 새로 고침을 누르세요."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29a1-7ff9-bc5c-574b50d80738",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.inactive",
+      "language" : "ko",
+      "message" : "비활성 양식이라 포털에 나오지 않습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29a3-77c0-a2c9-10c55a5e94a3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.requestForm.failed",
+      "language" : "ko",
+      "message" : "미리보기를 불러오지 못했습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29a5-797d-baae-62895fcdc96b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Target record",
+      "language" : "ko",
+      "message" : "만들 레코드"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29a7-7f44-a4de-841671e5ea4f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Submit script",
+      "language" : "ko",
+      "message" : "제출 스크립트"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29a9-7399-b92b-03c3a35d6258",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Answer",
+      "language" : "ko",
+      "message" : "답"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29ac-7fdd-b820-c73958270b6e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Questions",
+      "language" : "ko",
+      "message" : "질문"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a1c9-29ae-7f63-8d8d-a39df079adc6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "Request Forms",
+      "language" : "ko",
+      "message" : "요청 양식"
     }
   } ]
 }

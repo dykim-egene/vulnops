@@ -1460,4 +1460,10 @@ export const en = {
   'portal.requests.back': 'Back to my requests',
   'portal.request': 'Request',
   'portal.request.notFound': 'This request does not exist or you cannot view it.',
+  'admin.requestForm.title': 'Portal preview',
+  'admin.requestForm.language': 'Preview language',
+  'admin.requestForm.refresh': 'Refresh',
+  'admin.requestForm.note': 'Shows the saved form and questions as requesters see them. Answers cannot be entered here. Refresh after changing questions.',
+  'admin.requestForm.inactive': 'This form is inactive, so it does not appear in the portal.',
+  'admin.requestForm.failed': 'Could not load the preview.',
 } as const;

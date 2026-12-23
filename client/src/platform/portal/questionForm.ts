@@ -40,14 +40,17 @@ function fieldInfo(q: Question): FieldInfo {
   };
 }
 
-/** 정의 → 번들. 표시 문구(label)만 있는 질문은 일반 텍스트 요소 */
-export function questionBundle(def: FormDefinition): FormBundle {
+/**
+ * 정의 → 번들. 표시 문구(label)만 있는 질문은 일반 텍스트 요소.
+ * @param prefix 필드 이름 앞에 붙인다. 관리 화면 폼 안의 미리보기에서 입력 요소 id(`field-{이름}`)가 폼 필드와 겹치지 않게 한다
+ */
+export function questionBundle(def: FormDefinition, prefix = ''): FormBundle {
   const fields: Record<string, FieldInfo> = {};
   const elements: LayoutElement[] = [];
   for (const q of def.questions) {
     if (isInputQuestion(q)) {
-      fields[q.name] = fieldInfo(q);
-      elements.push({ field: q.name, span: 'full' });
+      fields[prefix + q.name] = fieldInfo(q);
+      elements.push({ field: prefix + q.name, span: 'full' });
     } else {
       elements.push({ type: 'annotation', text: q.help ? `${q.label}\n${q.help}` : q.label, span: 'full' });
     }
@@ -70,11 +73,11 @@ export function questionBundle(def: FormDefinition): FormBundle {
 }
 
 /** 질문 도움말은 필드 아래 안내 문구로 (오류가 있으면 오류가 대신 보인다) */
-export function helpMessages(def: FormDefinition): Record<string, FieldMessage> {
-  return Object.fromEntries(def.questions.filter((q) => isInputQuestion(q) && q.help).map((q) => [q.name, { type: 'info', text: q.help ?? '' }]));
+export function helpMessages(def: FormDefinition, prefix = ''): Record<string, FieldMessage> {
+  return Object.fromEntries(def.questions.filter((q) => isInputQuestion(q) && q.help).map((q) => [prefix + q.name, { type: 'info', text: q.help ?? '' }]));
 }
 
 /** 참조 기본값의 표시 값 (서버가 제출자 권한으로 읽은 값) */
-export function defaultDisplays(def: FormDefinition): Record<string, string> {
-  return Object.fromEntries(def.questions.filter((q) => q.type === 'reference' && q.default_value && q.default_display).map((q) => [q.name, q.default_display ?? '']));
+export function defaultDisplays(def: FormDefinition, prefix = ''): Record<string, string> {
+  return Object.fromEntries(def.questions.filter((q) => q.type === 'reference' && q.default_value && q.default_display).map((q) => [prefix + q.name, q.default_display ?? '']));
 }

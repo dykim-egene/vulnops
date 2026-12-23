@@ -7,6 +7,7 @@ import { MailAccountPanel } from './MailAccountPanel';
 import { NotificationPanel } from './NotificationPanel';
 import { OAuthClientPanel } from './OAuthClientPanel';
 import { RemoteInstancePanel } from './RemoteInstancePanel';
+import { RequestFormPanel } from './RequestFormPanel';
 import { RemoteUpdateSetPanel } from './RemoteUpdateSetPanel';
 import { RestTestCollectionPanel } from './RestTestCollectionPanel';
 import { ScheduledJobPanel } from './ScheduledJobPanel';
@@ -56,6 +57,7 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<LiveFormExtension
   sys_holiday_calendar: [HolidayCalendarPanel],
   sys_ui_page: [UiPagePanel],
   sys_branding: [BrandingPanel],
+  sys_request_form: [RequestFormPanel],
   sys_sla: [SlaPreviewPanel],
   sys_sla_record: [SlaRecordPanel],
   sys_import_set: [ImportSetPanel],

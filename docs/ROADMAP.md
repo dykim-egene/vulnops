@@ -196,7 +196,7 @@
 - [ ] 포털·요청 양식 구현 (P-15 §B·§C)
   - [x] 1단계 테이블·저장 검사·ACL, 포털 API(양식·제출·내 요청·한 건 보기·홈) (baseline-core 1.42.0 / baseline-security 1.27.0 / lang-ko 1.43.0, `V202701021000__portal.sql`) (2026-12-23)
   - [x] 2단계 포털 화면·홈 페이지 규칙·브랜딩 적용, E2E (lang-ko 1.44.0, `e2e/portal.spec.ts`) (2026-12-23)
-  - [ ] 3단계 관리 화면·미리보기·`portal` 뷰 (baseline-system)
+  - [x] 3단계 관리 화면·미리보기·`portal` 뷰 (baseline-system 1.37.0 / lang-ko 1.45.0) (2026-12-23)
   - [ ] 4단계 x_vuln 1.6.0 "취약점 신고" 양식
 - [ ] spec 작성·승인: P-17 시스템 로그·진단
 

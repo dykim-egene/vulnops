@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../../api/http';
 import { submitForm, type FormDefinition, type Submitted } from '../../api/portal';
@@ -36,20 +36,27 @@ export function RequestFormPage() {
   return <RequestForm key={formId} def={def.data} />;
 }
 
-function RequestForm({ def }: { def: FormDefinition }) {
+const PREVIEW_PREFIX = 'preview__';
+
+/**
+ * 작성 화면 본문. `preview`면 관리 화면의 미리보기로 쓴다: 제출하지 않고 이탈 경고도 없다 (입력 막기는 감싸는 쪽이 `inert`로)
+ */
+export function RequestForm({ def, preview = false }: { def: FormDefinition; preview?: boolean }) {
   const queryClient = useQueryClient();
   const dates = useDateSettings().data ?? DEFAULT_DATE_SETTINGS;
-  const bundle = useMemo(() => questionBundle(def), [def]);
+  const prefix = preview ? PREVIEW_PREFIX : '';
+  const titleId = useId();
+  const bundle = useMemo(() => questionBundle(def, prefix), [def, prefix]);
   const names = useMemo(() => layoutFields(bundle.layout, bundle.fields), [bundle]);
-  const help = useMemo(() => helpMessages(def), [def]);
+  const help = useMemo(() => helpMessages(def, prefix), [def, prefix]);
   const [initial] = useState(() => newRecordValues(bundle, null).values);
   const [values, setValues] = useState<Record<string, FieldValue>>(initial);
-  const [displays, setDisplays] = useState<Record<string, string>>(() => defaultDisplays(def));
+  const [displays, setDisplays] = useState<Record<string, string>>(() => defaultDisplays(def, prefix));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<Submitted | null>(null);
-  useLeaveGuard(!done && isDirty(initial, values));
+  useLeaveGuard(!preview && !done && isDirty(initial, values));
 
   const onChange = (name: string, value: FieldValue, given?: string) => {
     setValues((v) => ({ ...v, [name]: value }));
@@ -61,7 +68,7 @@ function RequestForm({ def }: { def: FormDefinition }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || preview) return;
     setFailure(null);
     const clientErrors = validate(bundle, names, values, dates);
     setErrors(clientErrors);
@@ -111,11 +118,13 @@ function RequestForm({ def }: { def: FormDefinition }) {
   }
 
   return (
-    <section className={styles.formPage} aria-labelledby="portal-form-title">
-      <p>
-        <Link to={portalPaths.home()}>{t('portal.backHome')}</Link>
-      </p>
-      <h1 id="portal-form-title">{def.title}</h1>
+    <section className={styles.formPage} aria-labelledby={titleId}>
+      {!preview && (
+        <p>
+          <Link to={portalPaths.home()}>{t('portal.backHome')}</Link>
+        </p>
+      )}
+      {preview ? <h3 id={titleId}>{def.title}</h3> : <h1 id={titleId}>{def.title}</h1>}
       {def.description && <p className={styles.description}>{def.description}</p>}
       <form noValidate onSubmit={(e) => void submit(e)}>
         {failure && (

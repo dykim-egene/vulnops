@@ -101,6 +101,21 @@ public record RecordContext(
         timeZone);
   }
 
+  /** 언어만 바꾼 컨텍스트. 활성 언어가 아니면 번역할 때 테넌트 기본 언어를 쓴다 (P-19) */
+  public RecordContext withLanguage(String lang) {
+    return new RecordContext(
+        tenant,
+        userSysId,
+        userName,
+        roles,
+        system,
+        captureMode,
+        packageApply,
+        impersonatorName,
+        lang,
+        timeZone);
+  }
+
   /** 캡처 방식만 바꾼 컨텍스트 */
   public RecordContext withCaptureMode(CaptureMode mode) {
     return new RecordContext(

@@ -67,6 +67,13 @@ public class PortalController {
     return ApiResult.of(forms.definition(RecordContext.currentUser(), formId));
   }
 
+  /** 관리 화면의 미리보기 (§C.4, admin). 비활성 양식도 보이고 문구는 {@code lang} 언어 */
+  @GetMapping("/forms/preview/{sysId}")
+  ApiResult<RequestForms.Definition> preview(
+      @PathVariable String sysId, @RequestParam(required = false) String lang) {
+    return ApiResult.of(forms.preview(RecordContext.currentUser(), sysId, lang));
+  }
+
   @PostMapping("/forms/{formId}/submit")
   ApiResult<RequestSubmitService.Submitted> submit(
       @PathVariable String formId, @RequestBody(required = false) Submission body) {
