@@ -68,6 +68,10 @@
 | sys_client_script | M5.2 | name, table, view, type(onLoad/onChange/onSubmit), field, order, script, messages(`getMessage` 키, 한 줄에 하나), inherit, active |
 | sys_ui_script | M5.2 | name(unique), script, global, active (클라이언트 공통 함수) |
 | sys_branding | M9 | name(unique), active(테넌트에 하나), title·footer(번역), message(레코드별 번역), accent_color·background_color(`#RRGGBB`), background(plain/color/gradient), layout(center/split_left/split_right) — P-15 §A. 로그인 전 공개 API로 읽음 |
+| sys_request_category | M9 | title·description(번역), icon(정해진 아이콘), order, active — P-15 §C. 포털의 요청 양식 분류 |
+| sys_request_form | M9 | form_id(unique), title(번역)·description(번역 긴 글), category, target_table(업무 테이블만), requester_field(sys_user 참조), state_field·closed_states(내 요청 상태), roles(보이기만), script(제출 스크립트), success_message, order, active — P-15 §C |
+| sys_request_question | M9 | form, name((form, name) unique), label·help(번역), type(string/text/integer/boolean/choice/date/date_time/reference/email/label), mandatory, default_value, choices(json), reference_table, max_length, field(대상 필드), order, active — P-15 §C |
+| sys_portal_link | M9 | title·description(번역), url(`/portal`·`/p/`만), roles(보이기만), order, active — P-15 §B. 포털 홈 바로가기 |
 | sys_ui_page | M9 | page_id(unique, 변경 불가), title(번역), access(authenticated/public), show_shell, html, css, script, messages, active, description — P-20. 만들면 `ui_page` ACL 자동 생성 |
 - M5.1에서 `sys_dictionary.attributes`(string 1000, `dependent`/`widget`/`script_api` 키, M9에서 `language`) 추가 — P-08 §4.
 
@@ -111,7 +115,7 @@ sys_import_source(정의: name, api_name(unique, 변경 불가), format, charset
 
 ## M1 구현 메모
 - 실제 DDL: `server/src/main/resources/db/migration/tenant/V2026113010*`. 자기 기술 레코드: `packages/baseline-core-*.json` (현재 1.11.0. P-07 이관 테이블 `V202612021000__update_set_transfer.sql`, P-08/P-09 UI 메타데이터 `V202612031000__ui_metadata.sql`·`V202612041000__ui_policy_client_script.sql`, P-10 Scripted REST `V202612051000__scripted_rest.sql`, P-10 OAuth·호출 로그 `V202612061000__oauth_api_log.sql`, P-10 자격증명·Outbound·원격 인스턴스 `V202612071000__outbound_credential.sql`).
-- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2). M9에서 추가: sys_branding, sys_ui_page, sys_import_source, sys_transform_map, sys_transform_entry.
+- 메타데이터 테이블(=`update_synch=true`, `sys_scope`/`sys_update_name`/`sys_policy` 보유): sys_scope, sys_glide_object, sys_db_object, sys_dictionary, sys_choice, sys_number, sys_properties, sys_user_role, sys_user_role_contains, sys_security_acl, sys_security_acl_role, sys_script, sys_script_include. M5에서 추가: sys_ui_view, sys_ui_form, sys_ui_list, sys_app_application, sys_app_module(M5.1), sys_ui_policy, sys_ui_policy_action, sys_client_script, sys_ui_script(M5.2). M9에서 추가: sys_branding, sys_ui_page, sys_import_source, sys_transform_map, sys_transform_entry, sys_request_category, sys_request_form, sys_request_question, sys_portal_link.
 - 참조 컬럼은 uuid + 인덱스(물리 FK 없음). PostgreSQL 예약어 컬럼(`user`, `group`, `unique` 등)은 항상 인용한다.
 
 ## 공통 기반 테이블

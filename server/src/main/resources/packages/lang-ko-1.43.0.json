@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.42.0",
+    "version" : "1.43.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-22T00:00:00Z",
-    "checksum" : "sha256:e327bc9357e9e8407d592e5d9a919c5b341c6b8b9b643062045fde313ae4c871"
+    "createdOn" : "2026-12-23T00:00:00Z",
+    "checksum" : "sha256:18dee394f9f5f0232bfa22d27229a4ed38e843d8c10590c03241a1702dcf9f16"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -5899,6 +5899,370 @@
       "value" : "split_right",
       "label" : "오른쪽 안내 패널",
       "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e05-7a03-bf36-c443cad324ae",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e07-7421-9981-cd264cc4ecc6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e2a-744d-9ec7-0dcafc601ddb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e2d-7fa3-9193-6ef0aae54f9e",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e50-7afc-84d3-910e83d5450b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e52-7fba-8094-3bdca7a4ed9f",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e64-764d-a128-3af175a343b4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "value" : "read",
+      "label" : "읽기 전용",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e66-7f23-bfa0-6a31347b55b0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "sys_policy",
+      "value" : "protected",
+      "label" : "보호됨",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e68-7e17-b9dd-61dfe8e9b558",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "folder",
+      "label" : "폴더",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e6b-7a08-b7ee-98a2175085aa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "shield",
+      "label" : "방패",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e6d-71f7-8deb-d2a0457696b2",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "bug",
+      "label" : "버그",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e6f-7af3-89a7-6d2da11f2e28",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "laptop",
+      "label" : "노트북",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e71-7ca2-abb3-b9168ea3e257",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "user",
+      "label" : "사용자",
+      "sequence" : 50,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e73-7e0d-a06a-bfa59eb1b353",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "key",
+      "label" : "열쇠",
+      "sequence" : 60,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e76-777a-802f-8859e363449c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "help",
+      "label" : "도움말",
+      "sequence" : 70,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e78-7e57-9df6-fe340f54aff0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "value" : "document",
+      "label" : "문서",
+      "sequence" : 80,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e7a-72ec-8e0c-064fb1470ac5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "string",
+      "label" : "한 줄 글",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e7c-7756-9c54-2ea3500aa3ba",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "text",
+      "label" : "여러 줄 글",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e7f-7d79-a49e-2575acba73dd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "integer",
+      "label" : "정수",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e81-76ca-8560-10b12c342ef3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "boolean",
+      "label" : "예/아니요",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e83-79e9-b3d5-a24fbf56a031",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "choice",
+      "label" : "선택",
+      "sequence" : 50,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e85-7f52-b60b-5da88d4d4ed7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "date",
+      "label" : "날짜",
+      "sequence" : 60,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e87-738d-9df6-e6a1dac8d493",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "date_time",
+      "label" : "날짜와 시간",
+      "sequence" : 70,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e8a-7455-ac60-57b05560e4a8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "reference",
+      "label" : "참조",
+      "sequence" : 80,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e8c-7149-aa65-467fd0205940",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "email",
+      "label" : "이메일",
+      "sequence" : 90,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a067-3e8e-7443-890f-c65657939261",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "value" : "label",
+      "label" : "안내 문구 (값 없음)",
+      "sequence" : 100,
       "language" : "ko",
       "inactive" : false
     }
@@ -16219,6 +16583,457 @@
       "element" : "footer",
       "language" : "ko",
       "label" : "아래쪽 문구"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3df7-79dc-abbc-bf6198f4fe84",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "",
+      "language" : "ko",
+      "label" : "요청 분류"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3df9-77e4-a0a9-d5768a3690eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3dfb-702d-90e3-5876bb5e587b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3dfe-7c26-8b4d-6c009682ba95",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "icon",
+      "language" : "ko",
+      "label" : "아이콘"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e00-7f65-9189-86249a78ba4a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e03-79a6-9bfe-3eeec24279f7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_category",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e0a-76d6-a683-315d051c48bd",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "",
+      "language" : "ko",
+      "label" : "요청 양식"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e0c-7fa4-b4f5-db28dc5b7e6c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "form_id",
+      "language" : "ko",
+      "label" : "양식 ID"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e0e-7336-b3bf-d1a0edbf0372",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e11-784e-8e1b-aca4d3b3345a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e13-7dec-bbc7-e4b0783d32a9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "category",
+      "language" : "ko",
+      "label" : "분류"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e15-77a7-885c-6f50466d0976",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "target_table",
+      "language" : "ko",
+      "label" : "대상 테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e17-7f79-bc02-bb0c68bce271",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "requester_field",
+      "language" : "ko",
+      "label" : "요청자 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e1a-751a-a0ac-8bf20390f4c9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "state_field",
+      "language" : "ko",
+      "label" : "상태 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e1c-7dd9-b74e-ae2eef931b9a",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "closed_states",
+      "language" : "ko",
+      "label" : "완료 상태"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e1e-7d30-a8ae-4abe01cc2395",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "roles",
+      "language" : "ko",
+      "label" : "Role"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e21-711d-a04c-597c795477f0",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "script",
+      "language" : "ko",
+      "label" : "스크립트"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e23-7332-9e62-f3ca1a84da99",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "success_message",
+      "language" : "ko",
+      "label" : "제출 후 문구"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e26-7447-9dc2-e70cb9dd821d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e28-7eaa-8254-5e825b98b4ef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_form",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e2f-7ee1-b89c-e19736a0e268",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "",
+      "language" : "ko",
+      "label" : "요청 질문"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e32-700e-b8c8-e33a1bc31dcb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "form",
+      "language" : "ko",
+      "label" : "요청 양식"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e34-7176-8056-b15a745617eb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "name",
+      "language" : "ko",
+      "label" : "이름"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e37-7f43-bb5f-3ef600f62854",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "label",
+      "language" : "ko",
+      "label" : "라벨"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e39-78d3-9813-f5ce0eba20f5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "help",
+      "language" : "ko",
+      "label" : "도움말"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e3b-75b9-81c6-bcc00965fbd1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "type",
+      "language" : "ko",
+      "label" : "타입"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e3e-73e1-8f54-279a17129650",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "mandatory",
+      "language" : "ko",
+      "label" : "필수"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e40-710d-ad42-741fa948c7c3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "default_value",
+      "language" : "ko",
+      "label" : "기본값"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e42-72be-9a95-41dad5b322de",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "choices",
+      "language" : "ko",
+      "label" : "선택지"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e45-79bf-aacd-580554d6e477",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "reference_table",
+      "language" : "ko",
+      "label" : "참조 테이블"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e47-7047-8e3b-80dd297451cf",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "max_length",
+      "language" : "ko",
+      "label" : "최대 길이"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e49-7346-80da-4e70a23d3957",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "field",
+      "language" : "ko",
+      "label" : "대상 필드"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e4b-7b77-af18-0f5789d432d1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e4e-7f5d-84ee-7b5f1432aa94",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_request_question",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e54-7c0a-962d-1784344c92c1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "",
+      "language" : "ko",
+      "label" : "포털 바로가기"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e57-7666-ab61-e7d73f355bd8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "title",
+      "language" : "ko",
+      "label" : "제목"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e59-7da2-a682-7293e1dde041",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "description",
+      "language" : "ko",
+      "label" : "설명"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e5b-76b4-8acc-d92016819977",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "url",
+      "language" : "ko",
+      "label" : "주소"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e5d-787d-9aba-cad789304a02",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "roles",
+      "language" : "ko",
+      "label" : "Role"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e60-7510-89d3-0917b9c437f6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "order",
+      "language" : "ko",
+      "label" : "순서"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a067-3e62-7a4b-91b6-cd64bf957c9d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_portal_link",
+      "element" : "active",
+      "language" : "ko",
+      "label" : "활성"
     }
   }, {
     "table" : "sys_language",
@@ -37940,6 +38755,216 @@
       "key" : "admin.branding.inactive",
       "language" : "ko",
       "message" : "활성이 아닌 브랜딩입니다. 로그인 화면에는 활성 브랜딩이 보입니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8707-7b95-bebd-ea64c079d891",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.choices",
+      "language" : "ko",
+      "message" : "선택지는 값이 비어 있지 않고 서로 다른 {value, label} 목록이어야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-870a-7340-95d5-450ccbf8c813",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.closedStates",
+      "language" : "ko",
+      "message" : "완료 상태는 글자·숫자·공백·'_'·'-'·'.'로 된 값을 쉼표로 구분해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-870c-7139-8fa6-203140dc6dfa",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.defaultValue",
+      "language" : "ko",
+      "message" : "동적 기본값은 javascript:gs.getUserID()만 쓸 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-870f-7f74-9176-6a4f97c29037",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.email",
+      "language" : "ko",
+      "message" : "올바른 이메일 주소가 아닙니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8711-7494-9c84-51a7c8c5a6af",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.fieldTaken",
+      "language" : "ko",
+      "message" : "{0} 필드는 이미 요청자나 다른 질문이 채웁니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8713-7f1e-b71a-b99df7667b48",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.fieldType",
+      "language" : "ko",
+      "message" : "{0} 질문은 {1} 필드({2} 타입)를 채울 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8715-7614-b53b-66981dba6c00",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.formBroken",
+      "language" : "ko",
+      "message" : "지금 이 요청 양식을 쓸 수 없습니다. 관리자에게 확인을 요청하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8718-7d9b-82a8-72ee507ac3b5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.formNotFound",
+      "language" : "ko",
+      "message" : "요청 양식을 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-871a-7948-be26-056ee113e4e1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.formTable",
+      "language" : "ko",
+      "message" : "먼저 요청 양식에 올바른 대상 테이블을 정하세요"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-871c-7b42-97fd-8d5fa909bdf3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.identifier",
+      "language" : "ko",
+      "message" : "영문 소문자로 시작하고 소문자·숫자·밑줄만 쓰세요 (40자 이하)"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-871e-7145-a602-9af6155cd5e6",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.labelField",
+      "language" : "ko",
+      "message" : "안내 문구는 값이 없어 필드를 채울 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8720-73c1-957d-80bb0736dc68",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.linkUrl",
+      "language" : "ko",
+      "message" : "/portal 또는 /p/로 시작하는 경로만 쓸 수 있습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8723-7cdc-abd4-17e710f7c8cb",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.referenceTable",
+      "language" : "ko",
+      "message" : "참조 질문에는 있는 테이블을 정해야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8725-78ef-9674-2145744d22d5",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.requestNotFound",
+      "language" : "ko",
+      "message" : "요청을 찾을 수 없습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8727-7972-b0a8-3287997e1c82",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.requesterField",
+      "language" : "ko",
+      "message" : "대상 테이블에서 sys_user를 참조하는 편집 가능한 필드여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-872a-7841-bc63-a7a719245c74",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.state",
+      "language" : "ko",
+      "message" : "state는 open 또는 closed여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-872c-708b-97c3-d40f486250e8",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.stateField",
+      "language" : "ko",
+      "message" : "대상 테이블의 필드가 아닙니다: {0}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-872e-71c6-93d6-8b2af18e307b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.submitted",
+      "language" : "ko",
+      "message" : "요청이 접수되었습니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8730-7571-83b4-944e3d5e321b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.submittedNumber",
+      "language" : "ko",
+      "message" : "요청이 접수되었습니다 ({0})"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8733-7d8f-883f-4576e4d6e676",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.targetField",
+      "language" : "ko",
+      "message" : "{0} 필드에는 값을 넣을 수 없습니다. {1} 테이블의 편집 가능한 필드여야 합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a06d-8735-7b95-8681-6f9c842f5cb4",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.portal.targetTable",
+      "language" : "ko",
+      "message" : "요청 양식은 앱 테이블에만 레코드를 만들 수 있습니다. {0}은(는) 쓸 수 없습니다"
     }
   } ]
 }

@@ -30,6 +30,8 @@ public enum ScriptKind {
   IMPORT_BEFORE("(function (row, target, action, transform) {", "\n})"),
   /** 필드 매핑 스크립트 (P-14 §6): 함수 본문, 인자 row(읽기 전용). 값을 return한다 */
   IMPORT_VALUE("(function (row) {", "\n})"),
+  /** 요청 양식 제출 스크립트 (P-15 §C.6): 함수 본문, 인자 current(저장 전 레코드)·answers(읽기 전용)·form */
+  REQUEST_FORM("(function (current, answers, form) {", "\n})"),
   /** UI 페이지 스크립트 (P-20 §5): 브라우저의 격리 프레임이 전역 범위에서 실행한다. 서버는 구문 검사만 한다 */
   UI_PAGE("", "");
 
@@ -61,6 +63,7 @@ public enum ScriptKind {
       case "sys_transform_map" -> IMPORT_BEFORE;
       case "sys_transform_entry" -> IMPORT_VALUE;
       case "sysevent_script_action" -> SCRIPT_ACTION;
+      case "sys_request_form" -> REQUEST_FORM;
       default -> BUSINESS_RULE;
     };
   }
