@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.41.0",
+    "version" : "1.42.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
     "createdOn" : "2026-12-22T00:00:00Z",
-    "checksum" : "sha256:18c05df818e4cf70293dd03ea454e61bbbdb2417a711fb32205f5295964c2527"
+    "checksum" : "sha256:e327bc9357e9e8407d592e5d9a919c5b341c6b8b9b643062045fde313ae4c871"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -17658,6 +17658,18 @@
       "value" : "Transform Maps",
       "language" : "ko",
       "label" : "변환 맵"
+    }
+  }, {
+    "table" : "sys_translated",
+    "sysId" : "01a29c88-d9a2-7f1b-bc3b-a72164c07ac9",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_app_module",
+      "element" : "title",
+      "value" : "Branding",
+      "language" : "ko",
+      "label" : "브랜딩"
     }
   }, {
     "table" : "sys_ui_message",
@@ -37858,6 +37870,76 @@
       "key" : "server.branding.backgroundColor",
       "language" : "ko",
       "message" : "이 배경에는 배경색이 필요합니다"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a3-7fc5-81d6-260ff152a891",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "app.pageTitleBrand",
+      "language" : "ko",
+      "message" : "{title} | {brand}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a4-7dc0-af2e-c1b7d266a4e3",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "app.pageTitleBrandTenant",
+      "language" : "ko",
+      "message" : "[{tenant}] {title} | {brand}"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a5-7439-9e07-0360f3b62c76",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.branding.title",
+      "language" : "ko",
+      "message" : "로그인 화면 미리보기"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a7-750f-a8ca-6877e9a6a218",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.branding.note",
+      "language" : "ko",
+      "message" : "저장하지 않은 수정도 반영합니다. 다른 언어의 문구는 저장된 번역을 씁니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a8-7dad-9112-14938acc9841",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.branding.language",
+      "language" : "ko",
+      "message" : "미리보기 언어"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9a9-7ac4-972d-88d4ef68e46b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.branding.contrast",
+      "language" : "ko",
+      "message" : "강조색과 흰 글자의 대비가 {ratio}:1입니다. 4.5:1 이상이어야 저장할 수 있습니다."
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a29c88-d9ab-7c3c-a7e7-b251966351b1",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "admin.branding.inactive",
+      "language" : "ko",
+      "message" : "활성이 아닌 브랜딩입니다. 로그인 화면에는 활성 브랜딩이 보입니다."
     }
   } ]
 }

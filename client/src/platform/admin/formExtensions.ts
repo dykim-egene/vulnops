@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { DisplayRecord, RecordValues } from '../../api/table';
+import { BrandingPanel } from './BrandingPanel';
 import { EmailPanel } from './EmailPanel';
 import { JobPanel } from './JobPanel';
 import { MailAccountPanel } from './MailAccountPanel';
@@ -54,6 +55,7 @@ const REGISTRY: Readonly<Record<string, readonly ComponentType<LiveFormExtension
   sys_email_layout: [NotificationPanel],
   sys_holiday_calendar: [HolidayCalendarPanel],
   sys_ui_page: [UiPagePanel],
+  sys_branding: [BrandingPanel],
   sys_sla: [SlaPreviewPanel],
   sys_sla_record: [SlaRecordPanel],
   sys_import_set: [ImportSetPanel],

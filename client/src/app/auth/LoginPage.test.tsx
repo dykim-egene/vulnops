@@ -246,12 +246,13 @@ describe('고객 브랜딩 (P-15 §A)', () => {
     expect(screen.queryByText('에이 주식회사')).not.toBeInTheDocument();
   });
 
-  it('로그인 후 셸에는 강조색과 상단 바 제목만 적용한다', async () => {
+  it('로그인 후 셸에는 강조색·상단 바 제목·탭 제목만 적용한다', async () => {
     authState.hasRefreshCookie = true;
     useBrandingHandler({ '*': {} });
     const { unmount } = renderApp('/app/home');
     const home = await screen.findByRole('link', { name: '홈으로 이동' });
     await waitFor(() => expect(home).toHaveTextContent('에이 주식회사'));
+    await waitFor(() => expect(document.title).toBe('[demo] 홈 | 에이 주식회사'));
     const root = document.documentElement;
     await waitFor(() => expect(root.style.getPropertyValue('--color-accent')).toBe('#1d4ed8'));
     expect(root).toHaveAttribute('data-branded');

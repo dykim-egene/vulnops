@@ -7,6 +7,13 @@
   background: var(--color-bg);
 }
 
+/* 관리 화면 미리보기 (P-15 §A.6) */
+.preview {
+  min-height: 420px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
 /* 고객 브랜딩 배경 (P-15 §A.2). 색은 LoginLayout이 넣는 CSS 변수에서 온다 */
 .bgColor {
   background: var(--brand-bg, var(--color-bg));
