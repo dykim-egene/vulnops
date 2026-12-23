@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useMatch } from 'react-router';
+import { Navigate, Outlet, useMatch } from 'react-router';
 import { t } from '../../shared/i18n';
 import { useUiPage } from '../../platform/page/useUiPage';
 import { useAuth } from '../auth/AuthProvider';
 import { useShellAccent } from '../branding/useBranding';
+import { PORTAL_HOME } from '../../shared/url';
+import { useCurrentUser } from './queries';
 import styles from './AppShell.module.css';
 import { Navigator } from './Navigator';
 import { ShellProvider, useShell } from './ShellContext';
@@ -63,6 +65,10 @@ export function AppShell() {
   // 가장 시작·종료로 사용자가 바뀌면 셸 상태(즐겨찾기·히스토리)를 새로 만들어 그 사용자 것으로 다시 읽는다
   const userId = useAuth().user?.sys_id ?? '';
   useShellAccent();
+  const roles = useCurrentUser().data?.roles;
+  const onApp = useMatch('/app/*') !== null;
+  // Role이 없는 사용자는 앱 셸 대신 포털 (P-15 §B.3). 화면 이동일 뿐이고 권한은 서버가 판단한다
+  if (onApp && roles?.length === 0) return <Navigate to={PORTAL_HOME} replace />;
   return (
     <ShellProvider key={userId}>
       <ShellLayout />

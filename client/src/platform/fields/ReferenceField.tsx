@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { queryValues } from '../../api/table';
 import { t } from '../../shared/i18n';
@@ -130,8 +130,15 @@ export function ReferenceField(p: FieldWidgetProps) {
   );
 }
 
+/**
+ * 참조 레코드를 앱 셸 폼으로 여는 링크를 보일지. 포털(P-15 §B.2)은 앱 셸 밖이라 끈다.
+ * 권한은 서버가 판단하므로 이것은 화면 구성일 뿐이다.
+ */
+export const ReferenceOpenLinks = createContext(true);
+
 function OpenLink({ table, sysId, label }: { table: string | null; sysId: string; label: string }) {
-  if (!table || !isSysId(sysId)) return null;
+  const enabled = useContext(ReferenceOpenLinks);
+  if (!enabled || !table || !isSysId(sysId)) return null;
   return (
     <Link to={appPaths.record(table, sysId)} className={styles.openLink} aria-label={t('field.openReference', { label })}>
       ↗

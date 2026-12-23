@@ -36,6 +36,13 @@ describe('resolveHomePage', () => {
     expect(resolveHomePage('/app/sys_user/list', '/app/sys_scope/list')).toBe('/app/sys_user/list');
     expect(resolveHomePage(null, '/app/sys_scope/list')).toBe('/app/sys_scope/list');
     expect(resolveHomePage(null, null)).toBe('/app/home');
+    expect(resolveHomePage('/portal', null)).toBe('/portal');
+  });
+
+  it('Role이 없는 사용자는 설정과 상관없이 포털로 보낸다 (P-15 §B.3)', () => {
+    expect(resolveHomePage('/app/sys_user/list', '/app/sys_scope/list', [])).toBe('/portal');
+    expect(resolveHomePage('/app/sys_user/list', null, ['itil'])).toBe('/app/sys_user/list');
+    expect(resolveHomePage(null, null, null)).toBe('/app/home');
   });
 
   it('내부 경로가 아닌 값은 무시한다', () => {
@@ -58,6 +65,10 @@ describe('appPaths', () => {
   it('isAppPath / isTableName / isSysId', () => {
     expect(isAppPath('/app/home')).toBe(true);
     expect(isAppPath('/apps/home')).toBe(false);
+    expect(isAppPath('/portal')).toBe(true);
+    expect(isAppPath('/portal/requests?state=open')).toBe(true);
+    expect(isAppPath('/portalx')).toBe(false);
+    expect(isAppPath('/portal//evil.example')).toBe(false);
     expect(isAppPath('/p/notice?id=1')).toBe(true);
     for (const bad of ['/p', '/page/x', '/p//evil.example.com', '//p/x', '/p/a b', '/p/a\\b', '/login', '/api/v1/ui/page/x']) {
       expect(isAppPath(bad), bad).toBe(false);

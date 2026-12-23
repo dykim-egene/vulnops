@@ -14,6 +14,7 @@ src/
 │   ├── workflow/   # 워크플로우 목록·설계 화면·모의 실행 (P-13)
 │   ├── sla/        # 업무 폼의 SLA 영역, 목록의 SLA 표시, 업무 시간 입력, 기한 미리 보기, 휴일 달력 관리 (P-16)
 │   ├── page/       # UI 페이지(`/p/{page_id}`) 화면, 격리 프레임 생성과 메시지 검사 (P-20)
+│   ├── portal/     # 포털(`/portal/**`, 앱 셸 밖 레이아웃): 홈·요청 양식 작성·내 요청·한 건 보기, 질문 → 폼 번들 변환 (P-15 §B·§C)
 │   ├── importset/  # 데이터 가져오기(`/app/data-import`), 가져오기 이력 결과 패널, 매핑 편집 패널 (P-14)
 │   ├── fields/     # 딕셔너리 타입별 필드 컴포넌트 (string, reference, choice, journal, script ...)
 │   └── admin/      # 딕셔너리, ACL, 스크립트, Update Set, REST Explorer 관리 화면

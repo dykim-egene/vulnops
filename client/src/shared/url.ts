@@ -4,10 +4,16 @@ export const DEFAULT_HOME = '/app/home';
 
 export type SafeLink = { kind: 'internal'; to: string } | { kind: 'external'; href: string };
 
-/** `/app/`이나 `/p/`(UI 페이지)로 시작하는 내부 경로인지. `//`·역슬래시·공백·제어문자가 있으면 거부한다 (서버 `UserDataWriteHook`과 같은 규칙). */
+export const PORTAL_HOME = '/portal';
+
+/** `/portal`, `/portal/…`, `/portal?…` (`/portalx`는 아님, P-15 §B.3) */
+const isPortalPath = (url: string) => url === PORTAL_HOME || url.startsWith('/portal/') || url.startsWith('/portal?');
+
+/** `/app/`·`/p/`(UI 페이지)·`/portal`(포털)로 시작하는 내부 경로인지. `//`·역슬래시·공백·제어문자가 있으면 거부한다 (서버 `UserDataWriteHook`과 같은 규칙). */
 export function isAppPath(url: string): boolean {
+  const prefixed = INTERNAL_PREFIXES.some((prefix) => url.startsWith(prefix)) || isPortalPath(url);
   // eslint-disable-next-line no-control-regex
-  return INTERNAL_PREFIXES.some((prefix) => url.startsWith(prefix)) && !url.includes('//') && !/[\\\s\u0000-\u001f\u007f]/.test(url);
+  return prefixed && !url.includes('//') && !/[\\\s\u0000-\u001f\u007f]/.test(url);
 }
 
 /**
@@ -28,8 +34,12 @@ export function toSafeLink(url: string | null | undefined): SafeLink | null {
   return null;
 }
 
-/** 사용자 설정 → 시스템 속성 → 기본값 순서로 홈 페이지를 정한다 (P-09 §2.4). */
-export function resolveHomePage(userPreference: string | null, systemProperty: string | null): string {
+/**
+ * 사용자 설정 → 시스템 속성 → 기본값 순서로 홈 페이지를 정한다 (P-09 §2.4).
+ * 유효 Role이 하나도 없으면 설정과 상관없이 포털이다 (P-15 §B.3 Q-B1). `roles`가 null이면(사용자를 못 읽음) 이 규칙을 건너뛴다.
+ */
+export function resolveHomePage(userPreference: string | null, systemProperty: string | null, roles: readonly string[] | null = null): string {
+  if (roles?.length === 0) return PORTAL_HOME;
   for (const candidate of [userPreference, systemProperty]) {
     if (candidate && isAppPath(candidate)) return candidate;
   }
@@ -53,6 +63,15 @@ export const appPaths = {
   search: (q: string) => withParams('/app/search', { q }),
   /** 폼 디자이너 (P-08 §10). default 뷰는 생략 */
   designer: (table: string, view = '') => withParams('/app/form-designer', { table, view: view === 'default' ? '' : view }),
+};
+
+/** 포털 화면 (P-15 §B.2) */
+export const portalPaths = {
+  home: () => PORTAL_HOME,
+  forms: (category = '') => withParams('/portal/forms', { category }),
+  form: (formId: string) => `/portal/forms/${encodeURIComponent(formId)}`,
+  requests: (state = '') => withParams('/portal/requests', { state }),
+  request: (table: string, sysId: string) => `/portal/requests/${table}/${sysId}`,
 };
 
 const TABLE_NAME = /^[a-z][a-z0-9_]{0,79}$/;

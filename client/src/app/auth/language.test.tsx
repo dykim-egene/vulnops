@@ -37,9 +37,10 @@ function i18nServer(initial: string | null, impersonator: string | null = null) 
       if (typeof body.language === 'string') s.language = body.language;
       return HttpResponse.json(tokens());
     }),
+    // Role이 없으면 앱 셸 대신 포털로 가므로(P-15 §B.3) 프로필 화면을 보려고 Role을 하나 준다
     http.get('/api/v1/auth/me', () =>
       HttpResponse.json({
-        result: { user: me(), tenant: 'demo', roles: [], impersonator: impersonator && { sys_id: 'a', user_name: impersonator } },
+        result: { user: me(), tenant: 'demo', roles: ['itil'], impersonator: impersonator && { sys_id: 'a', user_name: impersonator } },
       }),
     ),
     http.patch('/api/v1/auth/me', async ({ request }) => {

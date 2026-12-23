@@ -123,12 +123,12 @@ public class UserDataWriteHook implements SchemaWriteHook {
   }
 
   /**
-   * {@code /app/}·{@code /p/}(UI 페이지, P-20)로 시작하는 같은 출처 상대 경로. {@code //}·{@code \}·공백·제어문자 불가.
-   * 클라이언트 {@code shared/url.ts}와 같은 규칙.
+   * {@code /app/}·{@code /p/}(UI 페이지, P-20)·{@code /portal}(포털, P-15 §B.3)로 시작하는 같은 출처 상대 경로.
+   * {@code //}·{@code \}·공백·제어문자 불가. 클라이언트 {@code shared/url.ts}와 같은 규칙.
    */
   public static boolean isAppPath(String url) {
     if (url == null
-        || !(url.startsWith("/app/") || url.startsWith("/p/"))
+        || !(url.startsWith("/app/") || url.startsWith("/p/") || isPortalPath(url))
         || url.contains("//")
         || url.contains("\\")) {
       return false;
@@ -141,6 +141,11 @@ public class UserDataWriteHook implements SchemaWriteHook {
                 || c == 0xfeff
                 || Character.isWhitespace(c)
                 || Character.isSpaceChar(c));
+  }
+
+  /** {@code /portal}, {@code /portal/…}, {@code /portal?…} ({@code /portalx}는 아님) */
+  private static boolean isPortalPath(String url) {
+    return url.equals("/portal") || url.startsWith("/portal/") || url.startsWith("/portal?");
   }
 
   private static RuntimeException invalid(String field, Msg message) {

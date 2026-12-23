@@ -1,0 +1,283 @@
+/* 포털 레이아웃과 화면 (P-15 §B.2). 강조색은 앱 셸과 같은 --color-accent, 배너 배경은 --brand-bg (§B.7) */
+
+.portal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.skipLink {
+  position: absolute;
+  top: -100px;
+  left: var(--space-2);
+  z-index: var(--z-popup);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+}
+
+.skipLink:focus {
+  top: var(--space-2);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-h);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.nav a {
+  color: var(--color-accent);
+}
+
+.language select {
+  height: 32px;
+}
+
+.userButton {
+  height: 36px;
+  padding: 0 var(--space-2);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.userButton:hover,
+.userButton[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.menuList {
+  min-width: 180px;
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--color-hover);
+}
+
+.impersonation {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.footer {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-muted);
+  text-align: center;
+  border-top: 1px solid var(--color-border);
+  white-space: pre-line;
+}
+
+/* 홈 배너: 브랜딩 배경 모양 */
+.banner {
+  margin-bottom: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.banner[data-background='color'] {
+  background: var(--brand-bg, var(--color-surface));
+}
+
+.banner[data-background='gradient'] {
+  background: linear-gradient(135deg, var(--color-accent), var(--brand-bg, var(--color-surface)));
+}
+
+.banner h1 {
+  margin: 0 0 var(--space-2);
+}
+
+.bannerMessage {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.section {
+  margin-bottom: var(--space-4);
+}
+
+.section h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 18px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  height: 100%;
+  padding: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.card strong {
+  display: block;
+  color: var(--color-accent);
+}
+
+.card span {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.closed {
+  color: var(--color-muted);
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.filters button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.formPage {
+  max-width: 720px;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.primary {
+  color: #fff;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  white-space: pre-line;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+}
+
+.success {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.success p {
+  white-space: pre-line;
+}
