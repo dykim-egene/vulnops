@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class XVulnImportTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.5.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.6.0.json");
   private static final Path NESSUS = Path.of("src/test/resources/import/scan-sample.nessus");
   private static final Path CSV = Path.of("src/test/resources/import/findings-sample.csv");
   private static final String TENANT_NAME = "xvulnimp";

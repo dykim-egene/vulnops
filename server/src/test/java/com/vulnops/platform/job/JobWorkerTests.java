@@ -160,7 +160,8 @@ class JobWorkerTests extends AbstractIntegrationTest {
     sql(TENANT, "UPDATE sys_job SET attempts = 3 WHERE name = 'poison'");
 
     startWorker();
-    await(() -> !states(TENANT).contains("running") && !states(TENANT).contains("ready"));
+    // 한 번 조회한 값으로 판단한다 (두 번 조회하면 그 사이에 ready → running으로 바뀐 작업을 놓친다)
+    await(() -> Collections.disjoint(states(TENANT), List.of("running", "ready")));
     assertThat(state("tx")).isEqualTo("done");
     assertThat(effects("tx")).isEqualTo(1);
     assertThat(state("ext")).isEqualTo("needs_check");

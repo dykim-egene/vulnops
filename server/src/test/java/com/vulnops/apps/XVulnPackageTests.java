@@ -32,12 +32,12 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.5.0.json}을 새 테넌트에 Update Set Import → Preview →
+ * A-01 §8 인수 조건: 앱 패키지 {@code apps/x_vuln/x_vuln-1.6.0.json}을 새 테넌트에 Update Set Import → Preview →
  * Commit으로만 설치하고(서버 코드·재기동 없음), 메뉴·리스트·폼·Table API와 업무 규칙(BR·ACL)을 확인한다.
  */
 class XVulnPackageTests extends AbstractIntegrationTest {
 
-  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.5.0.json");
+  private static final Path PACKAGE = Path.of("../apps/x_vuln/x_vuln-1.6.0.json");
 
   /** 업그레이드 시험용 이전 버전 */
   private static final Path V1_2 = Path.of("src/test/resources/apps/x_vuln-1.2.0.json");
@@ -45,6 +45,8 @@ class XVulnPackageTests extends AbstractIntegrationTest {
   private static final Path V1_3 = Path.of("src/test/resources/apps/x_vuln-1.3.0.json");
 
   private static final Path V1_4 = Path.of("src/test/resources/apps/x_vuln-1.4.0.json");
+
+  private static final Path V1_5 = Path.of("src/test/resources/apps/x_vuln-1.5.0.json");
 
   private static final String TENANT = "xvulnapp";
   private static final String ADMIN_PW = "xvuln-admin-pw-1";
@@ -334,6 +336,23 @@ class XVulnPackageTests extends AbstractIntegrationTest {
     assertThat(sources).contains("x_vuln.nessus", "x_vuln.findings_csv");
   }
 
+  @Test
+  void upgradesFromTheVersionBeforePortalReports() throws Exception {
+    String tenant = "xvulnportup";
+    provisioner.provision(TenantKey.of(tenant), "x_vuln upgrade", ADMIN_PW);
+    String token = TestLogin.bearer(mvc, tenant, "admin", ADMIN_PW);
+    assertThat(installPackage(token, V1_5)).isEmpty();
+    String asset = create(token, "x_vuln_asset", Map.of("name", "old", "asset_type", "host"));
+    String id = finding(token, asset, Map.of("severity", "LOW"));
+
+    assertThat(installPackage(token, PACKAGE)).isNotEmpty();
+    assertThat(value(token, F, id, "asset")).isEqualTo(asset);
+    assertThat(patch(token, id, Map.of("short_description", "after upgrade"))).hasStatusOk();
+    MvcTestResult forms = get("/api/v1/portal/forms", token);
+    assertThat((List<String>) JsonPath.read(body(forms), "$.result[*].form_id"))
+        .contains("report_vulnerability");
+  }
+
   // ---------------------------------------------------------------- 기한 초과 알림 (1.4.0)
 
   @Test
@@ -459,6 +478,144 @@ class XVulnPackageTests extends AbstractIntegrationTest {
 
     String outsider = userWithRoles();
     assertThat(get("/api/v1/table/" + F + "/" + id, outsider)).hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  // ---------------------------------------------------------------- 포털 취약점 신고 (1.6.0, P-15 §C)
+
+  private static final String FORM = "/api/v1/portal/forms/report_vulnerability";
+
+  @Test
+  void requesterWithoutRolesReportsOnThePortalAndSeesOnlyOwnReports() {
+    String requesterId = newUser();
+    String requester = login(requesterId);
+    MvcTestResult def = get(FORM, requester);
+    assertThat(def).as(body(def)).hasStatusOk();
+    assertThat((List<String>) JsonPath.read(body(def), "$.result.questions[*].name"))
+        .containsExactly("summary", "affected", "details", "severity");
+
+    MvcTestResult r =
+        call(
+            requester,
+            "POST",
+            FORM + "/submit",
+            Map.of(
+                "answers",
+                Map.of(
+                    "summary", "Login page leaks stack traces",
+                    "affected", "intranet.example.test",
+                    "details", "Wrong password shows a stack trace",
+                    "severity", "HIGH")));
+    assertThat(r).as(body(r)).hasStatusOk();
+    String id = JsonPath.read(body(r), "$.result.sys_id");
+    assertThat((String) JsonPath.read(body(r), "$.result.number")).startsWith("VUL");
+
+    // 제출 스크립트가 영향받는 시스템을 설명에 넣고 출처를 PORTAL로, 자산 없이 열린 건, 기한은 심각도로 계산
+    assertThat(value(admin, F, id, "source")).isEqualTo("PORTAL");
+    assertThat(value(admin, F, id, "opened_by")).isEqualTo(requesterId);
+    assertThat(value(admin, F, id, "asset")).isNull();
+    assertThat(value(admin, F, id, "state")).isEqualTo("1");
+    assertThat(value(admin, F, id, "severity")).isEqualTo("HIGH");
+    assertThat(value(admin, F, id, "due_date")).isNotNull();
+    assertThat(value(admin, F, id, "description"))
+        .isEqualTo("Affected system: intranet.example.test\n\nWrong password shows a stack trace");
+
+    // 내 요청·한 건 보기 (portal 뷰, 요청자가 읽을 수 있는 필드만)
+    MvcTestResult mine = get("/api/v1/portal/requests", requester);
+    assertThat(mine).as(body(mine)).hasStatusOk();
+    assertThat((List<String>) JsonPath.read(body(mine), "$.result.rows[*].sys_id")).contains(id);
+    MvcTestResult detail = get("/api/v1/portal/requests/" + F + "/" + id, requester);
+    assertThat(detail).as(body(detail)).hasStatusOk();
+    Map<String, Object> record = JsonPath.read(body(detail), "$.result.record");
+    assertThat(record).containsKeys("number", "state", "severity", "short_description");
+    assertThat(record).doesNotContainKeys("assigned_to", "cvss_score", "accept_reason", "asset");
+    Map<String, Object> self =
+        JsonPath.read(body(get("/api/v1/table/" + F + "/" + id, requester)), "$.result");
+    assertThat(self).doesNotContainKeys("assigned_to", "remediation", "due_date");
+
+    // 분석가가 다룬 다른 건과 다른 요청자의 신고는 보이지 않는다
+    String internal = finding(admin, asset(), Map.of("severity", "LOW"));
+    assertThat(get("/api/v1/table/" + F + "/" + internal, requester))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    String other = userWithRoles();
+    assertThat(get("/api/v1/portal/requests/" + F + "/" + id, other))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get("/api/v1/table/" + F + "/" + id, other)).hasStatus(HttpStatus.NOT_FOUND);
+
+    // viewer는 지금처럼 모든 건의 필드를 읽는다 (필드별 요청자 규칙과 같은 수준의 viewer 규칙)
+    String viewer = userWithRoles("x_vuln.viewer");
+    assertThat(value(viewer, F, id, "short_description"))
+        .isEqualTo("Login page leaks stack traces");
+    assertThat(value(viewer, F, internal, "number")).startsWith("VUL");
+  }
+
+  @Test
+  void requesterCannotCreateOutsideTheirOwnPortalReportOrSetAnalystFields() {
+    String requesterId = newUser();
+    String requester = login(requesterId);
+    String someone = newUser();
+    Map<String, Object> ok =
+        Map.of(
+            "short_description", "direct",
+            "severity", "LOW",
+            "source", "PORTAL",
+            "opened_by", requesterId);
+    // 같은 규칙이 Table API에도 적용된다 (포털은 권한을 넓히지 않는다)
+    assertThat(post(requester, F, ok)).hasStatus(HttpStatus.CREATED);
+    Map<String, Object> asOther = new LinkedHashMap<>(ok);
+    asOther.put("opened_by", someone);
+    assertThat(post(requester, F, asOther)).hasStatus(HttpStatus.FORBIDDEN);
+    Map<String, Object> manual = new LinkedHashMap<>(ok);
+    manual.put("source", "MANUAL");
+    assertThat(post(requester, F, manual)).hasStatus(HttpStatus.FORBIDDEN);
+    Map<String, Object> assigned = new LinkedHashMap<>(ok);
+    assigned.put("assigned_to", requesterId);
+    MvcTestResult r = post(requester, F, assigned);
+    assertThat(r).as(body(r)).hasStatus(HttpStatus.FORBIDDEN);
+    assertThat((List<String>) JsonPath.read(body(r), "$.errors[*].field")).contains("assigned_to");
+
+    String id = JsonPath.read(body(post(requester, F, ok)), "$.result.sys_id");
+    assertThat(patch(requester, id, Map.of("short_description", "changed")))
+        .hasStatus(HttpStatus.FORBIDDEN);
+  }
+
+  @Test
+  void assetIsRequiredExceptForAnOpenPortalReport() {
+    // 앱에서 만드는 건과 가져오기는 지금처럼 자산이 필요하다
+    MvcTestResult manual =
+        post(admin, F, Map.of("short_description", "no asset", "severity", "LOW"));
+    assertAborted(manual, "An asset is required");
+
+    String requesterId = newUser();
+    String id =
+        create(
+            login(requesterId),
+            F,
+            Map.of(
+                "short_description", "report",
+                "severity", "LOW",
+                "source", "PORTAL",
+                "opened_by", requesterId));
+    // 열린 채로 다른 필드는 고칠 수 있지만, 자산 없이 진행 중으로 넘길 수 없다
+    String analystId = newUser("x_vuln.analyst");
+    String analyst = login(analystId);
+    assertThat(patch(analyst, id, Map.of("assigned_to", analystId))).hasStatusOk();
+    assertAborted(patch(analyst, id, Map.of("state", 2)), "An asset is required");
+    assertThat(patch(analyst, id, Map.of("asset", asset(), "state", 2))).hasStatusOk();
+    assertAborted(patch(analyst, id, Map.of("asset", "")), "An asset is required");
+  }
+
+  @Test
+  void koreanRequesterSeesTheReportFormInKorean() {
+    String requester = userWithRoles();
+    assertThat(call(requester, "PATCH", "/api/v1/auth/me", Map.of("language", "ko"))).hasStatusOk();
+    String def = body(get(FORM, requester));
+    assertThat((String) JsonPath.read(def, "$.result.title")).isEqualTo("취약점 신고");
+    assertThat((List<String>) JsonPath.read(def, "$.result.questions[*].label"))
+        .containsExactly("요약", "영향받는 시스템", "상세 내용", "얼마나 심각한가요?");
+    assertThat((List<String>) JsonPath.read(def, "$.result.questions[3].choices[*].label"))
+        .containsExactly("심각", "높음", "중간", "낮음");
+    String home = body(get("/api/v1/portal/home", requester));
+    assertThat(home).contains("보안");
   }
 
   // ---------------------------------------------------------------- Import 중복 (P-14 연동 준비)
