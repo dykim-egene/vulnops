@@ -61,6 +61,8 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // 설정이 다른 Spring 컨텍스트가 JVM 하나에 20개 넘게 쌓여 기본값 512MB로는 모자라다
+    maxHeapSize = "2g"
 }
 
 // Docker 이미지에서 layered jar만 사용하므로 plain jar는 만들지 않는다.
