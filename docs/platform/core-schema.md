@@ -50,7 +50,8 @@
 | sys_script_include | name, api_name(`{scope}.{name}`, unique, 저장 시 자동), script, client_callable, access(public/package_private), active, description |
 | sys_ws_definition (Scripted REST API) | name, api_id(스코프 안 unique), default_version, active, description — P-10 §3 |
 | sys_ws_operation (Scripted REST 리소스) | web_service_definition, name, http_method, relative_path, version, script(`script_api=rest`), roles, active, description. (definition, method, path, version) unique |
-| syslog | level(debug/info/warn/error), source, source_table, source_sys_id, message — 운영 로그(update_synch=false, no_audit=true). 쓰기는 SyslogWriter(별도 트랜잭션)만, 엔진 경로는 system 전용. P-17에서 확장 |
+| syslog | level(debug/info/warn/error), source, source_table, source_sys_id, message, request_id(요청 ID 또는 `job:{sys_id}`, P-17) — 운영 로그(update_synch=false, no_audit=true). 쓰기는 SyslogWriter(별도 트랜잭션)만, 엔진 경로는 system 전용. `vulnops.syslog.min_level`보다 낮은 수준은 저장하지 않는다 |
+| sys_login_log | user(없는 사용자면 빈 값), event(login/login_failed/logout/token_reuse), reason(unknown_user/bad_password/locked/inactive), client_ip, user_agent, request_id — 로그인 기록(운영). 쓰기는 LoginLogWriter만 (P-17 §A.4) |
 | sys_data_policy | model_table, conditions, apply_import_set, apply_ws, rules[] |
 
 ### UI (M5, P-08·P-09)

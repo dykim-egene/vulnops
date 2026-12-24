@@ -4,6 +4,7 @@ import com.vulnops.common.ApiException;
 import com.vulnops.common.Msg;
 import com.vulnops.common.SysIds;
 import com.vulnops.platform.i18n.TranslationService;
+import com.vulnops.platform.log.LoginLogWriter;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.platform.security.auth.AuthUserRepository.LoginUser;
@@ -29,7 +30,8 @@ import org.springframework.stereotype.Service;
  * 테넌트 사용자 로그인·refresh·로그아웃 (P-04 §4).
  *
  * <p>실패 응답은 원인과 무관하게 하나({@link #invalidCredentials()})다. 실패 기록(실패 횟수·잠금·세션 폐기)이 커밋되도록 트랜잭션 안에서는 예외를
- * 던지지 않고 결과를 돌려준 뒤 밖에서 401을 던진다. 로그에는 tenant·user_name·IP만 남긴다.
+ * 던지지 않고 결과를 돌려준 뒤 밖에서 401을 던진다. 로그에는 tenant·user_name·IP만 남긴다 (없는 사용자면 입력한 이름도 남기지 않는다, P-17
+ * §A.4).
  */
 @Service
 public class LoginService {
@@ -49,6 +51,7 @@ public class LoginService {
   private final TranslationService translations;
   private final RecordService records;
   private final TenantSite site;
+  private final LoginLogWriter loginLog;
 
   /** 사용자가 없을 때도 같은 비용의 검증을 해서 응답 시간으로 존재 여부가 드러나지 않게 한다. */
   private final String dummyHash;
@@ -64,7 +67,8 @@ public class LoginService {
       LoginRateLimiter rateLimiter,
       TranslationService translations,
       RecordService records,
-      TenantSite site) {
+      TenantSite site,
+      LoginLogWriter loginLog) {
     this.tenantJdbc = tenantJdbc;
     this.tenants = tenants;
     this.users = users;
@@ -76,6 +80,7 @@ public class LoginService {
     this.translations = translations;
     this.records = records;
     this.site = site;
+    this.loginLog = loginLog;
     this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
   }
 
@@ -95,17 +100,25 @@ public class LoginService {
       log.info("login failed: unknown tenant ip={}", client.ip());
       throw invalidCredentials();
     }
-    Optional<AuthTokens> result =
+    LoginAttempt result =
         tenantJdbc.inTenant(
             key, jdbc -> attemptLogin(jdbc, key, userName, password, language, client));
-    if (result.isEmpty()) {
+    // 트랜잭션이 끝난 뒤에 남긴다 (안에서 남기면 연결을 두 개 쓴다)
+    loginLog.write(key, result.event(), result.user(), client);
+    if (result.tokens() == null) {
       throw invalidCredentials();
     }
     log.info("login succeeded tenant={} user={} ip={}", key, userName, client.ip());
-    return result.get();
+    return result.tokens();
   }
 
-  private Optional<AuthTokens> attemptLogin(
+  /**
+   * @param user 없는 사용자면 null
+   * @param tokens 실패면 null
+   */
+  private record LoginAttempt(LoginLogWriter.Event event, UUID user, AuthTokens tokens) {}
+
+  private LoginAttempt attemptLogin(
       JdbcClient jdbc,
       TenantKey key,
       String userName,
@@ -115,8 +128,12 @@ public class LoginService {
     LoginUser user = users.findForLogin(jdbc, userName).orElse(null);
     if (user == null || user.passwordHash() == null) {
       dummyVerify(password);
-      log.info("login failed: unknown user tenant={} user={} ip={}", key, userName, client.ip());
-      return Optional.empty();
+      if (user == null) {
+        log.info("login failed: unknown user tenant={} ip={}", key, client.ip());
+        return new LoginAttempt(LoginLogWriter.Event.UNKNOWN_USER, null, null);
+      }
+      log.info("login failed: no password tenant={} user={} ip={}", key, userName, client.ip());
+      return new LoginAttempt(LoginLogWriter.Event.INACTIVE, user.sysId(), null);
     }
     boolean locked = user.lockedOut();
     int lockoutMinutes = users.intProperty(jdbc, PROP_LOCKOUT_MINUTES, 15);
@@ -130,12 +147,12 @@ public class LoginService {
     boolean passwordOk = passwordEncoder.matches(password, user.passwordHash());
     if (locked) {
       log.info("login failed: locked tenant={} user={} ip={}", key, userName, client.ip());
-      return Optional.empty();
+      return new LoginAttempt(LoginLogWriter.Event.LOCKED, user.sysId(), null);
     }
     if (!passwordOk) {
       users.recordFailure(key, user.sysId(), users.intProperty(jdbc, PROP_MAX_FAILED, 5));
       log.info("login failed: bad password tenant={} user={} ip={}", key, userName, client.ip());
-      return Optional.empty();
+      return new LoginAttempt(LoginLogWriter.Event.BAD_PASSWORD, user.sysId(), null);
     }
     if (!user.active() || !LoginUser.HUMAN.equals(user.userType())) {
       log.info(
@@ -143,7 +160,7 @@ public class LoginService {
           key,
           userName,
           client.ip());
-      return Optional.empty();
+      return new LoginAttempt(LoginLogWriter.Event.INACTIVE, user.sysId(), null);
     }
     boolean changeLanguage =
         language != null
@@ -159,9 +176,10 @@ public class LoginService {
         TokenService.hash(refresh),
         OffsetDateTime.now().plus(tokens.refreshTtl()),
         client);
-    return Optional.of(
+    AuthTokens issued =
         issue(
-            key, user.info(changeLanguage ? language : user.language()), sessionId, refresh, null));
+            key, user.info(changeLanguage ? language : user.language()), sessionId, refresh, null);
+    return new LoginAttempt(LoginLogWriter.Event.LOGIN, user.sysId(), issued);
   }
 
   /** refresh token 회전. 직전 토큰 재사용이 감지되면 그 세션을 폐기한다. */
@@ -175,8 +193,13 @@ public class LoginService {
     String hash = TokenService.hash(refreshToken);
     RefreshOutcome outcome = tenantJdbc.inTenant(key, jdbc -> attemptRefresh(jdbc, key, hash));
     if (outcome.revokedSession() != null) {
-      principals.evict(key, outcome.revokedSession());
+      SessionRow reused = outcome.revokedSession();
+      principals.evict(key, reused.sysId());
       log.warn("refresh token reuse detected tenant={} ip={}", key, client.ip());
+      // 이미 폐기한 세션이면 같은 토큰을 되풀이해 보내는 것이다. 기록은 한 번만
+      if (reused.revokedOn() == null) {
+        loginLog.write(key, LoginLogWriter.Event.TOKEN_REUSE, reused.userId(), client);
+      }
     }
     if (outcome.tokens() == null) {
       throw invalidCredentials();
@@ -187,8 +210,8 @@ public class LoginService {
   private RefreshOutcome attemptRefresh(JdbcClient jdbc, TenantKey key, String hash) {
     Optional<SessionRow> found = sessions.findByRefreshHashForUpdate(jdbc, hash);
     if (found.isEmpty()) {
-      Optional<UUID> reused = sessions.findByPreviousHash(jdbc, hash);
-      reused.ifPresent(id -> sessions.revoke(key, id, "reuse_detected"));
+      Optional<SessionRow> reused = sessions.findByPreviousHash(jdbc, hash);
+      reused.ifPresent(s -> sessions.revoke(key, s.sysId(), "reuse_detected"));
       return new RefreshOutcome(null, reused.orElse(null));
     }
     SessionRow session = found.get();
@@ -225,7 +248,7 @@ public class LoginService {
   }
 
   /** 세션 폐기. 토큰이 없거나 이미 폐기됐어도 조용히 끝낸다. */
-  public void logout(String refreshToken) {
+  public void logout(String refreshToken, ClientInfo client) {
     TenantKey key = TokenService.tenantOf(refreshToken);
     if (key == null
         || !site.allowsCurrentRequest(key.value())
@@ -233,15 +256,20 @@ public class LoginService {
       return;
     }
     String hash = TokenService.hash(refreshToken);
-    Optional<UUID> revoked =
+    Optional<SessionRow> revoked =
         tenantJdbc.inTenant(
             key,
             jdbc -> {
               Optional<SessionRow> s = sessions.findByRefreshHashForUpdate(jdbc, hash);
               s.ifPresent(row -> sessions.revoke(key, row.sysId(), "logout"));
-              return s.map(SessionRow::sysId);
+              return s;
             });
-    revoked.ifPresent(id -> principals.evict(key, id));
+    revoked.ifPresent(s -> {
+      principals.evict(key, s.sysId());
+      if (s.revokedOn() == null) {
+        loginLog.write(key, LoginLogWriter.Event.LOGOUT, s.userId(), client);
+      }
+    });
   }
 
   /**
@@ -310,5 +338,5 @@ public class LoginService {
         HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", Msg.of("server.auth.invalidCredentials"));
   }
 
-  private record RefreshOutcome(AuthTokens tokens, UUID revokedSession) {}
+  private record RefreshOutcome(AuthTokens tokens, SessionRow revokedSession) {}
 }

@@ -1,6 +1,7 @@
 package com.vulnops.config;
 
 import com.vulnops.common.MessageResolver;
+import com.vulnops.common.RequestId;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.CustomerAddressFilter;
@@ -128,7 +129,7 @@ public class SecurityConfig {
             "X-RateLimit-Limit",
             "X-RateLimit-Remaining",
             "X-RateLimit-Reset",
-            IntegrationApiFilter.REQUEST_ID));
+            RequestId.HEADER));
     config.setMaxAge(3600L);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);

@@ -3,6 +3,7 @@ package com.vulnops.platform.security.oauth;
 import com.vulnops.common.MessageResolver;
 import com.vulnops.common.Msg;
 import com.vulnops.common.ProblemWriter;
+import com.vulnops.common.RequestId;
 import com.vulnops.platform.rest.WsAccessService;
 import com.vulnops.platform.script.SystemPropertyService;
 import com.vulnops.platform.security.auth.AuthenticatedUser;
@@ -14,7 +15,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -41,7 +41,6 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
 
   static final String PROP_DEFAULT_RATE = "vulnops.rest.rate_limit.default_per_minute";
   static final int FALLBACK_RATE = 600;
-  public static final String REQUEST_ID = "X-Request-Id";
 
   private final ApiRateLimiter limiter;
   private final ApiLogWriter apiLog;
@@ -74,10 +73,8 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
     AuthenticatedUser user = current.get();
     AuthenticatedUser.OAuthClientRef client = user.oauthClient();
     long start = System.nanoTime();
-    String requestId = UUID.randomUUID().toString();
     String path = request.getRequestURI();
     String ip = ClientInfo.from(request).ip();
-    response.setHeader(REQUEST_ID, requestId);
     try {
       if (!allowedPath(path)) {
         problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN", Msg.of("server.oauth.apiUnavailable"));
@@ -123,7 +120,7 @@ public class IntegrationApiFilter extends OncePerRequestFilter {
               response.getStatus(),
               (System.nanoTime() - start) / 1_000_000,
               ip,
-              requestId));
+              RequestId.current()));
     }
   }
 

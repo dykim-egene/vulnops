@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.vulnops.AbstractIntegrationTest;
 import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.support.TestLogin;
 import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
@@ -41,6 +42,7 @@ class ScheduledJobTests extends AbstractIntegrationTest {
 
   @Autowired MockMvcTester mvc;
   @Autowired TenantJdbc tenantJdbc;
+  @Autowired SyslogWriter syslog;
   @Autowired ScheduleService schedules;
   @Autowired RetentionJob retention;
   @Autowired JobStore store;
@@ -352,7 +354,8 @@ class ScheduledJobTests extends AbstractIntegrationTest {
             tenantJdbc,
             tenants,
             handlers,
-            schedulesProvider);
+            schedulesProvider,
+            syslog);
     worker.start();
   }
 

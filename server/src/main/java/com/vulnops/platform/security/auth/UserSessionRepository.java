@@ -5,6 +5,8 @@ import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.record.RecordData;
 import com.vulnops.platform.record.RecordService;
 import com.vulnops.tenant.TenantKey;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
@@ -60,20 +62,27 @@ public class UserSessionRepository {
               FROM sys_user_session WHERE refresh_hash = ? FOR UPDATE
             """)
         .param(refreshHash)
-        .query((rs, i) ->
-            new SessionRow(
-                rs.getObject("sys_id", UUID.class),
-                rs.getObject("user", UUID.class),
-                rs.getObject("expires_on", OffsetDateTime.class),
-                rs.getObject("revoked_on", OffsetDateTime.class)))
+        .query(UserSessionRepository::row)
         .optional();
   }
 
+  private static SessionRow row(ResultSet rs, int i) throws SQLException {
+    return new SessionRow(
+        rs.getObject("sys_id", UUID.class),
+        rs.getObject("user", UUID.class),
+        rs.getObject("expires_on", OffsetDateTime.class),
+        rs.getObject("revoked_on", OffsetDateTime.class));
+  }
+
   /** 회전 직전 토큰으로 찾는다 (재사용 감지). */
-  public Optional<UUID> findByPreviousHash(JdbcClient jdbc, String refreshHash) {
-    return jdbc.sql("SELECT sys_id FROM sys_user_session WHERE previous_hash = ?")
+  public Optional<SessionRow> findByPreviousHash(JdbcClient jdbc, String refreshHash) {
+    return jdbc.sql(
+            """
+            SELECT sys_id, "user", expires_on, revoked_on
+              FROM sys_user_session WHERE previous_hash = ?
+            """)
         .param(refreshHash)
-        .query(UUID.class)
+        .query(UserSessionRepository::row)
         .optional();
   }
 
