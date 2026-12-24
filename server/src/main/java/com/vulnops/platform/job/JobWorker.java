@@ -2,8 +2,10 @@ package com.vulnops.platform.job;
 
 import com.vulnops.common.ApiException;
 import com.vulnops.common.MailRedirect;
+import com.vulnops.common.RequestId;
 import com.vulnops.platform.record.RecordContext;
 import com.vulnops.platform.script.ScriptException;
+import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
@@ -58,6 +61,7 @@ public class JobWorker {
   private final PlatformTenantRepository tenants;
   private final ObjectProvider<JobHandler> handlerBeans;
   private final ObjectProvider<ScheduleService> schedules;
+  private final SyslogWriter syslog;
   private volatile Map<String, JobHandler> handlers;
 
   private final Queue<TenantKey> woken = new ConcurrentLinkedQueue<>();
@@ -75,7 +79,8 @@ public class JobWorker {
       TenantJdbc tenantJdbc,
       PlatformTenantRepository tenants,
       ObjectProvider<JobHandler> handlerBeans,
-      ObjectProvider<ScheduleService> schedules) {
+      ObjectProvider<ScheduleService> schedules,
+      SyslogWriter syslog) {
     this.config = config;
     this.store = store;
     this.users = users;
@@ -83,6 +88,7 @@ public class JobWorker {
     this.tenants = tenants;
     this.handlerBeans = handlerBeans;
     this.schedules = schedules;
+    this.syslog = syslog;
     this.slots = new Semaphore(config.concurrency());
   }
 
@@ -276,16 +282,23 @@ public class JobWorker {
               .filter(h -> h.mode() == JobHandler.Mode.TRANSACTIONAL || h.retrySafe())
               .map(JobHandler::type)
               .toList();
-      int n =
+      List<JobStore.Recovered> recovered =
           tenantJdbc.inTenant(
               tenant,
               jdbc -> {
-                int recovered = store.recoverExpired(jdbc, repeatable);
+                List<JobStore.Recovered> expired = store.recoverExpired(jdbc, repeatable);
                 handlers().values().forEach(h -> h.reconcile(jdbc));
-                return recovered;
+                return expired;
               });
-      if (n > 0) {
-        log.warn("Recovered {} interrupted jobs of {}", n, tenant);
+      if (!recovered.isEmpty()) {
+        log.warn("Recovered {} interrupted jobs of {}", recovered.size(), tenant);
+      }
+      for (JobStore.Recovered r : recovered) {
+        if (!"ready".equals(r.state())) {
+          try (RequestId.Scope scope = RequestId.open(RequestId.ofJob(r.sysId()))) {
+            logEnded(tenant, r.sysId(), r.type(), r.name(), r.state());
+          }
+        }
       }
     } catch (RuntimeException e) {
       log.warn("Cannot recover jobs of {}: {}", tenant, e.getClass().getSimpleName());
@@ -295,6 +308,12 @@ public class JobWorker {
   // ---------------------------------------------------------------- 처리
 
   private void execute(TenantKey tenant, Job job) {
+    try (RequestId.Scope scope = RequestId.open(RequestId.ofJob(job.sysId()))) {
+      process(tenant, job);
+    }
+  }
+
+  private void process(TenantKey tenant, Job job) {
     JobHandler handler = handler(job.type());
     try {
       if (handler == null) {
@@ -366,15 +385,36 @@ public class JobWorker {
             && !(cause instanceof JobFailedException)
             && job.attempts() < job.maxAttempts();
     try {
-      tenantJdbc.inTenant(
-          tenant,
-          jdbc ->
-              retry
-                  ? store.retry(jdbc, job, error, backoff(job.attempts()))
-                  : store.failed(jdbc, job, error));
+      boolean saved =
+          tenantJdbc.inTenant(
+              tenant,
+              jdbc ->
+                  retry
+                      ? store.retry(jdbc, job, error, backoff(job.attempts()))
+                      : store.failed(jdbc, job, error));
+      if (saved && !retry) {
+        logEnded(tenant, job.sysId(), job.type(), job.name(), "failed");
+      }
     } catch (RuntimeException e) {
       log.warn("Cannot save the failure of job {} of {}", job.sysId(), tenant);
     }
+  }
+
+  /** 다시 실행하지 않을 작업 (P-17 §A.3). 이유에는 업무 값이 있을 수 있어 작업 레코드(admin만 읽음)에만 둔다 */
+  private void logEnded(TenantKey tenant, UUID id, String type, String name, String state) {
+    boolean failed = "failed".equals(state);
+    syslog.write(
+        tenant,
+        JobStore.WORKER,
+        List.of(
+            new SyslogWriter.Entry(
+                failed ? SyslogWriter.Level.ERROR : SyslogWriter.Level.WARN,
+                "job:" + type,
+                JobStore.TABLE,
+                id,
+                failed
+                    ? "Job \"" + name + "\" failed"
+                    : "Job \"" + name + "\" was interrupted and needs to be checked")));
   }
 
   private void postpone(TenantKey tenant, Job job, JobRetryException cause) {

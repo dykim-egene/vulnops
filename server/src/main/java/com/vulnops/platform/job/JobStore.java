@@ -189,13 +189,16 @@ public class JobStore {
         == 1;
   }
 
+  /** 정리한 작업과 정리한 뒤의 상태 */
+  record Recovered(UUID sysId, String type, String name, String state) {}
+
   /**
    * 임대가 지난 작업(서버가 꺼졌거나 결과를 저장하지 못함)을 정리한다. 다시 실행해도 되는 종류는 {@code ready}, 시도 횟수를 넘으면 {@code failed},
    * 나머지는 {@code needs_check}. 처리 중이라 잠긴 행은 건너뛴다.
    *
    * @param repeatable 다시 실행해도 되는 작업 종류
    */
-  int recoverExpired(JdbcClient jdbc, List<String> repeatable) {
+  List<Recovered> recoverExpired(JdbcClient jdbc, List<String> repeatable) {
     return jdbc.sql(
             """
             UPDATE "sys_job" j
@@ -213,11 +216,18 @@ public class JobStore {
                      WHERE "state" = 'running' AND "lease_until" < now()
                        FOR UPDATE SKIP LOCKED) r
              WHERE j."sys_id" = r."sys_id"
+            RETURNING j."sys_id", j."type", j."name", j."state"
             """)
         .param("worker", WORKER)
         .param("repeatable", String.join(",", repeatable))
         .param("crashAttempts", CRASH_ATTEMPTS)
-        .update();
+        .query((rs, i) ->
+            new Recovered(
+                rs.getObject("sys_id", UUID.class),
+                rs.getString("type"),
+                rs.getString("name"),
+                rs.getString("state")))
+        .list();
   }
 
   static String truncate(String s, int max) {

@@ -56,8 +56,8 @@ class TenantProvisioningTests extends AbstractIntegrationTest {
         ACME,
         j -> {
           assertThat(count(j, "SELECT count(*) FROM sys_db_object"))
-              .isEqualTo(
-                  107); // +sys_request_category·_form·_question·sys_portal_link (P-15 §B·§C M9),
+              .isEqualTo(108); // +sys_login_log (P-17 M9),
+          // +sys_request_category·_form·_question·sys_portal_link (P-15 §B·§C M9),
           // +sys_branding (P-15 M9), +sys_import_source·sys_transform_map 등 5개 (P-14
           // M9), +sys_ui_page (P-20
           // M9), +sys_work_calendar·sys_holiday 등 4개,

@@ -1,5 +1,6 @@
 package com.vulnops.platform.script;
 
+import com.vulnops.common.RequestId;
 import com.vulnops.common.SysIds;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -26,10 +27,15 @@ public class SyslogWriter {
 
   private static final Logger log = LoggerFactory.getLogger(SyslogWriter.class);
 
-  private final TenantJdbc tenantJdbc;
+  /** 이보다 낮은 수준은 저장하지 않는다 (P-17 §A.2) */
+  static final String PROP_MIN_LEVEL = "vulnops.syslog.min_level";
 
-  public SyslogWriter(TenantJdbc tenantJdbc) {
+  private final TenantJdbc tenantJdbc;
+  private final SystemPropertyService properties;
+
+  public SyslogWriter(TenantJdbc tenantJdbc, SystemPropertyService properties) {
     this.tenantJdbc = tenantJdbc;
+    this.properties = properties;
   }
 
   public enum Level {
@@ -60,11 +66,16 @@ public class SyslogWriter {
       tenantJdbc.inNewTenantTransaction(
           tenant,
           jdbc -> {
+            // 새 트랜잭션 안에서 읽는다: 바깥 트랜잭션이 이미 실패한 상태일 수 있다
+            Level min = minLevel(tenant);
             for (Entry e : entries) {
+              if (e.level().compareTo(min) < 0) {
+                continue;
+              }
               jdbc.sql(
                       "INSERT INTO \"syslog\" (\"sys_id\", \"sys_created_by\", \"sys_updated_by\","
-                          + " \"level\", \"source\", \"source_table\", \"source_sys_id\", \"message\")"
-                          + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                          + " \"level\", \"source\", \"source_table\", \"source_sys_id\", \"message\","
+                          + " \"request_id\") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
                   .params(
                       SysIds.newId(),
                       user,
@@ -73,7 +84,8 @@ public class SyslogWriter {
                       truncate(e.source(), 200),
                       e.sourceTable(),
                       e.sourceSysId(),
-                      e.message())
+                      e.message(),
+                      RequestId.current())
                   .update();
             }
             return null;
@@ -83,6 +95,21 @@ public class SyslogWriter {
       log.warn(
           "Failed to write syslog ({} entries): {}", entries.size(), ex.getClass().getSimpleName());
     }
+  }
+
+  /** 속성이 없거나 잘못된 값이면 모두 저장한다 */
+  private Level minLevel(TenantKey tenant) {
+    String value =
+        properties
+            .get(tenant, PROP_MIN_LEVEL)
+            .map(SystemPropertyService.Property::value)
+            .orElse("");
+    for (Level level : Level.values()) {
+      if (value != null && level.name().equalsIgnoreCase(value.trim())) {
+        return level;
+      }
+    }
+    return Level.DEBUG;
   }
 
   private static String truncate(String s, int max) {

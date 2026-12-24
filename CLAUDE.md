@@ -102,7 +102,7 @@ npm run e2e                              # Playwright (최초 1회 npx playwrigh
 | P-14 | Import Set / Transform Map (스캐너 결과 Import 기반) | `docs/specs/platform/P-14-import-set.md` | APPROVED (M9) · 1단계 테이블·해석기·업로드 DONE · 2단계 변환·실행·미리 실행 DONE · 3단계 화면 DONE · 4단계 x_vuln 1.5.0 DONE |
 | P-15 | 포털 + 요청 카탈로그(Record Producer) + 고객별 브랜딩(로그인 화면·포털) | `docs/specs/platform/P-15-portal.md` | §A 브랜딩 1~3단계 DONE (로고 업로드는 M8.1 뒤) · §B 포털·§C 요청 양식 APPROVED · 1단계 서버·2단계 포털 화면·3단계 관리 화면·4단계 x_vuln 1.6.0 DONE |
 | P-16 | SLA 정의·측정, 업무 시간표, 휴일 달력 | `docs/specs/platform/P-16-sla.md` | APPROVED (M8.5) · M8.5a 시간표·휴일 달력·측정 엔진 DONE · M8.5b-1 폼·목록 표시, 관리 화면 DONE · M8.5b-2 휴일 달력 관리 DONE · M8.5c-1 기준점 알림·워크플로우 SLA 트리거 DONE · M8.5c-2 결재·작업·대기 기한에 업무 시간표 DONE (M8.5 DONE) |
-| P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | TODO |
+| P-17 | 시스템 로그, 시스템 진단 | `docs/specs/platform/P-17-log-diagnostics.md` | APPROVED (M9) · 1단계 로그 서버 DONE |
 | P-18 | 앱 설치 관리(플러그인 방식: 카탈로그·설치·업그레이드·제거) + 명명 정리(ADR-007) | `docs/specs/platform/P-18-app-install.md` | TODO (M12) |
 | P-19 | 다국어(i18n)·언어팩 (기본 en, ServiceNow 방식) | `docs/specs/platform/P-19-i18n.md` | DONE (M7.5, 숫자 표시 형식은 미결) |
 | P-20 | UI 페이지(자유 구성 HTML·CSS·스크립트, `/p/{ID}`, 로그인 필요/공개·ACL) | `docs/specs/platform/P-20-ui-page.md` | DONE (M9) |

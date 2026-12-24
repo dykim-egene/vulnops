@@ -37,7 +37,7 @@ one.update();                                       // sys_mod_count 충돌 시 
 ## gs (GlideSystem 대응)
 | 메서드 | 설명 |
 |---|---|
-| gs.info / warn / error / debug(...args) | syslog (최상위 실행이 끝날 때 별도 트랜잭션으로 기록 — 스크립트 오류로 롤백돼도 남는다). 한 실행 200건, 메시지 4000자 상한 |
+| gs.info / warn / error / debug(...args) | syslog (최상위 실행이 끝날 때 별도 트랜잭션으로 기록 — 스크립트 오류로 롤백돼도 남는다). 한 실행 200건, 메시지 4000자 상한. 시스템 속성 `vulnops.syslog.min_level`보다 낮은 수준은 저장하지 않는다 |
 | gs.getUserID() / gs.getUserName() / gs.hasRole(role) | 실행 사용자 (system 컨텍스트는 hasRole 항상 true) |
 | gs.getProperty(name, [default]) | `sys_properties` 값(문자열). 서버 스크립트는 private 속성도 읽는다 |
 | gs.nowDateTime() | 현재 UTC ISO-8601(초 단위, 예 `2026-12-01T09:00:00Z`) — Encoded Query 값으로 그대로 사용 가능 |

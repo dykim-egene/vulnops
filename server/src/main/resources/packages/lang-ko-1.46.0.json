@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "lang-ko",
     "scope" : "global",
-    "version" : "1.45.0",
+    "version" : "1.46.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-23T00:00:00Z",
-    "checksum" : "sha256:f317945bc2c26da1fdd8ae1dc0b114900ca7998b50c6e1d0c1b6760a8195809d"
+    "createdOn" : "2026-12-24T00:00:00Z",
+    "checksum" : "sha256:2b572019167ba664aca2f2e8c9acea48c5802f1c072ce75a6daa891075603555"
   },
   "entries" : [ {
     "table" : "sys_choice",
@@ -6263,6 +6263,118 @@
       "value" : "label",
       "label" : "안내 문구 (값 없음)",
       "sequence" : 100,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d05-7872-b2d1-c4a10ef04a9b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "event",
+      "value" : "login",
+      "label" : "로그인",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d07-7ad9-b261-7cba67051a87",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "event",
+      "value" : "login_failed",
+      "label" : "로그인 실패",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d08-78e7-93b3-440d23af7fd7",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "event",
+      "value" : "logout",
+      "label" : "로그아웃",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d09-7549-a971-d1a67e94321d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "event",
+      "value" : "token_reuse",
+      "label" : "세션 폐기 (토큰 재사용)",
+      "sequence" : 40,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d0b-76a6-94dc-717160c4f93c",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "reason",
+      "value" : "unknown_user",
+      "label" : "없는 사용자",
+      "sequence" : 10,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d0c-7cfd-b195-77cb1f01f84b",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "reason",
+      "value" : "bad_password",
+      "label" : "비밀번호 오류",
+      "sequence" : 20,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d0d-7d1e-adca-3cb3bc904902",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "reason",
+      "value" : "locked",
+      "label" : "잠긴 사용자",
+      "sequence" : 30,
+      "language" : "ko",
+      "inactive" : false
+    }
+  }, {
+    "table" : "sys_choice",
+    "sysId" : "01a2a610-8d0f-77a9-8fec-a9c76877ebef",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "reason",
+      "value" : "inactive",
+      "label" : "비활성 또는 연계 사용자",
+      "sequence" : 40,
       "language" : "ko",
       "inactive" : false
     }
@@ -17034,6 +17146,94 @@
       "element" : "active",
       "language" : "ko",
       "label" : "활성"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8cf9-74e7-9004-c0c58425d830",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "",
+      "language" : "ko",
+      "label" : "로그인 기록"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8cfb-7249-9d5c-07f394c29f5d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "user",
+      "language" : "ko",
+      "label" : "사용자"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8cfc-7ae1-a376-0b73826f3555",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "event",
+      "language" : "ko",
+      "label" : "구분"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8cfd-7fdb-8dce-c5fa8fc1f98d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "reason",
+      "language" : "ko",
+      "label" : "실패 이유"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8cff-753c-8c8e-3fd6d3bf3634",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "client_ip",
+      "language" : "ko",
+      "label" : "클라이언트 IP"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8d00-7abc-a903-074a6b45657d",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "user_agent",
+      "language" : "ko",
+      "label" : "브라우저"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8d02-768f-b02c-09a89e7a5895",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "sys_login_log",
+      "element" : "request_id",
+      "language" : "ko",
+      "label" : "요청 ID"
+    }
+  }, {
+    "table" : "sys_documentation",
+    "sysId" : "01a2a610-8d03-7b77-b13f-58c23cb5ce85",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "syslog",
+      "element" : "request_id",
+      "language" : "ko",
+      "label" : "요청 ID"
     }
   }, {
     "table" : "sys_language",
@@ -39563,6 +39763,16 @@
       "key" : "Request Forms",
       "language" : "ko",
       "message" : "요청 양식"
+    }
+  }, {
+    "table" : "sys_ui_message",
+    "sysId" : "01a2a610-8d04-7fc7-9381-d0d0e232bb88",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "key" : "server.error.internal",
+      "language" : "ko",
+      "message" : "서버에서 오류가 발생했습니다"
     }
   } ]
 }

@@ -53,6 +53,7 @@ public class RetentionJob implements JobHandler {
           new Target("sys_api_log", "vulnops.rest.api_log.retention_days", CREATED, 0),
           new Target("sys_rest_test_result", "vulnops.rest.test_result.retention_days", CREATED, 0),
           new Target("syslog", "vulnops.syslog.retention_days", CREATED, 0),
+          new Target("sys_login_log", "vulnops.login_log.retention_days", CREATED, 0),
           new Target("sys_job", JOB_DAYS, "\"state\" IN ('done', 'cancelled') AND " + FINISHED, 0),
           new Target(
               "sys_job",

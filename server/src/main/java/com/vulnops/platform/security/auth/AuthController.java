@@ -101,7 +101,7 @@ public class AuthController {
       HttpServletRequest request) {
     checkOrigin(request);
     if (refreshToken != null) {
-      loginService.logout(refreshToken);
+      loginService.logout(refreshToken, ClientInfo.from(request));
     }
     return ResponseEntity.noContent()
         .header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString())

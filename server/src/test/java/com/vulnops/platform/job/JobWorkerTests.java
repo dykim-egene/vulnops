@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.vulnops.AbstractIntegrationTest;
 import com.vulnops.platform.record.RecordContext;
+import com.vulnops.platform.script.SyslogWriter;
 import com.vulnops.tenant.PlatformTenantRepository;
 import com.vulnops.tenant.TenantJdbc;
 import com.vulnops.tenant.TenantKey;
@@ -41,6 +42,7 @@ class JobWorkerTests extends AbstractIntegrationTest {
   @Autowired JobStore store;
   @Autowired JobUserResolver users;
   @Autowired TenantJdbc tenantJdbc;
+  @Autowired SyslogWriter syslog;
   @Autowired PlatformTenantRepository tenants;
   @Autowired TenantProvisioner provisioner;
   @Autowired ObjectProvider<JobHandler> handlers;
@@ -167,6 +169,11 @@ class JobWorkerTests extends AbstractIntegrationTest {
     assertThat(state("ext")).isEqualTo("needs_check");
     assertThat(Handlers.RUNS).doesNotContainKeys("ext", "poison");
     assertThat(state("poison")).isEqualTo("failed");
+    // 다시 실행하지 않을 작업만 시스템 로그에 남는다 (P-17 §A.3)
+    await(() -> endedLogs("ext").size() + endedLogs("poison").size() == 2);
+    assertThat(endedLogs("ext")).containsExactly("warn job:test_external");
+    assertThat(endedLogs("poison")).containsExactly("error job:test_tx");
+    assertThat(endedLogs("tx")).isEmpty();
   }
 
   @Test
@@ -266,7 +273,8 @@ class JobWorkerTests extends AbstractIntegrationTest {
             defaults.tenantConcurrency(),
             Duration.ofMillis(100),
             Duration.ofSeconds(10));
-    JobWorker w = new JobWorker(props, store, users, tenantJdbc, tenants, handlers, schedules);
+    JobWorker w =
+        new JobWorker(props, store, users, tenantJdbc, tenants, handlers, schedules, syslog);
     workers.add(w);
     w.start();
   }
@@ -308,6 +316,22 @@ class JobWorkerTests extends AbstractIntegrationTest {
                 .param(name)
                 .query(Long.class)
                 .single());
+  }
+
+  /** 요청 ID가 {@code job:{sys_id}}인 종료 기록 */
+  private List<String> endedLogs(String name) {
+    return tenantJdbc.inTenant(
+        TENANT,
+        j ->
+            j.sql(
+                    """
+                    SELECT l.level || ' ' || l.source FROM syslog l
+                      JOIN sys_job j ON l.request_id = 'job:' || j.sys_id AND l.source_sys_id = j.sys_id
+                     WHERE j.name = ?
+                    """)
+                .param(name)
+                .query(String.class)
+                .list());
   }
 
   private void sql(TenantKey tenant, String sql) {

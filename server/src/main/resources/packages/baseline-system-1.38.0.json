@@ -2,11 +2,11 @@
   "manifest" : {
     "name" : "baseline-system",
     "scope" : "global",
-    "version" : "1.37.0",
+    "version" : "1.38.0",
     "type" : "baseline",
     "dependsOn" : [ "baseline-core" ],
-    "createdOn" : "2026-12-22T00:00:00Z",
-    "checksum" : "sha256:236c37f523167bc00c81af30822bd46fcb620ebafe0cc771b8075a0ee2efa7da"
+    "createdOn" : "2026-12-24T00:00:00Z",
+    "checksum" : "sha256:95b6d846f1bf76df6d921b1c68067a2ac767e6e4c71a96178ce707769130f4a0"
   },
   "entries" : [ {
     "table" : "sys_app_application",
@@ -2287,6 +2287,30 @@
       "value" : "30",
       "type" : "integer",
       "description" : "Days to keep finished imports and their rows (0 = keep forever). Imports that were never run are removed after the same time",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a2a610-8cf6-762b-bee9-69242bf7d4ad",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.syslog.min_level",
+      "value" : "debug",
+      "type" : "string",
+      "description" : "Lowest level written to the system log: debug, info, warn or error",
+      "private" : false
+    }
+  }, {
+    "table" : "sys_properties",
+    "sysId" : "01a2a610-8cf8-7bea-a38d-ae667d5b78ff",
+    "action" : "INSERT_OR_UPDATE",
+    "baseModCount" : null,
+    "payload" : {
+      "name" : "vulnops.login_log.retention_days",
+      "value" : "180",
+      "type" : "integer",
+      "description" : "Login log retention days (0 = keep forever)",
       "private" : false
     }
   }, {

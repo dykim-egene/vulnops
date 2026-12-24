@@ -74,6 +74,8 @@ public class RecordService {
           "sys_package_history",
           "sys_number_counter",
           "syslog",
+          // 로그인 기록 (P-17 §A.4): LoginLogWriter만
+          "sys_login_log",
           "sysauto_run",
           "sysevent",
           // 내 알림 설정 (P-12 §B.6): 본인 설정 API로만
